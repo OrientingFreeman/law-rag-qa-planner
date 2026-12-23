@@ -7,6 +7,7 @@ from collections import Counter
 from datetime import date
 
 from .hearsay import BASE, EFFECTIVE, CHECKED
+from .hearsay_documents import suggest_documents
 
 # Each pattern suggests a question to check. Even the premise in a choice can be false.
 ISSUES = {
@@ -77,11 +78,14 @@ def suggest(text: str, stem: str = "") -> dict:
             refs.append("2015도17115")
     if "oral" in matches and "부인" in body:
         refs.append("2008도6985")
+    kinds, authorities, extra_questions = suggest_documents(body)
+    refs.extend(authorities)
     return dict(
+        document_candidates=kinds,
         issues=matches,
         cautions=cautions,
         reference_candidates=list(dict.fromkeys(refs)),
-        questions=[ISSUES[k][1] for k in matches],
+        questions=[ISSUES[k][1] for k in matches] + extra_questions,
         review_required=True,
     )
 
@@ -170,6 +174,7 @@ def audit(questions, concepts):
         "questions": len(seen),
         "units": len(rows),
         "derived": sum(x["origin"] == "passage" for x in rows),
+        "with_document_candidates": sum(bool(x["document_candidates"]) for x in rows),
         "with_candidates": sum(bool(x["issues"]) for x in rows),
         "date_review": sum(x["date_review"] for x in rows),
         "counts": dict(Counter(i for x in rows for i in x["issues"])),

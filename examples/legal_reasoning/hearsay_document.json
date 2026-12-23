@@ -1,0 +1,15 @@
+{
+  "as_of": "2026-12-23",
+  "purpose": "truth",
+  "form": "document",
+  "original": "other",
+  "consent": false,
+  "cross_opportunity": null,
+  "document": {
+    "kind": "statement",
+    "outside_investigation": true,
+    "formalities": true,
+    "author_response": "denied",
+    "objective_proof": true
+  }
+}

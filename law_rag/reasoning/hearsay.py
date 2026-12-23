@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, fields
 from datetime import date
 
+from .hearsay_documents import DOCUMENT_CASES, Document, review_document
 from .legal_schema import (
     SCHEMA_VERSION,
     ExternalReference,
@@ -26,6 +27,7 @@ SOURCES = {
     "318": ARTICLES + "1034038921",
 }
 CASES = {
+    **DOCUMENT_CASES,
     "2020도17109": "진술의 존재와 내용의 진실성, 간접 사용",
     "2010도5948": "전문진술 기재 조서와 재전문진술의 구별",
     "2008도6985": "참고인의 법정 부인과 조사자의 증언",
@@ -36,6 +38,7 @@ CASES = {
 BASE = ("310-2", "2020도17109")
 PURPOSES = {"truth", "utterance", "circumstance", "unknown"}
 FORMS = {
+    "document",
     "oral",
     "police_record",
     "record_of_oral",
@@ -68,6 +71,7 @@ class StatementUse:
     # Outer layer in a police record of a non-defendant's hearsay testimony.
     record_reliable: bool | None = None
     consent: bool | None = None
+    document: Document | None = None
 
     def __post_init__(self):
         if self.as_of is not None:
@@ -76,13 +80,20 @@ class StatementUse:
                 or date.fromisoformat(self.as_of).isoformat() != self.as_of
             ):
                 raise ValueError("as_of must be YYYY-MM-DD")
+        if isinstance(self.document, dict):
+            object.__setattr__(self, "document", Document(**self.document))
+        if self.form == "document":
+            if not isinstance(self.document, Document):
+                raise ValueError("form=document requires a document object")
+        elif self.document is not None:
+            raise ValueError("document requires form=document")
         categories = dict(purpose=PURPOSES, form=FORMS, original=ROLES, availability=AVAILABILITY)
         for f in fields(self):
             value = getattr(self, f.name)
             if f.name in categories:
                 if not isinstance(value, str) or value not in categories[f.name]:
                     raise ValueError(f.name)
-            elif f.name != "as_of" and value is not None and type(value) is not bool:
+            elif f.name not in {"as_of", "document"} and value is not None and type(value) is not bool:
                 raise ValueError(f.name)
 
 
@@ -102,6 +113,7 @@ class Screen:
     checks: tuple[Check, ...]
     references: tuple[str, ...]
     notes: tuple[str, ...]
+    provision: str | None = None
 
     def to_dict(self):
         return {
@@ -189,6 +201,7 @@ def assess(use: StatementUse) -> Screen:
     """Check only the specified route. A failed condition never excludes other routes."""
     checks, refs, notes = [], list(BASE), []
     classification = "unresolved"
+    provision = None
 
     def add(name, question, value, article):
         status = (
@@ -207,6 +220,7 @@ def assess(use: StatementUse) -> Screen:
             tuple(checks),
             tuple(dict.fromkeys(refs)),
             tuple(notes + [note]),
+            provision,
         )
 
     if not use.as_of or not EFFECTIVE <= use.as_of <= CHECKED:
@@ -235,6 +249,20 @@ def assess(use: StatementUse) -> Screen:
         notes.append("증거동의의 범위와 진정성은 별도 심사합니다.")
         if use.consent:
             return result("consent_review", "동의만으로 증거능력을 확정할 수 없습니다.")
+    if use.document is not None:
+        review = review_document(
+            use.document,
+            original=use.original,
+            reliable=use.reliable,
+            cross_opportunity=use.cross_opportunity,
+        )
+        provision = review.provision
+        refs.extend(review.references)
+        if review.note:
+            notes.append(review.note)
+        for name, question, value in review.requirements:
+            add(name, question, value, review.references[0])
+        return _finish(checks, result)
     if use.form in {"repeated_oral", "record_of_repeated_oral"}:
         refs.extend(("316", "2010도5948"))
         return result("nested_review", "재전문진술에는 단순 전문진술의 예외를 반복 적용하지 않습니다.")
