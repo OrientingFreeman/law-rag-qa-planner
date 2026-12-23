@@ -1,0 +1,31 @@
+{
+  "as_of": "2026-12-23",
+  "kind": "own",
+  "procedure": "trial",
+  "pressure": "prior",
+  "pressure_continues": false,
+  "voluntary": true,
+  "prosecutor_resolved": true,
+  "collection": {
+    "collector": "investigator",
+    "method": "questioning",
+    "violation": false
+  },
+  "other_requirements_met": true,
+  "support": [
+    {"kind": "retelling"},
+    {
+      "kind": "business_record",
+      "usable": true,
+      "independent": true,
+      "same_charge": false
+    },
+    {
+      "kind": "circumstantial",
+      "usable": true,
+      "independent": true,
+      "same_charge": true,
+      "supports_truth": null
+    }
+  ]
+}

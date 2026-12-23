@@ -1,0 +1,29 @@
+{
+  "release": "mpm-15168062-20260928",
+  "primary_issue": {
+    "PRB-5C6F1D75380654AC-Q17:statement:ㄱ": "degree",
+    "PRB-5C6F1D75380654AC-Q17:statement:ㄴ": "retelling",
+    "PRB-5C6F1D75380654AC-Q17:statement:ㄷ": "accomplice",
+    "PRB-5C6F1D75380654AC-Q17:statement:ㄹ": "indirect",
+    "PRB-13BD30CC1AB353C3-Q18:option:1": "observation",
+    "PRB-13BD30CC1AB353C3-Q18:option:2": "relevance",
+    "PRB-13BD30CC1AB353C3-Q18:option:3": "relevance",
+    "PRB-13BD30CC1AB353C3-Q18:option:4": "registration",
+    "PRB-1A936D0362D43B67-Q9:statement:ㄱ": "ledger",
+    "PRB-1A936D0362D43B67-Q9:statement:ㄴ": "accomplice",
+    "PRB-1A936D0362D43B67-Q9:statement:ㄷ": "counts",
+    "PRB-1A936D0362D43B67-Q9:statement:ㄹ": "indirect",
+    "PRB-F153BE29131B98CD-Q15:statement:ㄱ": "continuation",
+    "PRB-F153BE29131B98CD-Q15:statement:ㄴ": "burden",
+    "PRB-F153BE29131B98CD-Q15:statement:ㄷ": "proof",
+    "PRB-F153BE29131B98CD-Q15:statement:ㄹ": "continuation",
+    "PRB-C73884E0FDB23213-Q14:option:1": "proof",
+    "PRB-C73884E0FDB23213-Q14:option:2": "retelling",
+    "PRB-C73884E0FDB23213-Q14:option:3": "promise",
+    "PRB-C73884E0FDB23213-Q14:option:4": "causation",
+    "PRB-387DF0A954F425E1-Q6:option:1": "counts",
+    "PRB-387DF0A954F425E1-Q6:option:2": "accomplice",
+    "PRB-387DF0A954F425E1-Q6:option:3": "retelling",
+    "PRB-387DF0A954F425E1-Q6:option:4": "ledger"
+  }
+}
