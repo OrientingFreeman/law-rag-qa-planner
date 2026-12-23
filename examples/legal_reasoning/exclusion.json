@@ -1,0 +1,20 @@
+{
+  "as_of": "2026-12-23",
+  "collector": "investigator",
+  "method": "questioning",
+  "violation": true,
+  "caused_collection": true,
+  "substantial_infringement": true,
+  "exclusion_defeats_justice": false,
+  "exception_proved": false,
+  "evidence_consent": true,
+  "derivative": {
+    "later": true,
+    "relied_on_primary": true,
+    "independently_lawful": true,
+    "intervening_events": true,
+    "statement": true,
+    "voluntary": true,
+    "attenuated_or_broken": null
+  }
+}

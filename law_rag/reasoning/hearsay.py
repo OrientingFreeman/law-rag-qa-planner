@@ -2,24 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, fields
+from dataclasses import dataclass, fields
 from datetime import date
 
 from .hearsay_documents import DOCUMENT_CASES, Document, review_document
-from .legal_schema import (
-    SCHEMA_VERSION,
-    ExternalReference,
-    FactStatus,
-    LegalReasoningSchema,
-    NodeType,
-    ReasoningNode,
-    ReasoningRelation,
-    SourceProvenance,
-)
+from .legal_schema import FactStatus
+from .evidence_review import EDITION, EFFECTIVE, CHECKED, Check, EvidenceScreen
 
-EDITION = "형사소송법 제22009호"
-EFFECTIVE = "2026-10-02"
-CHECKED = "2026-12-23"
 ARTICLES = "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq="
 SOURCES = {
     "310-2": "https://www.law.go.kr/lsLinkCommonInfo.do?gt=&lsJoLnkSeq=1008707329",
@@ -98,103 +87,16 @@ class StatementUse:
 
 
 @dataclass(frozen=True)
-class Check:
-    key: str
-    question: str
-    status: FactStatus
-    basis: str
-
-
-@dataclass(frozen=True)
-class Screen:
-    as_of: str | None
-    classification: str
-    route: str
-    checks: tuple[Check, ...]
-    references: tuple[str, ...]
-    notes: tuple[str, ...]
+class Screen(EvidenceScreen):
     provision: str | None = None
 
-    def to_dict(self):
-        return {
-            **asdict(self),
-            "edition": None if self.route == "date_review" else EDITION,
-            "review_required": True,
-            "admissibility": None,
-            "follow_up": [c.question for c in self.checks if c.status == FactStatus.MISSING],
-        }
-
-    def graph(self) -> LegalReasoningSchema:
-        """Attach rule, fact and follow-up nodes to the existing review schema."""
-        nodes, edges = [], []
-        for ref in self.references:
-            statute = ref in SOURCES
-            title = f"대법원 {ref}"
-            if statute:
-                number = "310조의2" if ref == "310-2" else ref + "조"
-                title = f"{EDITION} 제{number}"
-            uri = SOURCES[ref] if statute else "https://www.law.go.kr/precInfoP.do?evtNo=" + ref
-            key = "authority." + ref.replace("도", "do")
-            kind = "statute" if statute else "precedent"
-            link = (ExternalReference(ref, kind, title),)
-            nodes.append(
-                ReasoningNode(
-                    key,
-                    NodeType.LEGAL_BASIS,
-                    title,
-                    CASES.get(ref, ""),
-                    provenance=(SourceProvenance(key, kind, title, uri=uri),),
-                    statute_references=link if statute else (),
-                    case_references=() if statute else link,
-                )
-            )
-        if self.references:
-            # A route can require review even when no individual condition is evaluated.
-            nodes.append(ReasoningNode("scope", NodeType.ELEMENT, "검토 대상", self.route))
-            for ref in self.references:
-                suffix = ref.replace("도", "do")
-                edges.append(
-                    ReasoningRelation("scope." + suffix, "scope", "governed_by", "authority." + suffix)
-                )
-        for check in self.checks:
-            rule, fact, ask = (s + "." + check.key for s in ("rule", "fact", "ask"))
-            nodes.extend(
-                [
-                    ReasoningNode(rule, NodeType.ELEMENT, check.key),
-                    ReasoningNode(
-                        fact, NodeType.FACT_REQUIREMENT, check.question, fact_status=check.status
-                    ),
-                ]
-            )
-            edges.extend(
-                [
-                    ReasoningRelation("requires." + check.key, rule, "requires_fact", fact),
-                    ReasoningRelation(
-                        "basis." + check.key, rule, "governed_by", "authority." + check.basis
-                    ),
-                ]
-            )
-            if check.status == FactStatus.MISSING:
-                nodes.append(
-                    ReasoningNode(
-                        ask,
-                        NodeType.FOLLOW_UP_QUESTION,
-                        check.question,
-                        question_template=check.question,
-                    )
-                )
-                edges.append(ReasoningRelation("clarify." + check.key, fact, "clarified_by", ask))
-        schema = LegalReasoningSchema(
-            SCHEMA_VERSION,
-            "kr.criminal.hearsay",
-            "criminal_procedure",
-            "전문법칙 검토",
-            tuple(nodes),
-            tuple(edges),
-            self.to_dict(),
-        )
-        schema.validate()
-        return schema
+    knowledge_id = "kr.criminal.hearsay"
+    title = "전문법칙 검토"
+    statutes = {
+        key: (f"{EDITION} 제" + ("310조의2" if key == "310-2" else key + "조"), uri)
+        for key, uri in SOURCES.items()
+    }
+    precedents = CASES
 
 
 def assess(use: StatementUse) -> Screen:

@@ -1,0 +1,29 @@
+{
+  "release": "mpm-15168062-20260928",
+  "primary_issue": {
+    "PRB-EB4FF81473CFAF37-Q18:option:1": "submission",
+    "PRB-EB4FF81473CFAF37-Q18:option:2": "chronology",
+    "PRB-EB4FF81473CFAF37-Q18:option:3": "private",
+    "PRB-EB4FF81473CFAF37-Q18:option:4": "blood",
+    "PRB-38E3FDA07144100C-Q9:option:1": "private",
+    "PRB-38E3FDA07144100C-Q9:option:2": "recording",
+    "PRB-38E3FDA07144100C-Q9:option:3": "private",
+    "PRB-38E3FDA07144100C-Q9:option:4": "private",
+    "PRB-0DA5FCAE9B547619-Q7:option:1": "private",
+    "PRB-0DA5FCAE9B547619-Q7:option:2": "recording",
+    "PRB-0DA5FCAE9B547619-Q7:option:3": "warrant",
+    "PRB-0DA5FCAE9B547619-Q7:option:4": "exception",
+    "PRB-7109121E942CA199-Q13:option:1": "scope",
+    "PRB-7109121E942CA199-Q13:option:2": "scope",
+    "PRB-7109121E942CA199-Q13:option:3": "exception",
+    "PRB-7109121E942CA199-Q13:option:4": "private",
+    "PRB-0B19AD4FD22913B3-Q3:option:1": null,
+    "PRB-0B19AD4FD22913B3-Q3:option:2": "submission",
+    "PRB-0B19AD4FD22913B3-Q3:option:3": "warrant",
+    "PRB-0B19AD4FD22913B3-Q3:option:4": "warrant",
+    "PRB-C73884E0FDB23213-Q2:option:1": "warrant",
+    "PRB-C73884E0FDB23213-Q2:option:2": null,
+    "PRB-C73884E0FDB23213-Q2:option:3": "blood",
+    "PRB-C73884E0FDB23213-Q2:option:4": "private"
+  }
+}
