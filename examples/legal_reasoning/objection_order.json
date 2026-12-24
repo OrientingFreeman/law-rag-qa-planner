@@ -1,0 +1,11 @@
+{
+  "as_of": "2026-12-24",
+  "judgment": {"ruling": {"grounds": ["charge_withdrawn"]}},
+  "appeal": {
+    "kind": "immediate",
+    "challenge": {
+      "original": true, "express": true, "extension": false,
+      "period": {"start": "2026-12-10", "end": "2026-12-18", "holidays": []}
+    }
+  }
+}

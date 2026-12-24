@@ -10,6 +10,7 @@ from . import investigation as inquiry
 from . import prosecution as charging
 from . import judgment as decisions
 from . import trial as hearings
+from . import appeal as appeals
 from .evidence_review import EDITION, EvidenceScreen
 from .legal_schema import SCHEMA_VERSION, LegalReasoningSchema, NodeType
 
@@ -188,6 +189,7 @@ def assess(
     prosecution=None,
     judgment=None,
     trial=None,
+    appeal=None,
     arrest=None,
     detention=None,
     interview=None,
@@ -209,6 +211,7 @@ def assess(
             prosecution,
             judgment,
             trial,
+            appeal,
             arrest,
             detention,
             interview,
@@ -373,6 +376,8 @@ def assess(
         screens.update(proceedings)
     if judgment is not None:
         screens.update(decisions.review(judgment, as_of, screens, prosecution or {}, links))
+    if appeal is not None:
+        screens.update(appeals.review(appeal, as_of, screens, links))
     for name, step in screens.items():
         if isinstance(step, charging.Procedure) and step.route != "criteria_review":
             holds.append(name + "." + step.route)

@@ -22,9 +22,9 @@ py="$scratch/venv/bin/python"
 "$py" -m pip --disable-pip-version-check install -q 'pytest>=8,<10' 'python-dotenv>=1,<2'
 "$py" -m pytest -q -rs tests/test_legal_reasoning_schema.py tests/test_hearsay*.py \
     tests/test_exclusion.py tests/test_confession.py tests/test_agreement.py \
-    tests/test_search_seizure.py tests/test_integrated_evidence.py tests/test_custody.py tests/test_investigation.py tests/test_prosecution.py tests/test_judgment.py tests/test_trial.py
+    tests/test_search_seizure.py tests/test_integrated_evidence.py tests/test_custody.py tests/test_investigation.py tests/test_prosecution.py tests/test_judgment.py tests/test_trial.py tests/test_appeal.py
 
-for name in integrated_evidence custody_interview investigation emergency_blood prosecution nonreferral limitation prior_summary trial cross_examination simplified; do
+for name in integrated_evidence custody_interview investigation emergency_blood prosecution nonreferral limitation prior_summary trial cross_examination simplified appeal objection_order quasi_appeal; do
     "$py" -m tools.review_integrated_evidence assess \
         "examples/legal_reasoning/$name.json" --graph > "$scratch/$name.json"
 done
@@ -120,5 +120,26 @@ if (simple["holds"] != ["confession.no_independent_support"]
         or simple["stages"]["corroboration"]["route"] != "no_independent_support"):
     raise SystemExit("Unexpected simplified trial review result")
 print("Simplified:", ", ".join(simple["holds"]))
+appeal = validated("appeal")
+filing = appeal["stages"]["appeal_filing"]["periods"]["period"]
+if (appeal["holds"] != ["appeal_sentence.procedure_risk"]
+        or "defense.mandatory -> appeal_brief" not in appeal["links"]
+        or filing["end"] != "2026-11-09" or filing["court_receipt"] != "2026-11-11"
+        or appeal["stages"]["appeal_brief"]["periods"]["reasons"]["nominal"] != "2026-12-07"
+        or "98도2111" not in appeal["reference_modules"]):
+    raise SystemExit("Unexpected appeal review")
+print("Appeal:", ", ".join(appeal["holds"]))
+
+order = validated("objection_order")
+if (order["holds"] != ["ruling.dismissal_order_review", "appeal_challenge.procedure_risk"]
+        or order["stages"]["appeal_challenge"]["risks"] != ["period"]):
+    raise SystemExit("Unexpected immediate appeal review")
+print("Immediate appeal:", ", ".join(order["holds"]))
+
+quasi = validated("quasi_appeal")
+if (quasi["holds"] or quasi["stages"]["appeal_challenge"]["periods"]
+        or "417" not in quasi["reference_modules"] or "416" in quasi["reference_modules"]):
+    raise SystemExit("Unexpected investigator quasi-appeal review")
+print("Quasi-appeal: investigator (article 417)")
 PY
 printf 'PASS %s\n' "$rev"
