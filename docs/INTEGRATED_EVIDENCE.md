@@ -91,3 +91,28 @@ python3 -m tools.review_integrated_evidence audit questions.jsonl concepts.jsonl
 | 후보가 없는 분석 문항 | 206 |
 
 후보 268개는 모두 기준일 확인이 필요하다. 5개 기존 파일의 잠정 주 쟁점 146개가 모두 해당 모듈의 후보로 유지됐다. 범위 밖으로 표시한 22개는 해당 모듈에서 후보가 없었다. 동일 표본에서 규칙을 개발했으므로 이 검사는 회귀 확인용이다. 새로운 후보와 미분류의 정확도, 정답률, 복합 사례 전체의 법적 타당성은 독립 검수가 필요하다.
+
+## 서버에서 작업 브랜치 검증
+
+운영 저장소에서 브랜치를 전환하지 않고 원격 커밋을 확인한다. 서버에 Bash, Git, tar, Python 3.10 이상과 venv, GitHub 저장소 읽기 권한, 테스트 패키지 설치를 위한 네트워크가 필요하다. 아래 경로는 기존 서버 구성을 기준으로 한다.
+
+```bash
+(
+  set -eo pipefail
+  cd ~/projects/law-rag-qa-planner
+  git fetch origin feature/hearsay-review-pilot
+  rev=$(git rev-parse FETCH_HEAD)
+  git show "$rev:tools/test_evidence_server.sh" | bash -s -- "$rev"
+)
+```
+
+스크립트는 홈 디렉터리에 임시 폴더를 만들고 지정한 커밋의 추적 파일만 풀어 별도 가상환경에서 증거법·스키마 테스트와 통합 예제 그래프를 확인한다. 완료되면 임시 폴더를 정리한다. 출력 마지막의 `PASS` 뒤 해시가 이번 패치의 커밋인지 확인한다. 운영 가상환경의 패키지와 서비스 설정은 바꾸지 않는다. 이 절차는 저장소의 신뢰하는 코드를 같은 사용자 권한으로 실행하므로 테스트할 커밋에 한해 사용한다.
+
+운영 데모 상태는 서버에서 별도로 확인할 수 있다. 포트를 변경했다면 현재 내부 포트에 맞춘다.
+
+```bash
+systemctl is-active law-rag
+curl -fsS --max-time 10 http://127.0.0.1:8001/health
+```
+
+상태 확인은 현재 가동 중인 버전을 대상으로 한다. 이번 통합 검토 기능은 CLI로 제공하며 이 테스트로 공개 웹 UI나 API가 변경되지는 않는다. Legal Choices 전체 기출 비교는 위의 별도 절차를 사용한다.

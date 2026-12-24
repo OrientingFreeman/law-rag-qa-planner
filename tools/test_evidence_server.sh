@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Run from a Git checkout. Only the requested commit's tracked files enter the test tree.
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+rev=$(git rev-parse --verify --end-of-options "${1:-HEAD}^{commit}")
+printf 'Testing Legal Reasoning %s\n' "$rev"
+scratch=$(mktemp -d "$HOME/.law-rag-test.XXXXXXXX")
+trap 'rm -rf -- "$scratch"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+mkdir "$scratch/src"
+git archive "$rev" | tar -xf - -C "$scratch/src"
+cd "$scratch/src"
+unset PYTHONPATH PYTHONHOME PYTEST_ADDOPTS PYTEST_PLUGINS
+export LAW_RAG_ENV_FILE=/dev/null LAW_RAG_LLM_PROVIDER=deterministic
+export PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONNOUSERSITE=1
+python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else "Python 3.10+ required")'
+python3 -m venv "$scratch/venv"
+py="$scratch/venv/bin/python"
+"$py" -m pip --disable-pip-version-check install -q 'pytest>=8,<10' 'python-dotenv>=1,<2'
+"$py" -m pytest -q -rs tests/test_legal_reasoning_schema.py tests/test_hearsay*.py \
+    tests/test_exclusion.py tests/test_confession.py tests/test_agreement.py \
+    tests/test_search_seizure.py tests/test_integrated_evidence.py
+
+"$py" -m tools.review_integrated_evidence assess \
+    examples/legal_reasoning/integrated_evidence.json --graph > "$scratch/graph.json"
+"$py" - "$scratch/graph.json" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+from law_rag.reasoning.legal_schema import LegalReasoningSchema
+
+graph = LegalReasoningSchema.from_dict(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")))
+graph.validate()
+report = graph.metadata
+if (report["review_required"] is not True or report["admissibility"] is not None
+        or report["holds"] or report["stages"]["corroboration"]["route"] != "combined_weight_review"):
+    raise SystemExit("Unexpected evidence review result")
+print("Review path:", " -> ".join(report["order"]))
+PY
+printf 'PASS %s\n' "$rev"
