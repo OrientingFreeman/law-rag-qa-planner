@@ -1,0 +1,33 @@
+{
+  "release": "mpm-15168062-20260928",
+  "primary_issue": {
+    "PRB-EB4FF81473CFAF37-Q11:option:1": "special",
+    "PRB-EB4FF81473CFAF37-Q11:option:2": "scope",
+    "PRB-EB4FF81473CFAF37-Q11:option:3": "identity",
+    "PRB-EB4FF81473CFAF37-Q11:option:4": "special",
+    "PRB-D8CE3A1AE6537835-Q13:option:1": "habit",
+    "PRB-D8CE3A1AE6537835-Q13:option:2": "habit",
+    "PRB-D8CE3A1AE6537835-Q13:option:3": "habit",
+    "PRB-D8CE3A1AE6537835-Q13:option:4": "habit",
+    "PRB-F153BE29131B98CD-Q16:option:1": "identity",
+    "PRB-F153BE29131B98CD-Q16:option:2": "identity",
+    "PRB-F153BE29131B98CD-Q16:option:3": "identity",
+    "PRB-F153BE29131B98CD-Q16:option:4": "identity",
+    "PRB-F153BE29131B98CD-Q19:option:1": "special",
+    "PRB-F153BE29131B98CD-Q19:option:2": "special",
+    "PRB-F153BE29131B98CD-Q19:option:3": "identity",
+    "PRB-F153BE29131B98CD-Q19:option:4": "special",
+    "PRB-C73884E0FDB23213-Q6:option:1": "habit",
+    "PRB-C73884E0FDB23213-Q6:option:2": "habit",
+    "PRB-C73884E0FDB23213-Q6:option:3": "habit",
+    "PRB-C73884E0FDB23213-Q6:option:4": "habit",
+    "PRB-CDBC898FAED4D1B1-Q9:option:1": "special",
+    "PRB-CDBC898FAED4D1B1-Q9:option:2": "scope",
+    "PRB-CDBC898FAED4D1B1-Q9:option:3": "identity",
+    "PRB-CDBC898FAED4D1B1-Q9:option:4": "habit",
+    "PRB-E7A3D14CAA86C545-Q1:option:1": "habit",
+    "PRB-E7A3D14CAA86C545-Q1:option:2": "habit",
+    "PRB-E7A3D14CAA86C545-Q1:option:3": "habit",
+    "PRB-E7A3D14CAA86C545-Q1:option:4": "habit"
+  }
+}

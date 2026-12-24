@@ -12,6 +12,7 @@ from . import (
     custody_choices,
     interview_choices,
     investigation_choices,
+    judgment_choices as result,
     prosecution_choices as proc,
     exclusion_choices,
     hearsay_choices,
@@ -49,6 +50,9 @@ MODULES = {
     "petition": ("petition", proc.petition, proc.CHECKED, proc.petition.anchor),
     "charge": ("charge", proc.charge, proc.CHECKED, proc.charge.anchor),
     "change": ("change", proc.change, proc.CHECKED, proc.change.anchor),
+    "limit": ("limit", result.limit, proc.CHECKED, result.limit.anchor),
+    "final": ("final", result.final, proc.CHECKED, result.final.anchor),
+    "dismiss": ("dismiss", result.dismiss, proc.CHECKED, result.dismiss.anchor),
     "exclusion": (
         "illegal",
         exclusion_choices,
@@ -170,6 +174,22 @@ def suggest(text, stem, topic, when):
     )
 
 
+def _review_units(q):
+    # In count questions the numbered options encode totals, not legal assertions.
+    units = list(_units(q))
+    if not re.search(r"몇\s*개|개수", q["stem"]) or not all(
+        re.fullmatch(r"\d+\s*개", body.strip()) for _, body, _ in units
+    ):
+        return units
+    parts = [line.strip() for line in q.get("passage", "").splitlines() if line.strip()]
+    if len(parts) < 2 or not all(re.fullmatch(r"[○◯]\s+\S.*", line) for line in parts):
+        raise SegmentationReview("ambiguous count question")
+    return [
+        (q["question_id"] + f":derived:count-{i}", part[1:].strip(), "passage")
+        for i, part in enumerate(parts, 1)
+    ]
+
+
 def _join(questions, concepts):
     primary = {}
     for c in concepts:
@@ -231,7 +251,7 @@ def audit(questions, concepts):
             continue
         q = ready[k]
         try:
-            units = list(_units(q))
+            units = _review_units(q)
         except SegmentationReview:
             held.append(dict(**base, reason="segmentation_review"))
             continue

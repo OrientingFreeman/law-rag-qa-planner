@@ -1,0 +1,25 @@
+{
+  "as_of": "2026-12-24",
+  "prosecution": {
+    "charge": {
+      "prosecutor": true, "contents": true, "specific": true, "scope": true,
+      "served": true, "prejudice": false, "withdrawn": false
+    }
+  },
+  "judgment": {
+    "limitation": {
+      "ordinary_law": true,
+      "penalty": "fine",
+      "ended": "2021-11-20",
+      "joint": true,
+      "last_act": "2021-12-05",
+      "stays": [
+        {"kind": "accomplice", "relation": "joint", "start": "2026-10-05", "resume": "2026-10-13"},
+        {"kind": "abroad", "evasion": true, "start": "2026-10-10", "resume": "2026-10-17"}
+      ],
+      "charged": "2026-12-17",
+      "unresolved": true,
+      "trial_stays": []
+    }
+  }
+}

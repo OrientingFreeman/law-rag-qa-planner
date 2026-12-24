@@ -1,0 +1,31 @@
+{
+  "release": "mpm-15168062-20260928",
+  "primary_issue": {
+    "PRB-38E3FDA07144100C-Q20:option:1": "repeal",
+    "PRB-38E3FDA07144100C-Q20:option:2": "bar",
+    "PRB-38E3FDA07144100C-Q20:option:3": "bar",
+    "PRB-38E3FDA07144100C-Q20:option:4": "repeal",
+    "PRB-D8CE3A1AE6537835-Q4:option:1": "judgment",
+    "PRB-D8CE3A1AE6537835-Q4:option:2": "order",
+    "PRB-D8CE3A1AE6537835-Q4:option:3": "judgment",
+    "PRB-D8CE3A1AE6537835-Q4:option:4": "order",
+    "PRB-557A7DB7764B8F0A-Q3:option:1": "judgment",
+    "PRB-557A7DB7764B8F0A-Q3:option:2": "judgment",
+    "PRB-557A7DB7764B8F0A-Q3:option:3": "judgment",
+    "PRB-557A7DB7764B8F0A-Q3:option:4": "judgment",
+    "PRB-557A7DB7764B8F0A-Q14:option:1": "repeal",
+    "PRB-557A7DB7764B8F0A-Q14:option:2": "amnesty",
+    "PRB-557A7DB7764B8F0A-Q14:option:3": "bar",
+    "PRB-557A7DB7764B8F0A-Q14:option:4": "repeal",
+    "PRB-B07CD6AC7826C754-Q10:statement:ㄱ": "amnesty",
+    "PRB-B07CD6AC7826C754-Q10:statement:ㄴ": "bar",
+    "PRB-B07CD6AC7826C754-Q10:statement:ㄷ": null,
+    "PRB-B07CD6AC7826C754-Q10:statement:ㄹ": "bar",
+    "PRB-B07CD6AC7826C754-Q10:statement:ㅁ": null,
+    "PRB-0B19AD4FD22913B3-Q9:derived:count-1": "order",
+    "PRB-0B19AD4FD22913B3-Q9:derived:count-2": "judgment",
+    "PRB-0B19AD4FD22913B3-Q9:derived:count-3": "bar",
+    "PRB-0B19AD4FD22913B3-Q9:derived:count-4": "judgment",
+    "PRB-0B19AD4FD22913B3-Q9:derived:count-5": "order"
+  }
+}

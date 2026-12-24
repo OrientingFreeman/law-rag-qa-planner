@@ -1,14 +1,24 @@
 {
   "analyzed": 318,
-  "candidate_units_requiring_date_review": 549,
+  "candidate_units_requiring_date_review": 653,
   "combinations": {
+    "change+final": 4,
+    "change+final+dismiss": 2,
+    "change+limit": 5,
+    "change+limit+dismiss": 1,
     "charge+change": 10,
-    "complaint+change": 4,
+    "charge+dismiss": 7,
+    "charge+final+dismiss": 1,
+    "charge+limit": 2,
+    "complaint+change": 3,
+    "complaint+change+dismiss": 1,
+    "complaint+dismiss": 6,
     "complaint+petition": 1,
     "complaint+petition+charge": 1,
     "confession+hearsay": 5,
     "custody+charge": 1,
     "custody+hearsay": 1,
+    "final+dismiss": 12,
     "hearsay+agreement": 14,
     "interview+exclusion+confession": 2,
     "interview+hearsay": 5,
@@ -19,13 +29,15 @@
     "investigation+interview+exclusion+hearsay": 1,
     "investigation+search": 4,
     "investigation+search+exclusion": 1,
+    "limit+dismiss": 3,
+    "petition+limit": 3,
     "search+agreement": 2,
     "search+confession": 1,
     "search+exclusion": 7,
     "search+exclusion+agreement": 2
   },
-  "cross_topic_only": 209,
-  "derived": 12,
+  "cross_topic_only": 241,
+  "derived": 30,
   "held": [
     {
       "admissibility": null,
@@ -48,20 +60,23 @@
   ],
   "module_units": {
     "agreement": 46,
-    "change": 77,
-    "charge": 84,
-    "complaint": 50,
+    "change": 79,
+    "charge": 85,
+    "complaint": 52,
     "confession": 39,
-    "custody": 40,
+    "custody": 41,
+    "dismiss": 74,
     "exclusion": 39,
+    "final": 40,
     "hearsay": 98,
     "interview": 18,
     "investigation": 29,
+    "limit": 34,
     "petition": 25,
-    "search": 84
+    "search": 85
   },
-  "multi_questions": 57,
-  "multi_units": 71,
+  "multi_questions": 84,
+  "multi_units": 117,
   "pilots": {
     "agreement": {
       "flagged_outside_scope": [],
@@ -107,12 +122,26 @@
       "outside_scope": 14,
       "primary_issue_found": 26
     },
+    "dismiss": {
+      "flagged_outside_scope": [],
+      "in_scope": 24,
+      "missed": [],
+      "outside_scope": 2,
+      "primary_issue_found": 24
+    },
     "exclusion": {
       "flagged_outside_scope": [],
       "in_scope": 22,
       "missed": [],
       "outside_scope": 2,
       "primary_issue_found": 22
+    },
+    "final": {
+      "flagged_outside_scope": [],
+      "in_scope": 28,
+      "missed": [],
+      "outside_scope": 0,
+      "primary_issue_found": 28
     },
     "hearsay": {
       "flagged_outside_scope": [],
@@ -135,6 +164,13 @@
       "outside_scope": 20,
       "primary_issue_found": 8
     },
+    "limit": {
+      "flagged_outside_scope": [],
+      "in_scope": 20,
+      "missed": [],
+      "outside_scope": 0,
+      "primary_issue_found": 20
+    },
     "petition": {
       "flagged_outside_scope": [],
       "in_scope": 20,
@@ -151,42 +187,38 @@
     }
   },
   "questions": 320,
-  "questions_with_candidates": 204,
+  "questions_with_candidates": 231,
   "ready": 318,
   "release": "mpm-15168062-20260928",
   "schema": "law_rag.legal_choices_review.v1",
   "uncovered_by_topic": {
     "actor": 2,
-    "admissible": 2,
-    "appeal": 15,
+    "admissible": 1,
+    "appeal": 13,
     "bail": 2,
     "codef": 1,
     "complaint": 1,
-    "court": 8,
-    "decision": 4,
-    "dismiss": 5,
+    "court": 5,
+    "decision": 1,
     "evidence": 2,
-    "final": 3,
     "forced": 1,
     "judge": 7,
     "jury": 5,
     "lawyer": 2,
-    "limit": 2,
     "period": 4,
-    "pmix": 2,
-    "prepare": 6,
-    "principle": 7,
-    "process": 2,
+    "pmix": 1,
+    "prepare": 5,
+    "principle": 6,
     "proof": 2,
-    "retrial": 4,
+    "retrial": 2,
     "search": 1,
     "silence": 1,
     "simple": 1,
-    "special": 2,
+    "special": 1,
     "trial": 9,
     "witness": 4,
     "worse": 7
   },
-  "units": 1279,
-  "units_with_candidates": 549
+  "units": 1285,
+  "units_with_candidates": 653
 }

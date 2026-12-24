@@ -1,0 +1,25 @@
+{
+  "release": "mpm-15168062-20260928",
+  "primary_issue": {
+    "PRB-38E3FDA07144100C-Q2:option:1": "change",
+    "PRB-38E3FDA07144100C-Q2:option:2": "expiry",
+    "PRB-38E3FDA07144100C-Q2:option:3": "joint",
+    "PRB-38E3FDA07144100C-Q2:option:4": "foreign",
+    "PRB-0DA5FCAE9B547619-Q3:option:1": "term",
+    "PRB-0DA5FCAE9B547619-Q3:option:2": "foreign",
+    "PRB-0DA5FCAE9B547619-Q3:option:3": "joint",
+    "PRB-0DA5FCAE9B547619-Q3:option:4": "change",
+    "PRB-7109121E942CA199-Q15:option:1": "stay",
+    "PRB-7109121E942CA199-Q15:option:2": "start",
+    "PRB-7109121E942CA199-Q15:option:3": "exception",
+    "PRB-7109121E942CA199-Q15:option:4": "joint",
+    "PRB-0B19AD4FD22913B3-Q13:option:1": "term",
+    "PRB-0B19AD4FD22913B3-Q13:option:2": "start",
+    "PRB-0B19AD4FD22913B3-Q13:option:3": "joint",
+    "PRB-0B19AD4FD22913B3-Q13:option:4": "expiry",
+    "PRB-387DF0A954F425E1-Q1:option:1": "start",
+    "PRB-387DF0A954F425E1-Q1:option:2": "start",
+    "PRB-387DF0A954F425E1-Q1:option:3": "foreign",
+    "PRB-387DF0A954F425E1-Q1:option:4": "start"
+  }
+}

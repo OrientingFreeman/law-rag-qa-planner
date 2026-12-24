@@ -158,7 +158,7 @@ class _Facts:
             self.check(key, prompt, valid, basis)
         return valid
 
-    def finish(self):
+    def finish(self, screen=Procedure):
         if self.data:
             raise ValueError(f"{self.name}: unknown or inapplicable fields {sorted(self.data)}")
         missing = any(c.status == FactStatus.MISSING for c in self.checks)
@@ -168,7 +168,7 @@ class _Facts:
             else self.hold
             or ("procedure_risk" if self.risks else "needs_facts" if missing else "criteria_review")
         )
-        return Procedure(
+        return screen(
             self.when.isoformat(),
             self.name,
             route,

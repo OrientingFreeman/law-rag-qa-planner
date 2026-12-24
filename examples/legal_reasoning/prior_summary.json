@@ -1,0 +1,15 @@
+{
+  "as_of": "2026-12-24",
+  "judgment": {
+    "prior": {
+      "kind": "summary",
+      "final": true,
+      "same_person": true,
+      "relation": "continuous",
+      "cutoff": "2026-11-02",
+      "other_act": "2026-11-02",
+      "before": null
+    },
+    "ruling": {"grounds": []}
+  }
+}

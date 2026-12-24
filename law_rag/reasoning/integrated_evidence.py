@@ -8,6 +8,7 @@ from datetime import date
 from . import agreement, confession, custody, exclusion, hearsay, search_seizure
 from . import investigation as inquiry
 from . import prosecution as charging
+from . import judgment as decisions
 from .evidence_review import EDITION, EvidenceScreen
 from .legal_schema import SCHEMA_VERSION, LegalReasoningSchema, NodeType
 
@@ -184,6 +185,7 @@ def assess(
     as_of=None,
     investigation=None,
     prosecution=None,
+    judgment=None,
     arrest=None,
     detention=None,
     interview=None,
@@ -203,6 +205,7 @@ def assess(
         for v in (
             investigation,
             prosecution,
+            judgment,
             arrest,
             detention,
             interview,
@@ -360,6 +363,8 @@ def assess(
             holds.append("derivative." + result.derivative_route)
 
     screens.update(later)
+    if judgment is not None:
+        screens.update(decisions.review(judgment, as_of, screens, prosecution or {}, links))
     for name, step in screens.items():
         if isinstance(step, charging.Procedure) and step.route != "criteria_review":
             holds.append(name + "." + step.route)

@@ -22,9 +22,9 @@ py="$scratch/venv/bin/python"
 "$py" -m pip --disable-pip-version-check install -q 'pytest>=8,<10' 'python-dotenv>=1,<2'
 "$py" -m pytest -q -rs tests/test_legal_reasoning_schema.py tests/test_hearsay*.py \
     tests/test_exclusion.py tests/test_confession.py tests/test_agreement.py \
-    tests/test_search_seizure.py tests/test_integrated_evidence.py tests/test_custody.py tests/test_investigation.py tests/test_prosecution.py
+    tests/test_search_seizure.py tests/test_integrated_evidence.py tests/test_custody.py tests/test_investigation.py tests/test_prosecution.py tests/test_judgment.py
 
-for name in integrated_evidence custody_interview investigation emergency_blood prosecution nonreferral; do
+for name in integrated_evidence custody_interview investigation emergency_blood prosecution nonreferral limitation prior_summary; do
     "$py" -m tools.review_integrated_evidence assess \
         "examples/legal_reasoning/$name.json" --graph > "$scratch/$name.json"
 done
@@ -85,5 +85,20 @@ if (objection["holds"] != ["police.needs_facts"]
         or objection["stages"]["police"]["findings"]["objector"] != "accuser"):
     raise SystemExit("Unexpected nonreferral review result")
 print("Nonreferral:", ", ".join(objection["holds"]))
+
+timing = validated("limitation")
+clock = timing["stages"]["limitation"]["periods"]["ordinary"]
+grounds = timing["stages"]["ruling"]["findings"]["candidates"]
+if (timing["holds"] != ["limitation.expiry_review", "ruling.menso_review"]
+        or clock["suspended_days"] != 12 or clock["last_day"] != "2026-12-16"
+        or [(g["article"], g["number"]) for g in grounds] != [("326", 3)]):
+    raise SystemExit("Unexpected limitation or disposition review result")
+print("Limitation:", clock["last_day"], "(12 suspended days, menso_review)")
+
+prior = validated("prior_summary")
+if (prior["holds"] != ["prior.scope_review"] or not prior["follow_up"]
+        or prior["stages"]["ruling"]["findings"]["candidates"]):
+    raise SystemExit("Unexpected finality review result")
+print("Prior summary:", ", ".join(prior["holds"]))
 PY
 printf 'PASS %s\n' "$rev"
