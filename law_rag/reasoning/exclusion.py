@@ -20,6 +20,7 @@ CONSENT = "2010도2094"
 WIRE = ("tcp-14", "tcp-4")
 METHODS = {
     "search": "영장 범위·집행 절차나 영장 없는 압수의 요건을 위반했는가?",
+    "investigation": "수사 개시·유인·검문 또는 신체에 대한 조치에 위법이 있는가?",
     "arrest": "체포·구금이나 동행 과정에 위법이 있는가?",
     "questioning": "진술거부권 고지나 변호인 참여 등 신문 절차를 위반했는가?",
     "recording": "녹음·청취 과정에 별도의 위법이 있는가?",
@@ -223,7 +224,8 @@ def assess(facts: Collection) -> ExclusionReview:
 
     checked = (
         INVESTIGATION_CHECKED
-        if facts.collector == "investigator" and facts.method in {"search", "arrest", "questioning"}
+        if facts.collector == "investigator"
+        and facts.method in {"search", "arrest", "questioning", "investigation"}
         else CHECKED
     )
     if not facts.as_of or not EFFECTIVE <= facts.as_of <= checked:

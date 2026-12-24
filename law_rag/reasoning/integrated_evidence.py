@@ -6,6 +6,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 
 from . import agreement, confession, custody, exclusion, hearsay, search_seizure
+from . import investigation as inquiry
 from .evidence_review import EDITION, EvidenceScreen
 from .legal_schema import SCHEMA_VERSION, LegalReasoningSchema, NodeType
 
@@ -104,9 +105,83 @@ def _parse(cls, raw, when):
     return cls(as_of=when, **raw)
 
 
+def _procedures(inv, as_of, arrest, detention, interview, search, stmt, report, usage):
+    # Resolve the status before custody validates facts that apply only to a suspect.
+    if inv and inv.questioning and inv.questioning.suspect:
+        if interview is None:
+            interview = {"suspect": True}
+        elif isinstance(interview, dict) and interview.get("suspect") is None:
+            interview = dict(interview, suspect=True)
+    if inv and inv.opening and inv.opening.trigger == "emergency_arrest":
+        if arrest is None:
+            arrest = {"basis": "emergency"}
+        elif isinstance(arrest, dict) and arrest.get("basis", "unknown") == "unknown":
+            arrest = dict(arrest, basis="emergency")
+    ar = custody.Arrest(**arrest) if arrest is not None else None
+    det = custody.Detention(**detention) if detention is not None else None
+    iv = custody.Interview(**interview) if interview is not None else None
+    seizure = _parse(search_seizure.Seizure, search, as_of)
+    links = []
+    if inv:
+        if inv.opening:
+            if inv.opening.started is False and (
+                ar or det or iv or (inv.body and inv.body.basis in inquiry.SEARCH)
+            ):
+                raise ValueError("separate preliminary checks from later compulsory measures")
+            if inv.opening.trigger == "emergency_arrest":
+                if ar and ar.basis not in {"unknown", "emergency"}:
+                    raise ValueError("conflicting arrest basis")
+                links.append("investigation.opening -> arrest.emergency")
+        if inv.body:
+            if iv or stmt or report or (usage and usage.material != "object"):
+                raise ValueError("separate the physical exhibit from any statement or report")
+            expected = inquiry.SEARCH.get(inv.body.basis)
+            if expected:
+                if seizure is None:
+                    seizure = search_seizure.Seizure(as_of=as_of, basis=expected)
+                if seizure.basis != expected or seizure.digital is not None:
+                    raise ValueError("inconsistent specimen seizure")
+                links.append("investigation.body -> search." + expected)
+            elif seizure:
+                raise ValueError("separate this body procedure from the seizure")
+        if inv.questioning:
+            q = inv.questioning
+            if (
+                inv.opening
+                and inv.opening.trigger in {"attendance", "suspect_record", "emergency_arrest"}
+                and q.suspect is False
+            ):
+                raise ValueError("review the earlier witness phase separately")
+            if seizure or (usage and usage.material == "object"):
+                raise ValueError("questioning requires a separate statement review")
+            if q.suspect is False and (iv or ar or det):
+                raise ValueError("separate witness questioning from custody and suspect interviews")
+            if q.suspect is True:
+                if iv and iv.suspect is False:
+                    raise ValueError("conflicting suspect status")
+                links.append("investigation.questioning -> interview")
+            elif q.suspect is None and iv and iv.suspect is not None:
+                raise ValueError("resolve the status in investigation.questioning first")
+        if inv.possible_arrest:
+            if ar is None:
+                ar = custody.Arrest()
+            links.append("investigation.liberty -> arrest")
+        if (
+            inv.stop
+            and inv.stop.belongings == "evidence"
+            and not seizure
+            and not (iv or inv.questioning or inv.body or ar or det or stmt or report)
+        ):
+            seizure = search_seizure.Seizure(as_of=as_of)
+            links.append("investigation.stop -> search")
+
+    return ar, det, iv, seizure, links
+
+
 def assess(
     *,
     as_of=None,
+    investigation=None,
     arrest=None,
     detention=None,
     interview=None,
@@ -122,18 +197,28 @@ def assess(
     ):
         raise ValueError("as_of must be YYYY-MM-DD")
     if all(
-        v is None for v in (arrest, detention, interview, search, collection, statement, reported, use)
+        v is None
+        for v in (
+            investigation,
+            arrest,
+            detention,
+            interview,
+            search,
+            collection,
+            statement,
+            reported,
+            use,
+        )
     ):
         raise ValueError("at least one review stage is required")
-    ar = custody.Arrest(**arrest) if arrest is not None else None
-    det = custody.Detention(**detention) if detention is not None else None
-    iv = custody.Interview(**interview) if interview is not None else None
-    seizure = _parse(search_seizure.Seizure, search, as_of)
+    inv = inquiry.Investigation(**investigation) if investigation is not None else None
     event = _parse(exclusion.Collection, collection, as_of)
     stmt = _parse(confession.Statement, statement, as_of)
     report = _parse(hearsay.StatementUse, reported, as_of)
     usage = _parse(agreement.Use, use, as_of)
-    links = []
+    ar, det, iv, seizure, links = _procedures(
+        inv, as_of, arrest, detention, interview, search, stmt, report, usage
+    )
     if stmt and stmt.collection:
         if event or seizure:
             raise ValueError("a separate interrogation needs its own review")
@@ -142,19 +227,27 @@ def assess(
         links.append("statement.collection -> exclusion")
     if seizure and event:
         raise ValueError("use search.collection for this seizure")
-    if seizure and (ar or det or iv):
+    if seizure and (arrest is not None or det or iv or (ar and ar.basis != "unknown")):
         if iv or not ar or seizure.basis not in search_seizure.ARREST:
             raise ValueError("only an arrest-related seizure belongs in this review")
         if seizure.basis == "emergency_arrest" and ar.basis != "emergency":
             raise ValueError("emergency_arrest requires an emergency arrest")
         links.append("arrest -> search")
-    elif ar or det or iv:
-        method = "questioning" if iv else "arrest"
+    elif not seizure and (ar or det or iv or inv):
+        if iv or (inv and inv.questioning):
+            method = "questioning"
+            source = "interview" if iv else "investigation.questioning"
+        elif inv and inv.body:
+            method, source = "investigation", "investigation.body"
+        elif ar or det or (inv and inv.escort):
+            method, source = "arrest", "custody" if ar or det else "investigation.escort"
+        else:
+            method, source = "investigation", "investigation"
         if event is None:
             event = exclusion.Collection(as_of=as_of, collector="investigator", method=method)
         elif event.collector != "investigator" or event.method != method:
             raise ValueError("incompatible collection for procedure")
-        links.append(("interview" if iv else "custody") + " -> exclusion")
+        links.append(source + " -> exclusion")
     if report and report.consent and (report.purpose == "truth" or report.reused_for_truth):
         if usage is None:
             material = {
@@ -207,10 +300,30 @@ def assess(
 
     screens = {}
     holds = []
+    if inv:
+        boundary = inquiry.assess(inv, as_of)
+        screens["investigation"] = boundary
+        if boundary.route != "criteria_review":
+            holds.append("investigation." + boundary.route)
+        # A defect in prosecution or registration alone need not conflict with
+        # the reviewer's finding about evidence collection.
+        collection_risks = set(boundary.risks) - {
+            "inducement",
+            "booked",
+            "opening_mismatch",
+            "documented",
+            "recorded",
+        }
+        if collection_risks and (seizure.collection if seizure else event).violation is False:
+            holds.append("investigation.conflict")
     for facts in (ar, det, iv):
         if facts is None:
             continue
-        stage = custody.assess(facts, as_of, arrest=ar if facts is det else None)
+        context = ar if facts is det else None
+        if facts is det and inv and inv.possible_arrest and facts.elapsed_seconds is not None:
+            # A later formal arrest time cannot settle the start of an earlier restraint.
+            raise ValueError("resolve the initial restraint before assessing the detention clock")
+        stage = custody.assess(facts, as_of, arrest=context)
         key = stage.classification
         screens[key] = stage
         if stage.route != "criteria_review":

@@ -18,12 +18,12 @@ python3 -m pytest -q tests/test_exclusion.py tests/test_hearsay*.py tests/test_l
 
 ## 입력 기준
 
-기준일은 YYYY-MM-DD 형식의 `as_of`로 입력한다. 형사소송법 제22009호와 통신비밀보호법 제21989호의 시행일인 2026-10-02부터 검토일인 2026-12-23까지로 한정한다. 단, 수사기관의 [압수·수색](SEARCH_SEIZURE_REVIEW.md)과 [체포·구속·신문](CUSTODY_REVIEW.md)(`collector=investigator`, `method`가 search, arrest, questioning 중 하나) 단건 검토는 2026-12-24까지 확인했다. 기준일이 없거나 범위 밖이면 두 단계 모두 보류한다(`date_review`). 시행일과 경과규정, 사건별 적용 법률은 따로 확인한다. 불리언은 true, false, null(미확인)을 구별한다. 생략한 불리언은 null이다.
+기준일은 YYYY-MM-DD 형식의 `as_of`로 입력한다. 형사소송법 제22009호와 통신비밀보호법 제21989호의 시행일인 2026-10-02부터 검토일인 2026-12-23까지로 한정한다. 단, 수사기관의 [압수·수색](SEARCH_SEIZURE_REVIEW.md), [체포·구속·신문](CUSTODY_REVIEW.md), [수사 경계](INVESTIGATION_REVIEW.md)(`collector=investigator`, `method`가 search, arrest, questioning, investigation 중 하나) 단건 검토는 2026-12-24까지 확인했다. 기준일이 없거나 범위 밖이면 두 단계 모두 보류한다(`date_review`). 시행일과 경과규정, 사건별 적용 법률은 따로 확인한다. 불리언은 true, false, null(미확인)을 구별한다. 생략한 불리언은 null이다.
 
 | 입력 | 검토할 내용 |
 | --- | --- |
 | collector | investigator 수사기관, private 사인, court 법원, unknown 미확인. 법원은 발부와 집행의 주체를 구분하도록 안내한다. |
-| method | search 압수·수색, arrest 체포·구금, questioning 신문, recording 대화 녹음·청취, other 기타, unknown 미확인 |
+| method | investigation 수사 개시·검문·유인·신체 조치, search 압수·수색, arrest 체포·구금, questioning 신문, recording 대화 녹음·청취, other 기타, unknown 미확인 |
 | violation, caused_collection | 수사기관이 절차를 위반했는지와 그 위반으로 자료를 얻었는지를 구분한다. |
 | substantial_infringement, exclusion_defeats_justice, exception_proved | 수사기관의 위반과 인과관계가 있는 경우 차례로 실질적 침해, 배제가 형사사법 정의 실현에 반하는 사정, 검사의 예외 사유 증명을 검토한다. 각각 false, true, true인 경우만 예외 검토로 보낸다. |
 | privacy_reviewed, public_interest_reviewed | 사인의 수집에서 사익 침해와 공익을 각각 검토했는지 표시한다. 이익의 우열은 사람이 판단한다. |

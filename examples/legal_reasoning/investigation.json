@@ -1,0 +1,34 @@
+{
+  "as_of": "2026-12-24",
+  "investigation": {
+    "opening": {
+      "source": "report", "suspicion": true, "trigger": "attendance",
+      "registered_immediately": true
+    },
+    "escort": {
+      "basis": "investigation", "accepted": true, "free_to_leave": false,
+      "objective": false, "counsel_requested": true, "access_allowed": true
+    },
+    "questioning": {
+      "label": "witness", "targeted": true,
+      "investigative_act": true, "voluntary_attendance": false
+    }
+  },
+  "interview": {
+    "silence": true, "no_disadvantage": true, "use_warning": true,
+    "assistance": true, "rights_recorded": true, "counsel_requested": false,
+    "officer_present": true, "record_reviewed": true,
+    "process_recorded": true, "video": false
+  },
+  "collection": {
+    "collector": "investigator", "method": "questioning"
+  },
+  "statement": {
+    "kind": "own", "procedure": "trial", "voluntary": true, "pressure": "none",
+    "other_requirements_met": true,
+    "support": [
+      {"kind": "circumstantial", "usable": true, "independent": true,
+       "same_charge": true, "supports_truth": true}
+    ]
+  }
+}

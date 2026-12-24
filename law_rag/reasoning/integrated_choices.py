@@ -11,6 +11,7 @@ from . import (
     confession_choices,
     custody_choices,
     interview_choices,
+    investigation_choices,
     exclusion_choices,
     hearsay_choices,
     search_seizure_choices,
@@ -24,6 +25,12 @@ SUBJECT = "형사소송법"
 # Require a separate, local anchor before applying them outside their own topic.
 # Order is collection, exclusion, voluntariness, reported speech, proposed use.
 MODULES = {
+    "investigation": (
+        "invest",
+        investigation_choices,
+        investigation_choices.rules.CHECKED,
+        investigation_choices.ANCHOR,
+    ),
     "custody": ("arrest", custody_choices, custody_choices.rules.CHECKED, custody_choices.ANCHOR),
     "search": (
         "search",
@@ -66,6 +73,7 @@ PILOTS = {"search": "search_seizure", **{k: k for k in MODULES if k != "search"}
 # Bare nouns such as "압수" or "자백" in a question on another topic
 # do not justify assigning a substantive rule. Keep only specific residual cues.
 EXPLICIT = {
+    "investigation": [],
     "custody": [],
     "interview": [],
     "search": [

@@ -1,0 +1,19 @@
+{
+  "as_of": "2026-12-24",
+  "investigation": {
+    "body": {
+      "basis": "emergency_blood", "minimum": true, "medical": true,
+      "breath_impossible": true, "consent_impossible": true,
+      "direct_transfer": true, "immediate": true, "apparent_traces": true
+    }
+  },
+  "search": {
+    "basis": "crime_scene", "necessary": true, "inventory": true,
+    "urgent": true, "at_crime": true,
+    "post_issued": false, "post_prompt": false, "returned_immediately": true,
+    "collection": {
+      "violation": true, "caused_collection": true,
+      "substantial_infringement": true
+    }
+  }
+}

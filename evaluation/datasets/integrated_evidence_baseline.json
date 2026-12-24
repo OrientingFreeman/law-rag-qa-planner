@@ -1,20 +1,24 @@
 {
   "analyzed": 318,
-  "candidate_units_requiring_date_review": 317,
+  "candidate_units_requiring_date_review": 334,
   "combinations": {
     "confession+hearsay": 5,
     "custody+hearsay": 1,
-    "exclusion+hearsay": 1,
     "hearsay+agreement": 14,
     "interview+exclusion+confession": 2,
-    "interview+exclusion+hearsay": 1,
     "interview+hearsay": 5,
+    "investigation+exclusion": 1,
+    "investigation+exclusion+hearsay": 1,
+    "investigation+interview": 4,
+    "investigation+interview+exclusion+hearsay": 1,
+    "investigation+search": 4,
+    "investigation+search+exclusion": 1,
     "search+agreement": 2,
     "search+confession": 1,
-    "search+exclusion": 8,
+    "search+exclusion": 7,
     "search+exclusion+agreement": 2
   },
-  "cross_topic_only": 137,
+  "cross_topic_only": 146,
   "derived": 12,
   "held": [
     {
@@ -43,10 +47,11 @@
     "exclusion": 39,
     "hearsay": 98,
     "interview": 18,
+    "investigation": 29,
     "search": 84
   },
-  "multi_questions": 35,
-  "multi_units": 42,
+  "multi_questions": 39,
+  "multi_units": 51,
   "pilots": {
     "agreement": {
       "flagged_outside_scope": [],
@@ -92,6 +97,13 @@
       "outside_scope": 14,
       "primary_issue_found": 7
     },
+    "investigation": {
+      "flagged_outside_scope": [],
+      "in_scope": 8,
+      "missed": [],
+      "outside_scope": 20,
+      "primary_issue_found": 8
+    },
     "search": {
       "flagged_outside_scope": [],
       "in_scope": 43,
@@ -101,7 +113,7 @@
     }
   },
   "questions": 320,
-  "questions_with_candidates": 126,
+  "questions_with_candidates": 130,
   "ready": 318,
   "release": "mpm-15168062-20260928",
   "schema": "law_rag.legal_choices_review.v1",
@@ -112,7 +124,7 @@
     "appeal": 16,
     "bail": 2,
     "change": 14,
-    "charge": 12,
+    "charge": 11,
     "codef": 1,
     "complaint": 9,
     "court": 8,
@@ -121,14 +133,13 @@
     "evidence": 2,
     "final": 7,
     "forced": 1,
-    "invest": 1,
     "judge": 7,
     "jury": 6,
     "lawyer": 2,
     "limit": 5,
     "period": 4,
     "petition": 5,
-    "pmix": 6,
+    "pmix": 4,
     "prepare": 6,
     "principle": 9,
     "process": 8,
@@ -143,5 +154,5 @@
     "worse": 8
   },
   "units": 1279,
-  "units_with_candidates": 317
+  "units_with_candidates": 334
 }

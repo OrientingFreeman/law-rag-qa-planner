@@ -22,35 +22,55 @@ py="$scratch/venv/bin/python"
 "$py" -m pip --disable-pip-version-check install -q 'pytest>=8,<10' 'python-dotenv>=1,<2'
 "$py" -m pytest -q -rs tests/test_legal_reasoning_schema.py tests/test_hearsay*.py \
     tests/test_exclusion.py tests/test_confession.py tests/test_agreement.py \
-    tests/test_search_seizure.py tests/test_integrated_evidence.py tests/test_custody.py
+    tests/test_search_seizure.py tests/test_integrated_evidence.py tests/test_custody.py tests/test_investigation.py
 
-"$py" -m tools.review_integrated_evidence assess \
-    examples/legal_reasoning/integrated_evidence.json --graph > "$scratch/graph.json"
-"$py" -m tools.review_integrated_evidence assess \
-    examples/legal_reasoning/custody_interview.json --graph > "$scratch/custody.json"
-"$py" - "$scratch/graph.json" "$scratch/custody.json" <<'PY'
+for name in integrated_evidence custody_interview investigation emergency_blood; do
+    "$py" -m tools.review_integrated_evidence assess \
+        "examples/legal_reasoning/$name.json" --graph > "$scratch/$name.json"
+done
+"$py" - "$scratch" <<'PY'
 import json
 import sys
 from pathlib import Path
 
 from law_rag.reasoning.legal_schema import LegalReasoningSchema
 
-graph = LegalReasoningSchema.from_dict(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")))
-graph.validate()
-report = graph.metadata
-if (report["review_required"] is not True or report["admissibility"] is not None
-        or report["holds"] or report["stages"]["corroboration"]["route"] != "combined_weight_review"):
+
+def validated(name):
+    path = Path(sys.argv[1]) / (name + ".json")
+    graph = LegalReasoningSchema.from_dict(json.loads(path.read_text(encoding="utf-8")))
+    graph.validate()
+    result = graph.metadata
+    if result["admissibility"] is not None or result["review_required"] is not True:
+        raise SystemExit("Expected review-only output for " + name)
+    return result
+
+
+report = validated("integrated_evidence")
+if report["holds"] or report["stages"]["corroboration"]["route"] != "combined_weight_review":
     raise SystemExit("Unexpected evidence review result")
 print("Review path:", " -> ".join(report["order"]))
 
-custody = LegalReasoningSchema.from_dict(json.loads(Path(sys.argv[2]).read_text(encoding="utf-8")))
-custody.validate()
-review = custody.metadata
-if (review["review_required"] is not True or review["admissibility"] is not None
-        or review["stages"]["detention"]["timing"]["counted_seconds"] != 172800
+review = validated("custody_interview")
+if (review["stages"]["detention"]["timing"]["counted_seconds"] != 172800
         or review["holds"] != ["interview.procedure_risk", "exclusion.exclusion_review"]
         or review["stages"]["corroboration"]["route"] != "deferred"):
     raise SystemExit("Unexpected custody review result")
 print("Custody path:", " -> ".join(review["order"]), "(deferred)")
+
+encounter = validated("investigation")
+findings = encounter["stages"]["investigation"]["findings"]
+if (findings["custody"] != "possible_arrest" or findings["status"] != "suspect"
+        or encounter["stages"]["interview"]["route"] != "criteria_review"
+        or encounter["holds"] != ["investigation.procedure_risk", "arrest.needs_facts", "exclusion.needs_facts"]
+        or encounter["stages"]["corroboration"]["route"] != "deferred"):
+    raise SystemExit("Unexpected investigation review result")
+print("Investigation path:", " -> ".join(encounter["order"]), "(deferred)")
+
+blood = validated("emergency_blood")
+if (blood["stages"]["search"]["classification"] != "crime_scene"
+        or blood["holds"] != ["search.procedure_risk", "exclusion.exclusion_review"]):
+    raise SystemExit("Unexpected emergency blood review result")
+print("Emergency blood:", ", ".join(blood["holds"]))
 PY
 printf 'PASS %s\n' "$rev"
