@@ -1,0 +1,15 @@
+{
+  "as_of": "2026-12-24",
+  "material": "document",
+  "record_issue": "police_denial",
+  "purpose": "impeachment",
+  "lawful": true,
+  "voluntary": true,
+  "consent": {"mode": "none"},
+  "used_for_facts": false,
+  "at_hearing": true,
+  "hearsay_defect_only": true,
+  "portions_identified": true,
+  "opportunity_to_respond": true,
+  "examined": true
+}

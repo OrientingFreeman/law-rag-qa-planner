@@ -150,7 +150,10 @@ def assess(use: StatementUse) -> Screen:
         refs.append("318")
         notes.append("증거동의의 범위와 진정성은 별도 심사합니다.")
         if use.consent:
-            return result("consent_review", "동의만으로 증거능력을 확정할 수 없습니다.")
+            return result(
+                "consent_review",
+                "동의만으로 증거능력을 확정할 수 없습니다. review_agreement에서 해당 피고인과 자료 부분을 검토하세요.",
+            )
     if use.document is not None:
         review = review_document(
             use.document,

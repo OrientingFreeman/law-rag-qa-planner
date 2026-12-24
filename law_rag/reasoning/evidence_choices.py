@@ -45,7 +45,7 @@ def _key(row):
     return row["release"], row["question_id"]
 
 
-def audit_topic(questions, concepts, *, topic, suggest):
+def audit_topic(questions, concepts, *, topic, suggest, checked=CHECKED):
     wanted = set()
     for c in concepts:
         if c["schema"] != "legal_choices.concept.v1":
@@ -80,7 +80,7 @@ def audit_topic(questions, concepts, *, topic, suggest):
                     year=q["paper"]["year"],
                     origin=origin,
                     as_of=when,
-                    date_review=not when or not EFFECTIVE <= when <= CHECKED,
+                    date_review=not when or not EFFECTIVE <= when <= checked,
                     **suggested,
                 )
             )

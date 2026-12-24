@@ -1,0 +1,16 @@
+{
+  "as_of": "2026-12-24",
+  "material": "document",
+  "purpose": "proof",
+  "lawful": true,
+  "voluntary": true,
+  "consent": {
+    "mode": "counsel",
+    "no_conflict": true,
+    "communicated_to_court": true,
+    "prosecutor_agrees": true,
+    "scope": "separate_part",
+    "withdrawal": "after_completion",
+    "authentic": null
+  }
+}
