@@ -15,6 +15,7 @@ from . import (
     judgment_choices as result,
     trial_choices as court,
     court_choices as bench,
+    procedure_choices as procedural,
     appeal_choices as remedy,
     special_choices as exceptional,
     prosecution_choices as proc,
@@ -31,6 +32,8 @@ SUBJECT = "형사소송법"
 # Require a separate, local anchor before applying them outside their own topic.
 # Review the procedural history before the evidence and its proposed use.
 MODULES = {
+    "process": ("process", procedural.process, proc.CHECKED, procedural.process.anchor),
+    "decision": ("decision", procedural.decision, proc.CHECKED, procedural.decision.anchor),
     "court": ("court", bench.court, proc.CHECKED, bench.court.anchor),
     "judge": ("judge", bench.judge, proc.CHECKED, bench.judge.anchor),
     "actor": ("actor", bench.actor, proc.CHECKED, bench.actor.anchor),
@@ -159,7 +162,9 @@ def suggest(text, stem, topic, when):
     for name, (primary, module, checked, pattern) in MODULES.items():
         direct = primary == topic
         anchor = re.search(pattern, body)
-        if not direct and not anchor:
+        # Paired dates are choices for an arrest-review calculation in the stem.
+        timed_choice = name == "period" and topic == "bail" and re.match(r"^\d{4}\.", body)
+        if not direct and not anchor and not timed_choice:
             continue
         hint = module.suggest(text, stem)
         if not hint["issues"] and not hint.get("document_candidates"):
@@ -194,9 +199,35 @@ def suggest(text, stem, topic, when):
     )
 
 
+def _sum_units(q):
+    # Some years put the list in a boxed extra field. Never label the numeric answers.
+    passage = (q.get("passage") or "").strip()
+    extra = (q.get("extra") or "").strip()
+    box = re.fullmatch(r"\[\[상자:\s*보\s*기\]\](.*?)\[\[/상자\]\]", extra, re.S)
+    if (passage and extra) or (not passage and not box):
+        raise SegmentationReview("ambiguous period sources")
+    lines = [s.strip() for s in (passage or box[1]).splitlines() if s.strip()]
+    rows = [re.fullmatch(r"([○◯]|[ㄱ-ㅎ]\.)\s+(.+)", line) for line in lines]
+    if len(rows) < 2 or not all(rows) or any(not re.search(r"\(\s*\)", m[2]) for m in rows):
+        raise SegmentationReview("incomplete period clauses")
+    marks = [m[1] for m in rows]
+    if not (
+        all(m in ("○", "◯") for m in marks)
+        or marks == [k + "." for k in "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ"[: len(rows)]]
+    ):
+        raise SegmentationReview("ambiguous period marks")
+    return [
+        (q["question_id"] + f":derived:sum-{n}", m[2], "passage") for n, m in enumerate(rows, 1)
+    ]
+
+
 def _review_units(q):
     # In count questions the numbered options encode totals, not legal assertions.
     units = list(_units(q))
+    if re.search(r"숫자(?:를모두합|의합)", re.sub(r"\s+", "", q["stem"])) and all(
+        re.fullmatch(r"\d+", body.strip()) for _, body, _ in units
+    ):
+        return _sum_units(q)
     if not re.search(r"몇\s*개|개수", q["stem"]) or not all(
         re.fullmatch(r"\d+\s*개", body.strip()) for _, body, _ in units
     ):

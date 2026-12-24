@@ -1,0 +1,29 @@
+{
+  "release": "mpm-15168062-20260928",
+  "primary_issue": {
+    "PRB-5C6F1D75380654AC-Q1:option:1": "disposition",
+    "PRB-5C6F1D75380654AC-Q1:option:2": "reasons",
+    "PRB-5C6F1D75380654AC-Q1:option:3": null,
+    "PRB-5C6F1D75380654AC-Q1:option:4": null,
+    "PRB-5C6F1D75380654AC-Q9:option:1": null,
+    "PRB-5C6F1D75380654AC-Q9:option:2": null,
+    "PRB-5C6F1D75380654AC-Q9:option:3": null,
+    "PRB-5C6F1D75380654AC-Q9:option:4": "disposition",
+    "PRB-D8CE3A1AE6537835-Q19:option:1": null,
+    "PRB-D8CE3A1AE6537835-Q19:option:2": "correction",
+    "PRB-D8CE3A1AE6537835-Q19:option:3": "disposition",
+    "PRB-D8CE3A1AE6537835-Q19:option:4": null,
+    "PRB-7109121E942CA199-Q17:option:1": "disposition",
+    "PRB-7109121E942CA199-Q17:option:2": "disposition",
+    "PRB-7109121E942CA199-Q17:option:3": "disposition",
+    "PRB-7109121E942CA199-Q17:option:4": "disposition",
+    "PRB-F153BE29131B98CD-Q17:option:1": "reasons",
+    "PRB-F153BE29131B98CD-Q17:option:2": "reasons",
+    "PRB-F153BE29131B98CD-Q17:option:3": "reasons",
+    "PRB-F153BE29131B98CD-Q17:option:4": "reasons",
+    "PRB-CDBC898FAED4D1B1-Q1:option:1": null,
+    "PRB-CDBC898FAED4D1B1-Q1:option:2": "disposition",
+    "PRB-CDBC898FAED4D1B1-Q1:option:3": "disposition",
+    "PRB-CDBC898FAED4D1B1-Q1:option:4": null
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "as_of":"2026-12-24",
+  "procedure":{"duration":{
+    "kind":"warrant","unit":"hours","count":48,
+    "period":{"start":"2026-12-13T10:00:00","end":"2026-12-16T12:00:00"},
+    "review":{"received":"2026-12-14T11:00:00","returned":"2026-12-15T13:00:00"}
+  }},
+  "arrest":{
+    "basis":"emergency","suspicion":true,"serious":true,"flight":true,
+    "urgent":true,"approval":true,"written":true,"grounds_explained":true,
+    "counsel_notice":true,"opportunity":true,"timely_notice":true,
+    "notified":true,"review_informed":true
+  },
+  "detention":{
+    "outcome":"granted","prompt_application":true,"arrest_report_attached":true,
+    "suspicion":true,"minor":false,"flight":true,"warrant_procedure":true,
+    "hearing_compliant":true,"hearing_counsel":true,"notified":true,
+    "review_informed":true,"police_days":6
+  }
+}

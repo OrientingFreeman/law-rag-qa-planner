@@ -1,0 +1,11 @@
+{
+  "as_of":"2026-12-24",
+  "procedure":{"compensation":{
+    "final":true,"panel":true,"final_date":"2026-10-15","known_date":"2026-10-19",
+    "filed":"2026-11-03","exceptions":["partial"],"scope":true,"decided":true
+  }},
+  "appeal":{"kind":"immediate","challenge":{
+    "original":true,"extension":false,
+    "period":{"start":"2026-12-07","end":"2026-12-14","holidays":[]}
+  }}
+}

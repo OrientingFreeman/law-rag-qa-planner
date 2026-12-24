@@ -13,6 +13,7 @@ from . import trial as hearings
 from . import appeal as appeals
 from . import special as exceptional
 from . import court as courts
+from . import procedure as procedural
 from .evidence_review import EDITION, EvidenceScreen
 from .legal_schema import SCHEMA_VERSION, LegalReasoningSchema, NodeType
 
@@ -194,6 +195,7 @@ def assess(
     appeal=None,
     special=None,
     court=None,
+    procedure=None,
     arrest=None,
     detention=None,
     interview=None,
@@ -218,6 +220,7 @@ def assess(
             appeal,
             special,
             court,
+            procedure,
             arrest,
             detention,
             interview,
@@ -234,6 +237,12 @@ def assess(
     stmt = _parse(confession.Statement, statement, as_of)
     report = _parse(hearsay.StatementUse, reported, as_of)
     usage = _parse(agreement.Use, use, as_of)
+    steps, procedure_links = {}, []
+    if procedure is not None:
+        steps, appeal, special = procedural.review(
+            procedure, as_of, prosecution or {}, trial or {}, appeal, special, procedure_links
+        )
+        detention = procedural.link_detention(steps, detention, procedure_links)
     ar, det, iv, seizure, links = _procedures(
         inv, as_of, arrest, detention, interview, search, stmt, report, usage
     )
@@ -387,6 +396,14 @@ def assess(
             judgment = {"ruling": {"grounds": []}}
     if judgment is not None:
         screens.update(decisions.review(judgment, as_of, screens, prosecution or {}, links))
+    if steps:
+        links.extend(procedure_links)
+        if appeal and any(s.findings.get("remedy") for s in steps.values()):
+            if "recusal" in screens or special or (
+                "ruling" in screens and appeal.get("kind") == "immediate"
+            ):
+                raise ValueError("separate cost and other appeals")
+        screens.update(steps)
     remedies = appeals.review(appeal, as_of, screens, links) if appeal is not None else {}
     immediate = False
     if special is not None:

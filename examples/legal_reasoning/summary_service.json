@@ -1,0 +1,12 @@
+{
+  "as_of":"2026-12-24",
+  "procedure":{"service":{
+    "document":"summary", "method":"public", "ground":"unknown_location",
+    "searched":true, "ordered":true, "posted":true, "first":true,
+    "posting":"2026-11-02", "effective":"2026-11-17"
+  }},
+  "special":{"formal":{
+    "state":"filed", "actor":"accused", "written_original":true,
+    "notified":true, "extension":false, "period":{"end":"2026-11-24","holidays":[]}
+  }}
+}

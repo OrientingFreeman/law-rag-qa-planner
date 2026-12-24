@@ -1,0 +1,7 @@
+{
+  "as_of":"2026-12-24",
+  "procedure":{
+    "act":{"kind":"jury","asked":false,"informed":true,"time":false,"declined":true,"waived":true},
+    "minutes":{"issue":"access","requested":true,"granted":false}
+  }
+}

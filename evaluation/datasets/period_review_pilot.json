@@ -1,21 +1,21 @@
 {
   "release": "mpm-15168062-20260928",
   "primary_issue": {
-    "PRB-557A7DB7764B8F0A-Q9:option:1": null,
-    "PRB-557A7DB7764B8F0A-Q9:option:2": null,
+    "PRB-557A7DB7764B8F0A-Q9:option:1": "custody",
+    "PRB-557A7DB7764B8F0A-Q9:option:2": "custody",
     "PRB-557A7DB7764B8F0A-Q9:option:3": "filing",
     "PRB-557A7DB7764B8F0A-Q9:option:4": "records",
-    "PRB-C73884E0FDB23213-Q19:option:1": null,
-    "PRB-C73884E0FDB23213-Q19:option:2": null,
-    "PRB-C73884E0FDB23213-Q19:option:3": null,
-    "PRB-C73884E0FDB23213-Q19:option:4": null,
-    "PRB-387DF0A954F425E1-Q7:option:1": null,
-    "PRB-387DF0A954F425E1-Q7:option:2": null,
-    "PRB-387DF0A954F425E1-Q7:option:3": null,
-    "PRB-387DF0A954F425E1-Q7:option:4": null,
-    "PRB-E7A3D14CAA86C545-Q20:option:1": null,
-    "PRB-E7A3D14CAA86C545-Q20:option:2": null,
-    "PRB-E7A3D14CAA86C545-Q20:option:3": null,
-    "PRB-E7A3D14CAA86C545-Q20:option:4": null
+    "PRB-C73884E0FDB23213-Q19:derived:sum-1": "limitation",
+    "PRB-C73884E0FDB23213-Q19:derived:sum-2": "transfer",
+    "PRB-C73884E0FDB23213-Q19:derived:sum-3": "custody",
+    "PRB-C73884E0FDB23213-Q19:derived:sum-4": "notice",
+    "PRB-387DF0A954F425E1-Q7:derived:sum-1": "notice",
+    "PRB-387DF0A954F425E1-Q7:derived:sum-2": "judgment",
+    "PRB-387DF0A954F425E1-Q7:derived:sum-3": "brief",
+    "PRB-387DF0A954F425E1-Q7:derived:sum-4": "judgment",
+    "PRB-E7A3D14CAA86C545-Q20:derived:sum-1": "limitation",
+    "PRB-E7A3D14CAA86C545-Q20:derived:sum-2": "custody",
+    "PRB-E7A3D14CAA86C545-Q20:derived:sum-3": "notice",
+    "PRB-E7A3D14CAA86C545-Q20:derived:sum-4": "transfer"
   }
 }

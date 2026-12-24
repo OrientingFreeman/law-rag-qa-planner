@@ -22,9 +22,9 @@ py="$scratch/venv/bin/python"
 "$py" -m pip --disable-pip-version-check install -q 'pytest>=8,<10' 'python-dotenv>=1,<2'
 "$py" -m pytest -q -rs tests/test_legal_reasoning_schema.py tests/test_hearsay*.py \
     tests/test_exclusion.py tests/test_confession.py tests/test_agreement.py \
-    tests/test_search_seizure.py tests/test_integrated_evidence.py tests/test_custody.py tests/test_investigation.py tests/test_prosecution.py tests/test_judgment.py tests/test_trial.py tests/test_appeal.py tests/test_special.py tests/test_court.py
+    tests/test_search_seizure.py tests/test_integrated_evidence.py tests/test_custody.py tests/test_investigation.py tests/test_prosecution.py tests/test_judgment.py tests/test_trial.py tests/test_appeal.py tests/test_special.py tests/test_court.py tests/test_procedure.py
 
-for name in integrated_evidence custody_interview investigation emergency_blood prosecution nonreferral limitation prior_summary trial cross_examination simplified appeal objection_order quasi_appeal retrial extraordinary summary_order immediate_trial court_priority judge_recusal codefendant identity; do
+for name in integrated_evidence custody_interview investigation emergency_blood prosecution nonreferral limitation prior_summary trial cross_examination simplified appeal objection_order quasi_appeal retrial extraordinary summary_order immediate_trial court_priority judge_recusal codefendant identity procedural_defect summary_service warrant_clock decision_reasons cost_compensation; do
     "$py" -m tools.review_integrated_evidence assess \
         "examples/legal_reasoning/$name.json" --graph > "$scratch/$name.json"
 done
@@ -189,5 +189,29 @@ if (identity["stages"]["accused"]["findings"]["charged"] != "impersonator"
         or "ruling" in identity["stages"]):
     raise SystemExit("Unexpected identity review")
 print("Court: priority, recusal, co-defendant and identity verified")
+defect = validated("procedural_defect")
+if (defect["stages"]["act"]["route"] != "jury_defect_review"
+        or defect["stages"]["minutes"]["findings"]["bar"] != "conviction_use"):
+    raise SystemExit("Unexpected procedural defect review")
+service = validated("summary_service")
+if (service["stages"]["formal"]["periods"]["period"]["start"] != "2026-11-17"
+        or "service -> formal.period.start" not in service["links"]):
+    raise SystemExit("Unexpected service date")
+clock = validated("warrant_clock")
+if (clock["stages"]["duration"]["findings"]["excluded_seconds"] != 93600
+        or clock["stages"]["detention"]["timing"]["counted_seconds"] != 172800):
+    raise SystemExit("Unexpected arrest review interval")
+judgment = validated("decision_reasons")
+if (judgment["stages"]["appeal_filing"]["periods"]["period"]["start"] != "2026-12-10"
+        or judgment["stages"]["adjudication"]["risks"] != ["answered"]
+        or judgment["stages"]["appeal_filing"]["risks"] != ["period"]):
+    raise SystemExit("Unexpected pronouncement or reasons")
+costs = validated("cost_compensation")
+periods = costs["stages"]["compensation"]["periods"]
+if (periods["knowledge"]["nominal"] != "2029-10-19"
+        or periods["finality"]["nominal"] != "2031-10-15"
+        or "compensation -> appeal_challenge.express" not in costs["links"]):
+    raise SystemExit("Unexpected cost reimbursement review")
+print("Procedure: acts, service, custody clock, judgment and costs verified")
 PY
 printf 'PASS %s\n' "$rev"

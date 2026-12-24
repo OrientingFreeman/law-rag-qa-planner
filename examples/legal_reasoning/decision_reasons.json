@@ -1,0 +1,18 @@
+{
+  "as_of":"2026-12-24",
+  "procedure":{
+    "adjudication":{
+      "form":"judgment", "oral":true, "written":true, "entries":true,
+      "signed":true, "reasons":true, "notice":true, "read":true,
+      "pronounced":"2026-12-10","separate":true,"special":true,
+      "schedule":{"start":"2026-11-26","end":"2026-12-10"},
+      "result":"sentence", "facts":true, "evidence":true, "law":true,
+      "asserted":true, "answered":false
+    },
+    "service":{"document":"judgment_copy","method":"personal","recipient":true,"effective":"2026-12-15"}
+  },
+  "appeal":{"kind":"appeal","filing":{
+    "written_original":true,"extension":false,
+    "period":{"end":"2026-12-18","holidays":[]}
+  }}
+}
