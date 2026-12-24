@@ -1,0 +1,14 @@
+{
+  "as_of": "2026-12-23",
+  "trial": {
+    "attendance": {"phase": "hearing", "present": true, "prosecutor": true},
+    "witness": {
+      "notice": true, "oath": true, "privilege": "none", "mode": "removal",
+      "order": true, "necessity": true, "restored": true, "cross": false
+    }
+  },
+  "reported": {
+    "purpose": "truth", "form": "police_record", "original": "other",
+    "consent": false, "lawful": true, "accurate": true, "record_reliable": true
+  }
+}

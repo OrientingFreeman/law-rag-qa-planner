@@ -22,9 +22,9 @@ py="$scratch/venv/bin/python"
 "$py" -m pip --disable-pip-version-check install -q 'pytest>=8,<10' 'python-dotenv>=1,<2'
 "$py" -m pytest -q -rs tests/test_legal_reasoning_schema.py tests/test_hearsay*.py \
     tests/test_exclusion.py tests/test_confession.py tests/test_agreement.py \
-    tests/test_search_seizure.py tests/test_integrated_evidence.py tests/test_custody.py tests/test_investigation.py tests/test_prosecution.py tests/test_judgment.py
+    tests/test_search_seizure.py tests/test_integrated_evidence.py tests/test_custody.py tests/test_investigation.py tests/test_prosecution.py tests/test_judgment.py tests/test_trial.py
 
-for name in integrated_evidence custody_interview investigation emergency_blood prosecution nonreferral limitation prior_summary; do
+for name in integrated_evidence custody_interview investigation emergency_blood prosecution nonreferral limitation prior_summary trial cross_examination simplified; do
     "$py" -m tools.review_integrated_evidence assess \
         "examples/legal_reasoning/$name.json" --graph > "$scratch/$name.json"
 done
@@ -100,5 +100,25 @@ if (prior["holds"] != ["prior.scope_review"] or not prior["follow_up"]
         or prior["stages"]["ruling"]["findings"]["candidates"]):
     raise SystemExit("Unexpected finality review result")
 print("Prior summary:", ", ".join(prior["holds"]))
+
+trial = validated("trial")
+if (trial["holds"] != ["disclosure.application_restriction", "examination.procedure_risk"]
+        or trial["stages"]["disclosure"]["findings"]["restricted_party"] != "prosecutor"
+        or trial["stages"]["examination"]["risks"] != ["disclosure_order"]):
+    raise SystemExit("Unexpected disclosure review result")
+print("Trial:", ", ".join(trial["holds"]))
+
+cross = validated("cross_examination")
+if (cross["holds"] != ["witness.cross_review", "hearsay.not_met"]
+        or "witness -> hearsay.cross" not in cross["links"]):
+    raise SystemExit("Unexpected cross-examination review result")
+print("Cross-examination:", ", ".join(cross["holds"]))
+
+simple = validated("simplified")
+if (simple["holds"] != ["confession.no_independent_support"]
+        or simple["stages"]["agreement"]["route"] != "consent_candidate"
+        or simple["stages"]["corroboration"]["route"] != "no_independent_support"):
+    raise SystemExit("Unexpected simplified trial review result")
+print("Simplified:", ", ".join(simple["holds"]))
 PY
 printf 'PASS %s\n' "$rev"

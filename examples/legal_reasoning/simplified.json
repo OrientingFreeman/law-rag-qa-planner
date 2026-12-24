@@ -1,0 +1,24 @@
+{
+  "as_of": "2026-12-23",
+  "trial": {
+    "simplified": {
+      "state": "active", "jury": false, "court_confession": true, "same_count": true,
+      "cancellation_ground": false, "covered": true, "no_objection": true
+    },
+    "examination": {
+      "by": "prosecutor", "late": false, "intentional_delay": false, "decided": true,
+      "examined": true, "appropriate": true, "objection": false
+    }
+  },
+  "statement": {
+    "kind": "own", "pressure": "none", "voluntary": true,
+    "other_requirements_met": true, "support": []
+  },
+  "reported": {
+    "purpose": "truth", "form": "police_record", "original": "accused", "consent": true
+  },
+  "use": {
+    "purpose": "proof", "material": "document", "lawful": true,
+    "consent": {"mode": "simplified", "scope": "whole", "authentic": true}
+  }
+}

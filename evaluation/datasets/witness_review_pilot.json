@@ -1,0 +1,29 @@
+{
+  "release": "mpm-15168062-20260928",
+  "primary_issue": {
+    "PRB-EB4FF81473CFAF37-Q17:option:1": "protect",
+    "PRB-EB4FF81473CFAF37-Q17:option:2": null,
+    "PRB-EB4FF81473CFAF37-Q17:option:3": "protect",
+    "PRB-EB4FF81473CFAF37-Q17:option:4": "privilege",
+    "PRB-38E3FDA07144100C-Q18:option:1": "privilege",
+    "PRB-38E3FDA07144100C-Q18:option:2": "capacity",
+    "PRB-38E3FDA07144100C-Q18:option:3": "capacity",
+    "PRB-38E3FDA07144100C-Q18:option:4": "capacity",
+    "PRB-D8CE3A1AE6537835-Q1:option:1": "privilege",
+    "PRB-D8CE3A1AE6537835-Q1:option:2": "privilege",
+    "PRB-D8CE3A1AE6537835-Q1:option:3": "privilege",
+    "PRB-D8CE3A1AE6537835-Q1:option:4": "privilege",
+    "PRB-D8CE3A1AE6537835-Q14:option:1": "cross",
+    "PRB-D8CE3A1AE6537835-Q14:option:2": "cross",
+    "PRB-D8CE3A1AE6537835-Q14:option:3": "protect",
+    "PRB-D8CE3A1AE6537835-Q14:option:4": null,
+    "PRB-F153BE29131B98CD-Q8:option:1": "cross",
+    "PRB-F153BE29131B98CD-Q8:option:2": null,
+    "PRB-F153BE29131B98CD-Q8:option:3": "cross",
+    "PRB-F153BE29131B98CD-Q8:option:4": "privilege",
+    "PRB-C73884E0FDB23213-Q17:option:1": "cross",
+    "PRB-C73884E0FDB23213-Q17:option:2": "capacity",
+    "PRB-C73884E0FDB23213-Q17:option:3": "privilege",
+    "PRB-C73884E0FDB23213-Q17:option:4": "cross"
+  }
+}

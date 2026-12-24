@@ -1,0 +1,21 @@
+{
+  "release": "mpm-15168062-20260928",
+  "primary_issue": {
+    "PRB-0DA5FCAE9B547619-Q15:option:1": "opening",
+    "PRB-0DA5FCAE9B547619-Q15:option:2": "cancel",
+    "PRB-0DA5FCAE9B547619-Q15:option:3": "consent",
+    "PRB-0DA5FCAE9B547619-Q15:option:4": "cancel",
+    "PRB-557A7DB7764B8F0A-Q16:option:1": "method",
+    "PRB-557A7DB7764B8F0A-Q16:option:2": "opening",
+    "PRB-557A7DB7764B8F0A-Q16:option:3": "opening",
+    "PRB-557A7DB7764B8F0A-Q16:option:4": "opening",
+    "PRB-0B19AD4FD22913B3-Q20:option:1": "opening",
+    "PRB-0B19AD4FD22913B3-Q20:option:2": "opening",
+    "PRB-0B19AD4FD22913B3-Q20:option:3": "consent",
+    "PRB-0B19AD4FD22913B3-Q20:option:4": "method",
+    "PRB-C73884E0FDB23213-Q8:option:1": "opening",
+    "PRB-C73884E0FDB23213-Q8:option:2": "support",
+    "PRB-C73884E0FDB23213-Q8:option:3": "method",
+    "PRB-C73884E0FDB23213-Q8:option:4": "cancel"
+  }
+}

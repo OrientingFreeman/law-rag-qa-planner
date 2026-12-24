@@ -1,0 +1,34 @@
+{
+  "as_of": "2026-12-23",
+  "trial": {
+    "preparation": {
+      "mode": "hearing", "after_first": false, "designation": true, "notice": true,
+      "represented": false, "appointed": true, "counsel": true, "prosecutor": true,
+      "present": true, "silence": true, "issues": true, "closed": true,
+      "ground": true, "confirmed": true,
+      "opinion": {"start": "2026-11-02", "end": "2026-11-09", "holidays": []}
+    },
+    "disclosure": {
+      "requester": "counsel", "item": "material", "in_scope": true,
+      "response": "silent", "received": "2026-11-09T09:00:00+09:00",
+      "checked": "2026-11-11T09:05:00+09:00", "court": "ordered",
+      "heard": true, "complied": false
+    },
+    "defense": {
+      "grounds": ["other_detention"], "appointment": "mandatory",
+      "conflict_free": true, "counsel_present": true
+    },
+    "attendance": {"phase": "hearing", "present": true, "prosecutor": true},
+    "hearing": {
+      "first": true, "summons": true, "copy": true, "silence": true, "identity": true,
+      "opening": true, "questioned": false, "closing": false
+    },
+    "continuity": {"reason": "none", "judge_changed": false},
+    "simplified": {"state": "ordinary"},
+    "examination": {
+      "by": "prosecutor", "late": true, "no_substantial_delay": true,
+      "intentional_delay": false, "decided": true, "examined": false,
+      "objection": true, "ruled": true
+    }
+  }
+}
