@@ -1,0 +1,16 @@
+{
+  "as_of": "2026-12-24",
+  "court": {
+    "joinder": {
+      "relation": "identical", "courts": "different_place",
+      "first": false, "later_designated": false
+    }
+  },
+  "appeal": {
+    "kind": "immediate",
+    "challenge": {
+      "original": true, "express": true, "extension": false,
+      "period": {"start": "2026-12-10", "end": "2026-12-17"}
+    }
+  }
+}

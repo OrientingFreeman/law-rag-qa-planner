@@ -1,0 +1,19 @@
+{
+  "as_of": "2026-12-24",
+  "court": {
+    "disqualification": {"role": "judge", "grounds": ["warrant"]},
+    "recusal": {
+      "actor": "defense", "consistent": true, "cause": "bias", "objective": false,
+      "seat": "single", "target": "judge", "written": true, "delay": false,
+      "proof": {"start": "2026-12-07", "end": "2026-12-11", "holidays": []},
+      "state": "summary_rejected", "issuer": "court"
+    }
+  },
+  "appeal": {
+    "kind": "immediate",
+    "challenge": {
+      "original": true, "express": true, "extension": false,
+      "period": {"start": "2026-12-14", "end": "2026-12-21"}
+    }
+  }
+}

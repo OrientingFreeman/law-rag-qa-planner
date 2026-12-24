@@ -6,7 +6,7 @@ from .custody import _article
 from .evidence_review import EFFECTIVE
 from .prosecution import CHECKED, Procedure, _date, _Facts
 
-ARTICLES = """66 67 184 243-2 328 338 339 340 341 342 343 344 345 346 347 348 349 350
+ARTICLES = """23 66 67 184 243-2 328 338 339 340 341 342 343 344 345 346 347 348 349 350
 351 352 353 354 355 356 357 358 359 361 361-2 361-3 361-4 361-5 364 368
 371 374 375 377 378 379 380 383 384 390 396 397 399 402 403 404 405 406
 409 410 415 416 417 418 419 453 457-2 458""".split()
@@ -543,6 +543,10 @@ def review(raw, as_of, screens, links):
         if key not in STAGES or kind not in STAGES[key][1] or not isinstance(raw[key], dict):
             raise ValueError("unsupported appeal stage: " + str(key))
     results = {}
+    recusal = screens.get("recusal")
+    objection = recusal.findings.get("remedy") if recusal else None
+    if objection and ("ruling" in screens or kind != objection):
+        raise ValueError("separate the rejected recusal motion from other remedies")
     for key, (fn, _) in STAGES.items():
         if key not in raw and not (key == "challenge" and kind in STAGES[key][1]):
             continue
@@ -556,6 +560,18 @@ def review(raw, as_of, screens, links):
         f.findings["kind"] = kind
         if kind in JUDGMENTS:
             f.refs.append("357" if kind == "appeal" else "371")
+        if key == "challenge" and objection == "immediate" and f.data.get("express") is None:
+            f.data["express"] = True
+        if key == "challenge" and objection == "judge":
+            if f.data.get("subject") not in (None, "unknown", "recusal") or f.data.get("authority") is False:
+                raise ValueError("conflicting recusal challenge")
+            f.data.update(subject="recusal", authority=True)
+        if not results and kind == "appeal" and "disqualification" in screens:
+            ground = screens["disqualification"].findings.get("appeal_ground")
+            if ground:
+                links.append("disqualification -> " + name)
+                f.refs.append("361-5")
+                f.findings["ground_candidate"] = ground
         if not results and "ruling" in screens:
             forms = {item["form"] for item in screens["ruling"].findings.get("candidates", [])}
             if forms:
@@ -575,6 +591,12 @@ def review(raw, as_of, screens, links):
             fn(f, kind, screens, links)
         else:
             fn(f, kind)
+        if key == "challenge" and objection:
+            links.append("recusal -> appeal_challenge")
+            f.refs.append("416" if objection == "judge" else "23")
+            if objection == "immediate" and not recusal.findings["automatic_stay"]:
+                f.findings["default_stay"] = "no_automatic_stay"
+                f.notes.append("제20조 제1항 기각결정에 대한 즉시항고에는 집행정지 효력이 없다.")
         results[name] = f.finish(Appeal)
     _timeline(results, links)
     return results

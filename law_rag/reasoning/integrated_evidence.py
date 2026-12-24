@@ -12,6 +12,7 @@ from . import judgment as decisions
 from . import trial as hearings
 from . import appeal as appeals
 from . import special as exceptional
+from . import court as courts
 from .evidence_review import EDITION, EvidenceScreen
 from .legal_schema import SCHEMA_VERSION, LegalReasoningSchema, NodeType
 
@@ -192,6 +193,7 @@ def assess(
     trial=None,
     appeal=None,
     special=None,
+    court=None,
     arrest=None,
     detention=None,
     interview=None,
@@ -215,6 +217,7 @@ def assess(
             trial,
             appeal,
             special,
+            court,
             arrest,
             detention,
             interview,
@@ -377,11 +380,18 @@ def assess(
             trial, as_of, prosecution or {}, stmt, report, usage, links
         )
         screens.update(proceedings)
+    if court is not None:
+        bench = courts.review(court, as_of, trial or {}, prosecution or {}, links)
+        screens.update(bench)
+        if judgment is None and any("ruling" in stage.findings for stage in bench.values()):
+            judgment = {"ruling": {"grounds": []}}
     if judgment is not None:
         screens.update(decisions.review(judgment, as_of, screens, prosecution or {}, links))
     remedies = appeals.review(appeal, as_of, screens, links) if appeal is not None else {}
     immediate = False
     if special is not None:
+        if appeal and "recusal" in screens and screens["recusal"].findings.get("remedy"):
+            raise ValueError("separate recusal and special procedure remedies")
         stages, stmt = exceptional.review(
             special, as_of, judgment or {}, appeal, screens, stmt, links
         )

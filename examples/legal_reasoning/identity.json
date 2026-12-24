@@ -1,0 +1,9 @@
+{
+  "as_of": "2026-12-24",
+  "court": {
+    "accused": {
+      "identity": "impersonation", "corrected": true,
+      "stage": "formal", "served": false, "heard": true
+    }
+  }
+}

@@ -22,9 +22,9 @@ py="$scratch/venv/bin/python"
 "$py" -m pip --disable-pip-version-check install -q 'pytest>=8,<10' 'python-dotenv>=1,<2'
 "$py" -m pytest -q -rs tests/test_legal_reasoning_schema.py tests/test_hearsay*.py \
     tests/test_exclusion.py tests/test_confession.py tests/test_agreement.py \
-    tests/test_search_seizure.py tests/test_integrated_evidence.py tests/test_custody.py tests/test_investigation.py tests/test_prosecution.py tests/test_judgment.py tests/test_trial.py tests/test_appeal.py tests/test_special.py
+    tests/test_search_seizure.py tests/test_integrated_evidence.py tests/test_custody.py tests/test_investigation.py tests/test_prosecution.py tests/test_judgment.py tests/test_trial.py tests/test_appeal.py tests/test_special.py tests/test_court.py
 
-for name in integrated_evidence custody_interview investigation emergency_blood prosecution nonreferral limitation prior_summary trial cross_examination simplified appeal objection_order quasi_appeal retrial extraordinary summary_order immediate_trial; do
+for name in integrated_evidence custody_interview investigation emergency_blood prosecution nonreferral limitation prior_summary trial cross_examination simplified appeal objection_order quasi_appeal retrial extraordinary summary_order immediate_trial court_priority judge_recusal codefendant identity; do
     "$py" -m tools.review_integrated_evidence assess \
         "examples/legal_reasoning/$name.json" --graph > "$scratch/$name.json"
 done
@@ -171,5 +171,23 @@ if (immediate["holds"] != ["confession.immediate_exception"]
         or immediate["stages"]["immediate"]["findings"]["exceptions"] != ["310", "312(3)", "313"]):
     raise SystemExit("Unexpected immediate trial result")
 print("Immediate trial:", ", ".join(immediate["holds"]))
+priority = validated("court_priority")
+if (priority["stages"]["ruling"]["findings"]["candidates"][0]["ground"] != "competing_courts"
+        or "ruling.candidates -> appeal_challenge" not in priority["links"]):
+    raise SystemExit("Unexpected court priority result")
+motion = validated("judge_recusal")
+if (motion["stages"]["appeal_challenge"]["findings"]["default_stay"] != "no_automatic_stay"
+        or motion["stages"]["recusal"]["periods"]["proof"]["within_period"] is not False):
+    raise SystemExit("Unexpected stay after recusal rejection")
+witness = validated("codefendant")
+if ("witness.warned -> codefendant.warned" not in witness["links"]
+        or witness["stages"]["codefendant"]["risks"] != ["warned"]
+        or "2024도163" not in witness["reference_modules"]):
+    raise SystemExit("Unexpected co-defendant witness result")
+identity = validated("identity")
+if (identity["stages"]["accused"]["findings"]["charged"] != "impersonator"
+        or "ruling" in identity["stages"]):
+    raise SystemExit("Unexpected identity review")
+print("Court: priority, recusal, co-defendant and identity verified")
 PY
 printf 'PASS %s\n' "$rev"

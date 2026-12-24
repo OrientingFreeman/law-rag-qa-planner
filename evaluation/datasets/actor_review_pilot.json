@@ -1,0 +1,21 @@
+{
+  "release": "mpm-15168062-20260928",
+  "primary_issue": {
+    "PRB-38E3FDA07144100C-Q14:option:1": "legacy",
+    "PRB-38E3FDA07144100C-Q14:option:2": "legacy",
+    "PRB-38E3FDA07144100C-Q14:option:3": "supervision",
+    "PRB-38E3FDA07144100C-Q14:option:4": "supervision",
+    "PRB-0DA5FCAE9B547619-Q4:option:1": null,
+    "PRB-0DA5FCAE9B547619-Q4:option:2": "counsel",
+    "PRB-0DA5FCAE9B547619-Q4:option:3": "legacy",
+    "PRB-0DA5FCAE9B547619-Q4:option:4": null,
+    "PRB-F153BE29131B98CD-Q11:option:1": "legacy",
+    "PRB-F153BE29131B98CD-Q11:option:2": "legacy",
+    "PRB-F153BE29131B98CD-Q11:option:3": "legacy",
+    "PRB-F153BE29131B98CD-Q11:option:4": "function",
+    "PRB-CDBC898FAED4D1B1-Q11:option:1": "function",
+    "PRB-CDBC898FAED4D1B1-Q11:option:2": null,
+    "PRB-CDBC898FAED4D1B1-Q11:option:3": null,
+    "PRB-CDBC898FAED4D1B1-Q11:option:4": "function"
+  }
+}

@@ -14,6 +14,7 @@ from . import (
     investigation_choices,
     judgment_choices as result,
     trial_choices as court,
+    court_choices as bench,
     appeal_choices as remedy,
     special_choices as exceptional,
     prosecution_choices as proc,
@@ -30,6 +31,11 @@ SUBJECT = "형사소송법"
 # Require a separate, local anchor before applying them outside their own topic.
 # Review the procedural history before the evidence and its proposed use.
 MODULES = {
+    "court": ("court", bench.court, proc.CHECKED, bench.court.anchor),
+    "judge": ("judge", bench.judge, proc.CHECKED, bench.judge.anchor),
+    "actor": ("actor", bench.actor, proc.CHECKED, bench.actor.anchor),
+    "accused": ("accused", bench.accused, proc.CHECKED, bench.accused.anchor),
+    "codef": ("codef", bench.codef, proc.CHECKED, bench.codef.anchor),
     "complaint": ("complaint", proc.complaint, proc.CHECKED, proc.complaint.anchor),
     "investigation": (
         "invest",

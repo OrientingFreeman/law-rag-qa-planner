@@ -1,0 +1,25 @@
+{
+  "release": "mpm-15168062-20260928",
+  "primary_issue": {
+    "PRB-EB4FF81473CFAF37-Q19:option:1": "record",
+    "PRB-EB4FF81473CFAF37-Q19:option:2": "record",
+    "PRB-EB4FF81473CFAF37-Q19:option:3": "record",
+    "PRB-EB4FF81473CFAF37-Q19:option:4": "record",
+    "PRB-13BD30CC1AB353C3-Q12:option:1": "witness",
+    "PRB-13BD30CC1AB353C3-Q12:option:2": "witness",
+    "PRB-13BD30CC1AB353C3-Q12:option:3": "witness",
+    "PRB-13BD30CC1AB353C3-Q12:option:4": "record",
+    "PRB-B07CD6AC7826C754-Q12:statement:ㄱ": "witness",
+    "PRB-B07CD6AC7826C754-Q12:statement:ㄴ": "record",
+    "PRB-B07CD6AC7826C754-Q12:statement:ㄷ": "record",
+    "PRB-B07CD6AC7826C754-Q12:statement:ㄹ": "witness",
+    "PRB-F153BE29131B98CD-Q9:derived:ㄱ": "witness",
+    "PRB-F153BE29131B98CD-Q9:derived:ㄴ": "witness",
+    "PRB-F153BE29131B98CD-Q9:derived:ㄷ": "witness",
+    "PRB-F153BE29131B98CD-Q9:derived:ㄹ": "witness",
+    "PRB-387DF0A954F425E1-Q12:option:1": "joinder",
+    "PRB-387DF0A954F425E1-Q12:option:2": "joinder",
+    "PRB-387DF0A954F425E1-Q12:option:3": "joinder",
+    "PRB-387DF0A954F425E1-Q12:option:4": "appeal"
+  }
+}

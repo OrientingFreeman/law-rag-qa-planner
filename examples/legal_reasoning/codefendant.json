@@ -1,0 +1,15 @@
+{
+  "as_of": "2026-12-24",
+  "trial": {
+    "witness": {
+      "notice": true, "oath": true, "privilege": "incrimination",
+      "warned": false, "refused": false, "mode": "open", "order": true, "cross": true
+    }
+  },
+  "court": {
+    "codefendant": {
+      "issue": "witness", "relation": "accomplice",
+      "separation": "temporary", "released": true
+    }
+  }
+}

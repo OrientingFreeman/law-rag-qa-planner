@@ -446,12 +446,18 @@ def _ruling(f, screens, prosecution, links, requested):
         selected[reason] = None
         links.append(source + " -> ruling." + reason)
 
+    for name in ("jurisdiction", "joinder"):
+        if name in screens and "ruling" in screens[name].findings:
+            include(name, screens[name].findings["ruling"])
+    if "jurisdiction" in screens and "no_jurisdiction" in selected:
+        if screens["jurisdiction"].findings.get("power") in ("ordinary", "military"):
+            raise ValueError("conflicting judicial power")
     if "prior" in screens:
         effect = screens["prior"].findings["effect"]
         if effect in ("prior_final", "duplicate", "competing_courts"):
             include("prior", effect)
         if any(
-            k in grounds and k != effect for k in ("prior_final", "duplicate", "competing_courts")
+            k in selected and k != effect for k in ("prior_final", "duplicate", "competing_courts")
         ):
             raise ValueError("prior effect conflicts with grounds")
     if "limitation" in screens:
@@ -486,6 +492,13 @@ def _ruling(f, screens, prosecution, links, requested):
             include("charge", "charge_withdrawn")
     if "charge_withdrawn" in selected and "unlawful_refiling" in selected:
         raise ValueError("separate withdrawal and later refiling")
+    if "joinder" in screens:
+        pending = screens["joinder"].findings
+        if pending.get("relation") == "identical":
+            if "prior_final" in selected:
+                raise ValueError("separate pending and final proceedings")
+            if ("duplicate" in selected or "competing_courts" in selected) and not pending.get("ruling"):
+                raise ValueError("check the court barred from trying this case")
     if "duplicate" in selected and "competing_courts" in selected:
         raise ValueError("conflicting venues")
     if "prior_final" in selected and ("duplicate" in selected or "competing_courts" in selected):

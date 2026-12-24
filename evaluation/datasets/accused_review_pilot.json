@@ -1,0 +1,13 @@
+{
+  "release": "mpm-15168062-20260928",
+  "primary_issue": {
+    "PRB-7109121E942CA199-Q4:option:1": "identity",
+    "PRB-7109121E942CA199-Q4:option:2": "identity",
+    "PRB-7109121E942CA199-Q4:option:3": "service",
+    "PRB-7109121E942CA199-Q4:option:4": "identity",
+    "PRB-E7A3D14CAA86C545-Q4:option:1": "identity",
+    "PRB-E7A3D14CAA86C545-Q4:option:2": "identity",
+    "PRB-E7A3D14CAA86C545-Q4:option:3": "service",
+    "PRB-E7A3D14CAA86C545-Q4:option:4": "identity"
+  }
+}
