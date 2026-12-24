@@ -1,0 +1,21 @@
+{
+  "as_of": "2026-12-24",
+  "special": {
+    "summary": {
+      "prosecutor": true, "indictment": true, "materials": true, "penalty": "fine",
+      "suitable": true, "contents": true, "served": true
+    },
+    "formal": {
+      "state": "judgment", "actor": "accused", "trigger_verified": true,
+      "written_original": true, "extension": false, "notified": true,
+      "period": {"start": "2026-11-04", "warden": "2026-11-11", "end": "2026-11-13", "holidays": []}
+    }
+  },
+  "appeal": {
+    "kind": "formal",
+    "sentence": {
+      "position": "defense", "simple": true, "reasons_given": false,
+      "before": {"kind": "fine", "amount": 300000}, "after": {"kind": "fine", "amount": 500000}
+    }
+  }
+}

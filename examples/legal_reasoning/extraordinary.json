@@ -1,0 +1,9 @@
+{
+  "as_of": "2026-12-24",
+  "special": {
+    "extraordinary": {
+      "actor": "prosecutor_general", "final": true, "written_supreme": true,
+      "within_request": true, "inquiry": "none", "ground": "judgment", "adverse": true
+    }
+  }
+}

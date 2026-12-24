@@ -1,0 +1,29 @@
+{
+  "release": "mpm-15168062-20260928",
+  "primary_issue": {
+    "PRB-13BD30CC1AB353C3-Q20:option:1": "immediate",
+    "PRB-13BD30CC1AB353C3-Q20:option:2": "immediate",
+    "PRB-13BD30CC1AB353C3-Q20:option:3": "formal",
+    "PRB-13BD30CC1AB353C3-Q20:option:4": "effect",
+    "PRB-0DA5FCAE9B547619-Q20:option:1": null,
+    "PRB-0DA5FCAE9B547619-Q20:option:2": null,
+    "PRB-0DA5FCAE9B547619-Q20:option:3": null,
+    "PRB-0DA5FCAE9B547619-Q20:option:4": null,
+    "PRB-557A7DB7764B8F0A-Q20:statement:ㄱ": null,
+    "PRB-557A7DB7764B8F0A-Q20:statement:ㄴ": null,
+    "PRB-557A7DB7764B8F0A-Q20:statement:ㄷ": null,
+    "PRB-557A7DB7764B8F0A-Q20:statement:ㄹ": null,
+    "PRB-7109121E942CA199-Q2:option:1": "summary",
+    "PRB-7109121E942CA199-Q2:option:2": "evidence",
+    "PRB-7109121E942CA199-Q2:option:3": "formal",
+    "PRB-7109121E942CA199-Q2:option:4": "effect",
+    "PRB-1A936D0362D43B67-Q11:option:1": "evidence",
+    "PRB-1A936D0362D43B67-Q11:option:2": "immediate",
+    "PRB-1A936D0362D43B67-Q11:option:3": "formal",
+    "PRB-1A936D0362D43B67-Q11:option:4": "formal",
+    "PRB-C73884E0FDB23213-Q18:option:1": null,
+    "PRB-C73884E0FDB23213-Q18:option:2": "summary",
+    "PRB-C73884E0FDB23213-Q18:option:3": "summary",
+    "PRB-C73884E0FDB23213-Q18:option:4": null
+  }
+}

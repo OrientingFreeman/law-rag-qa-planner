@@ -1,0 +1,18 @@
+{
+  "as_of": "2026-12-24",
+  "special": {
+    "retrial": {
+      "target": "conviction", "final": true, "actor": "convicted", "benefit": true, "original_court": true, "repeat": "none",
+      "ground": "new_evidence", "relief": "acquittal", "novelty": "undiscovered",
+      "no_negligence": true, "combined": true, "reasonable_doubt": true
+    },
+    "opening": {
+      "claimant_died": false, "heard": true, "decision": "grant", "opening_final": true
+    },
+    "rehearing": {
+      "status": "ordinary", "same_case": true, "partial_joint": false, "special_pardon": false,
+      "result": "conviction", "simple": true, "replacement_final": false,
+      "before": {"kind": "prison", "amount": 8}, "after": {"kind": "prison", "amount": 10}
+    }
+  }
+}

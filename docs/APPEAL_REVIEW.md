@@ -34,7 +34,7 @@ python3 -m pytest -q tests/test_appeal.py
 - `filing`에서 `trigger_verified`, `written_original`, `extension`, `period`를 확인한다. 항소·상고는 선고 또는 고지, 정식재판은 약식명령 고지부터 기본 7일이다. 판결 등본 수령일과 구별한다.
 - `brief`의 `forwarding`은 상소장 법원 접수부터 기록 송부까지 14일, `reasons`는 기록접수통지부터 이유서 제출까지 20일, `answer`는 부본 등 송달부터 답변까지 10일이다. 첫 항목과 마지막 항목은 선택적이다. 상고심 답변은 임의 제출로 표시한다. `notified`, `extension`, 제출했다면 `appellate_court`를 확인한다. 공판의 `defense`와 연결 시 필요적 변호 등의 경우 `counsel_notice`로 선정과 재통지를 확인한다. 여러 통지 중 기준일 선정과 통지 전 제출은 별도 검토한다.
 - 이유서가 늦거나 제출일을 모르면 `in_petition`으로 상소장 이유 기재를, 항소심에 한해 `official_inquiry`로 직권조사사유를 확인한다. 미제출 자체를 확인했다면 종료일 없이 `not_filed`를 참으로 둔다. 단순 누락과 구별한다.
-- 재소 피고인의 항소·상고, 기간이 있는 항고, 이유서, 해당 상소권회복은 기간 객체에 `warden`으로 소장 또는 직무대리자에게 실제 낸 날을 추가할 수 있다. 원래 `end`는 법원 접수일로 유지하여 출력의 `court_receipt`에 옮긴다. 정식재판 청구는 이 특칙을 자동 적용하지 않는다.
+- 재소 피고인의 항소·상고, 기간이 있는 항고, 이유서, 해당 상소권회복은 기간 객체에 `warden`으로 소장 또는 직무대리자에게 실제 낸 날을 추가할 수 있다. 원래 `end`는 법원 접수일로 유지하여 출력의 `court_receipt`에 옮긴다. 약식명령에 대한 피고인의 정식재판청구서에도 대법원 2005모552에 따라 준용한다. 회복청구서의 경우에는 적용 근거를 별도로 확인한다.
 - `recovery`는 `without_fault`, `public_notice`와 해당 시 `service_reviewed`, `substantiated`, `written_original`, `simultaneous`, `extension`을 확인한다. `period.start`는 책임질 수 없는 사유가 해소된 날이다. 원래의 지각 기록을 지우지 않는다. 회복 허부 결정에 대한 불복 및 별도 집행정지를 검토한다.
 
 ### 불복의 주체와 범위

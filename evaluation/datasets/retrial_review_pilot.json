@@ -1,0 +1,29 @@
+{
+  "release": "mpm-15168062-20260928",
+  "primary_issue": {
+    "PRB-5C6F1D75380654AC-Q7:option:1": "opening",
+    "PRB-5C6F1D75380654AC-Q7:option:2": "opening",
+    "PRB-5C6F1D75380654AC-Q7:option:3": "new",
+    "PRB-5C6F1D75380654AC-Q7:option:4": "target",
+    "PRB-D8CE3A1AE6537835-Q20:option:1": "new",
+    "PRB-D8CE3A1AE6537835-Q20:option:2": "merits",
+    "PRB-D8CE3A1AE6537835-Q20:option:3": "merits",
+    "PRB-D8CE3A1AE6537835-Q20:option:4": "merits",
+    "PRB-13BD30CC1AB353C3-Q9:option:1": "proof",
+    "PRB-13BD30CC1AB353C3-Q9:option:2": "proof",
+    "PRB-13BD30CC1AB353C3-Q9:option:3": "proof",
+    "PRB-13BD30CC1AB353C3-Q9:option:4": "new",
+    "PRB-557A7DB7764B8F0A-Q6:option:1": "merits",
+    "PRB-557A7DB7764B8F0A-Q6:option:2": "merits",
+    "PRB-557A7DB7764B8F0A-Q6:option:3": "proof",
+    "PRB-557A7DB7764B8F0A-Q6:option:4": "constitutional",
+    "PRB-0B19AD4FD22913B3-Q18:statement:ㄱ": "target",
+    "PRB-0B19AD4FD22913B3-Q18:statement:ㄴ": null,
+    "PRB-0B19AD4FD22913B3-Q18:statement:ㄷ": "merits",
+    "PRB-0B19AD4FD22913B3-Q18:statement:ㄹ": "merits",
+    "PRB-1A936D0362D43B67-Q19:option:1": "new",
+    "PRB-1A936D0362D43B67-Q19:option:2": "target",
+    "PRB-1A936D0362D43B67-Q19:option:3": null,
+    "PRB-1A936D0362D43B67-Q19:option:4": "constitutional"
+  }
+}

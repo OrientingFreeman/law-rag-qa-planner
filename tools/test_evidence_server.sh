@@ -22,9 +22,9 @@ py="$scratch/venv/bin/python"
 "$py" -m pip --disable-pip-version-check install -q 'pytest>=8,<10' 'python-dotenv>=1,<2'
 "$py" -m pytest -q -rs tests/test_legal_reasoning_schema.py tests/test_hearsay*.py \
     tests/test_exclusion.py tests/test_confession.py tests/test_agreement.py \
-    tests/test_search_seizure.py tests/test_integrated_evidence.py tests/test_custody.py tests/test_investigation.py tests/test_prosecution.py tests/test_judgment.py tests/test_trial.py tests/test_appeal.py
+    tests/test_search_seizure.py tests/test_integrated_evidence.py tests/test_custody.py tests/test_investigation.py tests/test_prosecution.py tests/test_judgment.py tests/test_trial.py tests/test_appeal.py tests/test_special.py
 
-for name in integrated_evidence custody_interview investigation emergency_blood prosecution nonreferral limitation prior_summary trial cross_examination simplified appeal objection_order quasi_appeal; do
+for name in integrated_evidence custody_interview investigation emergency_blood prosecution nonreferral limitation prior_summary trial cross_examination simplified appeal objection_order quasi_appeal retrial extraordinary summary_order immediate_trial; do
     "$py" -m tools.review_integrated_evidence assess \
         "examples/legal_reasoning/$name.json" --graph > "$scratch/$name.json"
 done
@@ -141,5 +141,35 @@ if (quasi["holds"] or quasi["stages"]["appeal_challenge"]["periods"]
         or "417" not in quasi["reference_modules"] or "416" in quasi["reference_modules"]):
     raise SystemExit("Unexpected investigator quasi-appeal review")
 print("Quasi-appeal: investigator (article 417)")
+retrial = validated("retrial")
+if (retrial["holds"] != ["rehearing.procedure_risk"]
+        or "opening -> rehearing.opening_final" not in retrial["links"]
+        or retrial["stages"]["retrial"]["findings"]["number"] != 5
+        or retrial["stages"]["rehearing"]["risks"] != ["no_increase"]):
+    raise SystemExit("Unexpected retrial result")
+print("Retrial:", ", ".join(retrial["holds"]))
+
+extra = validated("extraordinary")
+effect = extra["stages"]["extraordinary"]["findings"]
+if (extra["holds"] or effect["candidate"] != "retry_case"
+        or not effect["affects_accused"] or "2018오2" not in extra["reference_modules"]):
+    raise SystemExit("Unexpected extraordinary appeal result")
+print("Extraordinary appeal:", effect["candidate"])
+
+summary = validated("summary_order")
+request = summary["stages"]["formal"]
+if (summary["holds"] != ["appeal_sentence.procedure_risk"]
+        or request["periods"]["period"]["end"] != "2026-11-11"
+        or request["findings"]["original_effect"] != "lapsed"
+        or summary["stages"]["appeal_sentence"]["risks"] != ["reasons_given"]):
+    raise SystemExit("Unexpected summary order result")
+print("Summary order:", request["findings"]["original_effect"])
+
+immediate = validated("immediate_trial")
+if (immediate["holds"] != ["confession.immediate_exception"]
+        or immediate["stages"]["corroboration"]["route"] != "immediate_exception"
+        or immediate["stages"]["immediate"]["findings"]["exceptions"] != ["310", "312(3)", "313"]):
+    raise SystemExit("Unexpected immediate trial result")
+print("Immediate trial:", ", ".join(immediate["holds"]))
 PY
 printf 'PASS %s\n' "$rev"

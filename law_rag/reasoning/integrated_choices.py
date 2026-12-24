@@ -15,6 +15,7 @@ from . import (
     judgment_choices as result,
     trial_choices as court,
     appeal_choices as remedy,
+    special_choices as exceptional,
     prosecution_choices as proc,
     exclusion_choices,
     hearsay_choices,
@@ -64,6 +65,8 @@ MODULES = {
     "appeal": ("appeal", remedy.appeal, proc.CHECKED, remedy.appeal.anchor),
     "worse": ("worse", remedy.worse, proc.CHECKED, remedy.worse.anchor),
     "period": ("period", remedy.period, proc.CHECKED, remedy.period.anchor),
+    "retrial": ("retrial", exceptional.retrial, proc.CHECKED, exceptional.retrial.anchor),
+    "special": ("special", exceptional.special, proc.CHECKED, exceptional.special.anchor),
     "exclusion": (
         "illegal",
         exclusion_choices,

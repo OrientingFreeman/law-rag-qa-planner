@@ -11,6 +11,7 @@ from . import prosecution as charging
 from . import judgment as decisions
 from . import trial as hearings
 from . import appeal as appeals
+from . import special as exceptional
 from .evidence_review import EDITION, EvidenceScreen
 from .legal_schema import SCHEMA_VERSION, LegalReasoningSchema, NodeType
 
@@ -190,6 +191,7 @@ def assess(
     judgment=None,
     trial=None,
     appeal=None,
+    special=None,
     arrest=None,
     detention=None,
     interview=None,
@@ -212,6 +214,7 @@ def assess(
             judgment,
             trial,
             appeal,
+            special,
             arrest,
             detention,
             interview,
@@ -376,8 +379,17 @@ def assess(
         screens.update(proceedings)
     if judgment is not None:
         screens.update(decisions.review(judgment, as_of, screens, prosecution or {}, links))
-    if appeal is not None:
-        screens.update(appeals.review(appeal, as_of, screens, links))
+    remedies = appeals.review(appeal, as_of, screens, links) if appeal is not None else {}
+    immediate = False
+    if special is not None:
+        stages, stmt = exceptional.review(
+            special, as_of, judgment or {}, appeal, screens, stmt, links
+        )
+        screens.update(stages)
+        immediate = exceptional.evidence_phase(stages) == "immediate"
+        if immediate and report:
+            links.append("immediate -> hearsay.scope")
+    screens.update(remedies)
     for name, step in screens.items():
         if isinstance(step, charging.Procedure) and step.route != "criteria_review":
             holds.append(name + "." + step.route)
@@ -397,7 +409,7 @@ def assess(
         if pre.route != "other_requirements_review":
             holds.append("confession." + pre.route)
     if report:
-        h = hearsay.assess(report)
+        h = hearsay.assess(report, immediate=immediate)
         screens["hearsay"] = h
         if h.route not in {"candidate", "outside_rule", "consent_review"}:
             holds.append("hearsay." + h.route)

@@ -1,0 +1,13 @@
+{
+  "as_of": "2026-12-23",
+  "special": {
+    "immediate": {
+      "chief": true, "materials": true, "penalty": "fine", "amount": 200000,
+      "suitable": true, "mode": "present", "notice": true, "pronouncement": true
+    }
+  },
+  "statement": {
+    "kind": "own", "pressure": "none", "voluntary": true, "other_requirements_met": true,
+    "support": []
+  }
+}

@@ -26,6 +26,7 @@ class Appeal(Procedure):
         }
     )
     precedents = {
+        "2005모552": "약식명령 정식재판청구서 제출에 재소자 특칙 준용",
         "92모21": "검사의 주문 불복과 이유만의 불복",
         "2015도7821": "변호인의 상소취하와 피고인의 명시적 구술동의",
         "2005모507": "공시송달 경위와 상소권회복",
@@ -118,7 +119,9 @@ def _filing(f, kind):
     )
     f.flag("written_original", "서면을 원심 또는 약식명령 법원에 제출했는가?", form)
     _extension(f)
-    _clock(f, "period", "제기기간 7일을 지켰는가?", time, inmate=not formal)
+    _clock(f, "period", "제기기간 7일을 지켰는가?", time, inmate=True)
+    if formal and f.periods.get("period", {}).get("submitted_to") == "warden":
+        f.refs.extend(["458", "2005모552"])
 
 
 def _brief(f, kind, screens, links):
@@ -365,6 +368,10 @@ def _sentence(f, kind):
     f.findings["rule"] = "kind_only" if formal else "non_aggravation"
     if not formal:
         f.refs.append("2004도6784")
+    _compare_penalties(f, ref, formal)
+
+
+def _compare_penalties(f, ref, formal=False):
     simple = f.flag(
         "simple",
         "단일 벌금 또는 유기징역 실형으로 집행유예·부가형·병합 등 추가 비교 요소가 없는가?",

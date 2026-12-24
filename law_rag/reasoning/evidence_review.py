@@ -21,8 +21,16 @@ EFFECTIVE = "2026-10-02"
 CHECKED = "2026-12-23"
 
 
+def immediate_article(key):
+    title = key.replace("-", "조의") if "-" in key else key + "조"
+    return (
+        "즉결심판에 관한 절차법 제" + title,
+        "https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&chrClsCd=010202&efYd=20261002&lsiSeq=290641",
+    )
+
+
 def _suffix(ref):
-    return ref.replace("도", "do").replace("모", "mo")
+    return ref.replace("도", "do").replace("모", "mo").replace("오", "o")
 
 
 @dataclass(frozen=True)

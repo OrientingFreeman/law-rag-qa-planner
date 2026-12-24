@@ -6,7 +6,7 @@ from dataclasses import dataclass, fields, replace
 from datetime import date
 
 from . import exclusion
-from .evidence_review import EDITION, EFFECTIVE, Check, EvidenceScreen
+from .evidence_review import EDITION, EFFECTIVE, Check, EvidenceScreen, immediate_article
 from .legal_schema import FactStatus
 
 CHECKED = exclusion.INVESTIGATION_CHECKED
@@ -142,10 +142,7 @@ class Review(EvidenceScreen):
             n: (f"{EDITION} 제{n}조", f"https://www.law.go.kr/법령/형사소송법/제{n}조")
             for n in ("309", "310", "317")
         },
-        "immediate-10": (
-            "즉결심판에 관한 절차법 제10조",
-            "https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&chrClsCd=010202&efYd=20261002&lsiSeq=290641",
-        ),
+        "immediate-10": immediate_article("10"),
     }
     precedents = {
         **exclusion.ExclusionReview.precedents,

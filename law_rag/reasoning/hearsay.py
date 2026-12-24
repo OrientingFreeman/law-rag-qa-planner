@@ -5,9 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass, fields
 from datetime import date
 
-from .hearsay_documents import DOCUMENT_CASES, Document, review_document
+from .hearsay_documents import DOCUMENT_CASES, WRITINGS, Document, review_document
 from .legal_schema import FactStatus
-from .evidence_review import EDITION, EFFECTIVE, CHECKED, Check, EvidenceScreen
+from .evidence_review import EDITION, EFFECTIVE, CHECKED, Check, EvidenceScreen, immediate_article
 
 ARTICLES = "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq="
 SOURCES = {
@@ -82,7 +82,11 @@ class StatementUse:
             if f.name in categories:
                 if not isinstance(value, str) or value not in categories[f.name]:
                     raise ValueError(f.name)
-            elif f.name not in {"as_of", "document"} and value is not None and type(value) is not bool:
+            elif (
+                f.name not in {"as_of", "document"}
+                and value is not None
+                and type(value) is not bool
+            ):
                 raise ValueError(f.name)
 
 
@@ -96,10 +100,11 @@ class Screen(EvidenceScreen):
         key: (f"{EDITION} 제" + ("310조의2" if key == "310-2" else key + "조"), uri)
         for key, uri in SOURCES.items()
     }
+    statutes["immediate-10"] = immediate_article("10")
     precedents = CASES
 
 
-def assess(use: StatementUse) -> Screen:
+def assess(use: StatementUse, *, immediate: bool = False) -> Screen:
     """Check only the specified route. A failed condition never excludes other routes."""
     checks, refs, notes = [], list(BASE), []
     classification = "unresolved"
@@ -144,6 +149,31 @@ def assess(use: StatementUse) -> Screen:
         return result("outside_rule", "이 사용 목적에서만 전문법칙 적용 밖입니다.")
     classification = "hearsay"
     add("truth_use", "최종적으로 원진술 내용의 진실성에 의존하나요?", True, "310-2")
+    if immediate:
+        refs.append("immediate-10")
+        police = use.form == "police_record" and use.original == "accused"
+        writing = use.document is not None and use.document.kind in WRITINGS
+        if police or writing:
+            provision = "제312조 제3항" if police else "제313조"
+            if (
+                writing
+                and use.document.kind != "expert"
+                and use.document.outside_investigation is not True
+            ):
+                add(
+                    "origin",
+                    "수사 과정 밖에서 작성된 자료인가요?",
+                    use.document.outside_investigation,
+                    "312",
+                )
+                return result(
+                    "document_scope_review", "제312조 제5항 등 다른 근거를 먼저 검토하세요."
+                )
+            return result(
+                "immediate_exception",
+                provision
+                + "은 즉결심판에서 적용하지 않습니다. 임의성과 수집 절차 등은 별도 검토하세요.",
+            )
     if use.reused_for_truth:
         notes.append("최종 추론에서 진술 내용의 진실성에 의존합니다.")
     if use.consent is not False:
@@ -170,7 +200,9 @@ def assess(use: StatementUse) -> Screen:
         return _finish(checks, result)
     if use.form in {"repeated_oral", "record_of_repeated_oral"}:
         refs.extend(("316", "2010도5948"))
-        return result("nested_review", "재전문진술에는 단순 전문진술의 예외를 반복 적용하지 않습니다.")
+        return result(
+            "nested_review", "재전문진술에는 단순 전문진술의 예외를 반복 적용하지 않습니다."
+        )
     if use.form == "document_314":
         # Precondition: the reviewer identified an eligible 312/313 document.
         refs.extend(("312", "313", "314"))
@@ -233,7 +265,9 @@ def assess(use: StatementUse) -> Screen:
                 "312",
             )
             refs.append("314")
-            notes.append("조서 자체는 제312조 제4항으로 심사합니다. 제314조 예외는 별도 검토하세요.")
+            notes.append(
+                "조서 자체는 제312조 제4항으로 심사합니다. 제314조 예외는 별도 검토하세요."
+            )
 
     if use.form in {"oral", "record_of_oral"}:
         notes.append("제316조 제1항 검토" if use.original == "accused" else "제316조 제2항 검토")
@@ -248,7 +282,12 @@ def assess(use: StatementUse) -> Screen:
                 refs.append("2008도6985")
             if use.availability == "abroad_only":
                 notes.append("해외 체류만으로 진술 불능을 추정하지 않습니다.")
-            add("unavailable", "제316조 제2항의 원진술자 진술 불능이 증명됐나요?", unavailable, "316")
+            add(
+                "unavailable",
+                "제316조 제2항의 원진술자 진술 불능이 증명됐나요?",
+                unavailable,
+                "316",
+            )
         add("reliable", "전달 대상인 원진술 당시의 특신상태가 증명됐나요?", use.reliable, "316")
     return _finish(checks, result)
 
