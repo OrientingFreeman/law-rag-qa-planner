@@ -1,0 +1,18 @@
+{
+  "as_of": "2026-12-24",
+  "prosecution": {
+    "complaint": {
+      "offense": "ordinary", "kind": "accusation", "form": true,
+      "relationship_ok": true, "report": true, "exclusive": false
+    },
+    "police": {
+      "decision": "nonreferral",
+      "decision_time": {"start": "2026-10-12", "end": "2026-11-02"},
+      "materials": true,
+      "notice": {"start": "2026-11-03", "end": "2026-11-06"},
+      "packet": true, "objected": true, "recipient": true, "decree_eligible": null,
+      "objection": {"start": "2026-11-09", "end": "2026-12-01"},
+      "handled": null, "reinvestigation": false
+    }
+  }
+}

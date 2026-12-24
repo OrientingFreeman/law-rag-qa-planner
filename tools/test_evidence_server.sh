@@ -22,9 +22,9 @@ py="$scratch/venv/bin/python"
 "$py" -m pip --disable-pip-version-check install -q 'pytest>=8,<10' 'python-dotenv>=1,<2'
 "$py" -m pytest -q -rs tests/test_legal_reasoning_schema.py tests/test_hearsay*.py \
     tests/test_exclusion.py tests/test_confession.py tests/test_agreement.py \
-    tests/test_search_seizure.py tests/test_integrated_evidence.py tests/test_custody.py tests/test_investigation.py
+    tests/test_search_seizure.py tests/test_integrated_evidence.py tests/test_custody.py tests/test_investigation.py tests/test_prosecution.py
 
-for name in integrated_evidence custody_interview investigation emergency_blood; do
+for name in integrated_evidence custody_interview investigation emergency_blood prosecution nonreferral; do
     "$py" -m tools.review_integrated_evidence assess \
         "examples/legal_reasoning/$name.json" --graph > "$scratch/$name.json"
 done
@@ -72,5 +72,18 @@ if (blood["stages"]["search"]["classification"] != "crime_scene"
         or blood["holds"] != ["search.procedure_risk", "exclusion.exclusion_review"]):
     raise SystemExit("Unexpected emergency blood review result")
 print("Emergency blood:", ", ".join(blood["holds"]))
+
+case = validated("prosecution")
+if (case["holds"] != ["amendment.identity_review"]
+        or case["order"] != ["complaint", "police", "disposition", "petition", "charge", "amendment"]
+        or case["stages"]["petition"]["periods"]["filing"]["weekend_adjusted"] != "2026-11-16"):
+    raise SystemExit("Unexpected prosecution review result")
+print("Prosecution path:", " -> ".join(case["order"]), "(identity_review)")
+
+objection = validated("nonreferral")
+if (objection["holds"] != ["police.needs_facts"]
+        or objection["stages"]["police"]["findings"]["objector"] != "accuser"):
+    raise SystemExit("Unexpected nonreferral review result")
+print("Nonreferral:", ", ".join(objection["holds"]))
 PY
 printf 'PASS %s\n' "$rev"

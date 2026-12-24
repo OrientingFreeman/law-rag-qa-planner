@@ -7,6 +7,7 @@ from datetime import date
 
 from . import agreement, confession, custody, exclusion, hearsay, search_seizure
 from . import investigation as inquiry
+from . import prosecution as charging
 from .evidence_review import EDITION, EvidenceScreen
 from .legal_schema import SCHEMA_VERSION, LegalReasoningSchema, NodeType
 
@@ -182,6 +183,7 @@ def assess(
     *,
     as_of=None,
     investigation=None,
+    prosecution=None,
     arrest=None,
     detention=None,
     interview=None,
@@ -200,6 +202,7 @@ def assess(
         v is None
         for v in (
             investigation,
+            prosecution,
             arrest,
             detention,
             interview,
@@ -300,6 +303,12 @@ def assess(
 
     screens = {}
     holds = []
+    later = {}
+    if prosecution is not None:
+        later, prosecution_links = charging.review(prosecution, as_of, inv)
+        links.extend(prosecution_links)
+        if "complaint" in later:
+            screens["complaint"] = later.pop("complaint")
     if inv:
         boundary = inquiry.assess(inv, as_of)
         screens["investigation"] = boundary
@@ -349,6 +358,18 @@ def assess(
             holds.append("exclusion." + result.route)
         if result.derivative_route:
             holds.append("derivative." + result.derivative_route)
+
+    screens.update(later)
+    for name, step in screens.items():
+        if isinstance(step, charging.Procedure) and step.route != "criteria_review":
+            holds.append(name + "." + step.route)
+    if (
+        "charge" in screens
+        and inv
+        and screens["investigation"].findings.get("entrapment") == "prosecution_review"
+    ):
+        links.append("investigation.entrapment -> charge")
+        holds.append("charge.inducement_review")
 
     # First check voluntariness. Only admit a support inventory to the final pass
     # when no upstream screen is open and the reviewer supplied the other prerequisites.

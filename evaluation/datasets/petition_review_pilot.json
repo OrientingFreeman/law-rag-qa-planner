@@ -1,0 +1,25 @@
+{
+  "release": "mpm-15168062-20260928",
+  "primary_issue": {
+    "PRB-EB4FF81473CFAF37-Q15:option:1": "limitation",
+    "PRB-EB4FF81473CFAF37-Q15:option:2": "appeal",
+    "PRB-EB4FF81473CFAF37-Q15:option:3": "court",
+    "PRB-EB4FF81473CFAF37-Q15:option:4": "application",
+    "PRB-D8CE3A1AE6537835-Q10:option:1": "court",
+    "PRB-D8CE3A1AE6537835-Q10:option:2": "application",
+    "PRB-D8CE3A1AE6537835-Q10:option:3": "court",
+    "PRB-D8CE3A1AE6537835-Q10:option:4": "court",
+    "PRB-B07CD6AC7826C754-Q16:option:1": "court",
+    "PRB-B07CD6AC7826C754-Q16:option:2": "records",
+    "PRB-B07CD6AC7826C754-Q16:option:3": "joint",
+    "PRB-B07CD6AC7826C754-Q16:option:4": "application",
+    "PRB-0B19AD4FD22913B3-Q14:option:1": "court",
+    "PRB-0B19AD4FD22913B3-Q14:option:2": "court",
+    "PRB-0B19AD4FD22913B3-Q14:option:3": "joint",
+    "PRB-0B19AD4FD22913B3-Q14:option:4": "application",
+    "PRB-C73884E0FDB23213-Q5:option:1": "court",
+    "PRB-C73884E0FDB23213-Q5:option:2": "court",
+    "PRB-C73884E0FDB23213-Q5:option:3": "application",
+    "PRB-C73884E0FDB23213-Q5:option:4": "court"
+  }
+}

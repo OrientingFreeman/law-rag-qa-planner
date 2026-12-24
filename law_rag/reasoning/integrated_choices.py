@@ -12,6 +12,7 @@ from . import (
     custody_choices,
     interview_choices,
     investigation_choices,
+    prosecution_choices as proc,
     exclusion_choices,
     hearsay_choices,
     search_seizure_choices,
@@ -23,8 +24,9 @@ SCHEMA = "law_rag.legal_choices_review.v1"
 SUBJECT = "형사소송법"
 # Existing topic rules include weak cues such as "exception" and "consent".
 # Require a separate, local anchor before applying them outside their own topic.
-# Order is collection, exclusion, voluntariness, reported speech, proposed use.
+# Review the procedural history before the evidence and its proposed use.
 MODULES = {
+    "complaint": ("complaint", proc.complaint, proc.CHECKED, proc.complaint.anchor),
     "investigation": (
         "invest",
         investigation_choices,
@@ -44,6 +46,9 @@ MODULES = {
         interview_choices.rules.CHECKED,
         interview_choices.ANCHOR,
     ),
+    "petition": ("petition", proc.petition, proc.CHECKED, proc.petition.anchor),
+    "charge": ("charge", proc.charge, proc.CHECKED, proc.charge.anchor),
+    "change": ("change", proc.change, proc.CHECKED, proc.change.anchor),
     "exclusion": (
         "illegal",
         exclusion_choices,
@@ -138,7 +143,7 @@ def suggest(text, stem, topic, when):
                 continue
             hits = [
                 (issue, ref, q)
-                for pattern, issue, ref, q in EXPLICIT[name]
+                for pattern, issue, ref, q in EXPLICIT.get(name, ())
                 if re.search(pattern, body)
             ]
             if not hits:

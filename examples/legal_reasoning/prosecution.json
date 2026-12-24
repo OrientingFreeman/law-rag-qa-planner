@@ -1,0 +1,41 @@
+{
+  "as_of": "2026-12-24",
+  "prosecution": {
+    "complaint": {
+      "kind": "complaint", "offense": "complaint_required", "holder": "victim",
+      "form": true, "relationship_ok": true, "intent": true, "proxy": false,
+      "refiled": false, "ordinary_limit": true,
+      "filing": {"start": "2026-10-05", "end": "2026-10-06"},
+      "before_charge": true, "joint": false, "withdrawn": false
+    },
+    "police": {
+      "decision": "referred", "sent": true, "materials": true,
+      "decision_time": {"start": "2026-10-06", "end": "2026-10-13"}
+    },
+    "disposition": {
+      "decision": "nonprosecution",
+      "decision_time": {"start": "2026-10-14", "end": "2026-10-20"},
+      "notice": {"start": "2026-10-20", "end": "2026-10-21"},
+      "suspect_notice": true, "reasons_requested": true,
+      "reasons": {"start": "2026-10-22", "end": "2026-10-26"},
+      "appealed": true, "appeal_form": true,
+      "appeal": {"start": "2026-10-22", "end": "2026-10-29"}
+    },
+    "petition": {
+      "entitled": true, "notice_received": true, "path": "rejected",
+      "filing": {"start": "2026-11-04", "end": "2026-11-16", "holidays": []},
+      "filed_properly": true, "result": "granted", "hearing": true,
+      "court_notice": {"start": "2026-11-19", "end": "2026-11-23"},
+      "court_decision": {"start": "2026-11-19", "end": "2026-12-02"},
+      "followed": true
+    },
+    "charge": {
+      "prosecutor": true, "contents": true, "specific": true,
+      "scope": true, "served": true, "prejudice": false, "withdrawn": false
+    },
+    "amendment": {
+      "identity": false, "mode": "written", "copies": true, "permitted": true,
+      "notified": true, "disadvantage": true, "preparation": false
+    }
+  }
+}
