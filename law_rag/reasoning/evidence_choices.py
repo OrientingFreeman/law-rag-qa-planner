@@ -7,10 +7,14 @@ from datetime import date
 from .evidence_review import EFFECTIVE, CHECKED
 
 
+class SegmentationReview(ValueError):
+    """A valid export whose propositions cannot be split safely."""
+
+
 def _units(row):
     units = row["units"]
     if any(u.get("kind") == "context" for u in units):
-        raise ValueError("unsegmented context requires manual review")
+        raise SegmentationReview("unsegmented context requires manual review")
     if not units or len({u["id"] for u in units}) != len(units):
         raise ValueError("empty or duplicate units")
     if any(not u["id"].startswith(row["question_id"] + ":") or not u["body"].strip() for u in units):
@@ -31,11 +35,11 @@ def _units(row):
         or labels != list("ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ"[: len(labels)])
         or any(len(m) != len(labels) for m in marks)
     ):
-        raise ValueError("ambiguous symbolic options")
+        raise SegmentationReview("ambiguous symbolic options")
     for label, part in zip(labels, clauses[2::2]):
         body = part.split("[[밑줄]]")[0].strip()
         if not body:
-            raise ValueError("empty clause")
+            raise SegmentationReview("empty clause")
         yield row["question_id"] + ":derived:" + label, body, "passage"
 
 

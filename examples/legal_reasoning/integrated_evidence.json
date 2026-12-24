@@ -1,0 +1,38 @@
+{
+  "as_of": "2026-12-23",
+  "collection": {
+    "collector": "investigator",
+    "method": "questioning",
+    "violation": false
+  },
+  "statement": {
+    "kind": "own",
+    "procedure": "trial",
+    "pressure": "none",
+    "voluntary": true,
+    "other_requirements_met": true,
+    "support": [
+      {"kind": "circumstantial", "usable": true, "independent": true,
+       "same_charge": true, "supports_truth": true}
+    ]
+  },
+  "reported": {
+    "purpose": "truth",
+    "original": "accused",
+    "form": "police_record",
+    "consent": true
+  },
+  "use": {
+    "purpose": "proof",
+    "material": "document",
+    "lawful": true,
+    "consent": {
+      "mode": "direct",
+      "scope": "whole",
+      "communicated_to_court": true,
+      "prosecutor_agrees": true,
+      "withdrawal": "none",
+      "authentic": true
+    }
+  }
+}

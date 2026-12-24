@@ -1,0 +1,93 @@
+# 형사소송법 통합 증거 검토
+
+`assess`는 검수자가 입력한 사건에서 검토 순서와 보류 사유를 찾는다. `audit`은 Legal Choices에서 근거를 확인할 선지와 질문을 찾는다. 선지에 적힌 주장을 확인된 사실로 취급하지 않으므로 두 입력은 서로 대체할 수 없다. 로컬에서 실행하며 문제은행의 정답, 학습 기록, 공개 API를 변경하지 않는다.
+
+## 복합 사례 실행
+
+저장소 루트에서 실행한다.
+
+```bash
+python3 -m tools.review_integrated_evidence assess examples/legal_reasoning/integrated_evidence.json
+python3 -m tools.review_integrated_evidence assess examples/legal_reasoning/integrated_evidence.json --graph
+python3 -m pytest -q tests/test_integrated_evidence.py
+```
+
+[예시](../examples/legal_reasoning/integrated_evidence.json)는 한 피고인의 자백이 담긴 경찰 조서를 본증으로 쓰는 가상 사례다. 수집 절차, 임의성, 전문법칙, 증거동의를 확인한 뒤 검수자가 제시한 보강자료를 검토한다. 결과에서 `holds`가 비어 있고 `corroboration`이 `combined_weight_review`여도 충분성은 사람이 검토한다.
+
+다음 명령으로 동의의 진정성 확인 여부 한 가지가 후속 단계에 미치는 영향을 볼 수 있다.
+
+```bash
+python3 - <<'PY'
+import json
+from pathlib import Path
+from law_rag.reasoning.integrated_evidence import assess
+
+case = json.loads(Path("examples/legal_reasoning/integrated_evidence.json").read_text(encoding="utf-8"))
+for value in (True, None, False):
+    case["use"]["consent"]["authentic"] = value
+    report = assess(**case).to_dict()
+    print(value, report["holds"], report["stages"]["corroboration"]["route"])
+PY
+```
+
+확인값이 null 또는 false이면 증거동의 경로가 미해결 상태로 남고 보강 검토는 `deferred`가 된다. 독립된 전문 예외로 검토하려면 별도 시나리오에서 해당 사실을 입력한다.
+
+## 사실 검토 계약
+
+한 건은 증거 하나, 피고인 한 명, 사용 목적 하나로 한정한다. 아래 키 중 하나 이상을 지정한다. 각 객체는 해당 모듈의 입력에서 기준일을 뺀 형태다. 빈 객체는 미확인 사실을 묻고, 키를 생략하면 해당 경로를 선택하지 않는다.
+
+| 입력 | 검토 경로 | 연결 규칙 |
+| --- | --- | --- |
+| search | [압수·수색](SEARCH_SEIZURE_REVIEW.md) | 같은 압수의 위법수집·후속 증거 입력은 search.collection으로 전달한다. |
+| collection | [위법수집증거](EXCLUSION_REVIEW.md) | search와 동시에 지정하지 않는다. 별도 신문은 새 검토 건으로 분리한다. |
+| statement | [자백·임의성](CONFESSION_REVIEW.md) | 기존 statement.collection은 수집 단계로 한 번만 옮긴다. 본인의 자백인 경우 마지막에 보강 검토를 둔다. |
+| reported | [전문법칙과 문서](HEARSAY_REVIEW.md) | 진실성 입증에 동의를 주장하면서 use가 없으면 자료 유형에 맞는 증거동의 검토를 열고 미확인 요건을 묻는다. |
+| use | [증거동의·탄핵·기억 환기](AGREEMENT_REVIEW.md) | 같은 진술의 voluntary는 statement와 공유한다. 서로 다르면 입력을 거부한다. 탄핵·기억 환기를 본증으로 승격하지 않는다. |
+
+- 최상위 `as_of`에 YYYY-MM-DD 기준일을 한 번만 입력한다. 기존 모듈의 2026-10-02 이후 검토 구간을 유지한다. 전문법칙·자백·일반 위법수집은 2026-12-23까지, 압수·수색과 수사기관의 search 수집 및 증거동의는 2026-12-24까지다. 연결된 경로 하나라도 범위를 벗어나거나 기준일이 없으면 전체를 `date_review`로 보류하고 근거를 출력하지 않는다.
+- 입력한 위법성, 조서 작성 절차의 적법성, 사용 금지 사유는 자동으로 서로 대체하지 않는다. 수집 위험과 후속 증거의 관계, 임의성, 전문법칙, 동의 등 선행 검토가 남으면 보강자료 평가를 유보한다. 선행 검토가 열리지 않았더라도 검수자가 `statement.other_requirements_met=true`를 명시해야 보강 단계로 넘어간다.
+- 결과 계약은 `law_rag.evidence_review.v1`이다. `order`로 순서를 확인하고 `stages`에서 각 결과를 읽는다. `links`는 공유한 사실이나 자동 연결, `holds`는 보류 사유, `follow_up`은 추가 질문이다. 단계별 후보가 있어도 보류 중이면 `conditional=true`다. 전체 결과는 항상 `review_required=true`, `admissibility=null`이다.
+- `reference_modules`는 근거 ID별로 사용 모듈을 보존한다. `--graph`는 모듈별 사실과 질문을 구분하고 동일 조문·판례의 노드와 출처를 합친다. 검토 순서와 보류 사유는 그래프 metadata에 있다.
+
+## Legal Choices 전체 점검
+
+인접 경로에 Legal Choices v0.5 기본 DB가 준비된 경우 다음 명령으로 [기준 결과](../evaluation/datasets/integrated_evidence_baseline.json)를 재현할 수 있다. 최초 설치 시에만 Legal Choices 저장소에서 `bash run.sh init`을 먼저 실행한다.
+
+```bash
+(
+  set -e
+  workdir=$(mktemp -d)
+  trap 'rm -f "$workdir/questions.jsonl" "$workdir/concepts.jsonl" "$workdir/report.json"; rmdir "$workdir"' EXIT
+  (cd ../Legal_Choices && bash run.sh export-lr) > "$workdir/questions.jsonl"
+  (cd ../Legal_Choices && bash run.sh export-concepts) > "$workdir/concepts.jsonl"
+  python3 -m tools.review_integrated_evidence audit "$workdir/questions.jsonl" "$workdir/concepts.jsonl" \
+    --pilots evaluation/datasets --summary > "$workdir/report.json"
+  diff -u evaluation/datasets/integrated_evidence_baseline.json "$workdir/report.json"
+)
+```
+
+다른 배포본은 `--pilots`와 디렉터리, diff를 생략한다. 기본 출력에는 전체 보고서와 rows가 있다. `--summary`는 rows를 생략한다. `--jsonl`은 분석한 단위당 한 줄만 출력하므로 문항 보류 목록은 별도로 전체 보고서에서 확인한다.
+
+```bash
+python3 -m tools.review_integrated_evidence audit questions.jsonl concepts.jsonl --jsonl > review_units.jsonl
+```
+
+선지 전달 계약은 `law_rag.legal_choices_review.v1`이다. 배포본과 문항 ID로 기본 책형·형사소송법 자료를 연결하고 시험지 ID를 대조한다. 중복·누락·배포본 혼합은 거부한다. 원본 검토 대상과 분리 불가능한 문항은 각각 source_review와 segmentation_review로 남긴다.
+
+- `release, question_id, unit_id`가 단위 식별자다. 지문에서 분리한 `origin=passage`의 derived ID는 원본 선택지 ID로 다시 기록하면 안 된다.
+- `modules`에는 후보 쟁점, 질문, 유의점, 기준일 검토 여부가 담긴다. `trigger=topic`은 기본 분류에 해당하는 규칙이고 `trigger=unit`은 선지에 별도 단서가 있는 다른 모듈이다. 짧은 공통 표현만으로 다른 모듈을 활성화하지 않는다. `order`가 비어 있으면 미분류다.
+- `reference_modules`의 근거는 검토 후보이며 검증된 지식베이스 연결이 아니다. 출력에 선지 본문·정답·학습자 기록을 싣지 않는다. 이 저장소에서 Legal Choices로 자동 등록하거나 채점하지 않는다.
+
+### 기본 배포본 mpm-15168062-20260928 검사 결과
+
+| 항목 | 수량 |
+| --- | ---: |
+| 2011~2026년 대표 문항 | 320 |
+| 분석 문항 / 원본 보류 | 318 / 2 |
+| 분석 단위 / 그중 지문 파생 | 1,279 / 12 |
+| 후보가 있는 문항 / 단위 | 112 / 268 |
+| 한 단위에 복수 모듈이 연결된 문항 / 단위 | 32 / 36 |
+| 기존 주제 밖의 단서로만 검출된 단위 | 122 |
+| 후보가 없는 분석 문항 | 206 |
+
+후보 268개는 모두 기준일 확인이 필요하다. 5개 기존 파일의 잠정 주 쟁점 146개가 모두 해당 모듈의 후보로 유지됐다. 범위 밖으로 표시한 22개는 해당 모듈에서 후보가 없었다. 동일 표본에서 규칙을 개발했으므로 이 검사는 회귀 확인용이다. 새로운 후보와 미분류의 정확도, 정답률, 복합 사례 전체의 법적 타당성은 독립 검수가 필요하다.

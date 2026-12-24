@@ -1,0 +1,269 @@
+"""Read-only, multi-issue triage of the entire criminal procedure export."""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+from datetime import date
+
+from . import (
+    agreement_choices,
+    confession_choices,
+    exclusion_choices,
+    hearsay_choices,
+    search_seizure_choices,
+)
+from .evidence_choices import SegmentationReview, _key, _units, compare_labels
+from .evidence_review import CHECKED, EFFECTIVE
+
+SCHEMA = "law_rag.legal_choices_review.v1"
+SUBJECT = "형사소송법"
+# Existing topic rules include weak cues such as "exception" and "consent".
+# Require a separate, local anchor before applying them outside their own topic.
+# Order is collection, exclusion, voluntariness, reported speech, proposed use.
+MODULES = {
+    "search": (
+        "search",
+        search_seizure_choices,
+        search_seizure_choices.rules.CHECKED,
+        r"압수|수색영장|제21[5-9]조|피압수자|임의(?:로)?제출|유류물",
+    ),
+    "exclusion": (
+        "illegal",
+        exclusion_choices,
+        CHECKED,
+        r"위법수집|제308조의2|독수독과|(?:2|이)차적?증거|통신비밀보호법|타인간의대화|(?:위법|불법|영장없|강제채혈).{0,40}증거(?:능력|로)|증거능력.{0,20}위법",
+    ),
+    "confession": (
+        "confession",
+        confession_choices,
+        CHECKED,
+        r"자백|보강(?:증거|법칙)|진술.{0,9}임의성|제309조|제310조(?!의2)|제317조",
+    ),
+    "hearsay": (
+        "hearsay",
+        hearsay_choices,
+        CHECKED,
+        r"전문(?:법칙|증거|진술)|제31(?:0조의2|[1-6]조)|특신상태|피의자신문조서|구속적부심문조서|진술조서|진술기재서류|당연히증거능력|(?:진술서|공판조서|감정서).{0,18}증거능력",
+    ),
+    "agreement": (
+        "agreement",
+        agreement_choices,
+        agreement_choices.rules.CHECKED,
+        r"증거동의|제318조|탄핵증거|기억.{0,3}환기|증거로.{0,12}(?:동의|부동의)|증거로함에",
+    ),
+}
+PILOTS = {"search": "search_seizure", **{k: k for k in MODULES if k != "search"}}
+# Bare nouns such as "압수" or "자백" in a question on another topic
+# do not justify assigning a substantive rule. Keep only specific residual cues.
+EXPLICIT = {
+    "search": [
+        (
+            r"압수.{0,4}영장|수색영장|제215조",
+            "warrant_scope",
+            "215",
+            "영장의 범위와 집행 방법을 확인했는가?",
+        )
+    ],
+    "exclusion": [
+        (
+            r"위법수집|위법.{0,40}증거능력|제308조의2",
+            "collection",
+            "308-2",
+            "수집 하자와 증거 취득 사이의 관계는 무엇인가?",
+        )
+    ],
+    "confession": [
+        (
+            r"보강(?:법칙|증거)|제310조(?!의2)",
+            "support",
+            "310",
+            "본인의 자백 외에 독립적인 보강 자료가 있는가?",
+        ),
+        (r"제309조|자백.{0,10}임의성", "voluntariness", "309", "자백의 임의성에 의문이 있는가?"),
+        (r"제317조|진술.{0,9}임의성", "statement", "317", "진술의 임의성을 확인했는가?"),
+    ],
+    "hearsay": [
+        (r"전문법칙|전문증거|제310조의2", "truth", "310-2", "원진술 내용의 진실성에 의존하는가?")
+    ],
+    "agreement": [
+        (r"탄핵증거|제318조의2", "impeachment", "318-2", "증명력을 다투는 사용에 그치는가?"),
+        (
+            r"증거동의|증거로.{0,12}동의|제318조(?!의)",
+            "consent",
+            "318",
+            "증거 사용에 대한 동의의 범위는 어디까지인가?",
+        ),
+    ],
+}
+
+
+def suggest(text, stem, topic, when):
+    body = re.sub(r"\s+", "", text)
+    candidates = {}
+    refs = {}
+    for name, (primary, module, checked, pattern) in MODULES.items():
+        direct = primary == topic
+        anchor = re.search(pattern, body)
+        if not direct and not anchor:
+            continue
+        hint = module.suggest(text, stem)
+        if not hint["issues"] and not hint.get("document_candidates"):
+            if not anchor or (name == "search" and re.search(r"서명|날인|환부", body)):
+                continue
+            hits = [
+                (issue, ref, q)
+                for pattern, issue, ref, q in EXPLICIT[name]
+                if re.search(pattern, body)
+            ]
+            if not hits:
+                continue
+            hint = dict(
+                issues=[h[0] for h in hits],
+                questions=[h[2] for h in hits],
+                reference_candidates=[h[1] for h in hits],
+                cautions=[],
+            )
+        for ref in hint.pop("reference_candidates"):
+            refs.setdefault(ref, []).append(name)
+        hint.pop("review_required", None)
+        candidates[name] = dict(
+            trigger="topic" if direct else "unit",
+            date_review=not when or not EFFECTIVE <= when <= checked,
+            **hint,
+        )
+    return dict(
+        order=list(candidates),
+        modules=candidates,
+        reference_modules=refs,
+        date_review=any(c["date_review"] for c in candidates.values()) if candidates else None,
+    )
+
+
+def _join(questions, concepts):
+    primary = {}
+    for c in concepts:
+        if c["schema"] != "legal_choices.concept.v1" or c["version"] != "lc-topic-1":
+            raise ValueError("unsupported concept export")
+        if type(c["primary"]) is not bool or type(c["ready"]) is not bool:
+            raise ValueError("invalid concept flags")
+        if not c["primary"] or c["subject"] != SUBJECT:
+            continue
+        k = _key(c)
+        if k in primary or not isinstance(c["concept_id"], str) or not c["concept_id"].strip():
+            raise ValueError("duplicate or invalid primary concept")
+        primary[k] = c
+    if len({k[0] for k in primary}) != 1:
+        raise ValueError("expected a single release with criminal procedure questions")
+    ready = {}
+    for q in questions:
+        if q["schema"] != "legal_choices.retrieval.v1":
+            raise ValueError("unsupported retrieval export")
+        if q["paper"]["subject"] != SUBJECT:
+            continue
+        k = _key(q)
+        if (
+            k in ready
+            or k not in primary
+            or not primary[k]["ready"]
+            or primary[k]["paper_id"] != q["paper"]["id"]
+        ):
+            raise ValueError("duplicate, unrequested or inconsistent question")
+        if type(q["paper"]["year"]) is not int or not isinstance(q["stem"], str):
+            raise ValueError("invalid paper year or stem")
+        when = q["as_of"]
+        if when is not None and (
+            not isinstance(when, str) or date.fromisoformat(when).isoformat() != when
+        ):
+            raise ValueError("invalid as_of")
+        ready[k] = q
+    if set(ready) != {k for k, c in primary.items() if c["ready"]}:
+        raise ValueError("missing ready questions")
+    return primary, ready
+
+
+def audit(questions, concepts):
+    primary, ready = _join(questions, concepts)
+    rows = []
+    unit_ids = set()
+    held = []
+    for k, c in sorted(primary.items()):
+        base = dict(
+            schema=SCHEMA,
+            release=k[0],
+            question_id=k[1],
+            concept_id=c["concept_id"],
+            review_required=True,
+            admissibility=None,
+        )
+        if k not in ready:
+            held.append(dict(**base, reason="source_review"))
+            continue
+        q = ready[k]
+        try:
+            units = list(_units(q))
+        except SegmentationReview:
+            held.append(dict(**base, reason="segmentation_review"))
+            continue
+        for uid, body, origin in units:
+            if uid in unit_ids:
+                raise ValueError("duplicate unit ID")
+            unit_ids.add(uid)
+            rows.append(
+                dict(
+                    **base,
+                    unit_id=uid,
+                    origin=origin,
+                    year=q["paper"]["year"],
+                    as_of=q["as_of"],
+                    **suggest(body, q["stem"], c["concept_id"], q["as_of"]),
+                )
+            )
+    matched = [r for r in rows if r["order"]]
+    multi = [r for r in matched if len(r["order"]) > 1]
+    unmatched = {r["question_id"]: r["concept_id"] for r in rows if not r["order"]}
+    for r in matched:
+        unmatched.pop(r["question_id"], None)
+
+    def count(items):
+        return len({r["question_id"] for r in items})
+
+    return dict(
+        schema=SCHEMA,
+        release=next(iter(primary))[0],
+        questions=len(primary),
+        ready=len(ready),
+        analyzed=count(rows),
+        held=held,
+        units=len(rows),
+        derived=sum(r["origin"] == "passage" for r in rows),
+        questions_with_candidates=count(matched),
+        units_with_candidates=len(matched),
+        multi_questions=count(multi),
+        multi_units=len(multi),
+        candidate_units_requiring_date_review=sum(r["date_review"] for r in matched),
+        module_units=dict(Counter(key for r in rows for key in r["order"])),
+        combinations=dict(Counter("+".join(r["order"]) for r in multi)),
+        cross_topic_only=sum(
+            all(m["trigger"] == "unit" for m in r["modules"].values()) for r in matched
+        ),
+        uncovered_by_topic=dict(Counter(unmatched.values())),
+        rows=rows,
+    )
+
+
+def compare_pilots(report, pilots):
+    """Measure retention of the five provisional in-topic labels, not full-bank precision."""
+    results = {}
+    for name, (topic, module, _, _) in MODULES.items():
+        subset = [
+            dict(
+                release=r["release"],
+                unit_id=r["unit_id"],
+                issues=r["modules"].get(name, {}).get("issues", []),
+            )
+            for r in report["rows"]
+            if r["concept_id"] == topic
+        ]
+        results[name] = compare_labels({"rows": subset}, pilots[name], module.ISSUES)
+    return results
