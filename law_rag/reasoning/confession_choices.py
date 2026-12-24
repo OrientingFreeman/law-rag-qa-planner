@@ -98,7 +98,7 @@ def suggest(text, stem=""):
 
 
 def audit(questions, concepts):
-    return audit_topic(questions, concepts, topic="confession", suggest=suggest)
+    return audit_topic(questions, concepts, topic="confession", suggest=suggest, checked=rules.CHECKED)
 
 
 def compare_pilot(report, pilot):

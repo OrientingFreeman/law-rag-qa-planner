@@ -1,0 +1,26 @@
+{
+  "release": "mpm-15168062-20260928",
+  "primary_issue": {
+    "PRB-13BD30CC1AB353C3-Q2:statement:ㄱ": null,
+    "PRB-13BD30CC1AB353C3-Q2:statement:ㄴ": null,
+    "PRB-13BD30CC1AB353C3-Q2:statement:ㄷ": "status",
+    "PRB-13BD30CC1AB353C3-Q2:statement:ㄹ": null,
+    "PRB-13BD30CC1AB353C3-Q2:statement:ㅁ": null,
+    "PRB-B07CD6AC7826C754-Q2:option:1": null,
+    "PRB-B07CD6AC7826C754-Q2:option:2": null,
+    "PRB-B07CD6AC7826C754-Q2:option:3": null,
+    "PRB-B07CD6AC7826C754-Q2:option:4": "status",
+    "PRB-1A936D0362D43B67-Q4:option:1": "status",
+    "PRB-1A936D0362D43B67-Q4:option:2": null,
+    "PRB-1A936D0362D43B67-Q4:option:3": "rights",
+    "PRB-1A936D0362D43B67-Q4:option:4": "warning",
+    "PRB-C73884E0FDB23213-Q20:option:1": null,
+    "PRB-C73884E0FDB23213-Q20:option:2": null,
+    "PRB-C73884E0FDB23213-Q20:option:3": null,
+    "PRB-C73884E0FDB23213-Q20:option:4": null,
+    "PRB-CDBC898FAED4D1B1-Q18:option:1": "warning",
+    "PRB-CDBC898FAED4D1B1-Q18:option:2": null,
+    "PRB-CDBC898FAED4D1B1-Q18:option:3": "status",
+    "PRB-CDBC898FAED4D1B1-Q18:option:4": null
+  }
+}

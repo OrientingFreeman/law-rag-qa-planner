@@ -1,0 +1,34 @@
+{
+  "as_of": "2026-12-24",
+  "arrest": {
+    "basis": "emergency", "suspicion": true, "serious": true,
+    "flight": true, "urgent": true, "approval": true, "written": true,
+    "grounds_explained": true, "counsel_notice": true, "opportunity": true,
+    "timely_notice": true, "notified": true, "review_informed": true
+  },
+  "detention": {
+    "outcome": "granted", "elapsed_seconds": 176400, "excluded_seconds": 3600,
+    "prompt_application": true, "arrest_report_attached": true,
+    "suspicion": true, "minor": false, "flight": true,
+    "warrant_procedure": true, "hearing_compliant": true, "hearing_counsel": true,
+    "notified": true, "review_informed": true, "police_days": 6
+  },
+  "interview": {
+    "suspect": true, "silence": false, "no_disadvantage": true,
+    "use_warning": true, "assistance": true, "rights_recorded": true,
+    "counsel_requested": false, "officer_present": true,
+    "record_reviewed": true, "process_recorded": true, "video": false
+  },
+  "collection": {
+    "collector": "investigator", "method": "questioning", "violation": true,
+    "caused_collection": true, "substantial_infringement": true
+  },
+  "statement": {
+    "kind": "own", "procedure": "trial", "pressure": "none",
+    "voluntary": true, "other_requirements_met": true,
+    "support": [
+      {"kind": "circumstantial", "usable": true, "independent": true,
+       "same_charge": true, "supports_truth": true}
+    ]
+  }
+}

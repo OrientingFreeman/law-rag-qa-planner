@@ -25,7 +25,7 @@ python3 -m pytest -q tests/test_confession.py tests/test_exclusion.py tests/test
 
 불리언은 true, false, null(미확인)을 구분한다. 별도 언급이 없으면 생략한 불리언은 null이다.
 
-1. `as_of`는 YYYY-MM-DD 형식의 법 적용 기준일이다. 형사소송법 제22009호의 시행일 2026-10-02부터 검토일 2026-12-23까지로 한정한다. 누락되거나 범위를 벗어나면 date_review로 보류한다. 부칙과 개별 사건의 적용 시점은 따로 확인한다.
+1. `as_of`는 YYYY-MM-DD 형식의 법 적용 기준일이다. 형사소송법 제22009호의 시행일 2026-10-02부터 검토일 2026-12-24까지로 한정한다. 누락되거나 범위를 벗어나면 date_review로 보류한다. 부칙과 개별 사건의 적용 시점은 따로 확인한다.
 2. `kind`는 대상 피고인 본인의 자백(own), 다른 공범인 공동피고인의 진술(accomplice), 그 밖의 진술(other), 미확인(unknown) 중 하나다. own은 제309조, 그 외 확인된 진술은 제317조의 임의성을 검토한다. 진술의 주체가 불명확하면 분류부터 요청한다.
 3. `pressure`는 none, coercion, deception, prolonged_custody, promise, prior, other, unknown 중 하나다. 현재의 의심 사유와 진술 사이에 인과관계가 없음이 명백하면 `clear_no_link=true`로 입력한다. promise에서는 강요·위계나 이익 교환이 있었는지 `promised_benefit`으로 확인한다. prior는 이전에 임의성 없는 진술이 있었던 경우다. 같은 취지의 후속 진술에 그 심리상태가 계속됐는지를 `pressure_continues`로 검토한다.
 4. `voluntary`는 이번 진술의 임의성이 확인되었는지에 관한 검수 결과다. 구체적인 의심 사유가 있으면 `prosecutor_resolved`로 검사가 의문을 해소했는지도 확인한다. 임의성 미확인, 강압의 지속, 증명 실패 등은 보강자료가 있어도 먼저 검토한다.

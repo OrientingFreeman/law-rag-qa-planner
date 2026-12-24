@@ -9,6 +9,8 @@ from datetime import date
 from . import (
     agreement_choices,
     confession_choices,
+    custody_choices,
+    interview_choices,
     exclusion_choices,
     hearsay_choices,
     search_seizure_choices,
@@ -22,11 +24,18 @@ SUBJECT = "형사소송법"
 # Require a separate, local anchor before applying them outside their own topic.
 # Order is collection, exclusion, voluntariness, reported speech, proposed use.
 MODULES = {
+    "custody": ("arrest", custody_choices, custody_choices.rules.CHECKED, custody_choices.ANCHOR),
     "search": (
         "search",
         search_seizure_choices,
         search_seizure_choices.rules.CHECKED,
         r"압수|수색영장|제21[5-9]조|피압수자|임의(?:로)?제출|유류물",
+    ),
+    "interview": (
+        "silence",
+        interview_choices,
+        interview_choices.rules.CHECKED,
+        interview_choices.ANCHOR,
     ),
     "exclusion": (
         "illegal",
@@ -37,7 +46,7 @@ MODULES = {
     "confession": (
         "confession",
         confession_choices,
-        CHECKED,
+        confession_choices.rules.CHECKED,
         r"자백|보강(?:증거|법칙)|진술.{0,9}임의성|제309조|제310조(?!의2)|제317조",
     ),
     "hearsay": (
@@ -57,6 +66,8 @@ PILOTS = {"search": "search_seizure", **{k: k for k in MODULES if k != "search"}
 # Bare nouns such as "압수" or "자백" in a question on another topic
 # do not justify assigning a substantive rule. Keep only specific residual cues.
 EXPLICIT = {
+    "custody": [],
+    "interview": [],
     "search": [
         (
             r"압수.{0,4}영장|수색영장|제215조",
@@ -74,6 +85,12 @@ EXPLICIT = {
         )
     ],
     "confession": [
+        (
+            r"진술거부권.{0,32}자백|자백.{0,32}진술거부권",
+            "voluntariness",
+            "309",
+            "고지 절차와 별도로 자백의 임의성을 확인했는가?",
+        ),
         (
             r"보강(?:법칙|증거)|제310조(?!의2)",
             "support",
@@ -253,7 +270,7 @@ def audit(questions, concepts):
 
 
 def compare_pilots(report, pilots):
-    """Measure retention of the five provisional in-topic labels, not full-bank precision."""
+    """Measure retention of the provisional in-topic labels, not full-bank precision."""
     results = {}
     for name, (topic, module, _, _) in MODULES.items():
         subset = [

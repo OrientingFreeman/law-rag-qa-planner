@@ -1,0 +1,12 @@
+[
+  {"question":"수사기관 체포 후 불산입 없이 정확히 48시간에 청구했다. 기한 이내인가?", "arrest":{"basis":"warrant"}, "detention":{"outcome":"pending","elapsed_seconds":172800,"excluded_seconds":0}, "check":"request", "expected":true},
+  {"question":"긴급체포 후 불산입 없이 48시간 1초에 청구했다. 기한 이내인가?", "arrest":{"basis":"emergency"}, "detention":{"outcome":"pending","elapsed_seconds":172801,"excluded_seconds":0}, "check":"request", "expected":false},
+  {"question":"일반인이 지체 없이 인도한 현행범을 인도받은 후 49시간에 청구했다. 적부심 관련 불산입이 1시간이면 기한 이내인가?", "arrest":{"basis":"flagrant","private":true,"prompt_handover":true}, "detention":{"outcome":"pending","elapsed_seconds":176400,"excluded_seconds":3600}, "check":"request", "expected":true},
+  {"question":"조정된 경찰 구속기간이 11일이다. 일반 한도 이내인가?", "detention":{"outcome":"granted","police_days":11}, "check":"police_period", "expected":false},
+  {"question":"적법한 5일 연장을 받아 검사 구속기간이 총 15일이다. 한도 이내인가?", "detention":{"outcome":"granted","prosecutor_days":15,"extension_days":5,"extension_authorized":true}, "check":"prosecutor_period", "expected":true},
+  {"question":"적법한 3일 연장을 받아 검사 구속기간이 총 14일이다. 한도 이내인가?", "detention":{"outcome":"granted","prosecutor_days":14,"extension_days":3,"extension_authorized":true}, "check":"prosecutor_period", "expected":false},
+  {"question":"경미사건에서 주거가 일정하고 도망의 염려만 있다. 구속 사유가 충족되는가?", "detention":{"outcome":"pending","minor":true,"no_fixed_home":false,"flight":true}, "check":"ground", "expected":false},
+  {"question":"통상 사건에서 주거가 일정하고 도망의 염려가 있다. 구속 사유 중 하나에 해당하는가?", "detention":{"outcome":"pending","minor":false,"no_fixed_home":false,"flight":true}, "check":"ground", "expected":true},
+  {"question":"도망 우려가 없지만 증거인멸 우려가 있다. 긴급체포에 필요한 두 위험 중 하나가 있는가?", "arrest":{"basis":"emergency","flight":false,"destruction":true}, "check":"risk", "expected":true},
+  {"question":"도망이나 그 우려와 증거인멸 우려가 모두 없다. 긴급체포에 필요한 위험이 있는가?", "arrest":{"basis":"emergency","flight":false,"destruction":false}, "check":"risk", "expected":false}
+]

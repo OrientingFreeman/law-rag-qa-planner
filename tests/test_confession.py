@@ -33,7 +33,7 @@ def review(**changes):
     return result
 
 
-@pytest.mark.parametrize("when", [None, "2026-10-01", "2026-12-24"])
+@pytest.mark.parametrize("when", [None, "2026-10-01", "2026-12-25"])
 def test_no_unverified_edition(when):
     result = review(as_of=when, collection=INTERVIEW, support=[VALID])
     assert result.route == "date_review" and result.collection_route is None

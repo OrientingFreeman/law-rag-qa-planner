@@ -8,7 +8,8 @@ from datetime import date
 from .evidence_review import CHECKED, EDITION, EFFECTIVE, Check, EvidenceScreen
 from .legal_schema import FactStatus
 
-SEARCH_CHECKED = "2026-12-24"
+INVESTIGATION_CHECKED = "2026-12-24"
+SEARCH_CHECKED = INVESTIGATION_CHECKED
 BASE = "308-2"
 GENERAL = "2007도3061"
 BURDEN = "2009도10412"
@@ -221,7 +222,9 @@ def assess(facts: Collection) -> ExclusionReview:
         )
 
     checked = (
-        SEARCH_CHECKED if facts.collector == "investigator" and facts.method == "search" else CHECKED
+        INVESTIGATION_CHECKED
+        if facts.collector == "investigator" and facts.method in {"search", "arrest", "questioning"}
+        else CHECKED
     )
     if not facts.as_of or not EFFECTIVE <= facts.as_of <= checked:
         notes.append("기준일과 해당 시점의 법령·부칙·판례를 먼저 확인한다.")

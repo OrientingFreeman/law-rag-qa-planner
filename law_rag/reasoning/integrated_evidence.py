@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from datetime import date
 
-from . import agreement, confession, exclusion, hearsay, search_seizure
+from . import agreement, confession, custody, exclusion, hearsay, search_seizure
 from .evidence_review import EDITION, EvidenceScreen
 from .legal_schema import SCHEMA_VERSION, LegalReasoningSchema, NodeType
 
@@ -104,14 +104,30 @@ def _parse(cls, raw, when):
     return cls(as_of=when, **raw)
 
 
-def assess(*, as_of=None, search=None, collection=None, statement=None, reported=None, use=None):
+def assess(
+    *,
+    as_of=None,
+    arrest=None,
+    detention=None,
+    interview=None,
+    search=None,
+    collection=None,
+    statement=None,
+    reported=None,
+    use=None,
+):
     """Compose existing fact contracts without treating a pending check as permission."""
     if as_of is not None and (
         not isinstance(as_of, str) or date.fromisoformat(as_of).isoformat() != as_of
     ):
         raise ValueError("as_of must be YYYY-MM-DD")
-    if all(v is None for v in (search, collection, statement, reported, use)):
+    if all(
+        v is None for v in (arrest, detention, interview, search, collection, statement, reported, use)
+    ):
         raise ValueError("at least one review stage is required")
+    ar = custody.Arrest(**arrest) if arrest is not None else None
+    det = custody.Detention(**detention) if detention is not None else None
+    iv = custody.Interview(**interview) if interview is not None else None
     seizure = _parse(search_seizure.Seizure, search, as_of)
     event = _parse(exclusion.Collection, collection, as_of)
     stmt = _parse(confession.Statement, statement, as_of)
@@ -126,6 +142,19 @@ def assess(*, as_of=None, search=None, collection=None, statement=None, reported
         links.append("statement.collection -> exclusion")
     if seizure and event:
         raise ValueError("use search.collection for this seizure")
+    if seizure and (ar or det or iv):
+        if iv or not ar or seizure.basis not in search_seizure.ARREST:
+            raise ValueError("only an arrest-related seizure belongs in this review")
+        if seizure.basis == "emergency_arrest" and ar.basis != "emergency":
+            raise ValueError("emergency_arrest requires an emergency arrest")
+        links.append("arrest -> search")
+    elif ar or det or iv:
+        method = "questioning" if iv else "arrest"
+        if event is None:
+            event = exclusion.Collection(as_of=as_of, collector="investigator", method=method)
+        elif event.collector != "investigator" or event.method != method:
+            raise ValueError("incompatible collection for procedure")
+        links.append(("interview" if iv else "custody") + " -> exclusion")
     if report and report.consent and (report.purpose == "truth" or report.reused_for_truth):
         if usage is None:
             material = {
@@ -178,6 +207,19 @@ def assess(*, as_of=None, search=None, collection=None, statement=None, reported
 
     screens = {}
     holds = []
+    for facts in (ar, det, iv):
+        if facts is None:
+            continue
+        stage = custody.assess(facts, as_of, arrest=ar if facts is det else None)
+        key = stage.classification
+        screens[key] = stage
+        if stage.route != "criteria_review":
+            holds.append(key + "." + stage.route)
+        if stage.risks and (
+            (seizure and facts is ar and seizure.lawful_arrest is True)
+            or (event and event.violation is False and (iv is None or facts is iv))
+        ):
+            holds.append(key + ".conflict")
     if seizure:
         result = search_seizure.assess(seizure)
         screens["search"] = result

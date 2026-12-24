@@ -22,11 +22,13 @@ py="$scratch/venv/bin/python"
 "$py" -m pip --disable-pip-version-check install -q 'pytest>=8,<10' 'python-dotenv>=1,<2'
 "$py" -m pytest -q -rs tests/test_legal_reasoning_schema.py tests/test_hearsay*.py \
     tests/test_exclusion.py tests/test_confession.py tests/test_agreement.py \
-    tests/test_search_seizure.py tests/test_integrated_evidence.py
+    tests/test_search_seizure.py tests/test_integrated_evidence.py tests/test_custody.py
 
 "$py" -m tools.review_integrated_evidence assess \
     examples/legal_reasoning/integrated_evidence.json --graph > "$scratch/graph.json"
-"$py" - "$scratch/graph.json" <<'PY'
+"$py" -m tools.review_integrated_evidence assess \
+    examples/legal_reasoning/custody_interview.json --graph > "$scratch/custody.json"
+"$py" - "$scratch/graph.json" "$scratch/custody.json" <<'PY'
 import json
 import sys
 from pathlib import Path
@@ -40,5 +42,15 @@ if (report["review_required"] is not True or report["admissibility"] is not None
         or report["holds"] or report["stages"]["corroboration"]["route"] != "combined_weight_review"):
     raise SystemExit("Unexpected evidence review result")
 print("Review path:", " -> ".join(report["order"]))
+
+custody = LegalReasoningSchema.from_dict(json.loads(Path(sys.argv[2]).read_text(encoding="utf-8")))
+custody.validate()
+review = custody.metadata
+if (review["review_required"] is not True or review["admissibility"] is not None
+        or review["stages"]["detention"]["timing"]["counted_seconds"] != 172800
+        or review["holds"] != ["interview.procedure_risk", "exclusion.exclusion_review"]
+        or review["stages"]["corroboration"]["route"] != "deferred"):
+    raise SystemExit("Unexpected custody review result")
+print("Custody path:", " -> ".join(review["order"]), "(deferred)")
 PY
 printf 'PASS %s\n' "$rev"

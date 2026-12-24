@@ -6,9 +6,10 @@ from dataclasses import dataclass, fields, replace
 from datetime import date
 
 from . import exclusion
-from .evidence_review import CHECKED, EDITION, EFFECTIVE, Check, EvidenceScreen
+from .evidence_review import EDITION, EFFECTIVE, Check, EvidenceScreen
 from .legal_schema import FactStatus
 
+CHECKED = exclusion.INVESTIGATION_CHECKED
 CONTINUATION = "2012도9879"
 BURDEN = "2010도3029"
 PROOF = "2010도14720"
