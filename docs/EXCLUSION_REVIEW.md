@@ -18,7 +18,7 @@ python3 -m pytest -q tests/test_exclusion.py tests/test_hearsay*.py tests/test_l
 
 ## 입력 기준
 
-기준일은 YYYY-MM-DD 형식의 `as_of`로 입력한다. 형사소송법 제22009호와 통신비밀보호법 제21989호의 시행일인 2026-10-02부터 검토일인 2026-12-23까지로 한정한다. 기준일이 없거나 범위 밖이면 두 단계 모두 보류한다(`date_review`). 시행일과 경과규정, 사건별 적용 법률은 따로 확인한다. 불리언은 true, false, null(미확인)을 구별한다. 생략한 불리언은 null이다.
+기준일은 YYYY-MM-DD 형식의 `as_of`로 입력한다. 형사소송법 제22009호와 통신비밀보호법 제21989호의 시행일인 2026-10-02부터 검토일인 2026-12-23까지로 한정한다. 단, 수사기관의 압수·수색(`collector=investigator`, `method=search`) 단건 검토는 [압수·수색 모듈](SEARCH_SEIZURE_REVIEW.md)과 함께 2026-12-24까지 확인했다. 기준일이 없거나 범위 밖이면 두 단계 모두 보류한다(`date_review`). 시행일과 경과규정, 사건별 적용 법률은 따로 확인한다. 불리언은 true, false, null(미확인)을 구별한다. 생략한 불리언은 null이다.
 
 | 입력 | 검토할 내용 |
 | --- | --- |

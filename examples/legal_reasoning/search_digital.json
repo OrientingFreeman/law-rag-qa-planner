@@ -1,0 +1,39 @@
+{
+  "as_of": "2026-12-24",
+  "basis": "warrant",
+  "necessary": true,
+  "issued": true,
+  "within_scope": true,
+  "objective_link": true,
+  "personal_link": true,
+  "presentation": true,
+  "copy": true,
+  "notice": true,
+  "participation": true,
+  "inventory": true,
+  "digital": {
+    "selected_only": true,
+    "offsite": true,
+    "removal_justified": true,
+    "offsite_participation": true,
+    "safeguarded": true,
+    "unrelated_found": true,
+    "stopped": true,
+    "resumed": true,
+    "separate_warrant": true,
+    "separate_participation": false
+  },
+  "collection": {
+    "violation": true,
+    "caused_collection": true,
+    "substantial_infringement": true,
+    "evidence_consent": true,
+    "derivative": {
+      "later": true,
+      "relied_on_primary": true,
+      "independently_lawful": true,
+      "intervening_events": true,
+      "statement": false
+    }
+  }
+}

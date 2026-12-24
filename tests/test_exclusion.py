@@ -23,7 +23,13 @@ def screen(**updates):
     return result
 
 
-@pytest.mark.parametrize("when", [None, "2026-10-01", "2026-12-24"])
+def test_search_cutoff_does_not_extend_other_reviews():
+    assert screen(as_of="2026-12-24").route == "needs_facts"
+    assert screen(as_of="2026-12-24", method="recording").route == "date_review"
+    assert screen(as_of="2026-12-24", collector="private").route == "date_review"
+
+
+@pytest.mark.parametrize("when", [None, "2026-10-01", "2026-12-25"])
 def test_date_stops_both_stages(when):
     output = screen(as_of=when, derivative={}, evidence_consent=True)
     assert output.route == "date_review" and output.derivative_route is None

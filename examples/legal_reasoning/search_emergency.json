@@ -1,0 +1,14 @@
+{
+  "as_of": "2026-12-24",
+  "basis": "emergency_arrest",
+  "necessary": true,
+  "lawful_arrest": true,
+  "held_by_arrestee": true,
+  "urgent": true,
+  "seizure_seconds": 86400,
+  "inventory": true,
+  "continued": true,
+  "prompt_application": true,
+  "request_seconds": 172801,
+  "post_issued": true
+}

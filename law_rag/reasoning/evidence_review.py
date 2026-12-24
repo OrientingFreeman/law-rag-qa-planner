@@ -21,6 +21,10 @@ EFFECTIVE = "2026-10-02"
 CHECKED = "2026-12-23"
 
 
+def _suffix(ref):
+    return ref.replace("도", "do").replace("모", "mo")
+
+
 @dataclass(frozen=True)
 class Check:
     key: str
@@ -62,7 +66,7 @@ class EvidenceScreen:
             else:
                 title = f"대법원 {ref}"
                 uri = "https://www.law.go.kr/precInfoP.do?evtNo=" + ref
-            key = "authority." + ref.replace("도", "do")
+            key = "authority." + _suffix(ref)
             kind = "statute" if statute else "precedent"
             link = (ExternalReference(ref, kind, title),)
             nodes.append(
@@ -80,7 +84,7 @@ class EvidenceScreen:
             # A route can require review even when no individual condition is evaluated.
             nodes.append(ReasoningNode("scope", NodeType.ELEMENT, "검토 대상", self.route))
             for ref in self.references:
-                suffix = ref.replace("도", "do")
+                suffix = _suffix(ref)
                 edges.append(
                     ReasoningRelation("scope." + suffix, "scope", "governed_by", "authority." + suffix)
                 )
@@ -101,7 +105,7 @@ class EvidenceScreen:
                         "basis." + check.key,
                         rule,
                         "governed_by",
-                        "authority." + check.basis.replace("도", "do"),
+                        "authority." + _suffix(check.basis),
                     ),
                 ]
             )
