@@ -23,6 +23,7 @@ from law_rag.reasoning.integrated_choices import _review_units
 from law_rag.reasoning.evidence_choices import SegmentationReview
 from law_rag.reasoning.exam_propositions import analyze, analyze_units
 from law_rag.reasoning.exam_semantic import task
+from law_rag.reasoning.exam_search import local_index, retrieval_audit
 from law_rag.reasoning.exam_knowledge import catalog
 from .evidence_cli import records
 
@@ -179,11 +180,83 @@ def grade(batch, db_path):
     )
 
 
+def probe(rows, year):
+    """Score coverage on unseen four/five-choice texts without a key or reviewer data."""
+    from collections import Counter
+
+    report = Counter(questions=0, units=0, proposed=0, answered=0, suggested_only=0)
+    statuses = Counter()
+    for n, row in enumerate(rows, 1):
+        if (
+            not isinstance(row, list)
+            or len(row) not in (5, 6)
+            or any(not isinstance(s, str) or not s.strip() for s in row)
+        ):
+            raise ValueError("expected [question, option 1, ..., option 4 or 5]")
+        head, *choices = row
+        stem, sep, passage = head.partition("?")
+        if not sep:
+            raise ValueError("probe expects a question mark before the optional passage")
+        qid = f"probe-{n}"
+        options = [dict(position=i, body=s.strip()) for i, s in enumerate(choices, 1)]
+        if passage.strip():
+            parts = re.split(r"([ㄱ-ㅎ])\.", passage)
+            labels = parts[1::2]
+            if (
+                parts[0].strip()
+                or not labels
+                or labels != list("ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ"[: len(labels)])
+            ):
+                raise ValueError("probe expects ordered statements")
+            units = [
+                dict(id=qid + ":" + k, label=k, kind="statement", body=b.strip())
+                for k, b in zip(labels, parts[2::2], strict=True)
+            ]
+        else:
+            units = [
+                dict(id=qid + ":" + str(i), label=str(i), kind="option", body=o["body"])
+                for i, o in enumerate(options, 1)
+            ]
+        q = dict(
+            stem=stem + "?",
+            paper={"year": year},
+            question_id=qid,
+            options=options,
+            extra="",
+            passage=passage,
+            units=units,
+        )
+        reviewed = []
+        for _, _, origin, frame, hits in analyze_units(q, _review_units(q)):
+            status, truth = conclusion(hits, frame["hold"] == "fragment")
+            report["units"] += 1
+            report["proposed"] += truth is not None
+            report["suggested_only"] += truth is None and bool(frame.get("suggestions"))
+            reviewed.append(dict(status=status, origin=origin, truth=truth))
+        prediction, status = decide(q, reviewed)
+        report["questions"] += 1
+        report["answered"] += prediction is not None
+        statuses[status] += 1
+    if not report["questions"]:
+        raise ValueError("empty probe")
+    return dict(**report, statuses=dict(statuses), review_required=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)
+    test = modes.add_parser("probe", help="Check coverage on unlabelled questions")
+    test.add_argument("path", type=Path)
+    test.add_argument("--year", required=True, type=int, choices=range(2011, 2027), metavar="YEAR")
     kb = modes.add_parser("knowledge", help="List reusable norms and their authorities")
     kb.add_argument("--reference")
+    modes.add_parser("search-audit", help="Measure top-k retrieval without examples")
+    search = modes.add_parser("search", help="Rank possible authorities without assigning truth")
+    search.add_argument("text")
+    search.add_argument("--limit", type=int, default=5)
+    search.add_argument("--year", type=int, choices=range(2011, 2027), metavar="YEAR")
+    search.add_argument("--model-dir", type=Path, help="Optional local Sentence Transformer")
+    search.add_argument("--stem")
     single = modes.add_parser("analyze", help="Review one Korean criminal procedure claim")
     single.add_argument("text")
     single.add_argument("--stem", help="Special question asking about a specific property")
@@ -203,14 +276,38 @@ def main():
             command.add_argument("references", nargs="+")
     args = parser.parse_args()
     try:
+        if args.mode == "probe":
+            print(
+                json.dumps(
+                    probe(json.loads(args.path.read_text(encoding="utf-8")), args.year),
+                    sort_keys=True,
+                )
+            )
+            return
+        if args.mode == "search-audit":
+            print(json.dumps(retrieval_audit(), sort_keys=True))
+            return
         if args.mode == "knowledge":
             print(json.dumps(catalog(args.reference), ensure_ascii=False, indent=2))
             return
-        if args.mode == "analyze":
+        if args.mode in {"search", "analyze"}:
             spec = task(args.stem) if args.stem is not None else None
             if args.stem is not None and not spec:
                 parser.error("unsupported special question")
+            if args.mode == "search":
+                ranker = local_index(args.model_dir)
+                result = dict(
+                    backend="hybrid" if args.model_dir else "concept_tfidf",
+                    review_required=True,
+                    candidates=ranker.search(
+                        args.text, args.year, args.limit, spec.scope if spec else None
+                    ),
+                )
+                print(json.dumps(result, ensure_ascii=False, indent=2))
+                return
             frame, hits = analyze(args.text, args.year, scope=spec.scope if spec else "general")
+            if not hits and frame.get("suggestions"):
+                frame["suggestions"] = local_index(None).search(args.text, args.year, 3, "general")
             status, truth = conclusion(hits, frame["hold"] == "fragment")
             result = dict(
                 proposition=frame,

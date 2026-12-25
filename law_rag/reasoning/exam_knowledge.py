@@ -1,14 +1,16 @@
 """Norms for explicit, closed-world comparisons. No text matching or exam keys here."""
 
 from dataclasses import dataclass
+import re
 
 from . import agreement, appeal, confession, court, custody, hearsay, judgment
 from . import principles, procedure, prosecution, special, trial
 
 from .exam_semantic import RELATIONS
+from .exam_cases import RULES
 from .custody import _article
 
-VERSION = "kr.criminal.exam.21"
+VERSION = "kr.criminal.exam.22"
 SOURCES = (
     agreement.Review,
     appeal.Appeal,
@@ -449,6 +451,20 @@ class Additional:
     precedents = {k: v for module in SOURCES for k, v in module.precedents.items()}
     precedents.update(
         {
+            "89도612": "수사단계의 구속영장 발부와 전심 관여",
+            "2011도15869": "공판조서 열람 침해와 판결에 미친 영향의 구별",
+            "80도333": "간이공판에서 증거조사 방식",
+            "2019도16259": "검사 간인이 누락된 공소장과 일체성",
+            "2011도5459": "체포·구속인 접견부의 증거능력",
+            "80도2570": "기소 후 진술조서의 증거능력",
+            "2017도5977": "외국에서 무죄 확정된 미결구금",
+            "2014도7976": "불심검문의 증표 제시",
+            "83도712": "일정한 증거 발견 시 자백하기로 한 약속",
+            "2013모2347": "재정신청 재항고장 도달과 재소자 특칙",
+            "2019도13290": "압수경위란의 독립적 증거성",
+            "2001도4283": "처벌불원 의사표시와 대리권 수여",
+            "2008도4762": "공정거래위원회 고발과 고소불가분",
+            "2013도1658": "합의부에서 단독 관할로의 변경",
             "92도1211": "원자료의 기계적 복사 부분",
             "83도3145": "일본 세관의 범칙물건감정서 등",
             "2003도5693": "구속적부심문조서의 증거능력",
@@ -476,19 +492,26 @@ OTHER_LAWS = {
     "prosecution-old": "검찰청법",
     "immediate": "즉결심판에 관한 절차법",
 }
+Additional.statutes["procedure-rule-106"] = (
+    "형사소송규칙 제106조",
+    "https://www.law.go.kr/법령/형사소송규칙/제106조",
+)
 SOURCES = (*SOURCES, Additional)
-for fact in RELATIONS.values():
+WINDOWS = {**RELATIONS, **RULES}
+for fact in WINDOWS.values():
     for ref in fact.refs.split():
         if ref in Additional.statutes or ref in Additional.precedents:
             continue
         if ref.split("-")[0].isdigit():
             Additional.statutes[ref] = _article(ref)
         else:
-            prefix, number = ref.rsplit("-", 1)
+            prefix, number = re.fullmatch(r"([a-z-]+)-(\d+(?:-\d+)?)", ref).groups()
+            number = number.replace("-", "조의")
             statute = OTHER_LAWS[prefix]
+            label = "제" + number + ("" if "조의" in number else "조")
             Additional.statutes[ref] = (
-                f"{statute} 제{number}조",
-                f"https://www.law.go.kr/법령/{statute.replace(' ','')}/제{number}조",
+                f"{statute} {label}",
+                f"https://www.law.go.kr/법령/{statute.replace(' ','')}/{label}",
             )
     owner = next(
         m for m in SOURCES if all(r in m.statutes or r in m.precedents for r in fact.refs.split())
@@ -505,10 +528,104 @@ for fact in RELATIONS.values():
     )
 
 
+# Intermediate conclusions can feed other independent rules.
+register(
+    "venue.priority", Additional, "12", "법원", "동일사건 사물관할 경합", "심판 법원", "합의부"
+)
+register(
+    "limit.pending",
+    Additional,
+    "249",
+    "법원",
+    "공소제기 후 판결 미확정",
+    "시효 완성 간주 기간",
+    "25년",
+)
+register(
+    "search.scene", Additional, "216", "수사기관", "적법한 체포현장 압수", "별도 영장", "불필요"
+)
+register(
+    "search.deadline",
+    Additional,
+    "217",
+    "수사기관",
+    "체포현장 압수물 계속 압수 시 지체 없이 청구",
+    "영장 청구 최종 기한",
+    "체포시부터48시간",
+)
+register(
+    "review.clock",
+    Additional,
+    "procedure-rule-106",
+    "법원",
+    "체포 구속 적부심 심문 종료 후",
+    "결정 기한",
+    "24시간",
+)
+register(
+    "review.serial",
+    Additional,
+    "214-2",
+    "법원",
+    "명백한 수사방해 목적의 순차 적부심 청구",
+    "심문 없는 기각",
+    "허용",
+)
+register(
+    "review.indict", Additional, "214-2", "법원", "적부심 청구 후 공소제기", "적부심 결정", "의무"
+)
+register(
+    "jury.evidence",
+    Additional,
+    "jury-44",
+    "배심원·예비배심원",
+    "국민참여재판",
+    "증거능력 심리 관여",
+    "불허",
+)
+register(
+    "petition.notify",
+    Additional,
+    "262",
+    "법원",
+    "재정신청서 송부받은 날부터",
+    "피의자 통지기한",
+    "10일",
+)
+register(
+    "petition.decide",
+    Additional,
+    "262",
+    "법원",
+    "재정신청서 송부받은 날부터",
+    "재정신청 결정기한",
+    "3개월",
+)
+register(
+    "arrest.notify",
+    Additional,
+    "87 200-6 procedure-rule-51",
+    "수사기관",
+    "긴급체포한 피의자에게 변호인이 있음",
+    "변호인 서면 통지 최종기한",
+    "24시간",
+)
+register("quasi.old", Additional, "416", "청구인", "재판 고지 후 구법상 준항고", "청구기한", "3일")
+register(
+    "quasi.current", Additional, "416", "청구인", "재판 고지 후 준항고", "청구기한", "7일", 2020
+)
+
+
+def last_year(key):
+    if key == "quasi.old":
+        return 2019
+    return WINDOWS[key].until if key in WINDOWS else 2026
+
+
 def compare(key, claim, year):
     norm = NORMS[key]
     refs = norm.refs.split()
-    until = RELATIONS[key].until if key in RELATIONS else 2026
+    until = last_year(key)
     held = norm.since > 2011 or until < 2026 if year is None else not norm.since <= year <= until
     return dict(
         topic=key,
@@ -550,7 +667,7 @@ def catalog(reference=None):
                 effect=norm.effect,
                 expected=norm.expected,
                 since=norm.since,
-                until=RELATIONS[key].until if key in RELATIONS else 2026,
+                until=last_year(key),
                 authorities=authorities,
             )
         )

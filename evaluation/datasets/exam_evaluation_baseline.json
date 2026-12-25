@@ -2,74 +2,74 @@
   "assisted": {
     "by_year": {
       "2011": [
-        3,
-        3,
-        17
-      ],
-      "2012": [
-        4,
-        4,
-        16
-      ],
-      "2013": [
-        7,
-        7,
-        13
-      ],
-      "2014": [
         10,
         10,
         10
       ],
+      "2012": [
+        6,
+        6,
+        14
+      ],
+      "2013": [
+        11,
+        11,
+        9
+      ],
+      "2014": [
+        15,
+        15,
+        5
+      ],
       "2015": [
-        2,
-        2,
-        18
-      ],
-      "2016": [
-        4,
-        4,
-        16
-      ],
-      "2017": [
-        2,
-        2,
-        18
-      ],
-      "2018": [
-        4,
-        4,
-        16
-      ],
-      "2019": [
-        2,
-        2,
-        18
-      ],
-      "2020": [
-        1,
-        1,
-        19
-      ],
-      "2021": [
         5,
         5,
         15
       ],
-      "2022": [
+      "2016": [
+        7,
+        7,
+        13
+      ],
+      "2017": [
         6,
         6,
         14
+      ],
+      "2018": [
+        10,
+        10,
+        10
+      ],
+      "2019": [
+        7,
+        7,
+        13
+      ],
+      "2020": [
+        7,
+        7,
+        13
+      ],
+      "2021": [
+        12,
+        12,
+        8
+      ],
+      "2022": [
+        9,
+        9,
+        11
       ],
       "2023": [
-        1,
-        1,
-        19
+        7,
+        7,
+        13
       ],
       "2024": [
-        6,
-        6,
-        14
+        8,
+        8,
+        12
       ],
       "2025": [
         20,
@@ -82,146 +82,146 @@
         0
       ]
     },
-    "digest": "0438c475e4aff3a532d1a09493c5c7049e09b32a773c6d12938539518b91b23b",
+    "digest": "33933afbb770aa179caa70c44b6adb1c4d72d5ee0bb9bf3296a1b6c802795ca0",
     "option_key_consistency": {
-      "agreed": 276,
-      "checked": 276,
-      "skipped": 113
+      "agreed": 448,
+      "checked": 449,
+      "skipped": 124
     },
     "overall": {
       "accuracy": 1.0,
-      "answered": 97,
-      "correct": 97,
-      "correct_over_total": 0.303125,
-      "coverage": 0.303125,
+      "answered": 160,
+      "correct": 160,
+      "correct_over_total": 0.5,
+      "coverage": 0.5,
       "errors": [],
-      "held": 223,
+      "held": 160,
       "incorrect": 0,
       "status": {
         "context_review": 11,
-        "correct": 97,
-        "incomplete_combination": 25,
-        "insufficient_evidence": 172,
+        "correct": 160,
+        "incomplete_combination": 24,
+        "insufficient_evidence": 110,
         "source_review": 2,
         "unsupported_stem": 13
       },
       "total": 320,
       "units": {
-        "proposed": 389,
-        "unknown": 896
+        "proposed": 573,
+        "unknown": 712
       }
     }
   },
   "rules": {
     "by_year": {
       "2011": [
-        3,
-        3,
-        17
-      ],
-      "2012": [
-        4,
-        4,
-        16
-      ],
-      "2013": [
-        7,
-        7,
-        13
-      ],
-      "2014": [
         10,
         10,
         10
       ],
+      "2012": [
+        6,
+        6,
+        14
+      ],
+      "2013": [
+        11,
+        11,
+        9
+      ],
+      "2014": [
+        15,
+        15,
+        5
+      ],
       "2015": [
-        2,
-        2,
-        18
-      ],
-      "2016": [
-        4,
-        4,
-        16
-      ],
-      "2017": [
-        2,
-        2,
-        18
-      ],
-      "2018": [
-        4,
-        4,
-        16
-      ],
-      "2019": [
-        2,
-        2,
-        18
-      ],
-      "2020": [
-        1,
-        1,
-        19
-      ],
-      "2021": [
         5,
         5,
         15
       ],
-      "2022": [
+      "2016": [
+        7,
+        7,
+        13
+      ],
+      "2017": [
         6,
         6,
         14
+      ],
+      "2018": [
+        10,
+        10,
+        10
+      ],
+      "2019": [
+        7,
+        7,
+        13
+      ],
+      "2020": [
+        7,
+        7,
+        13
+      ],
+      "2021": [
+        12,
+        12,
+        8
+      ],
+      "2022": [
+        9,
+        9,
+        11
       ],
       "2023": [
-        1,
-        1,
-        19
+        7,
+        7,
+        13
       ],
       "2024": [
-        6,
-        6,
-        14
+        8,
+        8,
+        12
       ],
       "2025": [
-        2,
-        2,
-        18
+        5,
+        5,
+        15
       ],
       "2026": [
-        6,
-        6,
-        14
+        8,
+        8,
+        12
       ]
     },
-    "digest": "4b8e8b8977df141dc0f7d51629c2a041ebdc74ffc11d2df3edc6743262806a14",
+    "digest": "a1a31ebd9ce93188f996b03101e91c8ad520cbc630797ebed98d1a18218ba6bb",
     "option_key_consistency": {
-      "agreed": 251,
-      "checked": 251,
-      "skipped": 88
+      "agreed": 428,
+      "checked": 429,
+      "skipped": 102
     },
     "overall": {
       "accuracy": 1.0,
-      "answered": 65,
-      "correct": 65,
-      "correct_over_total": 0.203125,
-      "coverage": 0.203125,
+      "answered": 133,
+      "correct": 133,
+      "correct_over_total": 0.415625,
+      "coverage": 0.415625,
       "errors": [],
-      "held": 255,
+      "held": 187,
       "incorrect": 0,
       "status": {
         "context_review": 11,
-        "correct": 65,
-        "incomplete_combination": 32,
-        "insufficient_evidence": 197,
+        "correct": 133,
+        "incomplete_combination": 31,
+        "insufficient_evidence": 130,
         "source_review": 2,
         "unsupported_stem": 13
       },
       "total": 320,
       "units": {
-        "proposed": 339,
-        "unknown": 946
+        "proposed": 531,
+        "unknown": 754
       }
     }
   }

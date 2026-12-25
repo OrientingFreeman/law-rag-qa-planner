@@ -9,6 +9,7 @@ from .exam_rules import arguments
 from .exam_knowledge import VERSION, compare
 from .exam_semantic import clauses, resolve, task
 from .exam_match import match
+from .exam_search import align, index
 
 
 # Keep circled numbers intact: they can refer to another proposition.
@@ -723,7 +724,11 @@ def analyze(body, year=None, prior=None, *, ordered=False, scope="general"):
         frame["hold"] = "reference_review"
         return frame, []
     comparisons = []
-    parts = clauses(s) if not ordered and scope == "general" else [s]
+    use_search = not ordered and scope == "general"
+    parts = clauses(s) if use_search else [s]
+    if use_search and len(parts) > 1 and (whole := align(s, year)):
+        comparisons = whole
+        parts = []
     if len(parts) > 4:
         frame["hold"] = "compound_review"
         return frame, []
@@ -743,12 +748,22 @@ def analyze(body, year=None, prior=None, *, ordered=False, scope="general"):
             return frame, []
         elif matched := match(part, year, ordered=ordered):
             comparisons.extend(matched)
+        elif use_search:
+            aligned = align(part, year)
+            if aligned is None:
+                frame["hold"] = "ambiguous_relation"
+                return frame, []
+            if aligned:
+                comparisons.extend(aligned)
+            elif len(parts) > 1:
+                frame["hold"] = "compound_review"
+                return frame, []
         elif len(parts) > 1:
             frame["hold"] = "compound_review"
             return frame, []
     if comparisons:
         frame.update(
-            method="knowledge",
+            method="analogy" if any("alignment" in c for c in comparisons) else "knowledge",
             knowledge_version=VERSION,
             comparisons=comparisons,
             operator="all" if len(comparisons) > 1 else "single",
@@ -792,6 +807,10 @@ def analyze(body, year=None, prior=None, *, ordered=False, scope="general"):
         hits.append(dict(rule=c["topic"], references=c["references"], reason=reason, truth=value))
     if not comparisons:
         hits = arguments(body)
+    if not hits and use_search:
+        frame["suggestions"] = [
+            dict(topic=k, similarity=v) for k, v in index().rank(s, "general")[:3] if v >= 0.15
+        ]
     frame["hold"] = None if hits else "no_rule"
     frame["method"] = "comparison" if comparisons else "pattern" if hits else None
     return frame, hits
