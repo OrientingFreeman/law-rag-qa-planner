@@ -186,6 +186,9 @@ def _support(index, item, ask, refs):
     return "needs_facts" if pending else "candidate"
 
 
+CORROBORATION_EXCEPTIONS = frozenset({"immediate"})
+
+
 def assess(facts: Statement) -> Review:
     checks, refs, notes, sources = [], [], [], []
     collection_route = None
@@ -288,7 +291,7 @@ def assess(facts: Statement) -> Review:
     if facts.procedure == "unknown":
         ask("procedure", "일반 공판·간이공판·약식명령·즉결심판 중 어느 절차인가?", None, "310")
         return finish("procedure_review")
-    if facts.procedure == "immediate":
+    if facts.procedure in CORROBORATION_EXCEPTIONS:
         refs.append("immediate-10")
         return finish("procedure_review", "immediate_exception")
     refs.extend(("310", DEGREE, COUNTS))

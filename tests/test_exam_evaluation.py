@@ -290,3 +290,17 @@ def test_grade_replays_proposition_before_key_lookup(bank, tamper):
         u["arguments"][0][tamper] = "다른 근거"
     with pytest.raises(ValueError, match="inconsistent proposition"):
         grade(batch, bank)
+
+
+def test_indirect_check_never_changes_frozen_batch(bank):
+    batch = predict([question()], [C])
+    before = digest(batch)
+    totals = grade(batch, bank)["option_key_consistency"]
+    assert totals == dict(checked=1, agreed=1, skipped=0)
+    with closing(sqlite3.connect(bank)) as db, db:
+        db.execute("UPDATE original_keys SET answer='2'")
+    assert grade(batch, bank)["option_key_consistency"]["agreed"] == 0
+    with closing(sqlite3.connect(bank)) as db, db:
+        db.execute("UPDATE original_keys SET conflict='1'")
+    assert grade(batch, bank)["option_key_consistency"] == dict(checked=0, agreed=0, skipped=1)
+    assert before == digest(batch)

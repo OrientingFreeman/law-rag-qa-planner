@@ -32,6 +32,8 @@ class Special(Procedure):
     }
 
 
+IMMEDIATE_FINE_LIMIT = 200_000
+
 GROUNDS = (
     "forgery",
     "false_testimony",
@@ -341,7 +343,7 @@ def _immediate(f):
         amount = f.data.pop("amount", None)
         if amount is not None and (type(amount) is not int or amount <= 0):
             raise ValueError("fine in won")
-        over = amount is not None and amount > 200000
+        over = amount is not None and amount > IMMEDIATE_FINE_LIMIT
         f.findings["amount"] = amount
         f.check(
             "limit",

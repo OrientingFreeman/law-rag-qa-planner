@@ -5,7 +5,7 @@ lc=$(cd "${1:-../Legal_Choices}" && pwd)
 cd "$(dirname "$0")/.."
 datasets=evaluation/datasets
 db="$lc/instance/choices.sqlite3"
-test -f "$db" || { echo "Expected initialized Legal Choices v0.5.1 database: $db" >&2; exit 1; }
+test -f "$db" || { echo "Expected initialized Legal Choices v0.5.2 database: $db" >&2; exit 1; }
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 (cd "$lc" && bash run.sh export-lr) > "$work/questions"
@@ -36,7 +36,7 @@ for mode in ("rules","assisted"):
     result=json.loads((work/(mode+".score")).read_text(encoding="utf-8"))
     totals=result["overall"]
     years={year:[v[k] for k in ("answered","correct","held")] for year,v in result["years"].items()}
-    if result["mode"] != mode or dict(digest=result["digest"],overall=totals,by_year=years)!=baseline[mode]:
+    if result["mode"] != mode or dict(digest=result["digest"],overall=totals,by_year=years,option_key_consistency=result["option_key_consistency"])!=baseline[mode]:
         raise SystemExit(f"Unexpected result for {mode}")
     print(mode, "correct/answered/total", totals["correct"], totals["answered"], totals["total"])
 print("PASS Legal Choices")

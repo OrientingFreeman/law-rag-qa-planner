@@ -6,9 +6,9 @@ import json
 import re
 
 from .integrated_choices import audit, _review_units, SUBJECT
-from .exam_propositions import analyze_units
+from .exam_propositions import analyze_units, is_order_stem
 
-SCHEMA = "law_rag.exam_predictions.v2"
+SCHEMA = "law_rag.exam_predictions.v3"
 
 
 def digest(data):
@@ -37,6 +37,10 @@ def decide(q, units):
     if any(u["status"] == "conflict" for u in units):
         return None, "conflict"
     stem = re.sub(r"\s+", "", q["stem"]).split("?")[0]
+    if is_order_stem(q["stem"]):
+        if len(units) != len(options) or any(u["truth"] is None for u in units):
+            return None, "incomplete_order"
+        stem = "옳은것은"
     target = re.search(r"(옳은|옳지않은)(것은|것만?을모두고(?:른것은|르면))$", stem)
     if not target:
         return None, "unsupported_stem"

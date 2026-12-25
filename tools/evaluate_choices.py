@@ -22,6 +22,7 @@ from law_rag.reasoning.exam_evaluation import (
 from law_rag.reasoning.integrated_choices import _review_units
 from law_rag.reasoning.evidence_choices import SegmentationReview
 from law_rag.reasoning.exam_propositions import analyze, analyze_units
+from law_rag.reasoning.exam_knowledge import catalog
 from .evidence_cli import records
 
 
@@ -57,6 +58,23 @@ def validate_row(q, row, mode):
         raise ValueError("inconsistent decision")
 
 
+def key_consistency(rows, keys, polarities):
+    """Indirect check only. Do not impute labels into the frozen batch."""
+    checked = agreed = skipped = 0
+    for row in rows:
+        qid = row["question_id"]
+        for i, unit in enumerate(row["units"], 1):
+            if unit["truth"] is None:
+                continue
+            if qid not in keys or qid not in polarities:
+                skipped += 1
+                continue
+            expected = (keys[qid] == i) == polarities[qid]
+            checked += 1
+            agreed += unit["truth"] is expected
+    return dict(checked=checked, agreed=agreed, skipped=skipped)
+
+
 def grade(batch, db_path):
     # Refuse partial, edited or mixed-release cohorts before looking up answers.
     if batch["schema"] != SCHEMA or batch["mode"] not in ("rules", "assisted"):
@@ -81,6 +99,7 @@ def grade(batch, db_path):
         if len(bank) != len(rows) or {q["id"] for q in bank} != set(by_id):
             raise ValueError("expected complete representative cohort")
         ready = {}
+        polarities = {}
         for src in bank:
             qid = src["id"]
             row = by_id[qid]
@@ -112,6 +131,22 @@ def grade(batch, db_path):
             if row["year"] != src["year"] or source_digest(q) != row["source_digest"]:
                 raise ValueError("source content changed")
             validate_row(q, row, batch["mode"])
+            # decide already verified option text, order and labels for this form.
+            stem = re.sub(r"\s+", "", q["stem"]).split("?")[0]
+            simple = re.search(r"(옳은|옳지않은)것은$", stem)
+            if (
+                simple
+                and not q["passage"].strip()
+                and not q["extra"].strip()
+                and len(q["options"]) == len(row["units"]) == len(q["units"])
+                and all(
+                    u["kind"] == "option"
+                    and u["label"] == str(o["position"])
+                    and u["body"] == o["body"]
+                    for u, o in zip(q["units"], q["options"])
+                )
+            ):
+                polarities[qid] = simple[1] == "옳은"
             ready[qid] = {o["position"] for o in q["options"]}
             if (p is not None) != (row["status"] == "candidate") or (
                 p is not None and (type(p) is not int or p not in ready[qid])
@@ -138,6 +173,7 @@ def grade(batch, db_path):
         release=batch["release"],
         digest=digest(batch),
         overall=summarize(rows, keys),
+        option_key_consistency=key_consistency(rows, keys, polarities),
         years={str(y): summarize(items, keys) for y, items in years.items()},
     )
 
@@ -145,6 +181,8 @@ def grade(batch, db_path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)
+    kb = modes.add_parser("knowledge", help="List reusable norms and their authorities")
+    kb.add_argument("--reference")
     single = modes.add_parser("analyze", help="Review one Korean criminal procedure claim")
     single.add_argument("text")
     single.add_argument("--year", type=int, choices=range(2011, 2027), metavar="YEAR")
@@ -163,6 +201,9 @@ def main():
             command.add_argument("references", nargs="+")
     args = parser.parse_args()
     try:
+        if args.mode == "knowledge":
+            print(json.dumps(catalog(args.reference), ensure_ascii=False, indent=2))
+            return
         if args.mode == "analyze":
             frame, hits = analyze(args.text, args.year)
             status, truth = conclusion(hits, frame["hold"] == "fragment")

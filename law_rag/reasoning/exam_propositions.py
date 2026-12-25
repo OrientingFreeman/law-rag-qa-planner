@@ -6,6 +6,8 @@ from dataclasses import dataclass
 import re
 
 from .exam_rules import arguments
+from .exam_knowledge import VERSION
+from .exam_match import match
 
 
 # Keep circled numbers intact: they can refer to another proposition.
@@ -696,7 +698,7 @@ def deadline(s, year):
         )
 
 
-def analyze(body, year=None, prior=None):
+def analyze(body, year=None, prior=None, *, ordered=False):
     s = compact(body)
     pointer = re.match(r"위([①-⑤])의", s)
     target = CIRCLED.index(pointer[1]) + 1 if pointer else None
@@ -718,6 +720,34 @@ def analyze(body, year=None, prior=None):
     link = reliability(s, context)
     if re.search(r"[①-⑤]", s) and not link:
         frame["hold"] = "reference_review"
+        return frame, []
+    comparisons = match(s, year, ordered=ordered)
+    if comparisons:
+        frame.update(
+            method="knowledge",
+            knowledge_version=VERSION,
+            comparisons=comparisons,
+            operator="all" if len(comparisons) > 1 else "single",
+        )
+        if any(c["date_hold"] for c in comparisons):
+            frame["hold"] = "date_review"
+            return frame, []
+        frame["hold"] = None
+        refs = list(dict.fromkeys(r for c in comparisons for r in c["references"]))
+        reasons = [
+            f'검토 조건은 ‘{c["condition"]}’이다. ‘{c["effect"]}’에 관한 선지의 주장은 ‘{c["claim"]}’이고 판단 기준은 ‘{c["expected"]}’이다.'
+            for c in comparisons
+        ]
+        return frame, [
+            dict(
+                rule="kb." + ("+".join(c["topic"] for c in comparisons)),
+                references=refs,
+                reason=" ".join(reasons),
+                truth=all(c["matched"] for c in comparisons),
+            )
+        ]
+    if ordered:
+        frame["hold"] = "order_review"
         return frame, []
     # Do not evaluate only the last sentence of a qualification or quotation.
     if re.search(r"[다됨][.。].|다만,?|예외적으로|경우를제외하고는|라는주장|라고가정", s):
@@ -743,6 +773,15 @@ def analyze(body, year=None, prior=None):
     return frame, hits
 
 
+def is_order_stem(stem):
+    return bool(
+        re.fullmatch(
+            r"(?:통상적인|일반적인)?공판기일의?절차(?:진행)?을?(?:순서대로|의순서를)(?:바르게|옳게)나열한것은",
+            compact(stem).rstrip("?"),
+        )
+    )
+
+
 def analyze_units(q, units):
     prior = {}
     options = {u["id"]: u for u in q["units"] if u["kind"] == "option"}
@@ -750,7 +789,8 @@ def analyze_units(q, units):
         option = options.get(uid)
         index = int(option["label"]) if option and re.fullmatch("[1-5]", option["label"]) else None
         available = {i: b for i, b in prior.items() if index and i < index}
-        frame, hits = analyze(body, q["paper"]["year"], available)
+        ordered = bool(option and is_order_stem(q.get("stem", "")))
+        frame, hits = analyze(body, q["paper"]["year"], available, ordered=ordered)
         if index:
             prior[index] = body
         yield uid, body, origin, frame, hits

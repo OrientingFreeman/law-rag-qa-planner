@@ -2,6 +2,36 @@
 
 [쟁점 검출](INTEGRATED_EVIDENCE.md), 선지 판단, 문항 선택, 정답표 대조를 분리한다. 결과는 검토용이며 학습 기록이나 원본 정답을 바꾸지 않는다. 서버의 공개 응답과도 분리한다.
 
+## 20단계 법률 지식과 선지 대조
+
+`knowledge`는 문항이나 정답 없이 사용한다. 예를 들어 공소장 변경 때 공소시효의 완성 여부와 기간 산정에 쓰는 기준은 서로 다르다. [대법원 2001도2902](https://www.law.go.kr/LSW/precInfoP.do?evtNo=2001도2902)를 인용한 두 기준을 조회할 수 있다.
+
+```bash
+python3 -m tools.evaluate_choices knowledge --reference 2001도2902
+python3 -m tools.evaluate_choices analyze --year 2026 '공소시효가 완성된 경우에는 법원은 공소기각결정을 해야 한다.'
+python3 -m tools.evaluate_choices analyze --year 2026 '일반공판에서는 자백보강법칙이 적용되지만 즉결심판에서는 자백보강법칙이 적용되지 않는다.'
+```
+
+첫 선지에서는 재판 형식이 기준과 달라 거짓을 제안한다. 둘째에서는 각 절차의 적용 범위를 따로 대조하고 두 주장 모두 일치해 참을 제안한다.
+
+- [판단 기준](../law_rag/reasoning/exam_knowledge.py)은 11개 모듈의 근거 ID를 검사한다. 재판 사유와 형식, 필요적 변호 사유, 즉결심판 벌금 상한, 자백 보강의 절차상 예외는 기존 검토 모듈과 값을 공유한다. 나머지 기준에는 개별 검토를 거쳐 입력한 조건과 효과가 있다. `knowledge`의 65개 항목은 이번에 추가한 기준만 센다.
+- [문장 분석](../law_rag/reasoning/exam_match.py)은 확인 가능한 조건과 주장 값을 추출한다. `method=knowledge`일 때 `comparisons`에서 주장의 값, 기준, 일치 여부, 모듈과 근거를 볼 수 있다. 조건의 성립이 사실관계에 달린 사례에는 일반 규칙을 그대로 대입하지 않는다. 일부 복합 선지는 `operator=all`로 결합한다. 결합 대상 중 하나라도 분석이 불완전하거나 시점이 맞지 않으면 보류한다. 통상적인 공판 순서 문제는 모든 보기가 지원하는 다섯 단계로 구성되어야 한다.
+- 자동 규칙은 지원하는 한국어 구문에 한정된다. 근거 ID의 존재 확인만으로 해석과 시험일 당시 법령의 적용이 입증되지는 않는다. `since`는 규칙을 적용할 수 있는 최초 시험 연도이며 법령 시행일이 아니다. 판례 변경이나 법 개정은 따로 검토한다.
+- 현재 예측 형식은 `law_rag.exam_predictions.v3`이다. 이전 형식은 새로 생성한다. 채점 때는 원문과 자동 판단을 재검사하고 그 후에만 정답을 조회한다.
+
+### 20단계 평가 결과
+
+Legal Choices v0.5.2에서 내보낸 형사소송법 대표 책형 320문항(2011~2026년)을 사용했다. 입력은 19단계와 같았다. 원본 보류 2개를 제외하고 318문항을 분석했다.
+
+| 조건 | 응답 | 정답 | 보류 | 전체 중 정답 비율 |
+| --- | ---: | ---: | ---: | ---: |
+| 자동 규칙 | 25 | 25 | 295 | 7.81% |
+| 기존 AI 검토 메모 포함 | 57 | 57 | 263 | 17.81% |
+
+1,285개 분석 단위 중 138개에 판단이 있다. 지식 대조 43개, 기존 비교 65개, 기존 패턴 30개다. 참 92개, 거짓 46개이고 나머지 1,147개는 미판정이다. 19단계에서 선택한 문항의 예측은 모두 유지했다. 최근 2개년의 자동 응답은 두 버전 모두 8/40이다.
+
+`option_key_consistency`는 별도 지문 없는 단일 선택형 중 ‘옳은 것은’과 ‘옳지 않은 것은’에 한해 발문 극성과 단일 정답으로부터 예상한 진위를 비교한다. 자동 규칙은 대조 가능한 127개가 모두 일치했고 11개는 제외했다. 정답표에서 간접적으로 추정한 검사이므로 선지마다 전문가가 진위를 확정한 평가와 구분한다. 기존 기출을 개발에도 사용했으며 별도의 미공개 시험 성능을 추정할 수 없다.
+
 ## 19단계 선지별 명제 분석
 
 단일 선지는 DB 없이 검사할 수 있다. 다음 예시는 상고 제기기간 10일이라는 주장과 형사소송법 제374조의 7일을 비교한다.
@@ -14,7 +44,7 @@ python3 -m tools.evaluate_choices analyze --year 2026 '상고의 제기기간은
 - `comparisons`는 주체·조건·법률효과에 관해 추출한 값과 검토 기준, 근거 ID, 시점 제한을 담는다. 위 예시에서 `claim`은 10일, `expected`는 7일, `truth`는 false다. 기산점이 추가되면 별도 검토한다. 일부 개정 규정은 적용 연도가 불확실하면 보류한다. 전체 연혁이나 시행일을 자동 적용하는 기능은 없다.
 - `method`가 comparison이면 구조화한 비교, pattern이면 기존 규칙을 사용했다. 근거가 부족하면 `truth`는 null이고 `hold`에 사유가 남는다. 메모를 사용한 근거는 `arguments`의 assisted로 구분한다. 문장 분리는 기존 분석 단위를 따르며 임의의 복합 명제를 모두 분해하지 못한다.
 - 2019년 7번 ④의 ‘위 ③’은 같은 문항에서 앞선 진술서의 특신상태를 가리키는지 확인한다. ③의 진위는 상속하지 않는다. ④만 단독 입력하면 참조가 없어 보류한다. 복구한 두 선지를 함께 처리하면 제314조와 [대법원 2012도725](https://www.law.go.kr/LSW/precInfoP.do?precSeq=173631)에 따라 ③ 참, ④ 거짓을 제안한다. 사례 지문 검토가 남아 문항 전체는 보류한다.
-- `law_rag.exam_predictions.v2`는 채점 전 원문으로 명제와 자동 판단 근거를 재생성해 대조한다. v1 결과는 새 코드에서 다시 생성해야 한다.
+- `law_rag.exam_predictions.v2`는 채점 전 원문으로 명제와 자동 판단 근거를 재생성해 대조한다. 이 형식은 19단계의 기록으로 남긴다.
 
 ## 19단계 평가
 
@@ -48,7 +78,7 @@ Legal Choices v0.5.0 배포본 `mpm-15168062-20260928`에서 국가직 9급 형�
 
 ## 재현
 
-Bash와 Python 3.10 이상을 사용한다. 인접한 Legal Choices 저장소에 기본 DB가 필요하다. [v0.5.1 정정 커밋](https://github.com/OrientingFreeman/Legal_Choices/commit/aad7eba125a163efb5c0524a2a4a4ef98d675e23)이 포함된 저장소에서 기존 설치와 신규 설치 모두 `bash run.sh init`을 실행한다. 이후 Legal Reasoning 저장소에서 실행한다.
+Bash와 Python 3.10 이상을 사용한다. 인접한 Legal Choices 저장소에 기본 DB가 필요하다. [v0.5.2 선지 경계 검사 커밋](https://github.com/OrientingFreeman/Legal_Choices/commit/e9cc04e35b0212518f338f9826aec233db0a7319)이 포함된 저장소에서 기존 설치와 신규 설치 모두 `bash run.sh init`을 실행한다. 이후 Legal Reasoning 저장소에서 실행한다.
 
 ```bash
 bash tools/test_choices_evaluation.sh ../Legal_Choices
@@ -57,8 +87,8 @@ bash tools/test_choices_evaluation.sh ../Legal_Choices
 기본 DB에서 쟁점 및 정답 평가 기준과 일치하면 다음 내용이 표시된다. 원격 서버의 격리 테스트는 모의 DB를 이용하므로 이 절차를 대신하지 않는다.
 
 ```text
-rules correct/answered/total 19 19 320
-assisted correct/answered/total 51 51 320
+rules correct/answered/total 25 25 320
+assisted correct/answered/total 57 57 320
 PASS Legal Choices
 ```
 
