@@ -1,0 +1,233 @@
+"""Answer-free prediction on a Legal Choices export. No access to the exam keys."""
+
+from collections import Counter, defaultdict
+from hashlib import sha256
+import json
+import re
+
+from .integrated_choices import audit, _review_units, SUBJECT
+from .exam_rules import arguments
+
+SCHEMA = "law_rag.exam_predictions.v1"
+
+
+def digest(data):
+    return sha256(
+        json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+def source_digest(q):
+    return digest([q["stem"], q["passage"], q["extra"], q["options"], q["units"]])
+
+
+def decide(q, units):
+    """No guessing from an issue cue or from the absence of evidence."""
+    options = q["options"]
+    positions = [o["position"] for o in options]
+    if (
+        len(options) not in (4, 5)
+        or any(type(p) is not int for p in positions)
+        or positions != list(range(1, len(options) + 1))
+        or any(not o["body"].strip() for o in options)
+    ):
+        raise ValueError("invalid options")
+    if any(u["status"] == "fragment" for u in units):
+        return None, "fragment"
+    if any(u["status"] == "conflict" for u in units):
+        return None, "conflict"
+    stem = re.sub(r"\s+", "", q["stem"]).split("?")[0]
+    target = re.search(r"(옳은|옳지않은)(것은|것만?을모두고(?:른것은|르면))$", stem)
+    if not target:
+        return None, "unsupported_stem"
+    wanted = target[1] == "옳은"
+    if target[2] == "것은":
+        if (
+            q["passage"].strip()
+            or q["extra"].strip()
+            or any(u["kind"] != "option" for u in q["units"])
+        ):
+            return None, "context_review"
+        if len(units) != len(options) or any(
+            u["label"] != str(o["position"]) or u["body"] != o["body"]
+            for u, o in zip(q["units"], options)
+        ):
+            raise ValueError("option and unit mismatch")
+        matches = [o["position"] for o, u in zip(options, units) if u["truth"] is wanted]
+    else:
+        labels = [u["label"] for u in q["units"]]
+        if (
+            any(u["kind"] != "statement" for u in q["units"])
+            or len(set(labels)) != len(labels)
+            or len(labels) != len(units)
+            or not all(re.fullmatch("[ㄱ-ㅎ]", k) for k in labels)
+        ):
+            return None, "combination_review"
+        sets = []
+        for o in options:
+            if not re.fullmatch(r"\s*[ㄱ-ㅎ](?:\s*,\s*[ㄱ-ㅎ])*\s*", o["body"]):
+                return None, "combination_review"
+            marks = re.findall("[ㄱ-ㅎ]", o["body"])
+            if len(set(marks)) != len(marks) or not set(marks) <= set(labels) or set(marks) in sets:
+                return None, "combination_review"
+            sets.append(set(marks))
+        if any(u["truth"] is None for u in units):
+            return None, "incomplete_combination"
+        chosen = {k for k, u in zip(labels, units) if u["truth"] is wanted}
+        matches = [n for n, s in enumerate(sets, 1) if s == chosen]
+    if len(matches) == 1:
+        return matches[0], "candidate"
+    return None, "multiple_candidates" if matches else "insufficient_evidence"
+
+
+def conclusion(hits, fragment=False):
+    if fragment:
+        return "fragment", None
+    values = {h["truth"] for h in hits}
+    if not values:
+        return "unknown", None
+    if len(values) > 1:
+        return "conflict", None
+    return "proposed", values.pop()
+
+
+def predict(questions, concepts, notes=None):
+    questions = list(questions)
+    concepts = list(concepts)
+    # Accept the retrieval projection, never a CBT answer or a reviewer conclusion.
+    forbidden = {"answer", "key", "original_keys", "truth", "correct", "proposed_answer"}
+    for q in questions:
+        if q.get("review", "unreviewed") != "unreviewed" or any(
+            forbidden.intersection(x) for x in (q, q["paper"], *q["units"], *q["options"])
+        ):
+            raise ValueError("answer-bearing question export")
+    if any(forbidden.intersection(c) for c in concepts):
+        raise ValueError("answer-bearing concept export")
+    audit_result = audit(questions, concepts)
+    release = audit_result["release"]
+    by_id = {q["question_id"]: q for q in questions if q["paper"]["subject"] == SUBJECT}
+    extra = {}
+    if notes is not None:
+        if notes["release"] != release or not notes["claims"]:
+            raise ValueError("invalid annotation set")
+        for entry in notes["claims"]:
+            uid = entry["unit_id"]
+            if (
+                uid in extra
+                or type(entry["truth"]) is not bool
+                or not entry["reason"].strip()
+                or not isinstance(entry["references"], list)
+                or not entry["references"]
+                or any(not isinstance(r, str) or not r.strip() for r in entry["references"])
+            ):
+                raise ValueError("invalid annotated claim")
+            extra[uid] = entry
+    held = {h["question_id"]: h["reason"] for h in audit_result["held"]}
+    grouped = defaultdict(list)
+    for row in audit_result["rows"]:
+        grouped[row["question_id"]].append(row)
+    output = []
+    for qid in sorted(set(held) | set(grouped)):
+        q = by_id.get(qid)
+        item = dict(
+            question_id=qid,
+            prediction=None,
+            units=[],
+            review_required=True,
+            year=q["paper"]["year"] if q else None,
+            source_digest=source_digest(q) if q else None,
+        )
+        output.append(item)
+        if qid in held:
+            item["status"] = held[qid]
+            continue
+        for row, (uid, body, origin) in zip(grouped[qid], _review_units(q), strict=True):
+            fragment = len(re.sub(r"\s+", "", body)) < 2
+            hits = [] if fragment else arguments(body)
+            if uid in extra:
+                note = extra.pop(uid)
+                if fragment or note["source_digest"] != item["source_digest"]:
+                    raise ValueError("annotation source mismatch")
+                hits.append(
+                    dict(rule="assisted", **{k: note[k] for k in ("truth", "references", "reason")})
+                )
+            status, truth = conclusion(hits, fragment)
+            item["units"].append(
+                dict(
+                    unit_id=uid,
+                    origin=origin,
+                    truth=truth,
+                    status=status,
+                    arguments=hits,
+                    candidate_refs=sorted(row["reference_modules"]),
+                    modules=row["order"],
+                )
+            )
+        item["prediction"], item["status"] = decide(q, item["units"])
+    if extra:
+        raise ValueError("unmatched annotations")
+    return dict(
+        schema=SCHEMA,
+        release=release,
+        mode="assisted" if notes else "rules",
+        review_required=True,
+        questions=output,
+    )
+
+
+def impact(batch, changed):
+    """Reverse index of references. A hit requests review and never edits the snapshot."""
+    if not changed or any(not v.strip() for v in changed):
+        raise ValueError("expected reference IDs")
+    result = []
+    for item in batch["questions"]:
+        for u in item["units"]:
+            cited = {r for h in u["arguments"] for r in h["references"]}
+            hits = sorted(cited.intersection(changed))
+            candidates = sorted(set(u["candidate_refs"]).intersection(changed) - cited)
+            if hits or candidates:
+                result.append(
+                    dict(
+                        question_id=item["question_id"],
+                        unit_id=u["unit_id"],
+                        cited=hits,
+                        candidates=candidates,
+                        review_required=True,
+                    )
+                )
+    return result
+
+
+def summarize(rows, keys):
+    counts = Counter()
+    units = Counter()
+    errors = []
+    for item in rows:
+        qid = item["question_id"]
+        units.update(u["status"] for u in item["units"])
+        if item["status"] == "source_review":
+            counts["source_review"] += 1
+        elif qid not in keys:
+            counts["key_review"] += 1
+        elif item["prediction"] is None:
+            counts[item["status"]] += 1
+        elif keys[qid] == item["prediction"]:
+            counts["correct"] += 1
+        else:
+            counts["incorrect"] += 1
+            errors.append(qid)
+    n = len(rows)
+    answered = counts["correct"] + counts["incorrect"]
+    return dict(
+        total=n,
+        answered=answered,
+        held=n - answered,
+        correct=counts["correct"],
+        incorrect=counts["incorrect"],
+        errors=errors,
+        status=dict(counts),
+        units=dict(units),
+        coverage=answered / n if n else None,
+        accuracy=counts["correct"] / answered if answered else None,
+        correct_over_total=counts["correct"] / n if n else None,
+    )

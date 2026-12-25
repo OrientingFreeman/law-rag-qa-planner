@@ -24,6 +24,7 @@ from . import (
     hearsay_choices,
     search_seizure_choices,
 )
+from .residual_choices import supplement
 from .evidence_choices import SegmentationReview, _key, _units, compare_labels
 from .evidence_review import CHECKED, EFFECTIVE
 
@@ -159,7 +160,7 @@ EXPLICIT = {
 }
 
 
-def suggest(text, stem, topic, when):
+def suggest(text, stem, topic, when, *, passage=""):
     body = re.sub(r"\s+", "", text)
     candidates = {}
     refs = {}
@@ -175,7 +176,9 @@ def suggest(text, stem, topic, when):
             name == "silence"
             and not direct
             and "warning" in candidates.get("interview", {}).get("issues", ())
-            and not re.search(r"헌법|자기부죄|불이익|양형|강요|묵비|진술강제|거짓진술|고지받을권리", body)
+            and not re.search(
+                r"헌법|자기부죄|불이익|양형|강요|묵비|진술강제|거짓진술|고지받을권리", body
+            )
         ):
             continue
         hint = module.suggest(text, stem)
@@ -203,6 +206,16 @@ def suggest(text, stem, topic, when):
             date_review=not when or not EFFECTIVE <= when <= checked,
             **hint,
         )
+    # Supplemental prompts never supersede a specialist or assert legal validity.
+    if not candidates:
+        hint = supplement.suggest(text, passage)
+        if hint["issues"]:
+            for ref in hint.pop("reference_candidates"):
+                refs[ref] = ["supplement"]
+            hint.pop("review_required")
+            candidates["supplement"] = dict(
+                trigger="context" if hint["cautions"] else "unit", date_review=True, **hint
+            )
     return dict(
         order=list(candidates),
         modules=candidates,
@@ -329,7 +342,9 @@ def audit(questions, concepts):
                     origin=origin,
                     year=q["paper"]["year"],
                     as_of=q["as_of"],
-                    **suggest(body, q["stem"], c["concept_id"], q["as_of"]),
+                    **suggest(
+                        body, q["stem"], c["concept_id"], q["as_of"], passage=q.get("passage") or ""
+                    ),
                 )
             )
     matched = [r for r in rows if r["order"]]
@@ -352,6 +367,18 @@ def audit(questions, concepts):
         derived=sum(r["origin"] == "passage" for r in rows),
         questions_with_candidates=count(matched),
         units_with_candidates=len(matched),
+        specialist_units=sum("supplement" not in r["modules"] for r in matched),
+        shared_reference_units=sum(
+            any(len(v) > 1 for v in r["reference_modules"].values()) for r in multi
+        ),
+        candidates_without_reference=sum(not r["reference_modules"] for r in matched),
+        supplemental_issues=dict(
+            Counter(
+                issue
+                for r in matched
+                for issue in r["modules"].get("supplement", {}).get("issues", [])
+            )
+        ),
         multi_questions=count(multi),
         multi_units=len(multi),
         candidate_units_requiring_date_review=sum(r["date_review"] for r in matched),

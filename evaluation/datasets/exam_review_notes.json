@@ -1,0 +1,522 @@
+{
+  "release": "mpm-15168062-20260928",
+  "claims": [
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q1:option:4",
+      "source_digest": "419d23c5293ecf7cb380252c098d6c3ef26b2bb4450f129eadf9496c1746f87a",
+      "truth": false,
+      "references": [
+        "325",
+        "326"
+      ],
+      "reason": "처음부터 효력이 없는 처벌 근거와 사후 폐지를 구분한다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q2:option:1",
+      "source_digest": "554e3c2940cd261f4fe317cb700ac8d0cc4eb116a78f2bb827e49ec1136e102d",
+      "truth": false,
+      "references": [
+        "218",
+        "2021도1181"
+      ],
+      "reason": "권리를 포기한 유류물에도 일반 영장의 제한을 일률 적용한 부분을 검토한다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q3:option:3",
+      "source_digest": "8ad04405279786d270f00c6f29818ae4dd41d00b50104b9dde3a501af86f6cf2",
+      "truth": false,
+      "references": [
+        "constitution-109",
+        "308-2"
+      ],
+      "reason": "공개 원칙을 위반한 신문에서 반대신문 기회만으로 하자가 해소되지는 않는다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q4:option:2",
+      "source_digest": "7500ae4bedc4e36689a0fad9677f40cde98ca38479f2b4456615817ba86ce466",
+      "truth": false,
+      "references": [
+        "255"
+      ],
+      "reason": "공소취소의 시한을 부본 송달 시점으로 앞당겼다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q5:option:4",
+      "source_digest": "7f7a13456102e4ff7c90843916213f2b4e397aba561368d6dda36d7e91434ac3",
+      "truth": false,
+      "references": [
+        "298",
+        "2001도116"
+      ],
+      "reason": "동일성 흠결이 있는 허가결정의 직권 취소 가능성을 배제했다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q6:option:1",
+      "source_digest": "61a610261642255bed2fe7147209dd6bb8099dc2cc6188b99bb499e6c1ef13bf",
+      "truth": false,
+      "references": [
+        "368"
+      ],
+      "reason": "일부 무죄와 동일한 형의 선고만으로 더 무거운 형이라고 단정했다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q7:option:2",
+      "source_digest": "bde6464d00a2f91e019ff76b6b563f4818663c9fd6c1d3cfab594fe251040906",
+      "truth": false,
+      "references": [
+        "431",
+        "precSeq-214571"
+      ],
+      "reason": "직권조사를 촉구하는 신청의 배척을 별도로 고지할 의무가 있다고 보았다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q8:statement:ㄱ",
+      "source_digest": "c561300d25eeff63b8548bddcbd74db61dde3ba923c35c0abd3342a755ffa87c",
+      "truth": false,
+      "references": [
+        "201",
+        "2013모160"
+      ],
+      "reason": "적법한 구속에 따른 조사실 구인과 진술 강제를 혼동했다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q8:statement:ㄴ",
+      "source_digest": "c561300d25eeff63b8548bddcbd74db61dde3ba923c35c0abd3342a755ffa87c",
+      "truth": true,
+      "references": [
+        "communications-2"
+      ],
+      "reason": "실시간 수신과 수신 완료 후 열람을 구분했다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q8:statement:ㄷ",
+      "source_digest": "c561300d25eeff63b8548bddcbd74db61dde3ba923c35c0abd3342a755ffa87c",
+      "truth": false,
+      "references": [
+        "217"
+      ],
+      "reason": "계속 압수의 시계를 압수 시점에서 시작했다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q8:statement:ㄹ",
+      "source_digest": "c561300d25eeff63b8548bddcbd74db61dde3ba923c35c0abd3342a755ffa87c",
+      "truth": true,
+      "references": [
+        "244-3",
+        "2011도8125"
+      ],
+      "reason": "형식적인 입건일보다 혐의에 대한 실질적 수사 개시를 보았다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q9:option:2",
+      "source_digest": "91235e76369e9ed127e84e15cdd187f1063078f5c1b098f064675c2a95a51017",
+      "truth": false,
+      "references": [
+        "344",
+        "415"
+      ],
+      "reason": "재정신청인을 피고인과 똑같이 보아 재소자 특칙을 확장했다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q10:statement:ㄱ",
+      "source_digest": "2bfdd9dc6c0f2e17e7569dab6014d87d11c249ea08a66d8e8c3aa3bf66e9255f",
+      "truth": false,
+      "references": [
+        "310-2"
+      ],
+      "reason": "원진술의 존재 자체가 입증 대상이면 내용의 진실성에 의존하지 않는다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q10:statement:ㄴ",
+      "source_digest": "2bfdd9dc6c0f2e17e7569dab6014d87d11c249ea08a66d8e8c3aa3bf66e9255f",
+      "truth": true,
+      "references": [
+        "310-2",
+        "316"
+      ],
+      "reason": "단순 전문의 예외를 재전문진술에 그대로 확장하지 않았다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q10:statement:ㄷ",
+      "source_digest": "2bfdd9dc6c0f2e17e7569dab6014d87d11c249ea08a66d8e8c3aa3bf66e9255f",
+      "truth": false,
+      "references": [
+        "311",
+        "315",
+        "2003도5693"
+      ],
+      "reason": "적부심 조서를 제311조에 바로 포함시켰다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q10:statement:ㄹ",
+      "source_digest": "2bfdd9dc6c0f2e17e7569dab6014d87d11c249ea08a66d8e8c3aa3bf66e9255f",
+      "truth": true,
+      "references": [
+        "314",
+        "2018도13945"
+      ],
+      "reason": "증언거부와 진술 불능을 구별하고 피고인에 의한 방해 가능성을 유보했다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q11:option:4",
+      "source_digest": "ae53a265fdd8f8fbb4687f38cb72587caa5f0e9d7a7d4851b25553755bcf08b6",
+      "truth": false,
+      "references": [
+        "312",
+        "316"
+      ],
+      "reason": "기소 후 일방적 수사로 불리한 증언을 대체하는 경우의 방어권 제한을 간과했다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q12:statement:ㄱ",
+      "source_digest": "991568c96abfb60fcb161f7eae0baa6c3e62d4b5c7d442b1751f7f08e24ea1c1",
+      "truth": false,
+      "references": [
+        "282"
+      ],
+      "reason": "판결 선고만 하는 경우의 예외를 놓쳤다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q12:statement:ㄴ",
+      "source_digest": "991568c96abfb60fcb161f7eae0baa6c3e62d4b5c7d442b1751f7f08e24ea1c1",
+      "truth": true,
+      "references": [
+        "33"
+      ],
+      "reason": "자력으로 선임하지 못하는 피고인의 청구에 따른 선정을 구분했다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q12:statement:ㄷ",
+      "source_digest": "991568c96abfb60fcb161f7eae0baa6c3e62d4b5c7d442b1751f7f08e24ea1c1",
+      "truth": true,
+      "references": [
+        "201-2"
+      ],
+      "reason": "심문 단계 선정의 효력에서 영장 청구 기각을 제외했다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q12:statement:ㄹ",
+      "source_digest": "991568c96abfb60fcb161f7eae0baa6c3e62d4b5c7d442b1751f7f08e24ea1c1",
+      "truth": true,
+      "references": [
+        "33",
+        "2014도13797"
+      ],
+      "reason": "담당 변호사의 이해충돌이 실질적 조력을 방해한다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q13:option:3",
+      "source_digest": "86d2c7fbb88ce1528ef24db2371108a3873060b6078f5c7bf44d1ea9d475faa6",
+      "truth": false,
+      "references": [
+        "courts-32",
+        "2013도1658"
+      ],
+      "reason": "합의부의 직접 심판과 단독판사 재배당을 바꿨다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q14:option:2",
+      "source_digest": "7ba847eb76b282acf65b83f5a26e844b472ff934ffe58f55dcc536367f7124ca",
+      "truth": false,
+      "references": [
+        "232",
+        "2021도11126"
+      ],
+      "reason": "후견의 범위와 일신전속적인 처벌불원 결정을 구별해야 한다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q15:option:4",
+      "source_digest": "a9575a4d7dbc11c84237925575ee3b35235e4f275dcfc7e5e02e2c6c5d75c3ab",
+      "truth": false,
+      "references": [
+        "294"
+      ],
+      "reason": "뒤늦은 신청의 각하에 판결 형식을 사용했다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q16:option:3",
+      "source_digest": "9d2f2eb82108bb64d6aec6c7166062a963bfbaeafdf488f1b37d341b68785a88",
+      "truth": false,
+      "references": [
+        "266-7"
+      ],
+      "reason": "기일 지정 신청에 관한 불복을 허용했다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q17:statement:ㄱ",
+      "source_digest": "318de6f02773e4bf2fad2b8a56c6aeebc2b468b6e29b355662b95478dd620239",
+      "truth": true,
+      "references": [
+        "310",
+        "2017도17628"
+      ],
+      "reason": "보강의 정도는 자백의 진실성을 뒷받침할 수준이다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q17:statement:ㄴ",
+      "source_digest": "318de6f02773e4bf2fad2b8a56c6aeebc2b468b6e29b355662b95478dd620239",
+      "truth": true,
+      "references": [
+        "310",
+        "2007도10937"
+      ],
+      "reason": "자백을 전달한 진술에는 독립성이 부족하다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q17:statement:ㄷ",
+      "source_digest": "318de6f02773e4bf2fad2b8a56c6aeebc2b468b6e29b355662b95478dd620239",
+      "truth": false,
+      "references": [
+        "310",
+        "90도1939"
+      ],
+      "reason": "다른 공범의 자백이 보강할 가능성을 배제했다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q17:statement:ㄹ",
+      "source_digest": "318de6f02773e4bf2fad2b8a56c6aeebc2b468b6e29b355662b95478dd620239",
+      "truth": false,
+      "references": [
+        "310",
+        "2017도17628"
+      ],
+      "reason": "간접증거의 보강 가능성을 일률적으로 부정했다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q18:option:2",
+      "source_digest": "67761a99bc14e1fdb2b03bfaf857d41121a1c3d21d5c2c65a7725c5a9ac91abb",
+      "truth": false,
+      "references": [
+        "307",
+        "308"
+      ],
+      "reason": "엄격한 증명이 필요한 간접사실에 증거능력 없는 자료를 허용했다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q19:statement:ㄱ",
+      "source_digest": "007b02491209d71032e8b8c397e7cef4b1bec69be3adf4e28a36c8ffdd67cc2c",
+      "truth": false,
+      "references": [
+        "232"
+      ],
+      "reason": "철회의 의미를 이해한 피해자의 의사능력과 법정대리인 동의를 혼동했다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q19:statement:ㄴ",
+      "source_digest": "007b02491209d71032e8b8c397e7cef4b1bec69be3adf4e28a36c8ffdd67cc2c",
+      "truth": true,
+      "references": [
+        "230"
+      ],
+      "reason": "고소할 수 있을 정도의 인식과 단순한 추측을 구분했다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q19:statement:ㄷ",
+      "source_digest": "007b02491209d71032e8b8c397e7cef4b1bec69be3adf4e28a36c8ffdd67cc2c",
+      "truth": false,
+      "references": [
+        "233",
+        "93도1689"
+      ],
+      "reason": "반의사불벌죄에서 공범 사이에 효력을 확장했다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q19:statement:ㄹ",
+      "source_digest": "007b02491209d71032e8b8c397e7cef4b1bec69be3adf4e28a36c8ffdd67cc2c",
+      "truth": true,
+      "references": [
+        "232",
+        "233"
+      ],
+      "reason": "친고죄 공범 사이에서 첫 판결 선고가 취소 시점에 미치는 영향을 반영했다."
+    },
+    {
+      "unit_id": "PRB-5C6F1D75380654AC-Q20:option:2",
+      "source_digest": "40af61b87e85a2c31b852c7fb3eaa76025ad1394885c7e3b19559f8c654debc8",
+      "truth": false,
+      "references": [
+        "114",
+        "215"
+      ],
+      "reason": "집행이 이미 종료된 영장의 재사용을 잔여 유효기간만으로 허용했다."
+    },
+    {
+      "unit_id": "PRB-EB4FF81473CFAF37-Q1:option:3",
+      "source_digest": "5b0351348b891cf2b5ec13c43da320be545f8dd7983eec4b2000cd4f7a4c97ca",
+      "truth": true,
+      "references": [
+        "constitution-27"
+      ],
+      "reason": "신속한 재판 보장 수단을 획일적인 일수 강제로 한정하지 않았다."
+    },
+    {
+      "unit_id": "PRB-EB4FF81473CFAF37-Q4:option:3",
+      "source_digest": "3c6ced03bfc6c77aabfeccd927bd4cc98c3d63f79d58d131f89f34ca95cf3223",
+      "truth": false,
+      "references": [
+        "95모49"
+      ],
+      "reason": "절차 형성에 중요한 동기의 착오까지 일률적으로 제외했다."
+    },
+    {
+      "unit_id": "PRB-EB4FF81473CFAF37-Q6:option:3",
+      "source_digest": "2e3927f41b3d54819d8612b23cbdf22576dc12b47bcf4a93b381c58cb3cb5e1c",
+      "truth": false,
+      "references": [
+        "118",
+        "216",
+        "219"
+      ],
+      "reason": "긴급 처분과 영장 집행을 구분하지 않고 사본 교부 대상을 모든 피압수자로 넓혔다."
+    },
+    {
+      "unit_id": "PRB-EB4FF81473CFAF37-Q7:option:4",
+      "source_digest": "4f10c7e49f9d7adee108616012cbd796e940de9254675f2c5cae296a8d41ac85",
+      "truth": false,
+      "references": [
+        "218",
+        "2021도1181"
+      ],
+      "reason": "권리 포기된 유류 매체의 압수에 영장의 관련성 한계를 일률적으로 적용했다."
+    },
+    {
+      "unit_id": "PRB-EB4FF81473CFAF37-Q8:option:4",
+      "source_digest": "1d01f41362507bf2b4bfe3c9a38bf28115f91691c3f05f6e155c0a9c206104a6",
+      "truth": true,
+      "references": [
+        "87",
+        "200-6",
+        "procedure-rule-51"
+      ],
+      "reason": "급속한 통지 및 뒤따르는 서면 절차를 구분했다."
+    },
+    {
+      "unit_id": "PRB-EB4FF81473CFAF37-Q9:statement:ㄱ",
+      "source_digest": "b3499138ee0d6e55c2b186dacce8f8753b82520e365a87d609c70dc451c6f72f",
+      "truth": false,
+      "references": [
+        "298",
+        "procedure-rule-142"
+      ],
+      "reason": "방어권에 실제 영향이 없는 특별한 사정도 배제했다."
+    },
+    {
+      "unit_id": "PRB-EB4FF81473CFAF37-Q9:statement:ㄴ",
+      "source_digest": "b3499138ee0d6e55c2b186dacce8f8753b82520e365a87d609c70dc451c6f72f",
+      "truth": true,
+      "references": [
+        "298"
+      ],
+      "reason": "동일성과 변경 전 실체 판단을 구분했다."
+    },
+    {
+      "unit_id": "PRB-EB4FF81473CFAF37-Q9:statement:ㄷ",
+      "source_digest": "b3499138ee0d6e55c2b186dacce8f8753b82520e365a87d609c70dc451c6f72f",
+      "truth": false,
+      "references": [
+        "298",
+        "364"
+      ],
+      "reason": "실질적 심판 대상이 달라졌는지를 살피지 않고 반드시 파기한다고 했다."
+    },
+    {
+      "unit_id": "PRB-EB4FF81473CFAF37-Q9:statement:ㄹ",
+      "source_digest": "b3499138ee0d6e55c2b186dacce8f8753b82520e365a87d609c70dc451c6f72f",
+      "truth": true,
+      "references": [
+        "courts-32",
+        "2013도1658"
+      ],
+      "reason": "사건을 배당받은 합의부가 직접 심판한다."
+    },
+    {
+      "unit_id": "PRB-EB4FF81473CFAF37-Q10:option:4",
+      "source_digest": "80b9893fc0b0be032e7a2821bc5c293179385063d6c97cb29903b02cd34bbf00",
+      "truth": false,
+      "references": [
+        "313",
+        "2024도11314"
+      ],
+      "reason": "수사기관의 관여와 실질적인 작성 과정을 빠뜨렸다."
+    },
+    {
+      "unit_id": "PRB-EB4FF81473CFAF37-Q11:option:1",
+      "source_digest": "b2b505a6842b3975caf50e81eeb1a107a5cde25d83eccc2bafba02814575460e",
+      "truth": false,
+      "references": [
+        "326"
+      ],
+      "reason": "통고처분 뒤의 별도 폭행까지 선행 범칙행위와 같다고 보았다."
+    },
+    {
+      "unit_id": "PRB-EB4FF81473CFAF37-Q12:option:4",
+      "source_digest": "5e9b22f046bc10399348c662097137b245895a1307a0be3825e5f6804bf5fa71",
+      "truth": false,
+      "references": [
+        "383",
+        "384",
+        "precSeq-206263"
+      ],
+      "reason": "항소심의 심판 대상이 아니었던 사유까지 일반적으로 허용했다."
+    },
+    {
+      "unit_id": "PRB-EB4FF81473CFAF37-Q13:statement:ㄱ",
+      "source_digest": "538d9e28b3e8499efde663b7f3e250053cf0848fc6599c1e5b7a3722a751d7bd",
+      "truth": false,
+      "references": [
+        "jury-8",
+        "2012도1225"
+      ],
+      "reason": "참여 의사 확인 누락에 대한 하자 치유 가능성을 전면 부정했다."
+    },
+    {
+      "unit_id": "PRB-EB4FF81473CFAF37-Q13:statement:ㄹ",
+      "source_digest": "538d9e28b3e8499efde663b7f3e250053cf0848fc6599c1e5b7a3722a751d7bd",
+      "truth": false,
+      "references": [
+        "jury-8"
+      ],
+      "reason": "의사 확인 서류의 기한과 이후 절차 선택 가능성을 혼동했다."
+    },
+    {
+      "unit_id": "PRB-EB4FF81473CFAF37-Q15:option:2",
+      "source_digest": "2e420f45834f1978e1f9eb06b2136b560bc81f0f35cc3465ddc2c6d5a6496161",
+      "truth": false,
+      "references": [
+        "prosecution-legacy-10",
+        "prosecution-57"
+      ],
+      "reason": "출제 당시 불기소 항고의 경유기관과 수신기관을 바꿨다. 조직 개편 후 별도로 재검토한다."
+    },
+    {
+      "unit_id": "PRB-EB4FF81473CFAF37-Q17:option:1",
+      "source_digest": "e9302908131a4a69148e2d9df7af684f6152bfb7990f7da606e8d4e2c58916b4",
+      "truth": false,
+      "references": [
+        "156",
+        "precSeq-241601"
+      ],
+      "reason": "선서 없는 임의 화상 청취의 하자가 단순 동의로 치유된다고 보았다."
+    },
+    {
+      "unit_id": "PRB-EB4FF81473CFAF37-Q18:option:1",
+      "source_digest": "9284e336decbaddf5d41d6e41419c7b3aeb68ee6a0a94a72350ffa9fa5796a36",
+      "truth": true,
+      "references": [
+        "218",
+        "308-2"
+      ],
+      "reason": "제출 권한이 없는 자에게서 압수한 물건과 그 사진의 하자를 동의만으로 해소할 수 없다."
+    },
+    {
+      "unit_id": "PRB-EB4FF81473CFAF37-Q19:option:3",
+      "source_digest": "b57a33fdd9e1c357bb8ae4558a87ba1e78051947b0b072fbf9212937e2e52466",
+      "truth": false,
+      "references": [
+        "312",
+        "precSeq-140106"
+      ],
+      "reason": "조서와 같은 말을 했다는 진술을 독립된 범행사실 증언처럼 취급했다."
+    }
+  ]
+}

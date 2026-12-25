@@ -1,0 +1,176 @@
+"""Freeze before opening the key database. Only aggregate metrics leave the grader."""
+
+import argparse
+from collections import defaultdict
+from contextlib import closing
+import json
+from pathlib import Path
+import re
+import sqlite3
+
+from law_rag.reasoning.exam_evaluation import (
+    SCHEMA,
+    SUBJECT,
+    digest,
+    decide,
+    conclusion,
+    impact,
+    predict,
+    source_digest,
+    summarize,
+)
+from law_rag.reasoning.integrated_choices import _review_units
+from law_rag.reasoning.evidence_choices import SegmentationReview
+from .evidence_cli import records
+
+
+def validate_row(q, row, mode):
+    """Check the frozen evidence chain without consulting the key or rerunning rules."""
+    try:
+        original = _review_units(q)
+    except SegmentationReview:
+        if row["status"] != "segmentation_review" or row["units"] or row["prediction"] is not None:
+            raise ValueError("invalid segmentation hold")
+        return
+    for (uid, body, origin), u in zip(original, row["units"], strict=True):
+        if uid != u["unit_id"] or origin != u["origin"]:
+            raise ValueError("inconsistent unit IDs")
+        hits = u["arguments"]
+        for h in hits:
+            if (
+                type(h["truth"]) is not bool
+                or not h["reason"].strip()
+                or not h["references"]
+                or (mode == "rules" and h["rule"] == "assisted")
+            ):
+                raise ValueError("invalid argument")
+        status, truth = conclusion(hits, len(re.sub(r"\s+", "", body)) < 2)
+        if status != u["status"] or truth is not u["truth"]:
+            raise ValueError("inconsistent truth label")
+    if decide(q, row["units"]) != (row["prediction"], row["status"]):
+        raise ValueError("inconsistent decision")
+
+
+def grade(batch, db_path):
+    # Refuse partial, edited or mixed-release cohorts before looking up answers.
+    if batch["schema"] != SCHEMA or batch["mode"] not in ("rules", "assisted"):
+        raise ValueError("unexpected prediction schema")
+    rows = batch["questions"]
+    by_id = {r["question_id"]: r for r in rows}
+    if not rows or len(by_id) != len(rows):
+        raise ValueError("empty or duplicate prediction IDs")
+    years = defaultdict(list)
+    with closing(sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA query_only=ON")
+        db.execute("BEGIN")
+        bank = list(
+            db.execute(
+                """SELECT q.id,q.ready,q.stem,q.passage,q.extra,p.year,p.source_release
+          FROM questions q JOIN ranked_papers p ON q.paper_id=p.id
+          WHERE p.subject=? AND p.priority=1 AND p.code='08'""",
+                (SUBJECT,),
+            )
+        )
+        if len(bank) != len(rows) or {q["id"] for q in bank} != set(by_id):
+            raise ValueError("expected complete representative cohort")
+        ready = {}
+        for src in bank:
+            qid = src["id"]
+            row = by_id[qid]
+            years[src["year"]].append(row)
+            p = row["prediction"]
+            if src["source_release"] != batch["release"] or bool(src["ready"]) != (
+                row["status"] != "source_review"
+            ):
+                raise ValueError("source status or release mismatch")
+            if not src["ready"]:
+                if p is not None or row["units"]:
+                    raise ValueError("prediction for held source")
+                continue
+            q = dict(src, question_id=qid)
+            q["options"] = [
+                dict(v)
+                for v in db.execute(
+                    "SELECT position,body FROM options WHERE question_id=? ORDER BY position",
+                    (qid,),
+                )
+            ]
+            q["units"] = [
+                dict(v)
+                for v in db.execute(
+                    "SELECT id,kind,label,body FROM units WHERE question_id=? ORDER BY label",
+                    (qid,),
+                )
+            ]
+            if row["year"] != src["year"] or source_digest(q) != row["source_digest"]:
+                raise ValueError("source content changed")
+            validate_row(q, row, batch["mode"])
+            ready[qid] = {o["position"] for o in q["options"]}
+            if (p is not None) != (row["status"] == "candidate") or (
+                p is not None and (type(p) is not int or p not in ready[qid])
+            ):
+                raise ValueError("invalid prediction")
+        keys = {}
+        for qid, positions in ready.items():
+            key = db.execute(
+                "SELECT answer,source,crosscheck,conflict FROM original_keys WHERE question_id=?",
+                (qid,),
+            ).fetchone()
+            if (
+                key
+                and key["source"] in ("사이트", "정답표")
+                and key["crosscheck"] != "불일치"
+                and key["conflict"] != "1"
+                and re.fullmatch("[1-5]", key["answer"] or "")
+                and int(key["answer"]) in positions
+            ):
+                keys[qid] = int(key["answer"])
+    # Keep source holds in the denominator with their original reason.
+    return dict(
+        mode=batch["mode"],
+        release=batch["release"],
+        digest=digest(batch),
+        overall=summarize(rows, keys),
+        years={str(y): summarize(items, keys) for y, items in years.items()},
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_subparsers(dest="mode", required=True)
+    freeze = modes.add_parser("freeze")
+    freeze.add_argument("questions", type=Path)
+    freeze.add_argument("concepts", type=Path)
+    freeze.add_argument("snapshot", type=Path)
+    freeze.add_argument("--notes", type=Path)
+    for name in ("score", "impact"):
+        command = modes.add_parser(name)
+        command.add_argument("snapshot", type=Path)
+        command.add_argument("--digest", required=True)
+        if name == "score":
+            command.add_argument("database", type=Path)
+        else:
+            command.add_argument("references", nargs="+")
+    args = parser.parse_args()
+    try:
+        if args.mode == "freeze":
+            notes = json.loads(args.notes.read_text(encoding="utf-8")) if args.notes else None
+            batch = predict(records(args.questions), records(args.concepts), notes)
+            with args.snapshot.open("x", encoding="utf-8") as target:
+                json.dump(batch, target, sort_keys=True, ensure_ascii=False)
+            print(digest(batch))
+            return
+        batch = json.loads(args.snapshot.read_text(encoding="utf-8"))
+        if digest(batch) != args.digest:
+            raise ValueError("snapshot digest mismatch")
+        result = (
+            grade(batch, args.database) if args.mode == "score" else impact(batch, args.references)
+        )
+        print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
+    except (ValueError, TypeError, KeyError, AttributeError, OSError, sqlite3.Error) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()
