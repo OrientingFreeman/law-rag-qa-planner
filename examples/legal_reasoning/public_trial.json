@@ -1,0 +1,21 @@
+{
+  "as_of": "2026-12-24",
+  "principles": {
+    "presumption": {
+      "final": false,
+      "no_prejudgment": true,
+      "restriction": false
+    },
+    "fairness": {
+      "issue": "speed",
+      "delay_reviewed": true,
+      "defense": true
+    },
+    "publicity": {
+      "mode": "victim",
+      "application": true,
+      "protection": true,
+      "decision": null
+    }
+  }
+}

@@ -16,6 +16,7 @@ from . import (
     trial_choices as court,
     court_choices as bench,
     procedure_choices as procedural,
+    principles_choices as basics,
     appeal_choices as remedy,
     special_choices as exceptional,
     prosecution_choices as proc,
@@ -32,6 +33,7 @@ SUBJECT = "형사소송법"
 # Require a separate, local anchor before applying them outside their own topic.
 # Review the procedural history before the evidence and its proposed use.
 MODULES = {
+    "principle": ("principle", basics.principle, basics.CHECKED, basics.principle.anchor),
     "process": ("process", procedural.process, proc.CHECKED, procedural.process.anchor),
     "decision": ("decision", procedural.decision, proc.CHECKED, procedural.decision.anchor),
     "court": ("court", bench.court, proc.CHECKED, bench.court.anchor),
@@ -51,7 +53,7 @@ MODULES = {
         "search",
         search_seizure_choices,
         search_seizure_choices.rules.CHECKED,
-        r"압수|수색영장|제21[5-9]조|피압수자|임의(?:로)?제출|유류물",
+        r"압수|수색영장|제21[5-9]조|피압수자|임의(?:로)?제출|유류물|가환부|압수장물",
     ),
     "interview": (
         "silence",
@@ -59,6 +61,7 @@ MODULES = {
         interview_choices.rules.CHECKED,
         interview_choices.ANCHOR,
     ),
+    "silence": ("silence", basics.silence, basics.CHECKED, basics.silence.anchor),
     "petition": ("petition", proc.petition, proc.CHECKED, proc.petition.anchor),
     "charge": ("charge", proc.charge, proc.CHECKED, proc.charge.anchor),
     "change": ("change", proc.change, proc.CHECKED, proc.change.anchor),
@@ -100,6 +103,7 @@ MODULES = {
         agreement_choices.rules.CHECKED,
         r"증거동의|제318조|탄핵증거|기억.{0,3}환기|증거로.{0,12}(?:동의|부동의)|증거로함에",
     ),
+    "proof": ("proof", basics.proof, basics.CHECKED, basics.proof.anchor),
 }
 PILOTS = {"search": "search_seizure", **{k: k for k in MODULES if k != "search"}}
 # Bare nouns such as "압수" or "자백" in a question on another topic
@@ -165,6 +169,14 @@ def suggest(text, stem, topic, when):
         # Paired dates are choices for an arrest-review calculation in the stem.
         timed_choice = name == "period" and topic == "bail" and re.match(r"^\d{4}\.", body)
         if not direct and not anchor and not timed_choice:
+            continue
+        # Outside the dedicated topic a routine police warning is already covered.
+        if (
+            name == "silence"
+            and not direct
+            and "warning" in candidates.get("interview", {}).get("issues", ())
+            and not re.search(r"헌법|자기부죄|불이익|양형|강요|묵비|진술강제|거짓진술|고지받을권리", body)
+        ):
             continue
         hint = module.suggest(text, stem)
         if not hint["issues"] and not hint.get("document_candidates"):
@@ -349,6 +361,7 @@ def audit(questions, concepts):
             all(m["trigger"] == "unit" for m in r["modules"].values()) for r in matched
         ),
         uncovered_by_topic=dict(Counter(unmatched.values())),
+        uncovered_units_by_topic=dict(Counter(r["concept_id"] for r in rows if not r["order"])),
         rows=rows,
     )
 

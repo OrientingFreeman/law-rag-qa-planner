@@ -1,0 +1,26 @@
+{
+  "release": "mpm-15168062-20260928",
+  "primary_issue": {
+    "PRB-13BD30CC1AB353C3-Q2:statement:ㄱ": "scope",
+    "PRB-13BD30CC1AB353C3-Q2:statement:ㄴ": "scope",
+    "PRB-13BD30CC1AB353C3-Q2:statement:ㄷ": "scope",
+    "PRB-13BD30CC1AB353C3-Q2:statement:ㄹ": "warning",
+    "PRB-13BD30CC1AB353C3-Q2:statement:ㅁ": "warning",
+    "PRB-B07CD6AC7826C754-Q2:option:1": "scope",
+    "PRB-B07CD6AC7826C754-Q2:option:2": "warning",
+    "PRB-B07CD6AC7826C754-Q2:option:3": "scope",
+    "PRB-B07CD6AC7826C754-Q2:option:4": "warning",
+    "PRB-1A936D0362D43B67-Q4:option:1": "warning",
+    "PRB-1A936D0362D43B67-Q4:option:2": "warning",
+    "PRB-1A936D0362D43B67-Q4:option:3": "warning",
+    "PRB-1A936D0362D43B67-Q4:option:4": "warning",
+    "PRB-C73884E0FDB23213-Q20:option:1": "scope",
+    "PRB-C73884E0FDB23213-Q20:option:2": "scope",
+    "PRB-C73884E0FDB23213-Q20:option:3": "warning",
+    "PRB-C73884E0FDB23213-Q20:option:4": "inference",
+    "PRB-CDBC898FAED4D1B1-Q18:option:1": "warning",
+    "PRB-CDBC898FAED4D1B1-Q18:option:2": "scope",
+    "PRB-CDBC898FAED4D1B1-Q18:option:3": "warning",
+    "PRB-CDBC898FAED4D1B1-Q18:option:4": "scope"
+  }
+}

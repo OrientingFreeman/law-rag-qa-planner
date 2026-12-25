@@ -14,6 +14,7 @@ from . import appeal as appeals
 from . import special as exceptional
 from . import court as courts
 from . import procedure as procedural
+from . import principles as foundations
 from .evidence_review import EDITION, EvidenceScreen
 from .legal_schema import SCHEMA_VERSION, LegalReasoningSchema, NodeType
 
@@ -43,7 +44,10 @@ class Review:
             stage["conditional"] = bool(self.holds)
         order = list(stages)
         if "confession" in stages and stages["confession"]["classification"] == "own":
-            order.append("corroboration")
+            order.insert(
+                next((i for i, k in enumerate(order) if k in foundations.LATE), len(order)),
+                "corroboration",
+            )
             stages["corroboration"] = dict(
                 route=stages["confession"]["corroboration_route"],
                 source="confession",
@@ -196,6 +200,7 @@ def assess(
     special=None,
     court=None,
     procedure=None,
+    principles=None,
     arrest=None,
     detention=None,
     interview=None,
@@ -221,6 +226,7 @@ def assess(
             special,
             court,
             procedure,
+            principles,
             arrest,
             detention,
             interview,
@@ -417,6 +423,17 @@ def assess(
         if immediate and report:
             links.append("immediate -> hearsay.scope")
     screens.update(remedies)
+    pending = {}
+    if principles is not None:
+        for key, stage in foundations.review(principles, as_of, trial or {}, iv, links).items():
+            if key in foundations.LATE and stage.route != "date_review":
+                pending[key] = stage
+            else:
+                screens[key] = stage
+        if "property" in screens and seizure:
+            links.append("search -> property")
+        if "surrender" in screens and stmt:
+            links.append("surrender -> separate confession review")
     for name, step in screens.items():
         if isinstance(step, charging.Procedure) and step.route != "criteria_review":
             holds.append(name + "." + step.route)
@@ -474,4 +491,5 @@ def assess(
             )
         if stmt.kind == "own":
             links.append("corroboration deferred")
+    foundations.finish_proof(pending, screens, holds, links, usage, report)
     return Review(as_of, screens, tuple(holds), tuple(links))

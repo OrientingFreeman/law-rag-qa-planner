@@ -1,0 +1,11 @@
+{
+  "as_of": "2026-12-24",
+  "principles": {
+    "surrender": {
+      "recipient": "authority",
+      "voluntary": false,
+      "offense": true,
+      "submission": true
+    }
+  }
+}

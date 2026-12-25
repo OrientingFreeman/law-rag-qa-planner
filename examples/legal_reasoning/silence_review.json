@@ -1,0 +1,49 @@
+{
+  "as_of": "2026-12-24",
+  "interview": {
+    "suspect": true,
+    "silence": false,
+    "no_disadvantage": true,
+    "use_warning": true,
+    "assistance": true,
+    "rights_recorded": true,
+    "counsel_requested": false,
+    "officer_present": true,
+    "record_reviewed": true,
+    "process_recorded": true,
+    "video": false
+  },
+  "collection": {
+    "collector": "investigator",
+    "method": "questioning",
+    "violation": true,
+    "caused_collection": true,
+    "substantial_infringement": true
+  },
+  "statement": {
+    "kind": "own",
+    "procedure": "trial",
+    "pressure": "none",
+    "voluntary": true,
+    "other_requirements_met": true,
+    "support": [
+      {
+        "kind": "circumstantial",
+        "usable": true,
+        "independent": true,
+        "same_charge": true,
+        "supports_truth": true
+      }
+    ]
+  },
+  "principles": {
+    "silence": {
+      "role": "suspect",
+      "no_inference": true
+    },
+    "weight": {
+      "kind": "direct",
+      "rational": true
+    }
+  }
+}

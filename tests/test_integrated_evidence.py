@@ -282,3 +282,4 @@ def test_combination_counts_are_disjoint():
     assert d["combinations"] == {"hearsay+agreement": 1}
     assert d["cross_topic_only"] == 1 and not d["uncovered_by_topic"]
     assert d["units"] == 2 and d["units_with_candidates"] == 1
+    assert d["uncovered_units_by_topic"] == {CONCEPT["concept_id"]: 1}

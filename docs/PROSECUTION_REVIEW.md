@@ -51,4 +51,4 @@ python3 -m pytest -q tests/test_prosecution.py
 - [수사준칙 제53조의2](https://www.law.go.kr/LSW/lsInfoP.do?efYd=20261002&lsiSeq=290263), [공소청법 제57조](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1035298851), 형사소송규칙 [제118조](https://www.law.go.kr/법령/형사소송규칙/제118조)와 [제142조](https://www.law.go.kr/법령/형사소송규칙/제142조)를 함께 확인한다.
 - 판례는 93도1689, 2005도8976, [2009도7436](https://www.law.go.kr/precInfoP.do?evtNo=2009도7436), 2004도6390, 2006도1667을 쟁점별로 연결한다.
 
-[기출 점검](INTEGRATED_EVIDENCE.md#legal-choices-전체-점검)에서는 문제은행 주제에 맞춰 고소·고발은 `complaint`, 수사종결·불복은 `petition`, 공소제기는 `charge`, 공소장변경은 `change`로 묶는다. 개발용 주 쟁점 표식은 각각 32개, 20개, 46개, 54개다. 이 표식은 후보 검출의 회귀 점검에만 쓰며 법적 결론이나 정답을 담지 않는다.
+[기출 점검](INTEGRATED_EVIDENCE.md#legal-choices-전체-점검)에서는 문제은행 주제에 맞춰 고소·고발과 [자수](PRINCIPLES_REVIEW.md)는 `complaint`, 수사종결·불복은 `petition`, 공소제기는 `charge`, 공소장변경은 `change`로 묶는다. 개발용 주 쟁점 표식은 각각 36개, 20개, 46개, 54개다. 이 표식은 후보 검출의 회귀 점검에만 쓰며 법적 결론이나 정답을 담지 않는다.

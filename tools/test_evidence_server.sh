@@ -22,9 +22,9 @@ py="$scratch/venv/bin/python"
 "$py" -m pip --disable-pip-version-check install -q 'pytest>=8,<10' 'python-dotenv>=1,<2'
 "$py" -m pytest -q -rs tests/test_legal_reasoning_schema.py tests/test_hearsay*.py \
     tests/test_exclusion.py tests/test_confession.py tests/test_agreement.py \
-    tests/test_search_seizure.py tests/test_integrated_evidence.py tests/test_custody.py tests/test_investigation.py tests/test_prosecution.py tests/test_judgment.py tests/test_trial.py tests/test_appeal.py tests/test_special.py tests/test_court.py tests/test_procedure.py
+    tests/test_search_seizure.py tests/test_integrated_evidence.py tests/test_custody.py tests/test_investigation.py tests/test_prosecution.py tests/test_judgment.py tests/test_trial.py tests/test_appeal.py tests/test_special.py tests/test_court.py tests/test_procedure.py tests/test_principles.py
 
-for name in integrated_evidence custody_interview investigation emergency_blood prosecution nonreferral limitation prior_summary trial cross_examination simplified appeal objection_order quasi_appeal retrial extraordinary summary_order immediate_trial court_priority judge_recusal codefendant identity procedural_defect summary_service warrant_clock decision_reasons cost_compensation; do
+for name in integrated_evidence custody_interview investigation emergency_blood prosecution nonreferral limitation prior_summary trial cross_examination simplified appeal objection_order quasi_appeal retrial extraordinary summary_order immediate_trial court_priority judge_recusal codefendant identity procedural_defect summary_service warrant_clock decision_reasons cost_compensation circumstantial silence_review public_trial property_return surrender; do
     "$py" -m tools.review_integrated_evidence assess \
         "examples/legal_reasoning/$name.json" --graph > "$scratch/$name.json"
 done
@@ -213,5 +213,20 @@ if (periods["knowledge"]["nominal"] != "2029-10-19"
         or "compensation -> appeal_challenge.express" not in costs["links"]):
     raise SystemExit("Unexpected cost reimbursement review")
 print("Procedure: acts, service, custody clock, judgment and costs verified")
+proof = validated("circumstantial")
+if proof["holds"] or proof["order"][-3:] != ["corroboration", "proof", "weight"]:
+    raise SystemExit("Unexpected proof review order")
+silence = validated("silence_review")
+if ("silence.procedure_risk" not in silence["holds"]
+        or silence["stages"]["weight"]["route"] != "deferred"):
+    raise SystemExit("Expected deferral after missing warning")
+for name, reason in (
+    ("public_trial", "publicity.needs_facts"),
+    ("property_return", "property.court_request_review"),
+    ("surrender", "surrender.procedure_risk"),
+):
+    if validated(name)["holds"] != [reason]:
+        raise SystemExit("Unexpected review for " + name)
+print("Principles: publicity, silence, property, surrender and proof verified")
 PY
 printf 'PASS %s\n' "$rev"

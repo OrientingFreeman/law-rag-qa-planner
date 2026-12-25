@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 from . import exclusion
+from .custody import _article
 from .evidence_review import EDITION, Check, EvidenceScreen
 from .legal_schema import FactStatus
 
@@ -161,6 +162,7 @@ class SearchReview(EvidenceScreen):
     title = "압수·수색과 영장주의 검토"
     statutes = {
         **exclusion.ExclusionReview.statutes,
+        **{k: _article(k) for k in ("130", "131", "132", "133", "134", "135", "218-2")},
         **{
             str(n): (
                 f"{EDITION} 제{n}조",
@@ -171,6 +173,7 @@ class SearchReview(EvidenceScreen):
     }
     precedents = {
         **exclusion.ExclusionReview.precedents,
+        "94모51": "소유권이나 환부청구권 포기와 수사기관의 환부의무",
         RELATED: "영장 기재 혐의와 증거 사이의 구체적 관련성",
         DIGITAL: "매체 반출과 탐색, 별건 발견 시 별도 절차",
         SELECTED: "선별을 마친 이미지 파일의 분석과 상세목록",

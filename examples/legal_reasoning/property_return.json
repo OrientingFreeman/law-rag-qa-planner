@@ -1,0 +1,14 @@
+{
+  "as_of": "2026-12-24",
+  "principles": {
+    "property": {
+      "authority": "police",
+      "action": "return",
+      "request": true,
+      "eligible": true,
+      "refused": true,
+      "consulted": true,
+      "followed": true
+    }
+  }
+}
