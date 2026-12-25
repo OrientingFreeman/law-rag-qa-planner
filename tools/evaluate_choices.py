@@ -26,6 +26,8 @@ from law_rag.reasoning.exam_semantic import task
 from law_rag.reasoning.exam_search import local_index, retrieval_audit
 from law_rag.reasoning.exam_knowledge import catalog
 from .evidence_cli import records
+from .exam_holdout import parse_paper, Exclusions
+from law_rag.reasoning.exam_structure import extract
 
 
 def validate_row(q, row, mode):
@@ -180,12 +182,18 @@ def grade(batch, db_path):
     )
 
 
-def probe(rows, year):
+def probe(rows, year, *, retriever=None, exclusions=None):
     """Score coverage on unseen four/five-choice texts without a key or reviewer data."""
     from collections import Counter
 
     report = Counter(questions=0, units=0, proposed=0, answered=0, suggested_only=0)
     statuses = Counter()
+    methods = Counter()
+    holds = Counter()
+    signals = Counter()
+    excluded_questions = excluded_units = 0
+    fingerprints = set()
+    predictions = []
     for n, row in enumerate(rows, 1):
         if (
             not isinstance(row, list)
@@ -226,20 +234,55 @@ def probe(rows, year):
             passage=passage,
             units=units,
         )
+        if not stem.strip() or head.count("?") != 1 or any(not u["body"] for u in units):
+            raise ValueError("empty or ambiguous question")
+        fingerprint = digest(
+            [re.sub(r"\s+", "", head), sorted(re.sub(r"\s+", "", c) for c in choices)]
+        )
+        if fingerprint in fingerprints:
+            raise ValueError("duplicate question in evaluation set")
+        fingerprints.add(fingerprint)
+        inputs = list(_review_units(q))
+        if exclusions is not None and any(exclusions.overlaps(b) for _, b, _ in inputs):
+            excluded_questions += 1
+            excluded_units += len(inputs)
+            continue
         reviewed = []
-        for _, _, origin, frame, hits in analyze_units(q, _review_units(q)):
+        for _, _, origin, frame, hits in analyze_units(q, inputs, retriever=retriever):
             status, truth = conclusion(hits, frame["hold"] == "fragment")
             report["units"] += 1
             report["proposed"] += truth is not None
             report["suggested_only"] += truth is None and bool(frame.get("suggestions"))
+            shape = frame["structure"]
+            for field in ("actor", "modality", "has_condition", "compound"):
+                signals[field] += bool(shape[field])
+            if truth is None:
+                holds[frame.get("hold") or status] += 1
+            else:
+                methods[frame["method"] or "other"] += 1
             reviewed.append(dict(status=status, origin=origin, truth=truth))
         prediction, status = decide(q, reviewed)
         report["questions"] += 1
         report["answered"] += prediction is not None
         statuses[status] += 1
-    if not report["questions"]:
+        predictions.append([n, prediction, [x["truth"] for x in reviewed]])
+    if not report["questions"] and not excluded_questions:
         raise ValueError("empty probe")
-    return dict(**report, statuses=dict(statuses), review_required=True)
+    return dict(
+        **report,
+        statuses=dict(statuses),
+        review_required=True,
+        methods=dict(methods),
+        holds=dict(holds),
+        detected=dict(signals),
+        excluded_questions=excluded_questions,
+        excluded_units=excluded_units,
+        cohort_digest=digest([year, rows]),
+        prediction_digest=digest(predictions),
+        backend=(
+            "hybrid" if retriever is not None and retriever.encoder is not None else "concept_tfidf"
+        ),
+    )
 
 
 def main():
@@ -247,10 +290,17 @@ def main():
     modes = parser.add_subparsers(dest="mode", required=True)
     test = modes.add_parser("probe", help="Check coverage on unlabelled questions")
     test.add_argument("path", type=Path)
+    test.add_argument(
+        "--raw-paper", action="store_true", help="Read a pdftotext -raw grade 7 paper"
+    )
+    test.add_argument("--exclude-export", type=Path, help="Exclude development overlaps by unit")
+    test.add_argument("--model-dir", type=Path)
     test.add_argument("--year", required=True, type=int, choices=range(2011, 2027), metavar="YEAR")
     kb = modes.add_parser("knowledge", help="List reusable norms and their authorities")
     kb.add_argument("--reference")
-    modes.add_parser("search-audit", help="Measure top-k retrieval without examples")
+    modes.add_parser("search-audit", help="Measure top-k retrieval without examples").add_argument(
+        "--model-dir", type=Path
+    )
     search = modes.add_parser("search", help="Rank possible authorities without assigning truth")
     search.add_argument("text")
     search.add_argument("--limit", type=int, default=5)
@@ -259,6 +309,7 @@ def main():
     search.add_argument("--stem")
     single = modes.add_parser("analyze", help="Review one Korean criminal procedure claim")
     single.add_argument("text")
+    single.add_argument("--model-dir", type=Path)
     single.add_argument("--stem", help="Special question asking about a specific property")
     single.add_argument("--year", type=int, choices=range(2011, 2027), metavar="YEAR")
     freeze = modes.add_parser("freeze")
@@ -277,15 +328,22 @@ def main():
     args = parser.parse_args()
     try:
         if args.mode == "probe":
+            data = args.path.read_text(encoding="utf-8")
+            rows = parse_paper(data, args.year) if args.raw_paper else json.loads(data)
             print(
                 json.dumps(
-                    probe(json.loads(args.path.read_text(encoding="utf-8")), args.year),
+                    probe(
+                        rows,
+                        args.year,
+                        retriever=local_index(args.model_dir),
+                        exclusions=Exclusions(args.exclude_export) if args.exclude_export else None,
+                    ),
                     sort_keys=True,
                 )
             )
             return
         if args.mode == "search-audit":
-            print(json.dumps(retrieval_audit(), sort_keys=True))
+            print(json.dumps(retrieval_audit(args.model_dir), sort_keys=True))
             return
         if args.mode == "knowledge":
             print(json.dumps(catalog(args.reference), ensure_ascii=False, indent=2))
@@ -305,11 +363,16 @@ def main():
                 )
                 print(json.dumps(result, ensure_ascii=False, indent=2))
                 return
-            frame, hits = analyze(args.text, args.year, scope=spec.scope if spec else "general")
+            ranker = local_index(args.model_dir)
+            frame, hits = analyze(
+                args.text, args.year, scope=spec.scope if spec else "general", retriever=ranker
+            )
+            frame["structure"] = extract(args.text, spans=True)
             if not hits and frame.get("suggestions"):
-                frame["suggestions"] = local_index(None).search(args.text, args.year, 3, "general")
+                frame["suggestions"] = ranker.search(args.text, args.year, 3, "general")
             status, truth = conclusion(hits, frame["hold"] == "fragment")
             result = dict(
+                backend="hybrid" if args.model_dir else "concept_tfidf",
                 proposition=frame,
                 arguments=hits,
                 status=status,

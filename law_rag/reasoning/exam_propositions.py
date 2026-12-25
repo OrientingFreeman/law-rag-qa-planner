@@ -10,6 +10,7 @@ from .exam_knowledge import VERSION, compare
 from .exam_semantic import clauses, resolve, task
 from .exam_match import match
 from .exam_search import align, index
+from .exam_structure import extract, infer
 
 
 # Keep circled numbers intact: they can refer to another proposition.
@@ -700,13 +701,14 @@ def deadline(s, year):
         )
 
 
-def analyze(body, year=None, prior=None, *, ordered=False, scope="general"):
+def analyze(body, year=None, prior=None, *, ordered=False, scope="general", retriever=None):
     s = compact(body)
     pointer = re.match(r"위([①-⑤])의", s)
     target = CIRCLED.index(pointer[1]) + 1 if pointer else None
     context = compact((prior or {}).get(target, "")) if target else ""
     end = END.search(s)
     frame = dict(
+        structure=extract(s),
         actors=list(dict.fromkeys(ACTOR.findall(s))),
         modality=MODAL[end[0]] if end else None,
         quantities=[dict(value=n, unit=u, limit=l or None) for n, u, l in QUANTITY.findall(s)],
@@ -750,6 +752,8 @@ def analyze(body, year=None, prior=None, *, ordered=False, scope="general"):
             comparisons.extend(matched)
         elif use_search:
             aligned = align(part, year)
+            if aligned == [] and len(parts) == 1:
+                aligned = infer(part, year)
             if aligned is None:
                 frame["hold"] = "ambiguous_relation"
                 return frame, []
@@ -763,7 +767,11 @@ def analyze(body, year=None, prior=None, *, ordered=False, scope="general"):
             return frame, []
     if comparisons:
         frame.update(
-            method="analogy" if any("alignment" in c for c in comparisons) else "knowledge",
+            method=(
+                "structure"
+                if any(c.get("binding") for c in comparisons)
+                else "analogy" if any("alignment" in c for c in comparisons) else "knowledge"
+            ),
             knowledge_version=VERSION,
             comparisons=comparisons,
             operator="all" if len(comparisons) > 1 else "single",
@@ -809,7 +817,9 @@ def analyze(body, year=None, prior=None, *, ordered=False, scope="general"):
         hits = arguments(body)
     if not hits and use_search:
         frame["suggestions"] = [
-            dict(topic=k, similarity=v) for k, v in index().rank(s, "general")[:3] if v >= 0.15
+            dict(topic=k, similarity=v)
+            for k, v in (retriever or index()).rank(s, "general")[:3]
+            if v >= 0.15
         ]
     frame["hold"] = None if hits else "no_rule"
     frame["method"] = "comparison" if comparisons else "pattern" if hits else None
@@ -825,7 +835,7 @@ def is_order_stem(stem):
     )
 
 
-def analyze_units(q, units):
+def analyze_units(q, units, *, retriever=None):
     spec = task(q.get("stem", ""))
     prior = {}
     options = {u["id"]: u for u in q["units"] if u["kind"] == "option"}
@@ -839,6 +849,7 @@ def analyze_units(q, units):
             q["paper"]["year"],
             available,
             ordered=ordered,
+            retriever=retriever,
             scope=spec.scope if spec else "general",
         )
         if index:

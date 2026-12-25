@@ -10,7 +10,7 @@ from .exam_propositions import analyze_units, is_order_stem
 
 from .exam_semantic import select, task
 
-SCHEMA = "law_rag.exam_predictions.v5"
+SCHEMA = "law_rag.exam_predictions.v6"
 
 
 def digest(data):

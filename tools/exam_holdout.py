@@ -1,0 +1,66 @@
+"""Conservative import of the 2022–25 national grade 7 procedure papers.
+
+Read text from pdftotext -raw. Reject unexpected page layouts, nested numbers,
+and ambiguous references instead of modifying the source bank.
+"""
+
+from collections import Counter, defaultdict
+from pathlib import Path
+import re
+
+from law_rag.reasoning.exam_evaluation import SUBJECT
+from law_rag.reasoning.exam_semantic import clean
+from law_rag.reasoning.integrated_choices import _review_units
+from .evidence_cli import records
+
+
+def parse_paper(text, year):
+    header = rf"(?m)^{year}년도 국가공무원 7급 공채 제2차 필기시험 형사소송법 (?:[가-힣] )?책형 [0-9]+ ?쪽\s*$"
+    # A form feed is a page boundary in the raw export.
+    body, count = re.subn(header, "", text.replace("\f", "\n"))
+    if not count or "년도 국가공무원" in body:
+        raise ValueError("unexpected paper header")
+    split = re.split(r"(?m)^(?:문 )?([1-9][0-9]?)\. ", body)
+    if split[1::2] != [str(n) for n in range(1, 26)]:
+        raise ValueError("expected consecutive questions 1–25")
+    rows = []
+    for i, raw in enumerate(split[2::2], 1):
+        if re.findall("[①-⑳]", raw) != list("①②③④") or raw.count("?") != 1:
+            raise ValueError(f"review boundaries of question {i}")
+        row = [" ".join(x.split()) for x in re.split("[①-④]", raw)]
+        if "?" not in row[0] or not all(row):
+            raise ValueError(f"review question {i}")
+        row[0] = row[0].replace("? (다툼이 있는 경우 판례에 의함)", "?")
+        rows.append(row)
+    return rows
+
+
+def shingles(body):
+    text = re.sub(r"[,·.。]", "", clean(body))
+    return {text[i : i + 3] for i in range(len(text) - 2)} or {text}
+
+
+class Exclusions:
+    """Flag a whole question if even one unit has Jaccard >= .85 with development."""
+
+    def __init__(self, path: Path):
+        self.postings = defaultdict(list)
+        self.sizes = []
+        for q in records(path):
+            if q["paper"]["subject"] != SUBJECT:
+                continue
+            for _, body, _ in _review_units(q):
+                grams = shingles(body)
+                for term in grams:
+                    self.postings[term].append(len(self.sizes))
+                self.sizes.append(len(grams))
+        if not self.sizes:
+            raise ValueError("no procedure development units to compare")
+
+    def overlaps(self, body):
+        grams = shingles(body)
+        counts = Counter(i for term in grams for i in self.postings.get(term, ()))
+        return any(
+            100 * common >= 85 * (len(grams) + self.sizes[i] - common)
+            for i, common in counts.items()
+        )

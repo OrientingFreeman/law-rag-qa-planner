@@ -2,6 +2,85 @@
 
 [쟁점 검출](INTEGRATED_EVIDENCE.md), 선지 판단, 문항 선택, 정답표 대조를 분리한다. 결과는 검토용이며 학습 기록이나 원본 정답을 바꾸지 않는다. 서버의 공개 응답과도 분리한다.
 
+## 23단계 명제 구조화와 별도 시험 평가
+
+9급 기출 320문항과 별도로 7급 문제지에서 검토 후보 수, 자동 판정 수, 응답 수를 구분한다. 새 모듈은 열거된 사람 중 한 사람의 권한, 기한과 재판 형식, 제한된 어순 변경을 다룬다. 이번에 처음 평가한 7급 문항의 응답 수는 늘지 않았다.
+
+### 명제와 근거 확인
+
+```bash
+python3 -m tools.evaluate_choices analyze '증인신문에 변호인은 참여할 수 없다.' --year 2025
+python3 -m tools.evaluate_choices analyze '기피사유는 신청한 날부터 5일 이내에 서면으로 소명해야 한다.' --year 2025
+python3 -m tools.evaluate_choices analyze '피의자는 감정에 참여할 수 있다.' --year 2025
+python3 -m tools.evaluate_choices knowledge --reference 163
+```
+
+- [문장 분해](../law_rag/reasoning/exam_structure.py)의 `structure`는 문법상 주체, 객체·수신자, 조건 표지, 서술어의 종류와 긍정 여부를 추정한다. `analyze`에서만 조건·행위·어미의 입력 구간도 보여 준다. 긴 인용이나 생략된 주어, 복수 주어에서는 분해가 틀릴 수 있다. `modality=허용`과 `affirmed=false`는 허용 여부를 부정한 진술을 뜻한다.
+- 판단에는 별도로 검증한 전체 문장 대응이 필요하다. 기존 규칙에서 처리하지 않은 일반 명제를 대상으로 주체, 조건, 목적어와 서술어의 순서, 조사, 허용·금지·의무를 비교한다. `comparisons[].binding`에는 근거에 연결된 역할, `paragraph`에는 해당 조문의 항을 기록한다. 열거 규정은 명시적으로 허용한 목록에 대해서만 개별 주체로 좁힌다. 첫 예문은 제163조 제1항과 대조하며 마지막 예문은 자동 판단을 보류한다.
+- 두 절이 각각 명시적 조건과 근거를 갖는 일부 접속문만 결합한다. 조건을 빼거나 반대로 적용하지 않는다. 정해진 기한 대조는 일 단위 숫자만 바꿀 수 있다. 기산점이나 단위까지 다르면 이 비교를 적용하지 않는다.
+- [조문별 구조](../law_rag/reasoning/exam_articles.py) 170개와 지위에 따른 판단 2개를 추가해 기준은 448개에서 620개가 됐다. `cpa.163.1`은 형사소송법 제163조 제1항, 끝의 0은 항 번호 없는 조문이다. 기존 기준과 동일한 조문을 다른 관점에서 다룰 수 있다. 지식 버전은 `kr.criminal.exam.23`, 예측 형식은 `law_rag.exam_predictions.v6`다. 형식이 바뀌어 기존 스냅샷은 다시 생성한다.
+- 국가법령정보센터 형사소송법 [2012.8.5.](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=115729), [2022.9.10.](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=242053), [2025.1.17.](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=265773), [2026.10.2.](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290189) 시행본을 대조해 선별했다. `since`는 평가에 허용한 첫 시험 연도다. 여러 판본에서 확인한 범위에 따라 2013년 또는 2023년부터 적용하며 2017년 12월 전문개정된 제457조의2는 2018년부터 사용한다. 중간 시점의 모든 개정·부칙과 판례상 예외를 검증한 것은 아니다. 연도 미입력 시 새 조문 기준은 판단을 보류한다.
+
+### 9급 개발 자료와 통제 문장
+
+| 구분 | 판단 단위 | 응답 | 정답표 일치 | 보류 문항 |
+| --- | ---: | ---: | ---: | ---: |
+| 22단계 자동 | 531 | 133 | 133 | 187 |
+| 23단계 자동 | 533 | 133 | 133 | 187 |
+| 23단계 검토 메모 포함 | 575 | 160 | 160 | 160 |
+
+자동 판정 325개 참, 208개 거짓. 기존 자동 판단 531개와 응답 133개가 유지됐다. 752개 보류 단위 중 543개에 후보가 있다. 정답표로 간접 비교할 수 있는 단위는 430개이고 그중 429개가 일치했다. 2015년 3번 ④ 불일치와 원본 검토 상태는 그대로 유지한다.
+
+[회귀 검사](../tests/test_exam_structure.py)에서 증인신문·감정 참여에 관해 주체 3종, 어순 2종, 어미 4종을 조합한 48개는 22단계 전부 보류, 23단계 전부 예상과 일치했다. 직접 작성한 문장이다. 170개 조문 기준을 다시 문장으로 생성한 검사는 자료 일관성만 검사한다.
+
+### 실제 7급 문제지에 대한 응답 범위
+
+기존 9급 개발 자료의 각 선지와 공백·일부 구두점을 정리한 뒤 3글자 집합의 자카드 유사도가 0.85 이상인 진술이 하나라도 있으면 문항 전체를 제외했다. 중복 제거는 지정한 내보내기 파일과의 문자 비교에 한정된다. 의미상 유사성이나 임베딩 모델의 사전학습 자료와 겹치는지는 알 수 없다. 2024년은 22단계부터 사용한 진단용 시험으로 분리했다. 나머지 3개년은 이번 단계 판단 규칙을 고정한 후 처음 측정했다.
+
+| 시험 | 제외 문항 | 평가 문항 | 단위 | 기본 후보만 | 혼합 후보만 | 자동 진위 | 응답 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2022 | 3 | 22 | 88 | 67 | 86 | 0 | 0 |
+| 2023 | 2 | 23 | 92 | 68 | 91 | 0 | 0 |
+| 2025 | 5 | 20 | 80 | 60 | 73 | 2 | 0 |
+| 합계 | 10 | 65 | 260 | 195 | 250 | 2 | 0 |
+| 2024 진단용 | 1 | 24 | 96 | 70 | 89 | 2 | 0 |
+
+동일한 260개 단위에 22단계는 검토 후보만 184개, 자동 진위 2개를 제시했다. 23단계의 2개도 기존 비교 규칙에서 나왔다. 새 구조 대조가 제안한 2024년 진단용 2개는 독립 성능에서 제외한다. 정답을 입력하지 않았고 응답 문항이 없으므로 정답률을 산출하지 않는다. 검색 점수 0.15 이상인 후보의 수는 후보 정확도와 다르다. 두 검색기의 점수 분포도 다르다.
+
+[평가 자료 목록](../evaluation/datasets/exam_holdout_baseline.json)에 공개 문제지 URL, PDF와 입력·예측의 해시 및 집계만 보관한다. 문제지 4개를 각각 연도.pdf로 준비하고 Poppler의 pdftotext를 사용한다. 레이아웃이나 번호가 예상과 다르면 검토한다. 아래 명령은 기출 DB에 쓰지 않는다.
+
+```bash
+(cd ../Legal_Choices && bash run.sh export-lr) > /tmp/lc-questions.jsonl
+python3 -m tools.check_exam_holdout /path/to/papers /tmp/lc-questions.jsonl
+pdftotext -raw /path/to/papers/2025.pdf /tmp/grade7.txt
+python3 -m tools.evaluate_choices probe /tmp/grade7.txt --year 2025 --raw-paper --exclude-export /tmp/lc-questions.jsonl
+```
+
+### 선택적 한국어 문장 임베딩
+
+기본 검색에는 별도 모델이 필요 없다. 영어와 한국어 등을 지원하는 [다국어 MiniLM의 양자화 ONNX 변환본](https://huggingface.co/Xenova/paraphrase-multilingual-MiniLM-L12-v2/tree/2c4055b12046f11709e9df2c122e59ffbdc2f900)을 CPU에서 실행했다. 아래 준비 명령만 가중치와 토크나이저를 내려받는다. 두 파일의 해시를 검사한다. 모델 파일을 커밋하지 않는다.
+
+```bash
+python3 -m pip install 'onnxruntime==1.23.2' 'tokenizers==0.22.1' 'numpy>=1.26,<3'
+model="$HOME/.cache/legal-choices/minilm"
+python3 -m tools.prepare_exam_model "$model"
+python3 -m tools.evaluate_choices search-audit
+python3 -m tools.evaluate_choices search-audit --model-dir "$model"
+python3 -m tools.evaluate_choices search '공판조서 열람 청구' --model-dir "$model" --limit 3
+python3 -m tools.check_exam_holdout /path/to/papers /tmp/lc-questions.jsonl --model-dir "$model"
+```
+
+검색과 보류 후보에는 선택적으로 희소 60%, 밀집 40% 혼합 점수를 사용한다. 자동 판단 및 고정 채점에는 외부 모델이 개입하지 않는다. 같은 180개 예문을 색인에서 뺀 검색 검사 결과는 다음과 같다.
+
+| 색인과 모델 | 1위 | 상위 3 | 상위 5 | 상위 12 |
+| --- | ---: | ---: | ---: | ---: |
+| 448개 기본 | 133 | 158 | 170 | 179 |
+| 448개 혼합 | 125 | 157 | 168 | 175 |
+| 620개 기본 | 114 | 150 | 165 | 177 |
+| 620개 혼합 | 105 | 139 | 151 | 158 |
+
+항목이 늘면서 비슷한 조문과 기존 기준이 경쟁한다. 이 검사는 지정된 기준 ID를 찾았는지 측정한다. 같은 취지의 다른 조문을 찾더라도 정답 ID로 계산하지 않는다. 실측 결과에 따라 기본 검색을 유지했다.
+
 ## 22단계 법률 명제 검색과 유사 명제 추론
 
 [검색기](../law_rag/reasoning/exam_search.py)는 448개 판단 기준을 색인한다. 21단계의 268개에 [법률 관계 167개](../law_rag/reasoning/exam_cases.py)와 기간·재판 형식 등에 쓰는 13개 기준을 더했다. 지식 버전은 `kr.criminal.exam.22`, 예측 형식은 `law_rag.exam_predictions.v5`다. 예전 스냅샷은 다시 생성한다.

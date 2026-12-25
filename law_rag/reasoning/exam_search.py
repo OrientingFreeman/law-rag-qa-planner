@@ -148,9 +148,9 @@ def contrast(text, key):
     return differences
 
 
-def retrieval_audit():
+def retrieval_audit(model_dir=None):
     """Remove every example and all role expansions before ranking each form."""
-    retriever = Index(include_examples=False)
+    retriever = local_index(model_dir, include_examples=False)
     hits = Counter()
     for topic, forms in EXAMPLES.items():
         for form in forms:
@@ -323,15 +323,20 @@ def align(text, year):
     return [result]
 
 
-def local_index(path):
+def local_index(path, *, include_examples=True):
     if path is None:
-        return index()
+        return index() if include_examples else Index(include_examples=False)
     if not path.is_dir():
         raise ValueError("expected a local sentence-transformers model directory")
+    if (path / "model_quantized.onnx").exists():
+        from .exam_embeddings import MiniLM
+
+        return Index(MiniLM(path), include_examples=include_examples)
     try:
         from sentence_transformers import SentenceTransformer
     except ImportError as exc:
         raise ValueError("install the ml extra to load an optional local encoder") from exc
     return Index(
-        SentenceTransformer(str(path.resolve()), local_files_only=True, trust_remote_code=False)
+        SentenceTransformer(str(path.resolve()), local_files_only=True, trust_remote_code=False),
+        include_examples=include_examples,
     )

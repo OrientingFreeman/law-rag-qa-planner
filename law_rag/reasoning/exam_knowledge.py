@@ -8,9 +8,10 @@ from . import principles, procedure, prosecution, special, trial
 
 from .exam_semantic import RELATIONS
 from .exam_cases import RULES
+from .exam_articles import STATUTES
 from .custody import _article
 
-VERSION = "kr.criminal.exam.22"
+VERSION = "kr.criminal.exam.23"
 SOURCES = (
     agreement.Review,
     appeal.Appeal,
@@ -613,6 +614,44 @@ register(
 register("quasi.old", Additional, "416", "청구인", "재판 고지 후 구법상 준항고", "청구기한", "3일")
 register(
     "quasi.current", Additional, "416", "청구인", "재판 고지 후 준항고", "청구기한", "7일", 2020
+)
+
+
+for key, provision in STATUTES.items():
+    Additional.statutes.setdefault(provision.article, _article(provision.article))
+    register(
+        key,
+        Additional,
+        provision.article,
+        provision.actor or "생략",
+        provision.condition or "별도 조건 없음",
+        provision.action,
+        provision.mode,
+        provision.since,
+    )
+
+
+for number in ("340", "341", "214-2", "94"):
+    Additional.statutes.setdefault(number, _article(number))
+register(
+    "standing.bail",
+    Additional,
+    "94 214-2",
+    "보석청구권자",
+    "통상의 보석 청구",
+    "구속된 대상의 지위",
+    "피고인",
+    2013,
+)
+register(
+    "standing.guardian",
+    Additional,
+    "340 341",
+    "피고인의 법정대리인",
+    "피고인의 명시적 반대에도 피고인을 위하여",
+    "상소",
+    "허용",
+    2013,
 )
 
 

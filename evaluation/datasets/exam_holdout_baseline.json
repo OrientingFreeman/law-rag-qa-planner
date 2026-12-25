@@ -1,0 +1,143 @@
+{
+  "2022": {
+    "source": "https://gosi24.com/wp-content/uploads/2026/09/2022-국가공무원7급-2차-형사소송법-문제지.pdf",
+    "partition": "holdout",
+    "pdf_digest": "dd97f18b57756d956febc0ebf4bf49bcf8c8fd474d85621d275f2ef3e6d0ff78",
+    "sparse": {
+      "answered": 0,
+      "backend": "concept_tfidf",
+      "cohort_digest": "e2f74fdbc6f0ddadb0925c3dcf0c95bb46c2dd3d3feb5a88655de242461e373a",
+      "detected": {
+        "actor": 26,
+        "compound": 10,
+        "has_condition": 52,
+        "modality": 67
+      },
+      "excluded_questions": 3,
+      "excluded_units": 12,
+      "holds": {
+        "compound_review": 2,
+        "no_rule": 86
+      },
+      "methods": {},
+      "prediction_digest": "efb1b5e694582b56c483cc5c24501d79a5a11982036f3e82dc240e186ce60b2a",
+      "proposed": 0,
+      "questions": 22,
+      "review_required": true,
+      "statuses": {
+        "incomplete_combination": 5,
+        "insufficient_evidence": 15,
+        "unsupported_stem": 2
+      },
+      "suggested_only": 67,
+      "units": 88
+    },
+    "hybrid_suggested_only": 86
+  },
+  "2023": {
+    "source": "https://gosi24.com/wp-content/uploads/2026/09/2023-국가공무원7급-2차-형사소송법-문제지.pdf",
+    "partition": "holdout",
+    "pdf_digest": "10284dbc5d4e78a423e09078c6355439b626485005b4cdc2f1eabb1c1265d934",
+    "sparse": {
+      "answered": 0,
+      "backend": "concept_tfidf",
+      "cohort_digest": "6a48c854e729cc755e55b599bf86f56e9a25dbe903442253e80a23cc7bb457c1",
+      "detected": {
+        "actor": 31,
+        "compound": 13,
+        "has_condition": 60,
+        "modality": 80
+      },
+      "excluded_questions": 2,
+      "excluded_units": 8,
+      "holds": {
+        "compound_review": 1,
+        "no_rule": 91
+      },
+      "methods": {},
+      "prediction_digest": "77bc641a2427fd1847a694a2c63fc249267166f8b3e652ea1d9f731076895f5c",
+      "proposed": 0,
+      "questions": 23,
+      "review_required": true,
+      "statuses": {
+        "incomplete_combination": 5,
+        "insufficient_evidence": 18
+      },
+      "suggested_only": 68,
+      "units": 92
+    },
+    "hybrid_suggested_only": 91
+  },
+  "2024": {
+    "source": "https://gosi24.com/wp-content/uploads/2026/09/2024-국가공무원7급-2차-형사소송법-문제지.pdf",
+    "partition": "diagnostic",
+    "pdf_digest": "270aa0548b96e8f5dd8b588155f4b1ad03f08b8dbefd5b37060e2caa25a758ee",
+    "sparse": {
+      "answered": 0,
+      "backend": "concept_tfidf",
+      "cohort_digest": "5f4c1803301f2f3dde5105609a9c88f6a76c5e6f79ca9129db8a5d0653559d74",
+      "detected": {
+        "actor": 30,
+        "compound": 11,
+        "has_condition": 58,
+        "modality": 73
+      },
+      "excluded_questions": 1,
+      "excluded_units": 4,
+      "holds": {
+        "compound_review": 1,
+        "no_rule": 93
+      },
+      "methods": {
+        "structure": 2
+      },
+      "prediction_digest": "5a6394e828a2e56e52bc78b0a93f632fa86fe8f54552993419910c8ee4808b7e",
+      "proposed": 2,
+      "questions": 24,
+      "review_required": true,
+      "statuses": {
+        "incomplete_combination": 4,
+        "incomplete_single": 1,
+        "insufficient_evidence": 19
+      },
+      "suggested_only": 70,
+      "units": 96
+    },
+    "hybrid_suggested_only": 89
+  },
+  "2025": {
+    "source": "https://gosi24.com/wp-content/uploads/2026/09/2025-국가공무원7급-2차-형사소송법-문제지.pdf",
+    "partition": "holdout",
+    "pdf_digest": "ac3d48b7219541871549cc5234c5dffc682e4b3c3b80c108e4d59b23e56c348e",
+    "sparse": {
+      "answered": 0,
+      "backend": "concept_tfidf",
+      "cohort_digest": "cf32f61bc3e35dc836cf07aeecac29c481998d322189b4b5a14d5fd208a1a7f9",
+      "detected": {
+        "actor": 22,
+        "compound": 15,
+        "has_condition": 56,
+        "modality": 62
+      },
+      "excluded_questions": 5,
+      "excluded_units": 20,
+      "holds": {
+        "compound_review": 5,
+        "no_rule": 73
+      },
+      "methods": {
+        "comparison": 2
+      },
+      "prediction_digest": "87d93c0cc0690bafdfcbd69ad3ee90ab940a0b232dd7ebe3a1818717e9b7d891",
+      "proposed": 2,
+      "questions": 20,
+      "review_required": true,
+      "statuses": {
+        "insufficient_evidence": 20
+      },
+      "suggested_only": 60,
+      "units": 80
+    },
+    "hybrid_suggested_only": 73
+  }
+}
