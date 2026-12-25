@@ -5,7 +5,7 @@ lc=$(cd "${1:-../Legal_Choices}" && pwd)
 cd "$(dirname "$0")/.."
 datasets=evaluation/datasets
 db="$lc/instance/choices.sqlite3"
-test -f "$db" || { echo "Expected initialized Legal Choices v0.5 database: $db" >&2; exit 1; }
+test -f "$db" || { echo "Expected initialized Legal Choices v0.5.1 database: $db" >&2; exit 1; }
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 (cd "$lc" && bash run.sh export-lr) > "$work/questions"

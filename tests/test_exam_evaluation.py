@@ -278,3 +278,15 @@ def test_duplicate_reference_keeps_provenance():
     for modules in result["reference_modules"].values():
         assert len(modules) == len(set(modules))
         assert set(modules) <= set(result["order"])
+
+
+@pytest.mark.parametrize("tamper", ["proposition", "rule", "reason"])
+def test_grade_replays_proposition_before_key_lookup(bank, tamper):
+    batch = predict([question()], [C])
+    u = batch["questions"][0]["units"][0]
+    if tamper == "proposition":
+        u["proposition"]["actors"] = ["피고인"]
+    else:
+        u["arguments"][0][tamper] = "다른 근거"
+    with pytest.raises(ValueError, match="inconsistent proposition"):
+        grade(batch, bank)

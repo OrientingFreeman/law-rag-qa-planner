@@ -1,6 +1,6 @@
 {
   "analyzed": 318,
-  "candidate_units_requiring_date_review": 1284,
+  "candidate_units_requiring_date_review": 1285,
   "candidates_without_reference": 2,
   "combinations": {
     "accused+charge": 3,
@@ -90,7 +90,7 @@
     "final+dismiss+retrial": 1,
     "final+retrial": 2,
     "final+special": 4,
-    "hearsay+agreement": 10,
+    "hearsay+agreement": 11,
     "hearsay+proof": 6,
     "interview+hearsay": 3,
     "interview+silence+exclusion+confession": 2,
@@ -202,7 +202,7 @@
     "worse+retrial+special": 1,
     "worse+special": 9
   },
-  "cross_topic_only": 318,
+  "cross_topic_only": 319,
   "derived": 42,
   "held": [
     {
@@ -241,7 +241,7 @@
     "evidence": 33,
     "exclusion": 39,
     "final": 40,
-    "hearsay": 98,
+    "hearsay": 101,
     "interview": 18,
     "investigation": 29,
     "judge": 39,
@@ -258,13 +258,13 @@
     "silence": 28,
     "simple": 23,
     "special": 43,
-    "supplement": 87,
+    "supplement": 86,
     "trial": 67,
     "witness": 35,
     "worse": 59
   },
   "multi_questions": 237,
-  "multi_units": 457,
+  "multi_units": 458,
   "pilots": {
     "accused": {
       "flagged_outside_scope": [],
@@ -530,8 +530,8 @@
   "ready": 318,
   "release": "mpm-15168062-20260928",
   "schema": "law_rag.legal_choices_review.v1",
-  "shared_reference_units": 260,
-  "specialist_units": 1197,
+  "shared_reference_units": 261,
+  "specialist_units": 1199,
   "supplemental_issues": {
     "appeal_notice": 1,
     "breath": 1,
@@ -563,16 +563,13 @@
     "science": 2,
     "summary_referral": 1,
     "support": 3,
-    "testimony": 1,
     "trial_absence": 1,
     "trial_advisor": 4,
     "victim": 2,
     "warrant_form": 1
   },
   "uncovered_by_topic": {},
-  "uncovered_units_by_topic": {
-    "admissible": 1
-  },
+  "uncovered_units_by_topic": {},
   "units": 1285,
-  "units_with_candidates": 1284
+  "units_with_candidates": 1285
 }

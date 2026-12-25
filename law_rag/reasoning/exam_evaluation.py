@@ -6,9 +6,9 @@ import json
 import re
 
 from .integrated_choices import audit, _review_units, SUBJECT
-from .exam_rules import arguments
+from .exam_propositions import analyze_units
 
-SCHEMA = "law_rag.exam_predictions.v1"
+SCHEMA = "law_rag.exam_predictions.v2"
 
 
 def digest(data):
@@ -141,9 +141,11 @@ def predict(questions, concepts, notes=None):
         if qid in held:
             item["status"] = held[qid]
             continue
-        for row, (uid, body, origin) in zip(grouped[qid], _review_units(q), strict=True):
+        for row, (uid, body, origin, frame, hits) in zip(
+            grouped[qid], analyze_units(q, _review_units(q)), strict=True
+        ):
             fragment = len(re.sub(r"\s+", "", body)) < 2
-            hits = [] if fragment else arguments(body)
+
             if uid in extra:
                 note = extra.pop(uid)
                 if fragment or note["source_digest"] != item["source_digest"]:
@@ -155,6 +157,7 @@ def predict(questions, concepts, notes=None):
             item["units"].append(
                 dict(
                     unit_id=uid,
+                    proposition=frame,
                     origin=origin,
                     truth=truth,
                     status=status,

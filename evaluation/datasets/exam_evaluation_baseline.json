@@ -2,14 +2,14 @@
   "assisted": {
     "by_year": {
       "2011": [
-        0,
-        0,
-        20
-      ],
-      "2012": [
         1,
         1,
         19
+      ],
+      "2012": [
+        2,
+        2,
+        18
       ],
       "2013": [
         1,
@@ -17,9 +17,9 @@
         19
       ],
       "2014": [
-        0,
-        0,
-        20
+        3,
+        3,
+        17
       ],
       "2015": [
         0,
@@ -57,9 +57,9 @@
         20
       ],
       "2022": [
-        0,
-        0,
-        20
+        1,
+        1,
+        19
       ],
       "2023": [
         0,
@@ -82,44 +82,42 @@
         0
       ]
     },
-    "digest": "a794f0541bfa3deae9153c58108016f078922e4dd9ad06584e7ee4fb9705ee5e",
+    "digest": "700c6c5031694b9f1bb5b7afcbfff201d58cf0060d2ecbbc44edb76df80322c7",
     "overall": {
       "accuracy": 1.0,
-      "answered": 45,
-      "correct": 45,
-      "correct_over_total": 0.140625,
-      "coverage": 0.140625,
+      "answered": 51,
+      "correct": 51,
+      "correct_over_total": 0.159375,
+      "coverage": 0.159375,
       "errors": [],
-      "held": 275,
+      "held": 269,
       "incorrect": 0,
       "status": {
-        "context_review": 10,
-        "correct": 45,
-        "fragment": 1,
+        "context_review": 11,
+        "correct": 51,
         "incomplete_combination": 25,
-        "insufficient_evidence": 210,
+        "insufficient_evidence": 204,
         "source_review": 2,
         "unsupported_stem": 27
       },
       "total": 320,
       "units": {
-        "fragment": 1,
-        "proposed": 83,
-        "unknown": 1201
+        "proposed": 146,
+        "unknown": 1139
       }
     }
   },
   "rules": {
     "by_year": {
       "2011": [
-        0,
-        0,
-        20
-      ],
-      "2012": [
         1,
         1,
         19
+      ],
+      "2012": [
+        2,
+        2,
+        18
       ],
       "2013": [
         1,
@@ -127,9 +125,9 @@
         19
       ],
       "2014": [
-        0,
-        0,
-        20
+        3,
+        3,
+        17
       ],
       "2015": [
         0,
@@ -167,9 +165,9 @@
         20
       ],
       "2022": [
-        0,
-        0,
-        20
+        1,
+        1,
+        19
       ],
       "2023": [
         0,
@@ -182,9 +180,9 @@
         18
       ],
       "2025": [
-        0,
-        0,
-        20
+        2,
+        2,
+        18
       ],
       "2026": [
         6,
@@ -192,30 +190,28 @@
         14
       ]
     },
-    "digest": "c358b15ec0810f8f9cb42d5557b54b1e7bd1e683c81baee1d211eb01072bdb8b",
+    "digest": "78a73fb4cc72fdc19bcb75ec251494376ea9ae932e90dc3a4a5b290f00b699a6",
     "overall": {
       "accuracy": 1.0,
-      "answered": 11,
-      "correct": 11,
-      "correct_over_total": 0.034375,
-      "coverage": 0.034375,
+      "answered": 19,
+      "correct": 19,
+      "correct_over_total": 0.059375,
+      "coverage": 0.059375,
       "errors": [],
-      "held": 309,
+      "held": 301,
       "incorrect": 0,
       "status": {
-        "context_review": 10,
-        "correct": 11,
-        "fragment": 1,
+        "context_review": 11,
+        "correct": 19,
         "incomplete_combination": 32,
-        "insufficient_evidence": 237,
+        "insufficient_evidence": 229,
         "source_review": 2,
         "unsupported_stem": 27
       },
       "total": 320,
       "units": {
-        "fragment": 1,
-        "proposed": 30,
-        "unknown": 1254
+        "proposed": 95,
+        "unknown": 1190
       }
     }
   }

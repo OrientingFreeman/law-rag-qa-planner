@@ -21,21 +21,27 @@ from law_rag.reasoning.exam_evaluation import (
 )
 from law_rag.reasoning.integrated_choices import _review_units
 from law_rag.reasoning.evidence_choices import SegmentationReview
+from law_rag.reasoning.exam_propositions import analyze, analyze_units
 from .evidence_cli import records
 
 
 def validate_row(q, row, mode):
-    """Check the frozen evidence chain without consulting the key or rerunning rules."""
+    """Replay the frozen evidence chain without consulting the key."""
     try:
         original = _review_units(q)
     except SegmentationReview:
         if row["status"] != "segmentation_review" or row["units"] or row["prediction"] is not None:
             raise ValueError("invalid segmentation hold")
         return
-    for (uid, body, origin), u in zip(original, row["units"], strict=True):
+    for (uid, body, origin, frame, expected), u in zip(
+        analyze_units(q, original), row["units"], strict=True
+    ):
         if uid != u["unit_id"] or origin != u["origin"]:
             raise ValueError("inconsistent unit IDs")
         hits = u["arguments"]
+        generated = [h for h in hits if h["rule"] != "assisted"]
+        if frame != u["proposition"] or generated != expected or len(hits) - len(generated) > 1:
+            raise ValueError("inconsistent proposition or arguments")
         for h in hits:
             if (
                 type(h["truth"]) is not bool
@@ -88,7 +94,7 @@ def grade(batch, db_path):
                 if p is not None or row["units"]:
                     raise ValueError("prediction for held source")
                 continue
-            q = dict(src, question_id=qid)
+            q = dict(src, question_id=qid, paper={"year": src["year"]})
             q["options"] = [
                 dict(v)
                 for v in db.execute(
@@ -139,6 +145,9 @@ def grade(batch, db_path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)
+    single = modes.add_parser("analyze", help="Review one Korean criminal procedure claim")
+    single.add_argument("text")
+    single.add_argument("--year", type=int, choices=range(2011, 2027), metavar="YEAR")
     freeze = modes.add_parser("freeze")
     freeze.add_argument("questions", type=Path)
     freeze.add_argument("concepts", type=Path)
@@ -154,6 +163,19 @@ def main():
             command.add_argument("references", nargs="+")
     args = parser.parse_args()
     try:
+        if args.mode == "analyze":
+            frame, hits = analyze(args.text, args.year)
+            status, truth = conclusion(hits, frame["hold"] == "fragment")
+            result = dict(
+                proposition=frame,
+                arguments=hits,
+                status=status,
+                truth=truth,
+                year=args.year,
+                review_required=True,
+            )
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return
         if args.mode == "freeze":
             notes = json.loads(args.notes.read_text(encoding="utf-8")) if args.notes else None
             batch = predict(records(args.questions), records(args.concepts), notes)
@@ -168,7 +190,14 @@ def main():
             grade(batch, args.database) if args.mode == "score" else impact(batch, args.references)
         )
         print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
-    except (ValueError, TypeError, KeyError, AttributeError, OSError, sqlite3.Error) as exc:
+    except (
+        ValueError,
+        TypeError,
+        KeyError,
+        AttributeError,
+        OSError,
+        sqlite3.Error,
+    ) as exc:
         parser.error(str(exc))
 
 
