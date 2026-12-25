@@ -5,7 +5,10 @@ from dataclasses import dataclass
 from . import agreement, appeal, confession, court, custody, hearsay, judgment
 from . import principles, procedure, prosecution, special, trial
 
-VERSION = "kr.criminal.exam.20"
+from .exam_semantic import RELATIONS
+from .custody import _article
+
+VERSION = "kr.criminal.exam.21"
 SOURCES = (
     agreement.Review,
     appeal.Appeal,
@@ -438,10 +441,75 @@ register(
 )
 
 
+class Additional:
+    """Authorities used across multiple procedural screens."""
+
+    knowledge_id = "kr.criminal.relations"
+    statutes = {k: v for module in SOURCES for k, v in module.statutes.items()}
+    precedents = {k: v for module in SOURCES for k, v in module.precedents.items()}
+    precedents.update(
+        {
+            "92도1211": "원자료의 기계적 복사 부분",
+            "83도3145": "일본 세관의 범칙물건감정서 등",
+            "2003도5693": "구속적부심문조서의 증거능력",
+            "87도1269": "간이공판의 자백과 명시적 유죄 자인",
+            "2005도1247": "위법한 함정수사와 공소제기 효력",
+            "99도4341": "체포 고지와 제압의 선후",
+            "2019도15178": "임의제출의 증명책임",
+            "2008도3300": "절도범과 장물범의 증인 지위",
+            "86모46": "입원과 상소권 회복",
+        }
+    )
+
+
+OTHER_LAWS = {
+    "constitution": "대한민국헌법",
+    "criminal": "형법",
+    "check": "부정수표 단속법",
+    "jury": "국민의 형사재판 참여에 관한 법률",
+    "procedure-rule": "형사소송규칙",
+    "compensation": "형사보상 및 명예회복에 관한 법률",
+    "courts": "법원조직법",
+    "juvenile": "소년법",
+    "communications": "통신비밀보호법",
+    "police": "경찰관 직무집행법",
+    "prosecution-old": "검찰청법",
+    "immediate": "즉결심판에 관한 절차법",
+}
+SOURCES = (*SOURCES, Additional)
+for fact in RELATIONS.values():
+    for ref in fact.refs.split():
+        if ref in Additional.statutes or ref in Additional.precedents:
+            continue
+        if ref.split("-")[0].isdigit():
+            Additional.statutes[ref] = _article(ref)
+        else:
+            prefix, number = ref.rsplit("-", 1)
+            statute = OTHER_LAWS[prefix]
+            Additional.statutes[ref] = (
+                f"{statute} 제{number}조",
+                f"https://www.law.go.kr/법령/{statute.replace(' ','')}/제{number}조",
+            )
+    owner = next(
+        m for m in SOURCES if all(r in m.statutes or r in m.precedents for r in fact.refs.split())
+    )
+    register(
+        fact.key,
+        owner,
+        fact.refs,
+        fact.actor,
+        fact.condition,
+        fact.effect,
+        "긍정" if fact.positive else "부정",
+        fact.since,
+    )
+
+
 def compare(key, claim, year):
     norm = NORMS[key]
     refs = norm.refs.split()
-    held = norm.since > 2011 if year is None else not norm.since <= year <= 2026
+    until = RELATIONS[key].until if key in RELATIONS else 2026
+    held = norm.since > 2011 or until < 2026 if year is None else not norm.since <= year <= until
     return dict(
         topic=key,
         actor=norm.actor,
@@ -452,6 +520,7 @@ def compare(key, claim, year):
         references=refs,
         module=norm.module.knowledge_id,
         since=norm.since,
+        until=until,
         date_hold=held,
         matched=None if held else claim == norm.expected,
     )
@@ -481,6 +550,7 @@ def catalog(reference=None):
                 effect=norm.effect,
                 expected=norm.expected,
                 since=norm.since,
+                until=RELATIONS[key].until if key in RELATIONS else 2026,
                 authorities=authorities,
             )
         )

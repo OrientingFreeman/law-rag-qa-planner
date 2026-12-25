@@ -133,6 +133,7 @@ def test_catalog_references(monkeypatch, capsys):
     assert {r["topic"] for r in json.loads(capsys.readouterr().out)["norms"]} == {
         "time.start",
         "time.penalty",
+        "relation.dismissal.expiry",
     }
     with pytest.raises(ValueError):
         kb.Norm(kb.court.Court, "not-in-module", "법원", "조건", "효과", "결과")

@@ -6,7 +6,8 @@ from dataclasses import dataclass
 import re
 
 from .exam_rules import arguments
-from .exam_knowledge import VERSION
+from .exam_knowledge import VERSION, compare
+from .exam_semantic import clauses, resolve, task
 from .exam_match import match
 
 
@@ -698,7 +699,7 @@ def deadline(s, year):
         )
 
 
-def analyze(body, year=None, prior=None, *, ordered=False):
+def analyze(body, year=None, prior=None, *, ordered=False, scope="general"):
     s = compact(body)
     pointer = re.match(r"위([①-⑤])의", s)
     target = CIRCLED.index(pointer[1]) + 1 if pointer else None
@@ -721,7 +722,30 @@ def analyze(body, year=None, prior=None, *, ordered=False):
     if re.search(r"[①-⑤]", s) and not link:
         frame["hold"] = "reference_review"
         return frame, []
-    comparisons = match(s, year, ordered=ordered)
+    comparisons = []
+    parts = clauses(s) if not ordered and scope == "general" else [s]
+    if len(parts) > 4:
+        frame["hold"] = "compound_review"
+        return frame, []
+    for part in parts:
+        relations = set() if ordered else resolve(part, scope)
+        if not relations and scope == "simplified":
+            relations = resolve(part, "general")
+        if len(relations) > 1:
+            frame["hold"] = "ambiguous_relation"
+            return frame, []
+        if relations:
+            key, polarity = next(iter(relations))
+            comparisons.append(compare(key, "긍정" if polarity == "+" else "부정", year))
+            frame["scope"] = scope
+        elif scope not in ("general", "simplified"):
+            frame["hold"] = "unresolved_property"
+            return frame, []
+        elif matched := match(part, year, ordered=ordered):
+            comparisons.extend(matched)
+        elif len(parts) > 1:
+            frame["hold"] = "compound_review"
+            return frame, []
     if comparisons:
         frame.update(
             method="knowledge",
@@ -783,6 +807,7 @@ def is_order_stem(stem):
 
 
 def analyze_units(q, units):
+    spec = task(q.get("stem", ""))
     prior = {}
     options = {u["id"]: u for u in q["units"] if u["kind"] == "option"}
     for uid, body, origin in units:
@@ -790,7 +815,13 @@ def analyze_units(q, units):
         index = int(option["label"]) if option and re.fullmatch("[1-5]", option["label"]) else None
         available = {i: b for i, b in prior.items() if index and i < index}
         ordered = bool(option and is_order_stem(q.get("stem", "")))
-        frame, hits = analyze(body, q["paper"]["year"], available, ordered=ordered)
+        frame, hits = analyze(
+            body,
+            q["paper"]["year"],
+            available,
+            ordered=ordered,
+            scope=spec.scope if spec else "general",
+        )
         if index:
             prior[index] = body
         yield uid, body, origin, frame, hits

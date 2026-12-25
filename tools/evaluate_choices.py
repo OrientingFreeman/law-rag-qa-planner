@@ -22,6 +22,7 @@ from law_rag.reasoning.exam_evaluation import (
 from law_rag.reasoning.integrated_choices import _review_units
 from law_rag.reasoning.evidence_choices import SegmentationReview
 from law_rag.reasoning.exam_propositions import analyze, analyze_units
+from law_rag.reasoning.exam_semantic import task
 from law_rag.reasoning.exam_knowledge import catalog
 from .evidence_cli import records
 
@@ -185,6 +186,7 @@ def main():
     kb.add_argument("--reference")
     single = modes.add_parser("analyze", help="Review one Korean criminal procedure claim")
     single.add_argument("text")
+    single.add_argument("--stem", help="Special question asking about a specific property")
     single.add_argument("--year", type=int, choices=range(2011, 2027), metavar="YEAR")
     freeze = modes.add_parser("freeze")
     freeze.add_argument("questions", type=Path)
@@ -205,7 +207,10 @@ def main():
             print(json.dumps(catalog(args.reference), ensure_ascii=False, indent=2))
             return
         if args.mode == "analyze":
-            frame, hits = analyze(args.text, args.year)
+            spec = task(args.stem) if args.stem is not None else None
+            if args.stem is not None and not spec:
+                parser.error("unsupported special question")
+            frame, hits = analyze(args.text, args.year, scope=spec.scope if spec else "general")
             status, truth = conclusion(hits, frame["hold"] == "fragment")
             result = dict(
                 proposition=frame,

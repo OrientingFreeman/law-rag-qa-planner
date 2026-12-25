@@ -8,7 +8,9 @@ import re
 from .integrated_choices import audit, _review_units, SUBJECT
 from .exam_propositions import analyze_units, is_order_stem
 
-SCHEMA = "law_rag.exam_predictions.v3"
+from .exam_semantic import select, task
+
+SCHEMA = "law_rag.exam_predictions.v4"
 
 
 def digest(data):
@@ -37,6 +39,8 @@ def decide(q, units):
     if any(u["status"] == "conflict" for u in units):
         return None, "conflict"
     stem = re.sub(r"\s+", "", q["stem"]).split("?")[0]
+    if spec := task(q["stem"]):
+        return select(spec, q, units)
     if is_order_stem(q["stem"]):
         if len(units) != len(options) or any(u["truth"] is None for u in units):
             return None, "incomplete_order"
