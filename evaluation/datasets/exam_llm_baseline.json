@@ -1,0 +1,216 @@
+{
+  "audit": {
+    "model": "Qwen/Qwen3-0.6B@c1899de289a04d12100db370d81485cdf75e47ca",
+    "cases": 18,
+    "answerable": 10,
+    "baseline": {
+      "proposed": 1,
+      "correct_proposals": 1,
+      "unsafe_proposals": 0,
+      "matched_including_holds": 9
+    },
+    "assisted": {
+      "proposed": 7,
+      "correct_proposals": 7,
+      "unsafe_proposals": 0,
+      "matched_including_holds": 15
+    },
+    "examples": [
+      {
+        "id": "permission",
+        "expected": true,
+        "baseline": null,
+        "result": true,
+        "reason": "verified"
+      },
+      {
+        "id": "prohibition",
+        "expected": false,
+        "baseline": null,
+        "result": false,
+        "reason": "verified"
+      },
+      {
+        "id": "identity",
+        "expected": true,
+        "baseline": null,
+        "result": true,
+        "reason": "verified"
+      },
+      {
+        "id": "reading",
+        "expected": true,
+        "baseline": null,
+        "result": true,
+        "reason": "verified"
+      },
+      {
+        "id": "appointment",
+        "expected": true,
+        "baseline": null,
+        "result": true,
+        "reason": "verified"
+      },
+      {
+        "id": "summons",
+        "expected": false,
+        "baseline": false,
+        "result": false,
+        "reason": "agreement"
+      },
+      {
+        "id": "consent",
+        "expected": true,
+        "baseline": null,
+        "result": true,
+        "reason": "verified"
+      },
+      {
+        "id": "negated",
+        "expected": false,
+        "baseline": null,
+        "result": null,
+        "reason": "force_conflict"
+      },
+      {
+        "id": "join",
+        "expected": false,
+        "baseline": null,
+        "result": null,
+        "reason": "force_conflict"
+      },
+      {
+        "id": "request",
+        "expected": true,
+        "baseline": null,
+        "result": null,
+        "reason": "force_conflict"
+      },
+      {
+        "id": "different_party",
+        "expected": null,
+        "baseline": null,
+        "result": null,
+        "reason": "fact_review"
+      },
+      {
+        "id": "inverted",
+        "expected": null,
+        "baseline": null,
+        "result": null,
+        "reason": "fact_review"
+      },
+      {
+        "id": "missing_request",
+        "expected": null,
+        "baseline": null,
+        "result": null,
+        "reason": "force_conflict"
+      },
+      {
+        "id": "date",
+        "expected": null,
+        "baseline": null,
+        "result": null,
+        "reason": "date_review"
+      },
+      {
+        "id": "exception",
+        "expected": null,
+        "baseline": null,
+        "result": null,
+        "reason": "scope_review"
+      },
+      {
+        "id": "mixed",
+        "expected": null,
+        "baseline": null,
+        "result": null,
+        "reason": "unconsumed_text"
+      },
+      {
+        "id": "negative_fact",
+        "expected": null,
+        "baseline": null,
+        "result": null,
+        "reason": "unconsumed_text"
+      },
+      {
+        "id": "withdrawn",
+        "expected": null,
+        "baseline": null,
+        "result": null,
+        "reason": "unbound_norm"
+      }
+    ]
+  },
+  "military_2026_grade9": {
+    "source": "https://gosi24.com/wp-content/uploads/2026/09/형사소송법_9급최종.pdf",
+    "pdf_digest": "3b7c5a49b66b409a8900ee75e12702de867d7f68d676c5057f30f14e7322453d",
+    "baseline": {
+      "answered": 0,
+      "backend": "concept_tfidf",
+      "cohort_digest": "67f6feef9761f079db2a1c8f8c46751f91a8bae20767fec1be0f16ee78f54744",
+      "detected": {
+        "actor": 36,
+        "compound": 21,
+        "has_condition": 42,
+        "modality": 87
+      },
+      "excluded_questions": 0,
+      "excluded_units": 0,
+      "holds": {
+        "compound_review": 1,
+        "no_rule": 99
+      },
+      "methods": {},
+      "prediction_digest": "dd0bdfc916e9a913a15e5e771cd6e4c2ef952f1d73dcb37bc65f8bde7e9c90c3",
+      "proposed": 0,
+      "questions": 25,
+      "review_required": true,
+      "statuses": {
+        "incomplete_comparison": 24,
+        "unsupported_stem": 1
+      },
+      "suggested_only": 91,
+      "units": 100
+    },
+    "assisted": {
+      "answered": 0,
+      "backend": "concept_tfidf",
+      "cohort_digest": "67f6feef9761f079db2a1c8f8c46751f91a8bae20767fec1be0f16ee78f54744",
+      "detected": {
+        "actor": 36,
+        "compound": 21,
+        "has_condition": 42,
+        "modality": 87
+      },
+      "excluded_questions": 0,
+      "excluded_units": 0,
+      "holds": {
+        "compound_review": 1,
+        "no_rule": 99
+      },
+      "llm_review": {
+        "actor_review": 1,
+        "condition_review": 2,
+        "filtered": 57,
+        "force_conflict": 9,
+        "missing_role": 1,
+        "unbound_norm": 23,
+        "unconsumed_text": 7
+      },
+      "methods": {},
+      "prediction_digest": "dd0bdfc916e9a913a15e5e771cd6e4c2ef952f1d73dcb37bc65f8bde7e9c90c3",
+      "proposed": 0,
+      "questions": 25,
+      "review_required": true,
+      "statuses": {
+        "incomplete_comparison": 24,
+        "unsupported_stem": 1
+      },
+      "suggested_only": 91,
+      "units": 100
+    }
+  }
+}

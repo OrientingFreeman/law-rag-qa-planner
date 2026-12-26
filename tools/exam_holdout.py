@@ -1,4 +1,4 @@
-"""Conservative import of the 2022–26 national grade 7 procedure papers.
+"""Conservative import of national and military civil service procedure papers.
 
 Read text from pdftotext -raw. Reject unexpected page layouts, nested numbers,
 and ambiguous references instead of modifying the source bank.
@@ -18,11 +18,15 @@ def parse_paper(text, year):
     header = rf"(?m)^{year}년도 국가공무원 7급 공채 제2차 필기시험 형사소송법 (?:[가-힣] )?책형 [0-9]+ ?쪽\s*$"
     if year == 2026:
         header = header.replace("공채 제2차 필기시험", "공개경쟁채용 제2차시험")
-    if year == 2026 and text.startswith("형사소송법(7급) 8 - 1"):
-        header = r"(?m)^형사소송법\(7급\) 8 - ([1-8])\s*$"
-        if re.findall(header, text.replace("\f", "\n")) != list("12345678"):
+    military = re.match(r"형사소송법\(([79])급\) ([78]) - 1", text)
+    if year == 2026 and military:
+        grade, pages = military.groups()
+        if (grade, pages) not in {("7", "8"), ("9", "7")}:
+            raise ValueError("unexpected grade or page count")
+        header = rf"(?m)^형사소송법\({grade}급\) {pages} - ([1-9])\s*$"
+        if re.findall(header, text.replace("\f", "\n")) != list("12345678"[: int(pages)]):
             raise ValueError("unexpected military paper pages")
-        title = "형사소송법(7급)\n(과목코드 : 133)\n2026년 군무원 채용시험 응시번호 : 성명 :"
+        title = f"형사소송법({grade}급)\n(과목코드 : 133)\n2026년 군무원 채용시험 응시번호 : 성명 :"
         if text.count(title) != 1:
             raise ValueError("unexpected military paper header")
         text = text.replace(title, "")

@@ -28,6 +28,8 @@ from law_rag.reasoning.exam_knowledge import catalog
 from .evidence_cli import records
 from law_rag.reasoning import exam_entailment as entailment
 from law_rag.reasoning.exam_nli_model import KoreanNLI
+from law_rag.reasoning.exam_llm_model import LocalSelector
+from law_rag.reasoning.exam_llm_binding import eligible, assess
 from law_rag.reasoning.exam_nli_audit import audit as nli_audit
 from .exam_holdout import parse_paper, Exclusions
 from law_rag.reasoning.exam_structure import extract
@@ -187,7 +189,15 @@ def grade(batch, db_path):
 
 
 def probe(
-    rows, year, *, retriever=None, exclusions=None, nli=None, raw_paper=False, on_frozen=None
+    rows,
+    year,
+    *,
+    retriever=None,
+    exclusions=None,
+    nli=None,
+    raw_paper=False,
+    on_frozen=None,
+    llm=None,
 ):
     """Score coverage on unseen four/five-choice texts without a key or reviewer data."""
     from collections import Counter
@@ -201,6 +211,7 @@ def probe(
     fingerprints = set()
     predictions = []
     checks = Counter()
+    extraction = Counter()
     for n, row in enumerate(rows, 1):
         if (
             not isinstance(row, list)
@@ -216,7 +227,9 @@ def probe(
         options = [dict(position=i, body=s.strip()) for i, s in enumerate(choices, 1)]
         # A narrative after the question is shared context. Never grade
         # its options as free-standing propositions or silently drop them.
-        narrative = raw_paper and passage.strip() and not re.search("[ㄱ-ㅎ]", passage)
+        narrative = (
+            (raw_paper or llm is not None) and passage.strip() and not re.search("[ㄱ-ㅎ]", passage)
+        )
         if passage.strip() and not narrative:
             parts = re.split(r"([ㄱ-ㅎ])\.", passage)
             labels = parts[1::2]
@@ -257,7 +270,14 @@ def probe(
             excluded_questions += 1
             excluded_units += len(inputs)
             continue
-        if narrative and (not case_passage(q) or task(q["stem"]) or is_order_stem(q["stem"])):
+        model_context = narrative and llm is not None and not case_passage(q)
+        if narrative and (
+            (not case_passage(q) and not model_context)
+            or task(q["stem"])
+            or is_order_stem(q["stem"])
+        ):
+            if llm is not None:
+                extraction["filtered"] += len(inputs)
             report["questions"] += 1
             report["units"] += len(inputs)
             holds["case_context"] += len(inputs)
@@ -267,7 +287,24 @@ def probe(
             predictions.append([n, None, [None] * len(inputs)])
             continue
         reviewed = []
-        for _, body, origin, frame, hits in analyze_units(q, inputs, retriever=retriever):
+        if model_context:
+            # Preserve a previously unsupported passage. Never score its options in isolation.
+            stream = (
+                (uid, body, origin, *analyze(body, year, passage=passage))
+                for uid, body, origin in inputs
+            )
+        else:
+            stream = analyze_units(q, inputs, retriever=retriever)
+        for _, body, origin, frame, hits in stream:
+            if llm is not None:
+                context = passage if narrative else ""
+                if task(q["stem"]) or is_order_stem(q["stem"]) or not eligible(body, context):
+                    extraction["filtered"] += 1
+                else:
+                    hits = assess(
+                        body, context, year, retriever or local_index(None), llm, frame, hits
+                    )
+                    extraction[frame["llm"]["reason"]] += 1
             if nli is not None:
                 result, hits = entailment.review(body, year, frame, hits, nli)
                 if result["checked"]:
@@ -302,6 +339,7 @@ def probe(
         on_frozen(tuple((n, choice) for n, choice, _ in predictions if choice is not None))
     return dict(
         **report,
+        **({"llm_review": dict(extraction)} if llm is not None else {}),
         **({"model_review": dict(checks)} if nli is not None else {}),
         statuses=dict(statuses),
         review_required=True,
@@ -346,6 +384,12 @@ def main():
     single.add_argument("--model-dir", type=Path)
     single.add_argument("--stem", help="Special question asking about a specific property")
     single.add_argument("--year", type=int, choices=range(2011, 2027), metavar="YEAR")
+    for command in (single, test):
+        command.add_argument(
+            "--llm-dir",
+            type=Path,
+            help="Extract and verify evidence with the pinned local Qwen model",
+        )
     pairs = modes.add_parser("nli", help="Compare a supplied premise to a hypothesis in that order")
     pairs.add_argument("premise")
     pairs.add_argument("hypothesis")
@@ -369,6 +413,7 @@ def main():
             command.add_argument("references", nargs="+")
     args = parser.parse_args()
     try:
+        llm = LocalSelector(args.llm_dir) if getattr(args, "llm_dir", None) else None
         nli = KoreanNLI(args.nli_dir) if getattr(args, "nli_dir", None) else None
         if args.mode in {"nli", "nli-audit"}:
             report = (
@@ -388,6 +433,7 @@ def main():
                         args.year,
                         retriever=local_index(args.model_dir),
                         nli=nli,
+                        llm=llm,
                         raw_paper=args.raw_paper,
                         exclusions=Exclusions(args.exclude_export) if args.exclude_export else None,
                     ),
@@ -425,6 +471,10 @@ def main():
                 passage=args.passage,
             )
             frame["structure"] = extract(args.text, spans=True)
+            if llm is not None:
+                if spec:
+                    parser.error("LLM extraction supports ordinary claims only")
+                hits = assess(args.text, args.passage, args.year, ranker, llm, frame, hits)
             if nli is not None:
                 check, hits = entailment.review(args.text, args.year, frame, hits, nli)
                 frame["nli_review"] = check

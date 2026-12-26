@@ -2,6 +2,49 @@
 
 [쟁점 검출](INTEGRATED_EVIDENCE.md), 선지 판단, 문항 선택, 정답표 대조를 분리한다. 결과는 검토용이며 학습 기록이나 원본 정답을 바꾸지 않는다. 서버의 공개 응답과도 분리한다.
 
+## 26단계 로컬 LLM을 이용한 명제·사실 구조화와 포섭
+
+`analyze`와 `probe`에서 `--llm-dir`을 지정하면 로컬 모델을 사용한다. 이 옵션 없이 실행하는 경로와 `freeze`·`score`, 공개 API, 문제은행 DB는 그대로 유지한다. 결과는 사람이 검토할 후보에 한정한다.
+
+### 실행
+
+기존 서비스와 분리된 가상환경에서 저장소 루트를 작업 폴더로 사용한다. CPU에서 확인한 조합은 Python 3.12, torch 2.8.0+cpu, transformers 4.57.6, tokenizers 0.22.2이다. 최초 준비 명령만 모델 파일 약 1.5GB를 내려받는다. 추론 시에는 별도 API 키나 네트워크가 필요 없다.
+
+```bash
+python3 -m venv .venv-exam26
+source .venv-exam26/bin/activate
+python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+python -m pip install 'python-dotenv>=1,<2' transformers==4.57.6 tokenizers==0.22.2 'safetensors>=0.4.3,<1'
+llm="$HOME/.cache/legal-choices/qwen3-0.6b"
+python -m tools.prepare_exam_model "$llm" --llm
+export OMP_NUM_THREADS=4
+python -m tools.evaluate_choices analyze 'A는 변호인을 선임할 수 있다.' \
+  --passage 'A는 이 사건의 피의자이다.' --year 2026 --llm-dir "$llm"
+python -m tools.check_exam_llm "$llm" --check
+```
+
+예시 실행에서는 `proposition.llm.topic=cpa.30.1`, `resolved_actor=피의자`, `reason=verified`, `truth=true`가 나왔다. 지문의 A만 B로 바꾸면 동일인 요건을 확인할 수 없어 보류한다. 모델 점수의 근소한 차이에 따라 다른 환경에서 선택이 달라질 수 있다. `--check`를 빼면 각 예문에서 어느 판단이 달라졌는지 볼 수 있다.
+
+### 모델의 역할과 검증
+
+1. [후보 생성](../law_rag/reasoning/exam_llm.py)은 원문에서 주체, 행위, 조건, 예외, 어미와 지문의 문장 경계를 찾는다. `proposition.llm.pointers`의 `source`는 선지 또는 지문이고 `span`은 0부터 시작하는 원문 문자 구간으로 끝 위치를 제외한다. `selected_by`는 문법과 모델의 선택을 구별한다. `events`는 문장별 인물·행위·부정 표현·시간의 위치 후보와 모델 선택 여부를 담는다. 이 표시는 사실 확정이나 날짜 계산 결과를 뜻하지 않는다.
+2. [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B/tree/c1899de289a04d12100db370d81485cdf75e47ca)는 허용·금지·의무·의무 없음, 지문의 관련 문장 및 검색 상위 최대 4개 규정 중 한 후보를 고른다. 문법상 분명한 단일 구간은 보존하고, 복수 구간이나 미등록 어미는 모델에 선택을 요청한다. [로컬 실행기](../law_rag/reasoning/exam_llm_model.py)는 해시로 확인한 파일만 불러오고 필드별 숫자 토큰 점수만 대조한다. 0은 미선택이다. 프롬프트에 정답표나 판정값을 제공하지 않는다. 별도 Python 연동용 `ProviderSelector`를 직접 지정하면 해당 제공자에게 원문이 전달된다. CLI에서는 이 어댑터를 호출하지 않는다.
+3. [포섭](../law_rag/reasoning/exam_llm_binding.py)은 모델이 고른 항목을 원문에서 다시 읽어 인물, 조건, 행위, 어미를 대조한다. 명시된 소송상 지위, 공판조서 독해 불능, 선임 불능과 선정 청구, 법정대리인의 상소 취하에 대한 동의 등 지원하는 문형에서만 사실을 연결한다. 두 문장 결합은 동일인의 지위와 독해 불능 또는 선임 불능과 청구 조합에 한정한다. [형사소송법 제30조](https://www.law.go.kr/법령/형사소송법/제30조), [제33조](https://www.law.go.kr/법령/형사소송법/제33조), [제55조](https://www.law.go.kr/법령/형사소송법/제55조), [제351조](https://www.law.go.kr/법령/형사소송법/제351조)와 기존 조문 대응표를 사용한다. 기준 연도는 2013~2026년 중 조문별 지원 구간이다. 시행일별 법률 검토는 지원하지 않는다.
+4. 전체 문장과 단일 조문이 대응하고 기존 함의·모순 판정이 가능할 때만 `llm_binding`이 추가된다. 근거와 대조 결과는 `requirements`와 `comparison`에 남긴다. 예외나 미해결 문장, 인물 불일치, 모델의 번호 오류, 토큰 한도 초과 등은 새 판단을 만들지 못한다. 기존 판단은 모델의 기권만으로 취소하지 않는다. 양태나 진위가 충돌하면 보류한다. 새 포섭 또는 충돌이 포함된 문항은 모든 선지의 판단이 있어야 선택할 수 있다. 사례형에서는 모든 선지에 지문 근거도 필요하다.
+5. `analyze`는 등록되지 않은 문장도 구조화 후보를 반환한다. 일괄 `probe`는 지원 양태·주체·행위가 있는 기본 명제에 모델을 적용하고 나머지는 `filtered`로 집계한다. 입력은 선지 1,500자, 지문 3,000자, 필드당 후보 9개, 로컬 프롬프트당 1,024 토큰까지다. 무제한 자연어의 예외·인과·복수 사건을 자동으로 판정하지 않는다.
+
+### 검증 결과
+
+- [직접 작성한 18개 예문](../tools/check_exam_llm.py)에서 판단 대상 10개 중 기본 경로가 1개, 모델 연결 경로가 7개에 답했고 제안값은 모두 기대값과 일치했다. 양태 충돌 3개는 보류했고 보류 대상 8개에는 답하지 않았다. 이 중 일부는 개발 과정에 사용한 예문이다. 모델 단독의 효과나 일반화 정확도를 나타내지 않는다.
+- [2026년 군무원 9급 형사소송법](https://gosi24.com/wp-content/uploads/2026/09/형사소송법_9급최종.pdf) 25문항 100개 선지에서 개발 자료와 중복으로 제외한 문항은 0개였다. 모델 적용 전후 모두 0문항에 응답했다. 57개 선지는 모델 호출 전 제외했다. 호출한 43개 중 규정 미연결 23개, 양태 충돌 9개, 원문 전체 대응 실패 7개, 조건 검토 2개, 주체 검토 1개, 필수 구간 누락 1개였다. 모델 사용 전후 예측 해시가 같다. 정답표는 사용하지 않았고 정확도는 산출할 수 없다.
+- [회귀 기준](../evaluation/datasets/exam_llm_baseline.json)은 원본 PDF와 입력·예측 해시 및 집계치, 예문의 결과만 기록한다. 시험지 원문과 모델 가중치는 포함하지 않는다. 아래 명령은 같은 PDF와 정답 없는 Legal Choices 내보내기, `pdftotext`가 필요하다. 개발 자료 320문항의 기본 평가 및 메모 포함 평가와 기존 7급 여섯 시험은 25단계 절차로 별도 검증한다.
+
+```bash
+(cd ../Legal_Choices && bash run.sh export-lr) > /tmp/lc-questions.jsonl
+python -m tools.check_exam_llm "$llm" --paper /path/to/military-grade9.pdf \
+  --exclude-export /tmp/lc-questions.jsonl
+```
+
 ## 25단계 사례의 사실관계와 복수 근거 대조
 
 공통 지문을 선지와 분리해 입력한다. 결과는 시험 문장에 대한 검토용 판단이다. 사실이 빠졌거나 문장 해석이 여러 가지이면 `truth=null`로 남긴다.

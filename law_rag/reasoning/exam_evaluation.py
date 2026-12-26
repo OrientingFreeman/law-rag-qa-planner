@@ -10,6 +10,7 @@ from .exam_propositions import analyze_units, is_order_stem
 
 from .exam_semantic import select, task
 from .exam_subsumption import complete_case, case_passage
+from .exam_llm import VERSION as EXTRACTION
 
 SCHEMA = "law_rag.exam_predictions.v7"
 
@@ -39,6 +40,12 @@ def decide(q, units):
         return None, "fragment"
     if any(u["status"] == "conflict" for u in units):
         return None, "conflict"
+    if any(
+        u.get("proposition", {}).get("method") == "llm_binding"
+        or u.get("proposition", {}).get("hold") == "llm_conflict"
+        for u in units
+    ) and any(u["truth"] is None for u in units):
+        return None, "incomplete_projection"
     stem = re.sub(r"\s+", "", q["stem"]).split("?")[0]
     if spec := task(q["stem"]):
         return select(spec, q, units)
@@ -57,8 +64,11 @@ def decide(q, units):
         return None, "unsupported_stem"
     wanted = target[1] == "옳은"
     if target[2] == "것은":
+        projected = all(
+            u.get("proposition", {}).get("case", {}).get("version") == EXTRACTION for u in units
+        )
         if (
-            (q["passage"].strip() and not (case_passage(q) and complete_case(units)))
+            (q["passage"].strip() and not ((case_passage(q) or projected) and complete_case(units)))
             or q["extra"].strip()
             or any(u["kind"] != "option" for u in q["units"])
         ):
