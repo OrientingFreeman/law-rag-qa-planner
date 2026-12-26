@@ -42,9 +42,9 @@
         10
       ],
       "2019": [
-        7,
-        7,
-        13
+        8,
+        8,
+        12
       ],
       "2020": [
         7,
@@ -82,24 +82,24 @@
         0
       ]
     },
-    "digest": "8e781c39ee6242c302949643d25a1115a714459b1237e58b87ab54564ab88203",
+    "digest": "604b34fd1c5cf2b5503529fc0d00460f51dbfa23ad67bb6f5b2ca5303073b044",
     "option_key_consistency": {
-      "agreed": 449,
-      "checked": 450,
-      "skipped": 125
+      "agreed": 453,
+      "checked": 454,
+      "skipped": 123
     },
     "overall": {
       "accuracy": 1.0,
-      "answered": 160,
-      "correct": 160,
-      "correct_over_total": 0.5,
-      "coverage": 0.5,
+      "answered": 161,
+      "correct": 161,
+      "correct_over_total": 0.503125,
+      "coverage": 0.503125,
       "errors": [],
-      "held": 160,
+      "held": 159,
       "incorrect": 0,
       "status": {
-        "context_review": 11,
-        "correct": 160,
+        "context_review": 10,
+        "correct": 161,
         "incomplete_combination": 24,
         "insufficient_evidence": 110,
         "source_review": 2,
@@ -107,8 +107,8 @@
       },
       "total": 320,
       "units": {
-        "proposed": 575,
-        "unknown": 710
+        "proposed": 577,
+        "unknown": 708
       }
     }
   },
@@ -155,9 +155,9 @@
         10
       ],
       "2019": [
-        7,
-        7,
-        13
+        8,
+        8,
+        12
       ],
       "2020": [
         7,
@@ -195,24 +195,24 @@
         12
       ]
     },
-    "digest": "663a181aa74c57c98eaf61536fe99778f970d739c7834ab8bfb0f8958f56353a",
+    "digest": "2bc0d70fcd5c21164c436df4ba296d271bf6d4af17fc2efc6efb4e227310a68a",
     "option_key_consistency": {
-      "agreed": 429,
-      "checked": 430,
-      "skipped": 103
+      "agreed": 433,
+      "checked": 434,
+      "skipped": 101
     },
     "overall": {
       "accuracy": 1.0,
-      "answered": 133,
-      "correct": 133,
-      "correct_over_total": 0.415625,
-      "coverage": 0.415625,
+      "answered": 134,
+      "correct": 134,
+      "correct_over_total": 0.41875,
+      "coverage": 0.41875,
       "errors": [],
-      "held": 187,
+      "held": 186,
       "incorrect": 0,
       "status": {
-        "context_review": 11,
-        "correct": 133,
+        "context_review": 10,
+        "correct": 134,
         "incomplete_combination": 31,
         "insufficient_evidence": 130,
         "source_review": 2,
@@ -220,8 +220,8 @@
       },
       "total": 320,
       "units": {
-        "proposed": 533,
-        "unknown": 752
+        "proposed": 535,
+        "unknown": 750
       }
     }
   }

@@ -39,6 +39,13 @@ def _event(value, when):
     return day
 
 
+def custody_years(months):
+    """Ordinary limitation for a fixed prison term, in calendar years."""
+    if type(months) is not int or months <= 0:
+        raise ValueError("positive maximum_months required")
+    return 10 if months >= 120 else 7 if months >= 60 else 5
+
+
 def _term(f):
     # Input is the controlling statutory maximum, not the sentence imposed.
     terms = {"death": 25, "life": 15, "fine": 5, "detention": 1, "minor_fine": 1, "confiscation": 1}
@@ -58,7 +65,7 @@ def _term(f):
             raise ValueError("positive maximum_months required")
         f.findings["maximum_months"] = m
         if penalty == "custody":
-            return 10 if m >= 120 else 7 if m >= 60 else 5
+            return custody_years(m)
         return 5 if m >= 120 else 3 if m >= 60 else 1
     if penalty == "death":
         killing = f.flag("killing", "사람을 살해한 범죄인가?", "253-2", False)
@@ -497,7 +504,9 @@ def _ruling(f, screens, prosecution, links, requested):
         if pending.get("relation") == "identical":
             if "prior_final" in selected:
                 raise ValueError("separate pending and final proceedings")
-            if ("duplicate" in selected or "competing_courts" in selected) and not pending.get("ruling"):
+            if ("duplicate" in selected or "competing_courts" in selected) and not pending.get(
+                "ruling"
+            ):
                 raise ValueError("check the court barred from trying this case")
     if "duplicate" in selected and "competing_courts" in selected:
         raise ValueError("conflicting venues")

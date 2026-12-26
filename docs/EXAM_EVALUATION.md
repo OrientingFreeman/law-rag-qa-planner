@@ -2,6 +2,54 @@
 
 [쟁점 검출](INTEGRATED_EVIDENCE.md), 선지 판단, 문항 선택, 정답표 대조를 분리한다. 결과는 검토용이며 학습 기록이나 원본 정답을 바꾸지 않는다. 서버의 공개 응답과도 분리한다.
 
+## 25단계 사례의 사실관계와 복수 근거 대조
+
+공통 지문을 선지와 분리해 입력한다. 결과는 시험 문장에 대한 검토용 판단이다. 사실이 빠졌거나 문장 해석이 여러 가지이면 `truth=null`로 남긴다.
+
+```bash
+python3 -m tools.evaluate_choices analyze '乙의 자백만으로 유죄를 인정할 수 있다.' \
+  --passage '일반공판에서 피고인 乙은 임의로 자백하였다. 자백이 유일한 증거이다.' --year 2026
+python3 -m tools.evaluate_choices analyze '검사는 감정에 참여할 수 있고, 변호인은 증인신문에 참여할 수 없다.' --year 2026
+python3 -m tools.evaluate_choices analyze '공소시효 기간은 7년이다.' \
+  --passage '법정형은 6년 이하의 징역이다. 일반 공소시효를 적용한다.' --year 2026
+```
+
+첫 예문은 일반공판의 보강 요건에 따라 거짓을 제안한다. 절차만 즉결심판으로 바꾸면 단독 유죄 인정은 보류한다. 둘째 예문은 두 조문의 결과를 각각 계산해 결합한다. 셋째는 지문에서 주어진 법정형의 장기로 일반 시효기간을 계산한다.
+
+### 무엇을 검증하는가
+
+- [사실과 요건](../law_rag/reasoning/exam_subsumption.py)은 `proposition.case.facts`에 인물·절차·행위·기간 등의 값과 지문 원문에서의 위치를 남긴다. `span`은 0부터 시작하는 문자 인덱스이며 끝은 제외한다. 원문 전체를 예측 스냅샷에 넣지 않는다.
+- `steps`는 입력 사실 또는 앞선 판단의 ID, 참조 근거, 판단값을 기록한다. 선지와 대조할 때는 `claim`과 `matched`, 일치·불일치·미확인을 뜻하는 `status`를 함께 기록한다. `assumption`은 해당 선지에 한정한 가정이다. `holds`가 있으면 중간 결과가 있어도 최종 판단은 보류한다. 지문에서 부정·상충·정보 누락을 잡는 범위는 문형에 한정된다.
+- [증거 판단](../law_rag/reasoning/exam_case_rules.py)은 검사의 분석 의뢰와 진술분석관 면담 영상, 소지자의 임의제출과 사후영장, 진술서 작성자와 출석 불능, 절차별 자백배제·보강을 구분한다. 특정 항에 의한 인정 여부만 검토하며 영상의 모든 증거 사용 가능성을 결정하지 않는다. 앞 선지 참조는 같은 문항의 선행 문장에서 쟁점과 작성자만 가져온다.
+- [공소시효](../law_rag/reasoning/exam_case_time.py)는 기존 [기간 계산](../law_rag/reasoning/judgment.py)을 재사용한다. 유기징역의 장기, 최종행위일, 공범, 국외도피의 주체와 목적을 따로 확인한다. 복역 사실만으로 회피 목적 소멸을 단정하지 않는다. 특수절도 또는 일반 규정 적용이 명시된 지원 문형에 한해 시험에서 제시한 온전한 연 단위 기간을 달력 연수로 더한다. 미기재 정지 사유가 없다는 전제를 표시한다. 복수 범죄·복수 출입국·특별법·부칙·일자별 중복 정지까지 계산할 수 없다.
+- 독립된 2~4개 절이 모두 확인된 경우에 한해 `all` 또는 `any`로 결합한다. 일반 명제는 각 절에 명시적 주체와 독립된 구조 대응을 요구한다. 조건이 어디까지 적용되는지 불분명한 경우, 혼합 연결과 일부 미해결 절은 새 결합 경로에서 제외한다. 사례형은 모든 선지가 지문에 근거한 결론을 갖고 목표 극성에 해당하는 선택지가 하나일 때만 답한다. 메모나 NLI 점수가 빈 요건을 대신할 수 없다.
+- 사례 규칙 버전은 `kr.criminal.case.25`, 예측 형식은 `law_rag.exam_predictions.v7`이다. 구버전 예측은 다시 생성한다. 기본 지식 기준은 기존 620개다. 시험 연도는 2013~2026년, 면담 영상은 2025년부터, 임의제출 사후영장은 2017년부터, 특신상태 증명 정도는 2015년부터 보수적으로 적용한다. 이는 평가용 범위다. 법령의 정확한 시행일이나 모든 개정 경과를 판정하지 않는다.
+
+관련 근거는 국가법령정보센터의 [형사소송법](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290189) 제66조, 제216~218조, 제249~253조, 제308조의2, 제309~314조, [형법 제331조](https://www.law.go.kr/법령/형법/제331조), [즉결심판법 제10조](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290641) 및 대법원 [2023도15133](https://www.law.go.kr/LSW/precInfoP.do?precSeq=239999), [2015도13726](https://www.law.go.kr/LSW/precInfoP.do?evtNo=2015도13726), [2012도725](https://www.law.go.kr/LSW/precInfoP.do?evtNo=2012도725), [2008도4101](https://www.law.go.kr/LSW/precInfoP.do?evtNo=2008도4101)이다.
+
+### 재현과 결과
+
+| 자료 | 검토 단위 중 판단 | 응답 / 문항 | 응답 중 정답표 일치 |
+| --- | ---: | ---: | ---: |
+| 9급 개발용 자동 | 535 / 1,285 | 134 / 320 | 134 / 134 |
+| 9급 개발용 메모 포함 | 577 / 1,285 | 161 / 320 | 161 / 161 |
+| 2026 국가직 7급 진단용 | 9 / 88 | 2 / 22 | 2 / 2 |
+| 2026 군무원 7급 추가 평가 | 1 / 84 | 0 / 20 | 산출 불가 |
+
+- 2019년 9급 7번은 네 선지의 결과가 거짓·거짓·참·거짓이어서 ③을 선택했다. 이전 단계보다 자동 판단 2개, 응답 1문항이 늘었다. 정답표로 간접 비교한 선지 434개 중 433개가 일치했다. 2015년 3번 ④는 기존 검토 대상으로 남긴다. 2018년 1번은 일부 요건만 처리해 응답을 보류했다.
+- 2026년 국가직 7급은 25문항 중 개발 자료와 중복된 3문항을 제외했다. 24번 ④, 25번 ③을 예측한 뒤 나책형 최종 정답표와 대조했다. 두 지문을 구현에 사용했으므로 이 시험을 진단용으로 재분류했다. 다른 20문항은 보류했다.
+- 군무원 시험은 판정 규칙을 고정한 뒤 처음 적용했다. 25문항 중 중복 5문항 제외, 후보만 제시한 단위는 기본 검색 76개, 혼합 검색 81개다. 최초 실행에서는 발문 20개를 지원하지 않았다. 이후 ‘가장 적절한/적절하지 않은’ 문형을 인식하도록 수정해 17문항은 미완성 비교, 3문항은 발문 미지원으로 분류했다. 선지별 예측과 응답의 해시는 수정 전후가 같다. 이 시험에서 사례 추론으로 추가한 응답은 없었다.
+- 2022·2023·2025년 국가직 7급에서 기존 중복 제외 65문항의 응답은 0개다. 2024년 진단 자료를 포함한 기존 4개 시험의 예측은 유지됐다. 새 사례 풀이의 독립적인 일반화 성능은 아직 입증되지 않았다.
+
+[검증 기준](../evaluation/datasets/exam_holdout_baseline.json)의 source를 연도별 PDF 5개와 `2026-military.pdf`로 준비한다. 선택 항목인 key_source는 `2026-key.pdf`로 둔다. 파일의 SHA-256과 입력·예측 해시를 확인하며, 국가직 정답표는 해당 예측 검증을 마친 뒤에만 읽는다. 이 과정에서 PDF와 답안을 저장소에 복제하지 않는다.
+
+```bash
+python3 -m pytest -q tests/test_exam_subsumption.py
+bash tools/test_choices_evaluation.sh ../Legal_Choices
+(cd ../Legal_Choices && bash run.sh export-lr) > /tmp/lc-questions.jsonl
+python3 -m tools.check_exam_holdout /path/to/papers /tmp/lc-questions.jsonl --national-key /path/to/papers/2026-key.pdf
+```
+
 ## 24단계 근거와 선지의 함의·모순 판단
 
 [문장 대조](../law_rag/reasoning/exam_entailment.py)는 첫 문장을 전제로 두고 두 번째 문장이 따라오는지 판정한다. `entailment`는 함의, `contradiction`은 양립 불가, `neutral`은 근거 부족 또는 지원하지 않는 표현이다. `nli`는 주어진 전제가 현행법인지 검증하지 않는다. 모든 출력은 검토 대상이다.
@@ -33,7 +81,7 @@ python3 -m tools.prepare_exam_model "$nli" --nli
 export OMP_NUM_THREADS=3
 python3 -m tools.evaluate_choices nli-audit --nli-dir "$nli"
 python3 -m tools.evaluate_choices analyze '검사는 감정에 참여하는 것이 금지된다.' --year 2026 --nli-dir "$nli"
-# 아래 23단계의 2022~2026년 PDF 5개와 정답 없는 개발 자료가 있을 때
+# 위 25단계의 문제지 PDF 6개와 정답 없는 개발 자료가 있을 때
 python3 -m tools.check_exam_holdout /path/to/papers /tmp/lc-questions.jsonl --nli-dir "$nli"
 ```
 
@@ -100,7 +148,7 @@ python3 -m tools.evaluate_choices knowledge --reference 163
 
 동일한 260개 단위에 22단계는 검토 후보만 184개, 자동 진위 2개를 제시했다. 23단계의 2개도 기존 비교 규칙에서 나왔다. 새 구조 대조가 제안한 2024년 진단용 2개는 독립 성능에서 제외한다. 정답을 입력하지 않았고 응답 문항이 없으므로 정답률을 산출하지 않는다. 검색 점수 0.15 이상인 후보의 수는 후보 정확도와 다르다. 두 검색기의 점수 분포도 다르다.
 
-[평가 자료 목록](../evaluation/datasets/exam_holdout_baseline.json)에 공개 문제지 URL, PDF와 입력·예측의 해시 및 집계만 보관한다. 2022~2026년 문제지 5개를 각각 연도.pdf로 준비하고 Poppler의 pdftotext를 사용한다. 레이아웃이나 번호가 예상과 다르면 검토한다. 아래 명령은 기출 DB에 쓰지 않는다.
+[평가 자료 목록](../evaluation/datasets/exam_holdout_baseline.json)에 공개 문제지 URL, PDF와 입력·예측의 해시 및 집계만 보관한다. 현재는 국가직 2022~2026년 문제지를 각각 연도.pdf로, 군무원 문제지를 2026-military.pdf로 준비하고 Poppler의 pdftotext를 사용한다. 레이아웃이나 번호가 예상과 다르면 검토한다. 아래 명령은 기출 DB에 쓰지 않는다.
 
 ```bash
 (cd ../Legal_Choices && bash run.sh export-lr) > /tmp/lc-questions.jsonl

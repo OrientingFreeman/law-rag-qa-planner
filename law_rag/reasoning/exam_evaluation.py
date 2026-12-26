@@ -9,8 +9,9 @@ from .integrated_choices import audit, _review_units, SUBJECT
 from .exam_propositions import analyze_units, is_order_stem
 
 from .exam_semantic import select, task
+from .exam_subsumption import complete_case, case_passage
 
-SCHEMA = "law_rag.exam_predictions.v6"
+SCHEMA = "law_rag.exam_predictions.v7"
 
 
 def digest(data):
@@ -45,13 +46,19 @@ def decide(q, units):
         if len(units) != len(options) or any(u["truth"] is None for u in units):
             return None, "incomplete_order"
         stem = "옳은것은"
+    # A comparative stem requires a finding for every option.
+    relative = re.search(r"가장(적절한|적절하지않은)것은$", stem)
+    if relative:
+        if any(u["truth"] is None for u in units):
+            return None, "incomplete_comparison"
+        stem = "옳은것은" if relative[1] == "적절한" else "옳지않은것은"
     target = re.search(r"(옳은|옳지않은)(것은|것만?을모두고(?:른것은|르면))$", stem)
     if not target:
         return None, "unsupported_stem"
     wanted = target[1] == "옳은"
     if target[2] == "것은":
         if (
-            q["passage"].strip()
+            (q["passage"].strip() and not (case_passage(q) and complete_case(units)))
             or q["extra"].strip()
             or any(u["kind"] != "option" for u in q["units"])
         ):

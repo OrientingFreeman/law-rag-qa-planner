@@ -21,7 +21,7 @@ from law_rag.reasoning.exam_evaluation import (
 )
 from law_rag.reasoning.integrated_choices import _review_units
 from law_rag.reasoning.evidence_choices import SegmentationReview
-from law_rag.reasoning.exam_propositions import analyze, analyze_units
+from law_rag.reasoning.exam_propositions import analyze, analyze_units, is_order_stem
 from law_rag.reasoning.exam_semantic import task
 from law_rag.reasoning.exam_search import local_index, retrieval_audit
 from law_rag.reasoning.exam_knowledge import catalog
@@ -31,6 +31,7 @@ from law_rag.reasoning.exam_nli_model import KoreanNLI
 from law_rag.reasoning.exam_nli_audit import audit as nli_audit
 from .exam_holdout import parse_paper, Exclusions
 from law_rag.reasoning.exam_structure import extract
+from law_rag.reasoning.exam_subsumption import case_passage, complete_case
 
 
 def validate_row(q, row, mode):
@@ -143,7 +144,7 @@ def grade(batch, db_path):
             simple = re.search(r"(옳은|옳지않은)것은$", stem)
             if (
                 simple
-                and not q["passage"].strip()
+                and (not q["passage"].strip() or complete_case(row["units"]))
                 and not q["extra"].strip()
                 and len(q["options"]) == len(row["units"]) == len(q["units"])
                 and all(
@@ -185,7 +186,9 @@ def grade(batch, db_path):
     )
 
 
-def probe(rows, year, *, retriever=None, exclusions=None, nli=None, raw_paper=False):
+def probe(
+    rows, year, *, retriever=None, exclusions=None, nli=None, raw_paper=False, on_frozen=None
+):
     """Score coverage on unseen four/five-choice texts without a key or reviewer data."""
     from collections import Counter
 
@@ -254,7 +257,7 @@ def probe(rows, year, *, retriever=None, exclusions=None, nli=None, raw_paper=Fa
             excluded_questions += 1
             excluded_units += len(inputs)
             continue
-        if narrative:
+        if narrative and (not case_passage(q) or task(q["stem"]) or is_order_stem(q["stem"])):
             report["questions"] += 1
             report["units"] += len(inputs)
             holds["case_context"] += len(inputs)
@@ -286,7 +289,7 @@ def probe(rows, year, *, retriever=None, exclusions=None, nli=None, raw_paper=Fa
                 holds[frame.get("hold") or status] += 1
             else:
                 methods[frame["method"] or "other"] += 1
-            reviewed.append(dict(status=status, origin=origin, truth=truth))
+            reviewed.append(dict(status=status, origin=origin, truth=truth, proposition=frame))
         prediction, status = decide(q, reviewed)
         report["questions"] += 1
         report["answered"] += prediction is not None
@@ -294,6 +297,9 @@ def probe(rows, year, *, retriever=None, exclusions=None, nli=None, raw_paper=Fa
         predictions.append([n, prediction, [x["truth"] for x in reviewed]])
     if not report["questions"] and not excluded_questions:
         raise ValueError("empty probe")
+    if on_frozen is not None:
+        # Only completed option decisions, no texts, labels or mutable references.
+        on_frozen(tuple((n, choice) for n, choice, _ in predictions if choice is not None))
     return dict(
         **report,
         **({"model_review": dict(checks)} if nli is not None else {}),
@@ -336,6 +342,7 @@ def main():
     search.add_argument("--stem")
     single = modes.add_parser("analyze", help="Review one Korean criminal procedure claim")
     single.add_argument("text")
+    single.add_argument("--passage", help="Shared case facts, separate from the claim")
     single.add_argument("--model-dir", type=Path)
     single.add_argument("--stem", help="Special question asking about a specific property")
     single.add_argument("--year", type=int, choices=range(2011, 2027), metavar="YEAR")
@@ -411,7 +418,11 @@ def main():
                 return
             ranker = local_index(args.model_dir)
             frame, hits = analyze(
-                args.text, args.year, scope=spec.scope if spec else "general", retriever=ranker
+                args.text,
+                args.year,
+                scope=spec.scope if spec else "general",
+                retriever=ranker,
+                passage=args.passage,
             )
             frame["structure"] = extract(args.text, spans=True)
             if nli is not None:

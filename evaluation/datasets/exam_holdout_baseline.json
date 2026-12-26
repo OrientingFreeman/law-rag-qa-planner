@@ -142,34 +142,34 @@
   },
   "2026": {
     "source": "https://gosi24.com/wp-content/uploads/2026/12/형사소송법_나.pdf",
-    "partition": "holdout",
+    "partition": "diagnostic",
     "pdf_digest": "2446f0f2ae872c547ca309e0312f76949fe635335823cade56f97a660a86e072",
     "sparse": {
-      "answered": 0,
+      "answered": 2,
       "backend": "concept_tfidf",
       "cohort_digest": "007132dae19708b200d2ac2f61d80e02469fc098dfc663294d48e1cb5fdee20a",
       "detected": {
-        "actor": 19,
+        "actor": 20,
         "compound": 12,
-        "has_condition": 51,
-        "modality": 70
+        "has_condition": 52,
+        "modality": 78
       },
       "excluded_questions": 3,
       "excluded_units": 12,
       "holds": {
-        "case_context": 8,
         "compound_review": 5,
         "no_rule": 74
       },
       "methods": {
-        "structure": 1
+        "structure": 1,
+        "subsumption": 8
       },
-      "prediction_digest": "580cca3d4ef4de4ad06ccc58ac219640c5e9e26c77f1155e6c32e234744f820f",
-      "proposed": 1,
+      "prediction_digest": "e4d849ad8b4c55830a875fc29a437b6012049607a4bbdbf17f17fadc40505c09",
+      "proposed": 9,
       "questions": 22,
       "review_required": true,
       "statuses": {
-        "case_context": 2,
+        "candidate": 2,
         "incomplete_combination": 1,
         "incomplete_single": 1,
         "insufficient_evidence": 18
@@ -177,6 +177,45 @@
       "suggested_only": 51,
       "units": 88
     },
-    "hybrid_suggested_only": 70
+    "hybrid_suggested_only": 70,
+    "key_source": "https://gosi24.com/wp-content/uploads/2026/12/붙임-2.-2026년도-국가공무원-7급-공개경쟁채용-제2차시험-최종정답PDF파일.pdf",
+    "key_pdf_digest": "6b9c1a05480423b69d16656ad9132f10569372cc524ef7064d69287fd50519c6",
+    "key_matches": 2
+  },
+  "2026-military": {
+    "source": "https://gosi24.com/wp-content/uploads/2026/09/형사소송법_7급최종.pdf",
+    "partition": "transfer",
+    "pdf_digest": "5183858987b3f2571ad1019754304b67f1ecedf1430cc1d1f8752893324f891f",
+    "sparse": {
+      "answered": 0,
+      "backend": "concept_tfidf",
+      "cohort_digest": "b1f868ad05590d67d443b51e37087113ac1f2c28984a43f1d3afdd77dc1ed378",
+      "detected": {
+        "actor": 18,
+        "compound": 13,
+        "has_condition": 47,
+        "modality": 59
+      },
+      "excluded_questions": 5,
+      "excluded_units": 20,
+      "holds": {
+        "compound_review": 2,
+        "no_rule": 81
+      },
+      "methods": {
+        "structure": 1
+      },
+      "prediction_digest": "f5c761f7cb195bfc089b06f325399940834588ec55095ccd69a437bb90038058",
+      "proposed": 1,
+      "questions": 20,
+      "review_required": true,
+      "statuses": {
+        "incomplete_comparison": 17,
+        "unsupported_stem": 3
+      },
+      "suggested_only": 76,
+      "units": 84
+    },
+    "hybrid_suggested_only": 81
   }
 }

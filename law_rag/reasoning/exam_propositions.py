@@ -12,6 +12,8 @@ from .exam_match import match
 from .exam_search import align, index
 from .exam_structure import extract, infer
 from .exam_entailment import ground
+from .exam_case_rules import prove
+from .exam_subsumption import case_passage, compose
 
 
 # Keep circled numbers intact: they can refer to another proposition.
@@ -702,7 +704,17 @@ def deadline(s, year):
         )
 
 
-def analyze(body, year=None, prior=None, *, ordered=False, scope="general", retriever=None):
+def analyze(
+    body,
+    year=None,
+    prior=None,
+    *,
+    ordered=False,
+    scope="general",
+    retriever=None,
+    passage=None,
+    _atomic=False,
+):
     s = compact(body)
     pointer = re.match(r"위([①-⑤])의", s)
     target = CIRCLED.index(pointer[1]) + 1 if pointer else None
@@ -722,6 +734,45 @@ def analyze(body, year=None, prior=None, *, ordered=False, scope="general", retr
     if len(s) < 2:
         frame["hold"] = "fragment"
         return frame, []
+    if not _atomic and not ordered and scope == "general" and year:
+        combined = compose(s, year, passage, prior, analyze)
+        if combined:
+            frame.update(method="composition", operator=combined["operator"], hold=None)
+            frame["case" if passage else "composition"] = combined
+            return frame, [
+                dict(
+                    rule="case.compose" if passage else "kb.compose",
+                    truth=combined["truth"],
+                    references=combined["references"],
+                    reason="각 절을 독립적으로 검증한 뒤 "
+                    + ("모두" if combined["operator"] == "all" else "하나 이상")
+                    + " 충족하는지 확인했다.",
+                )
+            ]
+    if passage is not None:
+        if not isinstance(passage, str) or not passage.strip() or ordered or scope != "general":
+            raise ValueError("expected one narrative and an ordinary option")
+        proof = prove(passage, s, year, {k: compact(v) for k, v in (prior or {}).items()})
+        frame.update(
+            method="subsumption",
+            case=proof,
+            hold="case_context" if proof["truth"] is None else None,
+        )
+        if frame["hold"]:
+            return frame, []
+        reasons = [
+            f"{step['id']} 판단값 {step['value']}, 선지 주장 {step['claim']}"
+            for step in proof["steps"]
+            if "claim" in step
+        ]
+        return frame, [
+            dict(
+                rule="case." + proof["topic"],
+                truth=proof["truth"],
+                references=proof["references"],
+                reason=" / ".join(reasons),
+            )
+        ]
     link = reliability(s, context)
     if re.search(r"[①-⑤]", s) and not link:
         frame["hold"] = "reference_review"
@@ -845,6 +896,11 @@ def is_order_stem(stem):
 def analyze_units(q, units, *, retriever=None):
     spec = task(q.get("stem", ""))
     prior = {}
+    passage = (
+        q["passage"]
+        if not spec and not is_order_stem(q.get("stem", "")) and case_passage(q)
+        else None
+    )
     options = {u["id"]: u for u in q["units"] if u["kind"] == "option"}
     for uid, body, origin in units:
         option = options.get(uid)
@@ -856,6 +912,7 @@ def analyze_units(q, units, *, retriever=None):
             q["paper"]["year"],
             available,
             ordered=ordered,
+            passage=passage,
             retriever=retriever,
             scope=spec.scope if spec else "general",
         )

@@ -18,6 +18,14 @@ def parse_paper(text, year):
     header = rf"(?m)^{year}년도 국가공무원 7급 공채 제2차 필기시험 형사소송법 (?:[가-힣] )?책형 [0-9]+ ?쪽\s*$"
     if year == 2026:
         header = header.replace("공채 제2차 필기시험", "공개경쟁채용 제2차시험")
+    if year == 2026 and text.startswith("형사소송법(7급) 8 - 1"):
+        header = r"(?m)^형사소송법\(7급\) 8 - ([1-8])\s*$"
+        if re.findall(header, text.replace("\f", "\n")) != list("12345678"):
+            raise ValueError("unexpected military paper pages")
+        title = "형사소송법(7급)\n(과목코드 : 133)\n2026년 군무원 채용시험 응시번호 : 성명 :"
+        if text.count(title) != 1:
+            raise ValueError("unexpected military paper header")
+        text = text.replace(title, "")
     # A form feed is a page boundary in the raw export.
     body, count = re.subn(header, "", text.replace("\f", "\n"))
     if not count or "년도 국가공무원" in body:
@@ -25,6 +33,12 @@ def parse_paper(text, year):
     split = re.split(r"(?m)^(?:문 )?([1-9][0-9]?)\. ", body)
     if split[1::2] != [str(n) for n in range(1, 26)]:
         raise ValueError("expected consecutive questions 1–25")
+    if split[0].strip() not in {
+        "",
+        "형사소송법",
+        "형사소송법\n지문의 내용에 대해 학설의 대립 등 다툼이 있는 경우 판례에 의함",
+    }:
+        raise ValueError("unexpected text before question 1")
     rows = []
     for i, raw in enumerate(split[2::2], 1):
         if re.findall("[①-⑳]", raw) != list("①②③④") or raw.count("?") != 1:
