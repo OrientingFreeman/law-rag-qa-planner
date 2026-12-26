@@ -10,13 +10,13 @@ FILES = {
 }
 
 
-def verify(path, name):
+def verify(path, name, *, files=FILES, model=MODEL, revision=REVISION):
     with path.open("rb") as src:
         h = sha256()
         for chunk in iter(lambda: src.read(1024 * 1024), b""):
             h.update(chunk)
-    if h.hexdigest() != FILES[name]:
-        raise ValueError(f"unexpected {name} for {MODEL}@{REVISION}")
+    if h.hexdigest() != files[name]:
+        raise ValueError(f"unexpected {name} for {model}@{revision}")
 
 
 class MiniLM:

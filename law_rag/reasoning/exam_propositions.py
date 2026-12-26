@@ -11,6 +11,7 @@ from .exam_semantic import clauses, resolve, task
 from .exam_match import match
 from .exam_search import align, index
 from .exam_structure import extract, infer
+from .exam_entailment import ground
 
 
 # Keep circled numbers intact: they can refer to another proposition.
@@ -754,6 +755,8 @@ def analyze(body, year=None, prior=None, *, ordered=False, scope="general", retr
             aligned = align(part, year)
             if aligned == [] and len(parts) == 1:
                 aligned = infer(part, year)
+                if aligned == []:
+                    aligned = ground(part, year)
             if aligned is None:
                 frame["hold"] = "ambiguous_relation"
                 return frame, []
@@ -768,9 +771,13 @@ def analyze(body, year=None, prior=None, *, ordered=False, scope="general", retr
     if comparisons:
         frame.update(
             method=(
-                "structure"
-                if any(c.get("binding") for c in comparisons)
-                else "analogy" if any("alignment" in c for c in comparisons) else "knowledge"
+                "entailment"
+                if any(c.get("alignment") == "entailment" for c in comparisons)
+                else (
+                    "structure"
+                    if any(c.get("binding") for c in comparisons)
+                    else "analogy" if any("alignment" in c for c in comparisons) else "knowledge"
+                )
             ),
             knowledge_version=VERSION,
             comparisons=comparisons,

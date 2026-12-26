@@ -1,4 +1,4 @@
-"""Conservative import of the 2022–25 national grade 7 procedure papers.
+"""Conservative import of the 2022–26 national grade 7 procedure papers.
 
 Read text from pdftotext -raw. Reject unexpected page layouts, nested numbers,
 and ambiguous references instead of modifying the source bank.
@@ -16,6 +16,8 @@ from .evidence_cli import records
 
 def parse_paper(text, year):
     header = rf"(?m)^{year}년도 국가공무원 7급 공채 제2차 필기시험 형사소송법 (?:[가-힣] )?책형 [0-9]+ ?쪽\s*$"
+    if year == 2026:
+        header = header.replace("공채 제2차 필기시험", "공개경쟁채용 제2차시험")
     # A form feed is a page boundary in the raw export.
     body, count = re.subn(header, "", text.replace("\f", "\n"))
     if not count or "년도 국가공무원" in body:

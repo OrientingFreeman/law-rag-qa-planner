@@ -1,0 +1,135 @@
+{
+  "model": "Huffon/klue-roberta-base-nli",
+  "revision": "3778d23ecb30a63babb17f5efb37b1493b08d975",
+  "audit": {
+    "authored_pairs": 57,
+    "synthetic_training_pairs": 118,
+    "runs": {
+      "rules": {
+        "matched": 57,
+        "confusion": {
+          "entailment": {
+            "entailment": 21
+          },
+          "neutral": {
+            "neutral": 21
+          },
+          "contradiction": {
+            "contradiction": 15
+          }
+        },
+        "errors_by_group": {},
+        "decisive": 36,
+        "correct_decisive": 36
+      },
+      "klue": {
+        "matched": 37,
+        "confusion": {
+          "entailment": {
+            "entailment": 16,
+            "contradiction": 4,
+            "neutral": 1
+          },
+          "neutral": {
+            "entailment": 7,
+            "neutral": 6,
+            "contradiction": 8
+          },
+          "contradiction": {
+            "contradiction": 15
+          }
+        },
+        "errors_by_group": {
+          "permission": 1,
+          "negation": 2,
+          "scope": 2,
+          "actor": 1,
+          "role": 2,
+          "deadline": 2,
+          "condition": 1,
+          "direction": 9
+        },
+        "decisive": 50,
+        "correct_decisive": 31
+      },
+      "checked_klue": {
+        "matched": 52,
+        "confusion": {
+          "entailment": {
+            "entailment": 16,
+            "neutral": 5
+          },
+          "neutral": {
+            "neutral": 21
+          },
+          "contradiction": {
+            "contradiction": 15
+          }
+        },
+        "errors_by_group": {
+          "deadline": 1,
+          "direction": 4
+        },
+        "decisive": 31,
+        "correct_decisive": 31
+      },
+      "legal_head": {
+        "matched": 44,
+        "confusion": {
+          "entailment": {
+            "entailment": 11,
+            "neutral": 9,
+            "contradiction": 1
+          },
+          "neutral": {
+            "neutral": 19,
+            "entailment": 1,
+            "contradiction": 1
+          },
+          "contradiction": {
+            "contradiction": 14,
+            "neutral": 1
+          }
+        },
+        "errors_by_group": {
+          "negation": 1,
+          "actor": 3,
+          "deadline": 1,
+          "role": 2,
+          "direction": 6
+        },
+        "decisive": 28,
+        "correct_decisive": 25
+      },
+      "checked_legal_head": {
+        "matched": 46,
+        "confusion": {
+          "entailment": {
+            "entailment": 11,
+            "neutral": 10
+          },
+          "neutral": {
+            "neutral": 21
+          },
+          "contradiction": {
+            "contradiction": 14,
+            "neutral": 1
+          }
+        },
+        "errors_by_group": {
+          "actor": 3,
+          "deadline": 1,
+          "role": 1,
+          "direction": 6
+        },
+        "decisive": 25,
+        "correct_decisive": 25
+      }
+    }
+  },
+  "paper_2026_review": {
+    "agreement": 1,
+    "retrieved_neutral": 18,
+    "skipped": 69
+  }
+}

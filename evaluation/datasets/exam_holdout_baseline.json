@@ -139,5 +139,44 @@
       "units": 80
     },
     "hybrid_suggested_only": 73
+  },
+  "2026": {
+    "source": "https://gosi24.com/wp-content/uploads/2026/12/형사소송법_나.pdf",
+    "partition": "holdout",
+    "pdf_digest": "2446f0f2ae872c547ca309e0312f76949fe635335823cade56f97a660a86e072",
+    "sparse": {
+      "answered": 0,
+      "backend": "concept_tfidf",
+      "cohort_digest": "007132dae19708b200d2ac2f61d80e02469fc098dfc663294d48e1cb5fdee20a",
+      "detected": {
+        "actor": 19,
+        "compound": 12,
+        "has_condition": 51,
+        "modality": 70
+      },
+      "excluded_questions": 3,
+      "excluded_units": 12,
+      "holds": {
+        "case_context": 8,
+        "compound_review": 5,
+        "no_rule": 74
+      },
+      "methods": {
+        "structure": 1
+      },
+      "prediction_digest": "580cca3d4ef4de4ad06ccc58ac219640c5e9e26c77f1155e6c32e234744f820f",
+      "proposed": 1,
+      "questions": 22,
+      "review_required": true,
+      "statuses": {
+        "case_context": 2,
+        "incomplete_combination": 1,
+        "incomplete_single": 1,
+        "insufficient_evidence": 18
+      },
+      "suggested_only": 51,
+      "units": 88
+    },
+    "hybrid_suggested_only": 70
   }
 }

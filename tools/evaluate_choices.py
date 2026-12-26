@@ -26,6 +26,9 @@ from law_rag.reasoning.exam_semantic import task
 from law_rag.reasoning.exam_search import local_index, retrieval_audit
 from law_rag.reasoning.exam_knowledge import catalog
 from .evidence_cli import records
+from law_rag.reasoning import exam_entailment as entailment
+from law_rag.reasoning.exam_nli_model import KoreanNLI
+from law_rag.reasoning.exam_nli_audit import audit as nli_audit
 from .exam_holdout import parse_paper, Exclusions
 from law_rag.reasoning.exam_structure import extract
 
@@ -182,7 +185,7 @@ def grade(batch, db_path):
     )
 
 
-def probe(rows, year, *, retriever=None, exclusions=None):
+def probe(rows, year, *, retriever=None, exclusions=None, nli=None, raw_paper=False):
     """Score coverage on unseen four/five-choice texts without a key or reviewer data."""
     from collections import Counter
 
@@ -194,6 +197,7 @@ def probe(rows, year, *, retriever=None, exclusions=None):
     excluded_questions = excluded_units = 0
     fingerprints = set()
     predictions = []
+    checks = Counter()
     for n, row in enumerate(rows, 1):
         if (
             not isinstance(row, list)
@@ -207,7 +211,10 @@ def probe(rows, year, *, retriever=None, exclusions=None):
             raise ValueError("probe expects a question mark before the optional passage")
         qid = f"probe-{n}"
         options = [dict(position=i, body=s.strip()) for i, s in enumerate(choices, 1)]
-        if passage.strip():
+        # A narrative after the question is shared context. Never grade
+        # its options as free-standing propositions or silently drop them.
+        narrative = raw_paper and passage.strip() and not re.search("[ㄱ-ㅎ]", passage)
+        if passage.strip() and not narrative:
             parts = re.split(r"([ㄱ-ㅎ])\.", passage)
             labels = parts[1::2]
             if (
@@ -247,8 +254,27 @@ def probe(rows, year, *, retriever=None, exclusions=None):
             excluded_questions += 1
             excluded_units += len(inputs)
             continue
+        if narrative:
+            report["questions"] += 1
+            report["units"] += len(inputs)
+            holds["case_context"] += len(inputs)
+            statuses["case_context"] += 1
+            if nli is not None:
+                checks["skipped"] += len(inputs)
+            predictions.append([n, None, [None] * len(inputs)])
+            continue
         reviewed = []
-        for _, _, origin, frame, hits in analyze_units(q, inputs, retriever=retriever):
+        for _, body, origin, frame, hits in analyze_units(q, inputs, retriever=retriever):
+            if nli is not None:
+                result, hits = entailment.review(body, year, frame, hits, nli)
+                if result["checked"]:
+                    checks[result["basis"]] += 1
+                    if result.get("veto"):
+                        frame["hold"] = "nli_review"
+                elif result.get("candidate"):
+                    checks["retrieved_" + str(result["candidate"]["model"]["label"])] += 1
+                else:
+                    checks["skipped"] += 1
             status, truth = conclusion(hits, frame["hold"] == "fragment")
             report["units"] += 1
             report["proposed"] += truth is not None
@@ -270,6 +296,7 @@ def probe(rows, year, *, retriever=None, exclusions=None):
         raise ValueError("empty probe")
     return dict(
         **report,
+        **({"model_review": dict(checks)} if nli is not None else {}),
         statuses=dict(statuses),
         review_required=True,
         methods=dict(methods),
@@ -312,6 +339,14 @@ def main():
     single.add_argument("--model-dir", type=Path)
     single.add_argument("--stem", help="Special question asking about a specific property")
     single.add_argument("--year", type=int, choices=range(2011, 2027), metavar="YEAR")
+    pairs = modes.add_parser("nli", help="Compare a supplied premise to a hypothesis in that order")
+    pairs.add_argument("premise")
+    pairs.add_argument("hypothesis")
+    experiment = modes.add_parser(
+        "nli-audit", help="Measure directional inference on authored pairs"
+    )
+    for command in (pairs, experiment, single, test):
+        command.add_argument("--nli-dir", type=Path, help="Local KLUE NLI model for cross-checking")
     freeze = modes.add_parser("freeze")
     freeze.add_argument("questions", type=Path)
     freeze.add_argument("concepts", type=Path)
@@ -327,6 +362,15 @@ def main():
             command.add_argument("references", nargs="+")
     args = parser.parse_args()
     try:
+        nli = KoreanNLI(args.nli_dir) if getattr(args, "nli_dir", None) else None
+        if args.mode in {"nli", "nli-audit"}:
+            report = (
+                entailment.judge(args.premise, args.hypothesis, nli)
+                if args.mode == "nli"
+                else nli_audit(nli)
+            )
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            return
         if args.mode == "probe":
             data = args.path.read_text(encoding="utf-8")
             rows = parse_paper(data, args.year) if args.raw_paper else json.loads(data)
@@ -336,6 +380,8 @@ def main():
                         rows,
                         args.year,
                         retriever=local_index(args.model_dir),
+                        nli=nli,
+                        raw_paper=args.raw_paper,
                         exclusions=Exclusions(args.exclude_export) if args.exclude_export else None,
                     ),
                     sort_keys=True,
@@ -368,6 +414,11 @@ def main():
                 args.text, args.year, scope=spec.scope if spec else "general", retriever=ranker
             )
             frame["structure"] = extract(args.text, spans=True)
+            if nli is not None:
+                check, hits = entailment.review(args.text, args.year, frame, hits, nli)
+                frame["nli_review"] = check
+                if check.get("veto"):
+                    frame["hold"] = "nli_review"
             if not hits and frame.get("suggestions"):
                 frame["suggestions"] = ranker.search(args.text, args.year, 3, "general")
             status, truth = conclusion(hits, frame["hold"] == "fragment")

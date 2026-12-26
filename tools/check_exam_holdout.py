@@ -8,15 +8,28 @@ import subprocess
 
 from .exam_holdout import Exclusions, parse_paper
 from .evaluate_choices import probe
+from law_rag.reasoning.exam_nli_model import KoreanNLI, MODEL, REVISION
+from law_rag.reasoning.exam_nli_audit import audit
 from law_rag.reasoning.exam_search import local_index
 
 BASELINE = Path(__file__).resolve().parents[1] / "evaluation/datasets/exam_holdout_baseline.json"
 
 
-def check(directory, export, model_dir=None):
+def check(directory, export, model_dir=None, nli_dir=None):
     data = json.loads(BASELINE.read_text(encoding="utf-8"))
     excluded = Exclusions(export)
     search = local_index(model_dir)
+    model = None
+    if nli_dir is not None:
+        baseline = json.loads(
+            BASELINE.with_name("exam_nli_baseline.json").read_text(encoding="utf-8")
+        )
+        model = KoreanNLI(nli_dir)
+        if (baseline["model"], baseline["revision"]) != (MODEL, REVISION) or audit(
+            model
+        ) != baseline["audit"]:
+            raise ValueError("NLI model or authored pair scores changed")
+        print("PASS NLI contrast sets")
     for year, record in data.items():
         path = directory / (year + ".pdf")
         if sha256(path.read_bytes()).hexdigest() != record["pdf_digest"]:
@@ -25,7 +38,11 @@ def check(directory, export, model_dir=None):
             "utf-8"
         )
         result = probe(
-            parse_paper(text, int(year)), int(year), exclusions=excluded, retriever=search
+            parse_paper(text, int(year)),
+            int(year),
+            exclusions=excluded,
+            retriever=search,
+            raw_paper=True,
         )
         expected = record["sparse"]
         if result["cohort_digest"] != expected["cohort_digest"]:
@@ -36,6 +53,17 @@ def check(directory, export, model_dir=None):
             )
         if result != expected:
             raise ValueError(f"{year} probe changed: {result}")
+        if year == "2026" and model is not None:
+            cross = probe(
+                parse_paper(text, int(year)),
+                int(year),
+                exclusions=excluded,
+                nli=model,
+                raw_paper=True,
+            )
+            if cross != dict(record["sparse"], model_review=baseline["paper_2026_review"]):
+                raise ValueError(f"{year} NLI probe changed: {cross}")
+            print("PASS NLI review", cross["model_review"])
         print(
             year,
             record["partition"],
@@ -54,5 +82,6 @@ if __name__ == "__main__":
     cli.add_argument("papers", type=Path)
     cli.add_argument("export", type=Path)
     cli.add_argument("--model-dir", type=Path)
+    cli.add_argument("--nli-dir", type=Path, help="Replay NLI contrasts and 2026 sparse review")
     args = cli.parse_args()
-    check(args.papers, args.export, args.model_dir)
+    check(args.papers, args.export, args.model_dir, args.nli_dir)
