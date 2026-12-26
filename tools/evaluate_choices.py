@@ -25,6 +25,7 @@ from law_rag.reasoning.exam_propositions import analyze, analyze_units, is_order
 from law_rag.reasoning.exam_semantic import task
 from law_rag.reasoning.exam_search import local_index, retrieval_audit
 from law_rag.reasoning.exam_knowledge import catalog
+from law_rag.reasoning.exam_authorities import authority_index
 from .evidence_cli import records
 from law_rag.reasoning import exam_entailment as entailment
 from law_rag.reasoning.exam_nli_model import KoreanNLI
@@ -198,6 +199,8 @@ def probe(
     raw_paper=False,
     on_frozen=None,
     llm=None,
+    bank=None,
+    authority_trace=False,
 ):
     """Score coverage on unseen four/five-choice texts without a key or reviewer data."""
     from collections import Counter
@@ -212,6 +215,12 @@ def probe(
     predictions = []
     checks = Counter()
     extraction = Counter()
+    authority = Counter()
+    trace = []
+    if authority_trace and bank is None:
+        raise ValueError("authority trace requires --authorities")
+    if bank is not None and bank.year != year:
+        raise ValueError("authority bank year mismatch")
     for n, row in enumerate(rows, 1):
         if (
             not isinstance(row, list)
@@ -228,7 +237,9 @@ def probe(
         # A narrative after the question is shared context. Never grade
         # its options as free-standing propositions or silently drop them.
         narrative = (
-            (raw_paper or llm is not None) and passage.strip() and not re.search("[ㄱ-ㅎ]", passage)
+            (raw_paper or llm is not None or bank is not None)
+            and passage.strip()
+            and not re.search("[ㄱ-ㅎ]", passage)
         )
         if passage.strip() and not narrative:
             parts = re.split(r"([ㄱ-ㅎ])\.", passage)
@@ -278,6 +289,13 @@ def probe(
         ):
             if llm is not None:
                 extraction["filtered"] += len(inputs)
+            if bank is not None:
+                authority["context_review"] += len(inputs)
+                if authority_trace:
+                    for uid, body, _ in inputs:
+                        trace.append(
+                            bank.trace(uid, "context_review", bank.search(passage + " " + body, 3))
+                        )
             report["questions"] += 1
             report["units"] += len(inputs)
             holds["case_context"] += len(inputs)
@@ -295,7 +313,7 @@ def probe(
             )
         else:
             stream = analyze_units(q, inputs, retriever=retriever)
-        for _, body, origin, frame, hits in stream:
+        for uid, body, origin, frame, hits in stream:
             if llm is not None:
                 context = passage if narrative else ""
                 if task(q["stem"]) or is_order_stem(q["stem"]) or not eligible(body, context):
@@ -305,6 +323,18 @@ def probe(
                         body, context, year, retriever or local_index(None), llm, frame, hits
                     )
                     extraction[frame["llm"]["reason"]] += 1
+            if bank is not None:
+                hits = bank.review(
+                    body,
+                    frame,
+                    hits,
+                    context=passage if narrative else "",
+                    allow=not task(q["stem"]) and not is_order_stem(q["stem"]),
+                )
+                item = frame["authority"]
+                authority[item["reason"]] += 1
+                if authority_trace:
+                    trace.append(bank.trace(uid, item["reason"], item["candidates"]))
             if nli is not None:
                 result, hits = entailment.review(body, year, frame, hits, nli)
                 if result["checked"]:
@@ -339,6 +369,8 @@ def probe(
         on_frozen(tuple((n, choice) for n, choice, _ in predictions if choice is not None))
     return dict(
         **report,
+        **({"authority_trace": trace} if authority_trace else {}),
+        **({"authority_review": dict(authority)} if bank is not None else {}),
         **({"llm_review": dict(extraction)} if llm is not None else {}),
         **({"model_review": dict(checks)} if nli is not None else {}),
         statuses=dict(statuses),
@@ -362,7 +394,12 @@ def main():
     test = modes.add_parser("probe", help="Check coverage on unlabelled questions")
     test.add_argument("path", type=Path)
     test.add_argument(
-        "--raw-paper", action="store_true", help="Read a pdftotext -raw grade 7 paper"
+        "--raw-paper", action="store_true", help="Read a supported pdftotext -raw paper"
+    )
+    test.add_argument(
+        "--authority-trace",
+        action="store_true",
+        help="Return unit IDs, holds and ranked sources without question texts",
     )
     test.add_argument("--exclude-export", type=Path, help="Exclude development overlaps by unit")
     test.add_argument("--model-dir", type=Path)
@@ -384,6 +421,14 @@ def main():
     single.add_argument("--model-dir", type=Path)
     single.add_argument("--stem", help="Special question asking about a specific property")
     single.add_argument("--year", type=int, choices=range(2011, 2027), metavar="YEAR")
+    kb.add_argument("--year", type=int, choices=range(2011, 2027), metavar="YEAR")
+    for command in (kb, search, single, test):
+        command.add_argument(
+            "--pending-dir", type=Path, help="Include linked judgments as review candidates only"
+        )
+        command.add_argument(
+            "--authorities", type=Path, help="Verified local statute and holding cache"
+        )
     for command in (single, test):
         command.add_argument(
             "--llm-dir",
@@ -413,6 +458,13 @@ def main():
             command.add_argument("references", nargs="+")
     args = parser.parse_args()
     try:
+        if getattr(args, "pending_dir", None) and not args.authorities:
+            parser.error("--pending-dir requires --authorities")
+        bank = (
+            authority_index(args.authorities, args.year, args.pending_dir)
+            if getattr(args, "authorities", None)
+            else None
+        )
         llm = LocalSelector(args.llm_dir) if getattr(args, "llm_dir", None) else None
         nli = KoreanNLI(args.nli_dir) if getattr(args, "nli_dir", None) else None
         if args.mode in {"nli", "nli-audit"}:
@@ -434,6 +486,8 @@ def main():
                         retriever=local_index(args.model_dir),
                         nli=nli,
                         llm=llm,
+                        bank=bank,
+                        authority_trace=args.authority_trace,
                         raw_paper=args.raw_paper,
                         exclusions=Exclusions(args.exclude_export) if args.exclude_export else None,
                     ),
@@ -445,7 +499,18 @@ def main():
             print(json.dumps(retrieval_audit(args.model_dir), sort_keys=True))
             return
         if args.mode == "knowledge":
-            print(json.dumps(catalog(args.reference), ensure_ascii=False, indent=2))
+            result = catalog(args.reference)
+            if bank is not None:
+                result = dict(
+                    authorities=bank.summary(), legacy=result if args.reference else result["count"]
+                )
+                if args.reference:
+                    result["units"] = [
+                        u.describe(0, "")
+                        for u in bank.units.values()
+                        if args.reference in (u.ref, u.key)
+                    ]
+            print(json.dumps(result, ensure_ascii=False, indent=2))
             return
         if args.mode in {"search", "analyze"}:
             spec = task(args.stem) if args.stem is not None else None
@@ -460,6 +525,8 @@ def main():
                         args.text, args.year, args.limit, spec.scope if spec else None
                     ),
                 )
+                if bank is not None:
+                    result["authorities"] = bank.search(args.text, args.limit)
                 print(json.dumps(result, ensure_ascii=False, indent=2))
                 return
             ranker = local_index(args.model_dir)
@@ -475,6 +542,10 @@ def main():
                 if spec:
                     parser.error("LLM extraction supports ordinary claims only")
                 hits = assess(args.text, args.passage, args.year, ranker, llm, frame, hits)
+            if bank is not None:
+                hits = bank.review(
+                    args.text, frame, hits, context=args.passage or "", allow=not spec
+                )
             if nli is not None:
                 check, hits = entailment.review(args.text, args.year, frame, hits, nli)
                 frame["nli_review"] = check

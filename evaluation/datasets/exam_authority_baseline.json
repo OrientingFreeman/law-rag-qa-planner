@@ -1,0 +1,265 @@
+{
+  "papers": {
+    "2023-intro": {
+      "source": "https://gosi24.com/wp-content/uploads/2026/10/2023-exam-3072-17f91472c63c.pdf",
+      "digest": "dac7a00b57078bb744c0d8c0d8bf240cb575a81bb7157c936a1320686a708bec",
+      "result": {
+        "baseline": {
+          "questions": 3,
+          "units": 12,
+          "proposed": 0,
+          "answered": 0,
+          "methods": {},
+          "excluded_questions": 17,
+          "cohort_digest": "742e5bb428f1431af2c909bdf3980c3e98b5005bfa737ce45035c04e91fe9df1",
+          "prediction_digest": "fb1f589ca24cc5e959731f82c748ff8625f2e590579b54600a9429c034a98e1a"
+        },
+        "expanded": {
+          "questions": 3,
+          "units": 12,
+          "proposed": 0,
+          "answered": 0,
+          "authority_review": {
+            "retrieval_only": 12
+          },
+          "methods": {},
+          "excluded_questions": 17,
+          "cohort_digest": "742e5bb428f1431af2c909bdf3980c3e98b5005bfa737ce45035c04e91fe9df1",
+          "prediction_digest": "fb1f589ca24cc5e959731f82c748ff8625f2e590579b54600a9429c034a98e1a"
+        }
+      }
+    },
+    "2024-intro": {
+      "source": "https://gosi24.com/wp-content/uploads/2026/10/2024-exam-3072-4c4f68a31448.pdf",
+      "digest": "ee6715c79b4f43fad9bf25cbba1b12b2f2e818c57c3dc99f296e3cfc2029a3f2",
+      "result": {
+        "baseline": {
+          "questions": 6,
+          "units": 24,
+          "proposed": 0,
+          "answered": 0,
+          "methods": {},
+          "excluded_questions": 14,
+          "cohort_digest": "8e05a6d8d8127e65bd2269f01f8dbc18e77beaa145c5d9c8e193942f00fba24d",
+          "prediction_digest": "58cea39cadc904f22fcdb4f014718858b0d237a55ff5af814ca75485302cfdca"
+        },
+        "expanded": {
+          "questions": 6,
+          "units": 24,
+          "proposed": 0,
+          "answered": 0,
+          "authority_review": {
+            "retrieval_only": 24
+          },
+          "methods": {},
+          "excluded_questions": 14,
+          "cohort_digest": "8e05a6d8d8127e65bd2269f01f8dbc18e77beaa145c5d9c8e193942f00fba24d",
+          "prediction_digest": "58cea39cadc904f22fcdb4f014718858b0d237a55ff5af814ca75485302cfdca"
+        }
+      }
+    },
+    "2025-intro": {
+      "source": "https://gosi24.com/wp-content/uploads/2026/10/2025-exam-3072-d38363ccaf22.pdf",
+      "digest": "8dbb15b552bdeea53fa0801769c525a522eadfc13babd6a8a8dde6fb8a63babf",
+      "result": {
+        "baseline": {
+          "questions": 6,
+          "units": 24,
+          "proposed": 0,
+          "answered": 0,
+          "methods": {},
+          "excluded_questions": 14,
+          "cohort_digest": "1cac8d2a98ef7848e687c0384c6130a53bbc9f189e8842db33997233879a0095",
+          "prediction_digest": "3b90a0d273a1e4b2a71ed97dd3c5b195e244dbd084cc5dcee30b8a54a357dde5"
+        },
+        "expanded": {
+          "questions": 6,
+          "units": 24,
+          "proposed": 0,
+          "answered": 0,
+          "authority_review": {
+            "retrieval_only": 24
+          },
+          "methods": {},
+          "excluded_questions": 14,
+          "cohort_digest": "1cac8d2a98ef7848e687c0384c6130a53bbc9f189e8842db33997233879a0095",
+          "prediction_digest": "3b90a0d273a1e4b2a71ed97dd3c5b195e244dbd084cc5dcee30b8a54a357dde5"
+        }
+      }
+    },
+    "2026-intro": {
+      "source": "https://gosi24.com/wp-content/uploads/2026/10/2026-exam-3072-7b62a661480d.pdf",
+      "digest": "4b86cbaedd3135080c92ab0b52bef260326d0af7af3e8605f08a00b3f36e130d",
+      "result": {
+        "baseline": {
+          "questions": 6,
+          "units": 24,
+          "proposed": 0,
+          "answered": 0,
+          "methods": {},
+          "excluded_questions": 14,
+          "cohort_digest": "3110ccb7d02ea839e31d227034b8f0caf558fd54ecd7dfc13b8250e8b299ee7d",
+          "prediction_digest": "6bf52861236c411f9db96f65e2e9d143ff821e7bae9ba3b662b2206436128c47"
+        },
+        "expanded": {
+          "questions": 6,
+          "units": 24,
+          "proposed": 0,
+          "answered": 0,
+          "authority_review": {
+            "retrieval_only": 24
+          },
+          "methods": {},
+          "excluded_questions": 14,
+          "cohort_digest": "3110ccb7d02ea839e31d227034b8f0caf558fd54ecd7dfc13b8250e8b299ee7d",
+          "prediction_digest": "6bf52861236c411f9db96f65e2e9d143ff821e7bae9ba3b662b2206436128c47"
+        }
+      }
+    },
+    "2026-military": {
+      "source": "https://gosi24.com/wp-content/uploads/2026/09/형사소송법_9급최종.pdf",
+      "digest": "3b7c5a49b66b409a8900ee75e12702de867d7f68d676c5057f30f14e7322453d",
+      "result": {
+        "baseline": {
+          "questions": 25,
+          "units": 100,
+          "proposed": 0,
+          "answered": 0,
+          "methods": {},
+          "excluded_questions": 0,
+          "cohort_digest": "67f6feef9761f079db2a1c8f8c46751f91a8bae20767fec1be0f16ee78f54744",
+          "prediction_digest": "dd0bdfc916e9a913a15e5e771cd6e4c2ef952f1d73dcb37bc65f8bde7e9c90c3"
+        },
+        "expanded": {
+          "questions": 25,
+          "units": 100,
+          "proposed": 0,
+          "answered": 0,
+          "authority_review": {
+            "retrieval_only": 99,
+            "edition_review": 1
+          },
+          "methods": {},
+          "excluded_questions": 0,
+          "cohort_digest": "67f6feef9761f079db2a1c8f8c46751f91a8bae20767fec1be0f16ee78f54744",
+          "prediction_digest": "dd0bdfc916e9a913a15e5e771cd6e4c2ef952f1d73dcb37bc65f8bde7e9c90c3"
+        },
+        "retrieval": {
+          "queries": 11,
+          "positions": {
+            "1": {
+              "legacy": null,
+              "authority": 1,
+              "targets": [
+                "2000도5701",
+                "2002모81"
+              ]
+            },
+            "3": {
+              "legacy": null,
+              "authority": 1,
+              "targets": [
+                "201-2"
+              ]
+            },
+            "4": {
+              "legacy": null,
+              "authority": 1,
+              "targets": [
+                "252"
+              ]
+            },
+            "5": {
+              "legacy": null,
+              "authority": 1,
+              "targets": [
+                "221"
+              ]
+            },
+            "7": {
+              "legacy": 1,
+              "authority": 1,
+              "targets": [
+                "298"
+              ]
+            },
+            "8": {
+              "legacy": 2,
+              "authority": 1,
+              "targets": [
+                "106"
+              ]
+            },
+            "9": {
+              "legacy": 1,
+              "authority": 1,
+              "targets": [
+                "266"
+              ]
+            },
+            "11": {
+              "legacy": null,
+              "authority": 1,
+              "targets": [
+                "146",
+                "151"
+              ]
+            },
+            "13": {
+              "legacy": 1,
+              "authority": 1,
+              "targets": [
+                "301"
+              ]
+            },
+            "21": {
+              "legacy": 1,
+              "authority": null,
+              "targets": [
+                "318-2"
+              ]
+            },
+            "24": {
+              "legacy": 1,
+              "authority": 1,
+              "targets": [
+                "449"
+              ]
+            }
+          },
+          "legacy": {
+            "1": 5,
+            "3": 6,
+            "5": 6
+          },
+          "authority": {
+            "1": 10,
+            "3": 10,
+            "5": 10
+          }
+        }
+      }
+    }
+  },
+  "knowledge": {
+    "version": "kr.criminal.authority.27",
+    "year": 2026,
+    "legacy": 620,
+    "paragraphs": 1212,
+    "legacy_duplicate": 154,
+    "legacy_scope_review": 16,
+    "same_body": 16,
+    "holdings": 50,
+    "opposed_groups": 0,
+    "eligible_paragraphs": 209,
+    "statuses": {
+      "duplicate": 107,
+      "new": 545,
+      "edition_review": 529,
+      "scope_review": 10,
+      "annotation_review": 21,
+      "precedent_review": 50
+    },
+    "review_required": true
+  }
+}

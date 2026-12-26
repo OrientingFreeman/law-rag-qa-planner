@@ -18,6 +18,12 @@ def parse_paper(text, year):
     header = rf"(?m)^{year}년도 국가공무원 7급 공채 제2차 필기시험 형사소송법 (?:[가-힣] )?책형 [0-9]+ ?쪽\s*$"
     if year == 2026:
         header = header.replace("공채 제2차 필기시험", "공개경쟁채용 제2차시험")
+    intro = bool(re.match(rf"{year}년도 국가공무원 9급 공채 필기시험 형사소송법개론 ", text))
+    if intro:
+        header = rf"(?m)^{year}년도 국가공무원 9급 공채 필기시험 형사소송법개론 (?:[가-힣] )?책형 ([0-9]+)쪽[ \t]*$"
+        pages = re.findall(header, text.replace("\f", "\n"))
+        if len(pages) < 2 or pages != [str(i + 1) for i in range(len(pages))]:
+            raise ValueError("unexpected grade 9 pages")
     military = re.match(r"형사소송법\(([79])급\) ([78]) - 1", text)
     if year == 2026 and military:
         grade, pages = military.groups()
@@ -35,9 +41,14 @@ def parse_paper(text, year):
     if not count or "년도 국가공무원" in body:
         raise ValueError("unexpected paper header")
     split = re.split(r"(?m)^(?:문 )?([1-9][0-9]?)\. ", body)
-    if split[1::2] != [str(n) for n in range(1, 26)]:
-        raise ValueError("expected consecutive questions 1–25")
-    if split[0].strip() not in {
+    count = 20 if intro else 25
+    if split[1::2] != [str(n) for n in range(1, count + 1)]:
+        raise ValueError(f"expected consecutive questions 1–{count}")
+    if intro and not split[0].strip().startswith("형사소송법개론\n"):
+        raise ValueError("unexpected grade 9 title")
+    if (
+        split[0].strip().replace("형사소송법개론", "형사소송법") if intro else split[0].strip()
+    ) not in {
         "",
         "형사소송법",
         "형사소송법\n지문의 내용에 대해 학설의 대립 등 다툼이 있는 경우 판례에 의함",

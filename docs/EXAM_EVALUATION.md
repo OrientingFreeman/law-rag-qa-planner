@@ -2,6 +2,67 @@
 
 [쟁점 검출](INTEGRATED_EVIDENCE.md), 선지 판단, 문항 선택, 정답표 대조를 분리한다. 결과는 검토용이며 학습 기록이나 원본 정답을 바꾸지 않는다. 서버의 공개 응답과도 분리한다.
 
+## 27단계 법령·판례 명제 추출과 미학습 선지의 근거 검색
+
+기존 620개 기준과 별도로 국가법령정보센터 자료를 읽고 형사소송법 조항과 대법원 판시사항·판결요지를 색인한다. `--authorities`를 지정할 때만 확장 경로를 쓴다. 모델이나 유료 API가 필요 없다. 원본 DB, 채점용 `freeze`·`score`, 공개 API는 바뀌지 않는다.
+
+### 준비와 실행
+
+저장소 루트에서 실행한다. 최초에만 등록된 34건을 요청한다. 법령만 준비하려면 첫 명령에 `--statutes-only`를 추가한다. 나중에 같은 캐시 경로에 이 옵션 없이 실행하면 빠진 판례를 채운다.
+
+```bash
+kb="$HOME/.cache/legal-choices/authorities27.json"
+python3 -m tools.prepare_exam_authorities "$kb" --download
+python3 -m tools.evaluate_choices knowledge --year 2026 --authorities "$kb"
+python3 -m tools.evaluate_choices search '긴급체포 요건의 충족을 판단하는 기준 시점' \
+  --year 2026 --authorities "$kb" --limit 3
+python3 -m tools.evaluate_choices analyze '증언을 거부하는 자는 거부사유를 소명하지 않아도 된다.' \
+  --year 2026 --authorities "$kb"
+```
+
+전체 자료에서 `paragraphs=1212`, `holdings=50`, `eligible_paragraphs=209`를 확인한다. 마지막 예시는 [제150조](https://www.law.go.kr/법령/형사소송법/제150조)의 주체와 행위에 대응하고 의무를 부정하여 `authority_binding`, `truth=false`가 나온다. 선택적으로 26단계의 `--llm-dir`을 같이 쓰면 양태 충돌 시 새 판단을 보류한다. 실제 Qwen 실행에서 이 예문의 '의무 없음'을 '금지'로 읽어 보류했다.
+
+- [원문 목록](../evaluation/datasets/exam_authorities.json)에 있는 법령 ID·시행일과 판례 ID를 사용한다. 형사소송법 [2012년](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=115729)·[2022년](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=242053)·[2025년](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=265773)·[2026년](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=290189) 시행본을 포함한다. 판례는 대법원 형사사건 중 판시사항과 판결요지가 짝을 이루는 30건이다. 법령·판례 HTML과 문제지 원문은 Git에 저장하지 않는다.
+- [수집기](../tools/prepare_exam_authorities.py)는 자료를 읽어 정규화한 후 등록된 SHA-256과 대조한다. 원문 변경, 파싱 오류, 통신 장애가 생기면 기존 파일을 보존한다. 검색할 때도 해시를 검사한다. 캐시가 변조됐으면 다른 경로에 다시 준비한다. 오프라인에서는 `--download` 대신 `--html-dir /path/to/pages`를 사용한다. 파일명은 목록의 ID에 `.html`을 붙인다. 법령은 `lsInfoR.do` 본문, 판례는 `precInfoP.do` 페이지다.
+- [추출기](../law_rag/reasoning/exam_sources.py)는 호와 목을 소속 항의 본문에 유지한다. 개정 주석과 부칙은 명제에 넣지 않는다. 위헌·헌법불합치·시행일 주의 문구가 있는 조는 별도 검토한다. 판례는 번호가 맞는 쟁점과 요지의 쌍을 유지하며, 여러 논점이 한 요지에 들어 있을 수 있다.
+- [검색기](../law_rag/reasoning/exam_authorities.py)는 한국어 문자 조각, 기존 개념 사전, 제목 가중치, 조항·사건번호를 사용해 BM25 방식으로 순위를 매긴다. 원문과 주체·요건·행위·양태·예외·수량 후보, 다른 판본의 ID, 기존 관련 명제를 제공한다. `search`의 `candidates`와 `authorities`는 각각 기존·확장 순위다. 두 점수의 척도는 다르며 확률이 아니다. `analyze`의 `proposition.authority`에서 대조 결과와 보류 사유를 본다.
+- 해당 시험 연도 말까지 확보된 마지막 시행본을 검색한다. 해당 연도 내 개정 전후를 포함하여 네 판본에 차이가 있으면 새 판단을 보류한다. 연도 미입력, 주석 주의, 중복·반대 양태, 타 조문 참조나 단서, 목록, 지문이 있는 사례형도 새로 확정하지 않는다. 단일 조항의 전체 문구 또는 동일한 본문에 등록된 양태 변화가 확인되어야 한다. 일부 시점의 판본만 대조하므로 중간 개정이나 정확한 시험일의 시행법을 보증하지 않는다. 기존 경로의 판단은 별도다.
+- 조문 1,212개 중 기존 170개와 같은 ID에서 본문·양태 중복 154개, 범위 검토 16개였다. 서로 다른 조항 간 같은 본문은 추가 16건이었고, 같은 본문에서 정반대 양태가 나온 집단은 0개였다. 여러 판본과 대조하고 보류 조건을 적용한 후 새로 전 문장 대조가 가능한 조문은 209개다. 이 수는 기출 정답 수나 독립적인 신규 법리 수가 아니다. 판례는 구체적 사실관계·적용 범위·후속 판례를 사람이 검토해야 하므로 검색 근거로만 사용한다.
+
+### 인용 판례 자동 탐색
+
+```bash
+pending="$HOME/.cache/legal-choices/pending27"
+python3 -m tools.discover_exam_precedents "$kb" "$pending"
+python3 -m tools.discover_exam_precedents "$kb" "$pending" --download-limit 1 --docket 2018도13792
+python3 -m tools.evaluate_choices search '2018도13792' --year 2026 \
+  --authorities "$kb" --pending-dir "$pending"
+```
+
+등록 판결의 참조판례에서 이미 수록된 사건을 빼면 62개가 남는다. 첫 명령은 목록만 만든다. 두 번째 명령에서 사건번호를 생략하면 인용한 판결 수가 많은 순으로 아직 없는 사건을 탐색한다. 한 번에 최대 20개를 요청하며 새 후보에서 다시 링크를 따라가지 않는다. 사건번호, 재판일, 판시사항과 요지의 대응을 확인하고 원문을 별도 디렉터리에 저장한다. [예시 판결](https://www.law.go.kr/LSW/precInfoP.do?precSeq=225457)에서는 5개 쟁점을 추출했다. `pending_review`는 등록 자료의 해시 검증을 받지 않은 로컬 후보이며 판정에 사용하지 않는다. 실패 목록과 나머지 후보는 별도 출력한다.
+
+### 별도 시험과 회귀 평가
+
+```bash
+(cd ../Legal_Choices && bash run.sh export-lr) > /tmp/lc-questions.jsonl
+python3 -m tools.check_exam_authorities "$kb" /path/to/papers /tmp/lc-questions.jsonl
+pdftotext -raw /path/to/papers/2026-military.pdf /tmp/military27.txt
+python3 -m tools.evaluate_choices probe /tmp/military27.txt --year 2026 --raw-paper \
+  --exclude-export /tmp/lc-questions.jsonl --authorities "$kb" --authority-trace
+```
+
+[검증 기준](../evaluation/datasets/exam_authority_baseline.json)의 source에서 내려받은 PDF를 `2023-intro.pdf`부터 `2026-intro.pdf`, `2026-military.pdf`로 준비한다. 마지막 파일은 군무원 **9급**이며 25단계의 7급 PDF와 다르므로 디렉터리를 구분한다. PDF 해시·입력·예측과 [검색 평가](../tools/check_exam_authorities.py)의 순위를 확인한다. `--authority-trace`에는 문제 원문을 복사하지 않고 선지 ID, 상위 근거의 출처·순위·차이·보류 사유를 담는다.
+
+| 시험 | 중복 제외 | 남은 문항 | 검토 단위 | 응답 |
+| --- | ---: | ---: | ---: | ---: |
+| 국가직 9급 형사소송법개론 2023 | 17 | 3 | 12 | 0 |
+| 2024 | 14 | 6 | 24 | 0 |
+| 2025 | 14 | 6 | 24 | 0 |
+| 2026 | 14 | 6 | 24 | 0 |
+| 군무원 9급 형사소송법 2026 | 0 | 25 | 100 | 0 |
+
+국가직 개론은 새 비교 자료다. 기존 320문항과 선지 단위 3글자 묶음 Jaccard 유사도 0.85 이상인 항목이 있으면 그 문항 전체를 제외했다. 군무원은 26단계에도 사용한 진단용이다. 그중 첫 선지의 주요 관련 조문이나 사건을 사전에 지정한 11개에서 기존 검색은 1위 5개, 상위 5위 6개였고, 확장 검색은 각각 10개였다. 관련 조항 수준의 수작업 소표본이며 일부 판례 선정에 사용한 자료다. 모든 요건에 대한 정답 근거를 확인한 수가 아니다. 다섯 시험에서 기존과 확장 경로의 예측 해시는 같았다. 정답표를 사용하지 않았고 정답률 개선은 확인되지 않았다.
+
 ## 26단계 로컬 LLM을 이용한 명제·사실 구조화와 포섭
 
 `analyze`와 `probe`에서 `--llm-dir`을 지정하면 로컬 모델을 사용한다. 이 옵션 없이 실행하는 경로와 `freeze`·`score`, 공개 API, 문제은행 DB는 그대로 유지한다. 결과는 사람이 검토할 후보에 한정한다.
