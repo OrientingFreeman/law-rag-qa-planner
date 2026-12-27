@@ -2,6 +2,52 @@
 
 [쟁점 검출](INTEGRATED_EVIDENCE.md), 선지 판단, 문항 선택, 정답표 대조를 분리한다. 결과는 검토용이며 학습 기록이나 원본 정답을 바꾸지 않는다. 서버의 공개 응답과도 분리한다.
 
+## 32단계 판례 사실관계 대응과 법률 요건 포섭
+
+`analyze`와 `probe`에 `--apply-cases`를 추가하면 31단계가 보류한 선지를 다시 검토한다. 법령과 판례 캐시가 모두 필요하다. 검토된 판시사항과 판결요지에 한해 주체, 행위, 시점, 조건, 예외 및 결론을 비교한다. 검색 순위와 사실관계 유사도는 진위의 근거로 쓰지 않는다. 옵션을 생략하면 기존 평가 경로를 유지한다.
+
+### 실행
+
+```bash
+dir="$HOME/.cache/legal-choices"
+kb="$dir/authorities27.json"
+cases="$dir/precedents31.json"
+# 이미 캐시를 준비했다면 두 수집 명령은 생략할 수 있다.
+python3 -m tools.prepare_exam_authorities "$kb" --download
+python3 -m tools.prepare_exam_precedents "$cases" --download
+python3 -m tools.evaluate_choices analyze \
+  '검사가 피의자 A를 신문하면서 A에게 사전에 진술거부권을 고지하지 않은 경우 진술의 임의성이 인정되더라도 A의 진술은 증거능력이 없다.' \
+  --year 2026 --authorities "$kb" --precedents "$cases" --apply-cases
+```
+
+위 예시에서는 [92도682](https://www.law.go.kr/LSW/precInfoP.do?precSeq=122291)와 [2008도8213](https://www.law.go.kr/LSW/precInfoP.do?precSeq=138989)의 공통된 요건을 대조해 `truth=true`를 제안한다. 같은 명칭의 반복은 한 사람으로 연결한다. `A에게`를 `B에게`로 바꾸면 인물 대응이 불명확하므로 보류한다.
+
+- `proposition.application.proofs`에는 판례의 항목 번호와 적용한 규칙, 대응한 요건이 기록된다. 상세 분석의 `source_ranges`와 `claim_ranges`는 각각 `normalized_source`와 `normalized_claim`에서 0부터 시작하며 끝 위치는 제외한다. `source_field`는 판시사항과 판결요지를 구분한다.
+- 주체·조건 등이 충족된 채 결론만 뒤집히면 모순을 제안한다. 전제가 달라지면 원래 결론을 반대로 적용하지 않는다. 상세 분석에서 나머지 요건과 결론이 일치하면 `differences`로 한 구간의 누락·변경 후보를 보여 준다. 부분 일치는 증명에 사용하지 않는다.
+- 한 선지 안의 사실 문장과 ‘이 경우’로 이어지는 결론은 허용한 연결 표현에 한해 하나의 조건문으로 대조한다. 별도 지문, 미지원 복합문, 여러 인물의 자유로운 지시어는 자동 적용 범위에서 제외한다.
+- [2004도7900](https://www.law.go.kr/LSW/precInfoP.do?precSeq=84842)의 직권조사와 증명책임처럼 서로 다른 요지에 의존하는 결합 명제는 양쪽을 모두 확인한다. 한쪽만 인용할 수 있으면 보류한다.
+- 판례 변경 경고, 동일 연도, 연도 미상, 충돌, 선행 판단의 보호 사유를 검사한다. 의견이 갈린 [2009도6788](https://www.law.go.kr/LSW/precInfoP.do?precSeq=163896)은 다수의견 구간 안에서만 대조한다. 모델이 뒤에서 거부한 판단은 해소 수에 포함하지 않는다.
+- `probe --authority-trace`에는 선지와 판례 원문을 넣지 않는다. `application.resolved`는 최종 판단까지 남은 32단계 추가분이다. 기존 `precedents.resolved`와 구분한다.
+
+### 측정 범위와 재현
+
+[검토 규칙](../law_rag/reasoning/exam_holding_patterns.py)은 개발용 선지를 보고 구성했다. 판결요지의 특정 문구와 요건을 연결하는 규칙, 원문 문장에서 직접 추출한 구간, 기존에 검토한 판시사항 8개의 종결형 변환을 사용한다. 판례 299건 모두의 법리를 자유롭게 적용하는 기능은 아니다. 새 판례와 법 개정, 개별 사실의 법적 중요성은 검토가 필요하다.
+
+| 평가 집합 | 선지 수 | 31단계 판단 | 32단계 판단 | 보류 해소 | 응답 문항 |
+|---|---:|---:|---:|---:|---:|
+| 개발용 5개 시험 | 184 | 33 | 46 | 13 / 151 | 4 / 46 |
+| 별도 2021년 국가직 7급 | 96 | 1 | 1 | 0 / 95 | 0 / 24 |
+
+개발용 선지 판단 비율은 17.9%에서 25.0%로 늘었다. 추가 13개 중 9개는 단일 선택형의 정답과 발문 방향을, 4개는 정답 조합에 해당 기호가 포함되는지를 대조했고 모두 일치했다. 이는 정답표를 통한 간접 검증이다. 독립적인 법률가 검토나 미학습 시험 정확도를 의미하지 않는다. 문항 응답 수에는 변화가 없다.
+
+31단계와 같은 시험지, 29단계의 정답표 폴더 및 문제은행 내보내기 파일을 사용한다. 기존 판단과 근거 추적 해시를 대조하고 [32단계 회귀 기준](../evaluation/datasets/exam_application_baseline.json)이 일치한 후에만 정답표를 읽는다. `--keys`를 생략하면 정답 대조 없이 실행한다.
+
+```bash
+(cd ../Legal_Choices && bash run.sh export-lr) > /tmp/lc-questions.jsonl
+python3 -m tools.check_exam_case_application "$kb" "$cases" papers grade7 \
+  /tmp/lc-questions.jsonl --keys keys
+```
+
 ## 31단계 대법원 판례와 사실관계 검색
 
 기존 형사소송법 근거 30건을 포함해 대법원 형사 판례 299건을 등록했다. [등록 목록](../evaluation/datasets/exam_precedents.json)에는 국가법령정보센터 판례 ID, 사건번호, 선고일과 추출 결과의 SHA-256을 저장한다. 원문 HTML, 당사자 목록, 로컬 캐시와 시험지는 커밋하지 않는다. 원문은 `https://www.law.go.kr/LSW/precInfoP.do?precSeq=` 뒤에 ID의 숫자 부분을 붙여 확인한다.

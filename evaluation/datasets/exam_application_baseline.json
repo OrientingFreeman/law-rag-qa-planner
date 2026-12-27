@@ -1,0 +1,189 @@
+{
+  "2023-intro": {
+    "units": 12,
+    "questions": 3,
+    "answered": 0,
+    "proposed": 0,
+    "application": {
+      "checked": 12,
+      "resolved": 0,
+      "protected": 0,
+      "vetoed": 0
+    },
+    "prediction_digest": "fb1f589ca24cc5e959731f82c748ff8625f2e590579b54600a9429c034a98e1a",
+    "fresh": [],
+    "trace": "d8a771e92bb5f6551e81ca23badc9083a62786d78f6d64cd6c0da1221a5bc00e"
+  },
+  "2024-intro": {
+    "units": 24,
+    "questions": 6,
+    "answered": 0,
+    "proposed": 8,
+    "application": {
+      "checked": 20,
+      "resolved": 4,
+      "protected": 0,
+      "vetoed": 0
+    },
+    "prediction_digest": "9d60608f58baf9e34c71e209b919b7497161f206c14545101bcd26392e40a7ef",
+    "fresh": [
+      [
+        "probe-15:ㄱ",
+        false,
+        [
+          "p172751.1"
+        ]
+      ],
+      [
+        "probe-15:ㄴ",
+        false,
+        [
+          "p176476.1"
+        ]
+      ],
+      [
+        "probe-15:ㄷ",
+        true,
+        [
+          "p115647.1"
+        ]
+      ],
+      [
+        "probe-19:2",
+        false,
+        [
+          "p114173.1"
+        ]
+      ]
+    ],
+    "trace": "e9a8e412202161eb53bc5251e73c8c91af2e231f6032e586078549470e55269c"
+  },
+  "2025-intro": {
+    "units": 24,
+    "questions": 6,
+    "answered": 0,
+    "proposed": 6,
+    "application": {
+      "checked": 22,
+      "resolved": 4,
+      "protected": 0,
+      "vetoed": 0
+    },
+    "prediction_digest": "face0627020e41a48e43b30daf72e811cf3c6f32c38815ba214950db990dc2ac",
+    "fresh": [
+      [
+        "probe-14:2",
+        true,
+        [
+          "p116110.1"
+        ]
+      ],
+      [
+        "probe-15:1",
+        true,
+        [
+          "p215545.1"
+        ]
+      ],
+      [
+        "probe-17:2",
+        true,
+        [
+          "p84842.2",
+          "p84842.1"
+        ]
+      ],
+      [
+        "probe-20:1",
+        true,
+        [
+          "p199857.2"
+        ]
+      ]
+    ],
+    "trace": "a1bd869ff87b40fd147b7a48d2a5920e72fd86147f6dfb70bad22ea7949ccfcb"
+  },
+  "2026-intro": {
+    "units": 24,
+    "questions": 6,
+    "answered": 0,
+    "proposed": 3,
+    "application": {
+      "checked": 23,
+      "resolved": 2,
+      "protected": 0,
+      "vetoed": 0
+    },
+    "prediction_digest": "b134336e646183a2aede068fde5e93a2d156664469179728cc25546bba1e3a72",
+    "fresh": [
+      [
+        "probe-14:4",
+        false,
+        [
+          "p121689.2"
+        ]
+      ],
+      [
+        "probe-18:ㄴ",
+        false,
+        [
+          "p163896.1"
+        ]
+      ]
+    ],
+    "trace": "07d82d754b61c187ef6f28d589a65a3d13503c33860fa5a05b195a068b60bb26"
+  },
+  "2026-military": {
+    "units": 100,
+    "questions": 25,
+    "answered": 4,
+    "proposed": 29,
+    "application": {
+      "checked": 73,
+      "resolved": 3,
+      "protected": 1,
+      "vetoed": 0
+    },
+    "prediction_digest": "8512c785f85a02b5faa7602fac850fbb0d8ae7ef47585c3d69e41b9d7a28d883",
+    "fresh": [
+      [
+        "probe-15:1",
+        false,
+        [
+          "p122291.1",
+          "p138989.1"
+        ]
+      ],
+      [
+        "probe-17:2",
+        true,
+        [
+          "p149734.1"
+        ]
+      ],
+      [
+        "probe-18:2",
+        true,
+        [
+          "p159905.1"
+        ]
+      ]
+    ],
+    "trace": "80c199bf640ff60c0b5149ab83d69a1dd9b78e39504be139884b097e9232c617"
+  },
+  "2021": {
+    "units": 96,
+    "questions": 24,
+    "answered": 0,
+    "proposed": 1,
+    "application": {
+      "checked": 85,
+      "resolved": 0,
+      "protected": 6,
+      "vetoed": 0
+    },
+    "prediction_digest": "50f0f94e104dc4f418f41033316fa488ef7a95ad7652968e78af9cfb80b62d4d",
+    "fresh": [],
+    "trace": "84054cffd7570ad42b05caa43c7f45ad485d15a8b68dd8d2aff6b4e9fce440d3"
+  }
+}

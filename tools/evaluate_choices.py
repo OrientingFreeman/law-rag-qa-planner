@@ -27,6 +27,7 @@ from law_rag.reasoning.exam_search import local_index, retrieval_audit
 from law_rag.reasoning.exam_knowledge import catalog
 from law_rag.reasoning.exam_authorities import authority_index
 from law_rag.reasoning.exam_precedents import PrecedentIndex
+from law_rag.reasoning.exam_case_application import CaseApplication
 from law_rag.reasoning.exam_precedent_sources import load_cases
 from law_rag.reasoning import exam_requirement_alignment as requirements, exam_coverage as coverage
 from law_rag.reasoning import exam_issue_inference as issues
@@ -211,6 +212,7 @@ def probe(
     expand=False,
     discover=False,
     precedents=None,
+    apply_cases=False,
 ):
     """Score coverage on unseen four/five-choice texts without a key or reviewer data."""
     from collections import Counter
@@ -231,6 +233,10 @@ def probe(
         if precedents.year != year:
             raise ValueError("precedent year mismatch")
         discover = True
+    if apply_cases and precedents is None:
+        raise ValueError("case application requires --precedents")
+    application = CaseApplication(precedents) if apply_cases else None
+    applied = Counter(checked=0, resolved=0, protected=0, vetoed=0)
     cases = Counter(searched=0, candidates=0, fact_matches=0, resolved=0)
     expand = expand or discover
     diagnose = diagnose or expand
@@ -385,6 +391,10 @@ def probe(
                         hits = precedents.review(
                             body, frame, hits, passage=passage if narrative else ""
                         )
+                    if application is not None and not hits:
+                        hits = application.review(
+                            body, frame, hits, passage=passage if narrative else ""
+                        )
                     aligned[frame["alignment"]["reason"]] += 1
                     if authority_trace:
                         trace[-1]["alignment"] = requirements.trace(frame["alignment"])
@@ -401,10 +411,18 @@ def probe(
             status, truth = conclusion(hits, frame["hold"] == "fragment")
             if diagnose:
                 audits.add(coverage.finish(frame, truth), trace[-1] if authority_trace else None)
+            mapping = frame.get("application")
+            if mapping:
+                applied["protected"] += mapping["reason"] == "protected_hold"
+                applied["checked"] += mapping["reason"] != "protected_hold"
+                applied["resolved"] += truth is not None
+                applied["vetoed"] += bool(mapping["proofs"]) and truth is None
+                if authority_trace:
+                    trace[-1]["application"] = mapping
             case = frame.get("precedent")
             if case:
                 cases["searched"] += 1
-                cases["resolved"] += truth is not None
+                cases["resolved"] += truth is not None and mapping is None
                 cases["candidates"] += bool(case["candidates"])
                 cases["fact_matches"] += any(c["fact"] for c in case["candidates"])
                 if authority_trace:
@@ -444,6 +462,7 @@ def probe(
         on_frozen(tuple((n, choice) for n, choice, _ in predictions if choice is not None))
     return dict(
         **report,
+        **({"application": dict(applied)} if apply_cases else {}),
         **({"precedents": dict(cases)} if precedents is not None else {}),
         **({"discovery": dict(discovery)} if discover else {}),
         **({"diagnostics": audits.report()} if diagnose else {}),
@@ -519,6 +538,11 @@ def main():
         )
     for command in (single, test):
         command.add_argument(
+            "--apply-cases",
+            action="store_true",
+            help="Compare scoped facts and effects using --precedents",
+        )
+        command.add_argument(
             "--align", action="store_true", help="Compare requirements using verified --authorities"
         )
         command.add_argument(
@@ -572,6 +596,8 @@ def main():
                 parser.error("--precedents requires --authorities")
             args.discover = True
             precedents = PrecedentIndex(load_cases(args.precedents), args.year)
+        if getattr(args, "apply_cases", False) and precedents is None:
+            parser.error("--apply-cases requires --precedents")
         if getattr(args, "discover", False) and bank is None:
             parser.error("--discover requires --authorities")
         if args.mode in {"analyze", "probe"}:
@@ -607,6 +633,7 @@ def main():
                         expand=args.expand,
                         discover=args.discover,
                         precedents=precedents,
+                        apply_cases=args.apply_cases,
                         authority_trace=args.authority_trace,
                         raw_paper=args.raw_paper,
                         exclusions=Exclusions(args.exclude_export) if args.exclude_export else None,
@@ -686,6 +713,10 @@ def main():
                 hits = precedents.review(
                     args.text, frame, hits, detail=True, passage=args.passage or ""
                 )
+            if args.apply_cases and not hits:
+                hits = CaseApplication(precedents).review(
+                    args.text, frame, hits, detail=True, passage=args.passage or ""
+                )
             if nli is not None:
                 check, hits = entailment.review(args.text, args.year, frame, hits, nli)
                 frame["nli_review"] = check
@@ -701,7 +732,11 @@ def main():
                         "held" if truth is None or "precedent" in frame else "resolved"
                     )
                 if "precedent" in frame:
-                    frame["precedent"]["outcome"] = "held" if truth is None else "resolved"
+                    frame["precedent"]["outcome"] = (
+                        "held" if truth is None or "application" in frame else "resolved"
+                    )
+                if "application" in frame:
+                    frame["application"]["outcome"] = "held" if truth is None else "resolved"
             result = dict(
                 backend="hybrid" if args.model_dir else "concept_tfidf",
                 proposition=frame,
