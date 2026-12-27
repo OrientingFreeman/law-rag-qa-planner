@@ -1,0 +1,77 @@
+{
+  "papers": {
+    "2023-intro": {
+      "questions": 3,
+      "units": 12,
+      "answered": 0,
+      "proposed": 0,
+      "prediction_digest": "fb1f589ca24cc5e959731f82c748ff8625f2e590579b54600a9429c034a98e1a",
+      "alignment_review": {
+        "unresolved": 11,
+        "partial": 1
+      },
+      "trace_digest": "5a5c75f5c10d304fafc0f4c4069efb2c15603f84e21276d5a5967a498f053e42",
+      "selection_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "2024-intro": {
+      "questions": 6,
+      "units": 24,
+      "answered": 0,
+      "proposed": 0,
+      "prediction_digest": "58cea39cadc904f22fcdb4f014718858b0d237a55ff5af814ca75485302cfdca",
+      "alignment_review": {
+        "unresolved": 23,
+        "partial": 1
+      },
+      "trace_digest": "f17769d96868aa4a2a5b2ca8eb06eab61a2a3c0666803d082379d8453eb23706",
+      "selection_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "2025-intro": {
+      "questions": 6,
+      "units": 24,
+      "answered": 0,
+      "proposed": 0,
+      "prediction_digest": "3b90a0d273a1e4b2a71ed97dd3c5b195e244dbd084cc5dcee30b8a54a357dde5",
+      "alignment_review": {
+        "unresolved": 21,
+        "partial": 3
+      },
+      "trace_digest": "693c85862ea3780fc33c25a2afd14ae6263ce630fb833371d79c07d7a8e0d23f",
+      "selection_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "2026-intro": {
+      "questions": 6,
+      "units": 24,
+      "answered": 0,
+      "proposed": 0,
+      "prediction_digest": "6bf52861236c411f9db96f65e2e9d143ff821e7bae9ba3b662b2206436128c47",
+      "alignment_review": {
+        "unresolved": 24
+      },
+      "trace_digest": "b073e62a2685fa790da7e2e2679e625dcad6f826570f36377393d18359fa9840",
+      "selection_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "2026-military": {
+      "questions": 25,
+      "units": 100,
+      "answered": 3,
+      "proposed": 15,
+      "prediction_digest": "449d8b8ffbd3d500989f225ac797f498e44d64faef7dd4bc59bab671d9ccf01c",
+      "alignment_review": {
+        "verified": 15,
+        "unresolved": 74,
+        "partial": 11
+      },
+      "trace_digest": "86386a16699ce092fc76ff80853fb561096b161375a360b5269a98e676be9ef5",
+      "selection_digest": "a550e1367fa32224d78f342290835ceb41350d6441ee8b0f7e667d477bc0c23f"
+    }
+  },
+  "key_source": "https://gosi24.com/wp-content/uploads/2026/09/★2026년도_일반군무원_채용_필기시험_정답확정최종_공경채.pdf",
+  "key_digest": "e97748ebab2c8aefdc6200ab7c685cfc8719c79972dc0b474ecc384f816baf68",
+  "diagnostic": {
+    "answered": 3,
+    "correct": 3,
+    "indirect_units": 15,
+    "consistent": 15
+  }
+}

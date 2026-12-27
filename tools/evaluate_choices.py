@@ -26,6 +26,7 @@ from law_rag.reasoning.exam_semantic import task
 from law_rag.reasoning.exam_search import local_index, retrieval_audit
 from law_rag.reasoning.exam_knowledge import catalog
 from law_rag.reasoning.exam_authorities import authority_index
+from law_rag.reasoning import exam_requirement_alignment as requirements
 from .evidence_cli import records
 from law_rag.reasoning import exam_entailment as entailment
 from law_rag.reasoning.exam_nli_model import KoreanNLI
@@ -201,6 +202,7 @@ def probe(
     llm=None,
     bank=None,
     authority_trace=False,
+    align=False,
 ):
     """Score coverage on unseen four/five-choice texts without a key or reviewer data."""
     from collections import Counter
@@ -216,6 +218,9 @@ def probe(
     checks = Counter()
     extraction = Counter()
     authority = Counter()
+    aligned = Counter()
+    if align and bank is None:
+        raise ValueError("alignment requires --authorities")
     trace = []
     if authority_trace and bank is None:
         raise ValueError("authority trace requires --authorities")
@@ -291,6 +296,8 @@ def probe(
                 extraction["filtered"] += len(inputs)
             if bank is not None:
                 authority["context_review"] += len(inputs)
+                if align:
+                    aligned["context_review"] += len(inputs)
                 if authority_trace:
                     for uid, body, _ in inputs:
                         trace.append(
@@ -335,6 +342,18 @@ def probe(
                 authority[item["reason"]] += 1
                 if authority_trace:
                     trace.append(bank.trace(uid, item["reason"], item["candidates"]))
+                if align:
+                    hits = requirements.review(
+                        bank,
+                        body,
+                        frame,
+                        hits,
+                        context=passage if narrative else "",
+                        allow=not task(q["stem"]) and not is_order_stem(q["stem"]),
+                    )
+                    aligned[frame["alignment"]["reason"]] += 1
+                    if authority_trace:
+                        trace[-1]["alignment"] = requirements.trace(frame["alignment"])
             if nli is not None:
                 result, hits = entailment.review(body, year, frame, hits, nli)
                 if result["checked"]:
@@ -346,6 +365,8 @@ def probe(
                 else:
                     checks["skipped"] += 1
             status, truth = conclusion(hits, frame["hold"] == "fragment")
+            if align and authority_trace:
+                trace[-1].update(truth=truth, method=frame.get("method"), hold=frame["hold"])
             report["units"] += 1
             report["proposed"] += truth is not None
             report["suggested_only"] += truth is None and bool(frame.get("suggestions"))
@@ -369,6 +390,7 @@ def probe(
         on_frozen(tuple((n, choice) for n, choice, _ in predictions if choice is not None))
     return dict(
         **report,
+        **({"alignment_review": dict(aligned)} if align else {}),
         **({"authority_trace": trace} if authority_trace else {}),
         **({"authority_review": dict(authority)} if bank is not None else {}),
         **({"llm_review": dict(extraction)} if llm is not None else {}),
@@ -431,6 +453,9 @@ def main():
         )
     for command in (single, test):
         command.add_argument(
+            "--align", action="store_true", help="Compare requirements using verified --authorities"
+        )
+        command.add_argument(
             "--llm-dir",
             type=Path,
             help="Extract and verify evidence with the pinned local Qwen model",
@@ -465,6 +490,8 @@ def main():
             if getattr(args, "authorities", None)
             else None
         )
+        if getattr(args, "align", False) and bank is None:
+            parser.error("--align requires --authorities")
         llm = LocalSelector(args.llm_dir) if getattr(args, "llm_dir", None) else None
         nli = KoreanNLI(args.nli_dir) if getattr(args, "nli_dir", None) else None
         if args.mode in {"nli", "nli-audit"}:
@@ -487,6 +514,7 @@ def main():
                         nli=nli,
                         llm=llm,
                         bank=bank,
+                        align=args.align,
                         authority_trace=args.authority_trace,
                         raw_paper=args.raw_paper,
                         exclusions=Exclusions(args.exclude_export) if args.exclude_export else None,
@@ -545,6 +573,10 @@ def main():
             if bank is not None:
                 hits = bank.review(
                     args.text, frame, hits, context=args.passage or "", allow=not spec
+                )
+            if args.align:
+                hits = requirements.review(
+                    bank, args.text, frame, hits, context=args.passage or "", allow=not spec
                 )
             if nli is not None:
                 check, hits = entailment.review(args.text, args.year, frame, hits, nli)

@@ -198,6 +198,18 @@ def signature(text):
 class AuthorityIndex:
     def __init__(self, sources, year, staged=None):
         self.year = year
+        self.corroborated = set()
+        if year:
+            laws = sorted(
+                (d for d in sources.values() if "docket" not in d and int(d["day"][:4]) <= year),
+                key=lambda d: d["day"],
+            )
+            if len(laws) >= 2 and int(laws[-2]["day"][:4]) < year:
+                self.corroborated = {
+                    key
+                    for key, row in laws[-1]["rows"].items()
+                    if laws[-2]["rows"].get(key) == row and not row.get("caution")
+                }
         self.units = {}
         self.postings = defaultdict(list)
         self.lengths = {}

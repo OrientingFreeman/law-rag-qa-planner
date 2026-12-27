@@ -2,6 +2,56 @@
 
 [쟁점 검출](INTEGRATED_EVIDENCE.md), 선지 판단, 문항 선택, 정답표 대조를 분리한다. 결과는 검토용이며 학습 기록이나 원본 정답을 바꾸지 않는다. 서버의 공개 응답과도 분리한다.
 
+## 28단계 검색 근거와 선지의 요건별 함의·모순 판단
+
+`--authorities`에 `--align`을 추가하면 검증된 법령·판례가 선지의 주장을 뒷받침하는지 확인한다. 결과는 검토용이다. 기존 평가와 비교할 수 있도록 옵션을 생략하면 27단계 경로를 유지한다. 원본 DB, 정답표, 공개 API와 기존 `freeze`·`score`의 스키마를 바꾸지 않는다.
+
+### 한 선지 분석하기
+
+```bash
+kb="$HOME/.cache/legal-choices/authorities27.json"
+python3 -m tools.prepare_exam_authorities "$kb" --download
+python3 -m tools.evaluate_choices analyze '약식명령은 정식재판을 청구한 때에 효력을 잃는다.' \
+  --year 2026 --authorities "$kb" --align
+python3 -m tools.evaluate_choices analyze '약식명령은 정식재판의 청구가 있는 때에 그 효력을 잃는다.' \
+  --year 2026 --authorities "$kb" --align
+```
+
+두 표현 모두 ‘청구’를 기준 시점으로 인식한다. [형사소송법 제456조](https://www.law.go.kr/법령/형사소송법/제456조)의 효력 상실 시점과 선지의 시점을 대조한다. `proposition.alignment.steps`의 `effective_event`에 청구에 의한 판결과 청구 자체가 각각 표시되고 `contradiction`을 제안한다.
+
+### 결과 읽기
+
+- `proposition.authority.candidates`는 27단계 검색 결과다. [요건 대조](../law_rag/reasoning/exam_requirement_alignment.py)는 상위 8개까지 별도로 검사한다. `nearest`는 가장 가까운 후보와의 차이이며 실제 판정에 쓰인 자료는 `steps[].sources`에서 확인한다. 관련 조문을 연결하면 순위 밖 근거도 포함될 수 있다.
+- `requirements`는 주체, 조건, 예외, 행위, 양태, 수치와 절차를 비교한다. `same`, `missing`, `added`, `different`는 표현의 차이를 가리킨다. 예를 들어 권한을 부여받은 사람 목록에 이름이 없다는 이유만으로 금지를 추론하지 않는다.
+- [비교 규칙](../law_rag/reasoning/exam_evidence_frames.py)은 전체 적용 범위를 확인한 뒤 `scope`에 공통 전제, `basis`에 비교 기준, `expected`와 `asserted`에 근거와 선지의 값을 남긴다. 허용·금지·의무·의무 없음은 방향에 따라 대조한다. 기간은 대상과 단위가 같은 고정 기간에 한정한다. 절차상 동시 이행과 이후의 기한, 청구와 판결, 예외적 구술 허용과 일반적 서면 의무 등을 구별한다.
+- 두 독립된 문장 또는 한 조문에서 전항을 받는 후속 절을 결합할 수 있다. [제448조](https://www.law.go.kr/법령/형사소송법/제448조)처럼 후속 항이 전항을 지시할 때는 동일 조문의 바로 앞 항이 확인되어야 한다. [제250조](https://www.law.go.kr/법령/형사소송법/제250조)의 형 선택 기준은 제249조의 시효표와 함께 확인한다. 일부 절만 대응되면 `partial`로 보류한다.
+- 판례는 [대법원 2000도5701](https://www.law.go.kr/LSW/precInfoP.do?precSeq=81638)과 [2002모81](https://www.law.go.kr/LSW/precInfoP.do?precSeq=191889)의 첫 번째 요지 중 검토한 긴급체포 쟁점에 한정한다. 상황의 기준시점·판단 주체·재량·위법성의 전제를 대조한다. 다른 판례와 미등록 인용 후보는 검색용이다.
+- 27단계에서 판본 차이로 보류한 조문도 해당 시험 연도까지 확보한 최신 두 시행본의 항 전체가 동일하고 그중 앞선 판본이 시험 연도 전에 시행됐으면 대조할 수 있다. 주의 주석과 등록 기준의 충돌은 제외한다. 일부 시행본만 비교하므로 실제 시험일의 시행법이나 모든 경과규정을 보증하지 않는다.
+- `entailment`는 참, `contradiction`은 거짓을 제안하고 `neutral`은 새 결론을 내리지 않는다. 기존 판단과 충돌하면 보류한다. 지문이 필요한 사례형이나 별도 속성을 묻는 발문은 새 경로로 확정하지 않는다. 새 판단이 포함된 문항은 모든 선지의 결론이 있어야 답한다. `--align`은 로컬 규칙으로 실행하며 LLM을 필수로 요구하지 않는다.
+
+### 예측 고정과 재현
+
+27단계의 [원본 PDF 목록](../evaluation/datasets/exam_authority_baseline.json)에 맞춰 별도 디렉터리에 `2023-intro.pdf`부터 `2026-intro.pdf`, `2026-military.pdf`를 준비한다. 마지막 파일은 군무원 **9급**이다. [28단계 회귀 기준](../evaluation/datasets/exam_requirements_baseline.json)의 `key_source`는 2026년 7월 4일 시행 일반군무원 최종 정답표다.
+
+```bash
+(cd ../Legal_Choices && bash run.sh export-lr) > /tmp/lc-questions.jsonl
+python3 -m tools.check_exam_requirements "$kb" /path/to/papers /tmp/lc-questions.jsonl \
+  --military-key /path/to/military-key.pdf
+pdftotext -raw /path/to/papers/2026-military.pdf /tmp/military28.txt
+python3 -m tools.evaluate_choices probe /tmp/military28.txt --year 2026 --raw-paper \
+  --exclude-export /tmp/lc-questions.jsonl --authorities "$kb" --align --authority-trace
+```
+
+[평가 도구](../tools/check_exam_requirements.py)는 원본 해시와 중복 제외 후 입력 해시를 확인한다. 다섯 시험의 모든 예측과 근거 기록을 고정하고 회귀 기준과 대조한 후에만 선택적으로 정답표를 읽는다. `--military-key`를 생략하면 예측과 근거 재현만 확인한다. 정상 종료 표시는 `PASS requirement alignment`이다.
+
+| 자료 | 27단계 판단 | 28단계 판단 | 28단계 응답 | 정답표 일치 |
+| --- | ---: | ---: | ---: | ---: |
+| 군무원 9급 2026년 진단용 | 0/100 | 15/100 | 3/25 | 3/3 |
+| 국가직 9급 개론 2023~2026년 별도 평가 | 0/84 | 0/84 | 0/21 | 산출 불가 |
+| 전체 | 0/184 | 15/184 | 3/46 | 3/3 |
+
+군무원은 규칙 개발에 활용했다. 1번 ③, 4번 ①, 24번 ②를 선택했다. 25번은 세 선지를 판단했지만 나머지 한 선지의 요건이 충분히 대응되지 않아 답하지 않았다. 15개 판단은 단일 정답과 발문 방향에서 간접 추정한 값과 일치했다. 가장 적절한 선지 등을 고르는 문제라 개별 진위가 독립적으로 검증됐다는 뜻은 아니다. 별도 평가한 개론에서는 80문항 중 기존 자료와 겹치는 59문항을 제외했다. 남은 21문항의 84개 단위 중 5개는 일부만 대응됐고 79개는 미해결이다. 새 시험에 대한 일반화 성능은 아직 확인되지 않았다.
+
 ## 27단계 법령·판례 명제 추출과 미학습 선지의 근거 검색
 
 기존 620개 기준과 별도로 국가법령정보센터 자료를 읽고 형사소송법 조항과 대법원 판시사항·판결요지를 색인한다. `--authorities`를 지정할 때만 확장 경로를 쓴다. 모델이나 유료 API가 필요 없다. 원본 DB, 채점용 `freeze`·`score`, 공개 API는 바뀌지 않는다.

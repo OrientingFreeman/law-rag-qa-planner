@@ -41,8 +41,10 @@ def decide(q, units):
     if any(u["status"] == "conflict" for u in units):
         return None, "conflict"
     if any(
-        u.get("proposition", {}).get("method") in {"llm_binding", "authority_binding"}
-        or u.get("proposition", {}).get("hold") in {"llm_conflict", "authority_conflict"}
+        u.get("proposition", {}).get("method")
+        in {"llm_binding", "authority_binding", "requirement_alignment"}
+        or u.get("proposition", {}).get("hold")
+        in {"llm_conflict", "authority_conflict", "alignment_conflict"}
         for u in units
     ) and any(u["truth"] is None for u in units):
         return None, "incomplete_projection"
