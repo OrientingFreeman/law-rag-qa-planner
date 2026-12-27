@@ -7,6 +7,7 @@ import re
 from urllib.parse import quote
 from urllib.request import urlopen
 from tempfile import NamedTemporaryFile
+from law_rag.reasoning.exam_precedent_sources import load_cases
 from law_rag.reasoning.exam_sources import (
     MAX_BYTES,
     ROOT,
@@ -47,10 +48,17 @@ def stage(directory, sources, docket, raw):
     return doc
 
 
-def discover(cache, directory, limit=0, only=None):
+def discover(cache, directory, limit=0, only=None, *, precedents=None):
     if not 0 <= limit <= 20:
         raise ValueError("download limit must be 0..20")
     sources = load(cache)
+    if precedents is not None:
+        for key, doc in load_cases(precedents).items():
+            if key in sources and sources[key].get("docket") != doc["docket"]:
+                raise ValueError("source ID conflict")
+            # Coalesce references and reasons, including change warnings. Only
+            # independently pinned cases may contribute new download targets.
+            sources[key] = dict(doc, linked=sorted({e["docket"] for e in doc["citations"]}))
     parents = frontier(sources)
     if only and only not in parents:
         raise ValueError("docket not cited by registered judgments")
@@ -92,8 +100,11 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("--download-limit", type=int, default=0)
     parser.add_argument("--docket")
+    parser.add_argument("--precedents", type=Path, help="Also use verified stage-31 citations")
     args = parser.parse_args()
-    result = discover(args.cache, args.directory, args.download_limit, args.docket)
+    result = discover(
+        args.cache, args.directory, args.download_limit, args.docket, precedents=args.precedents
+    )
     print(json.dumps(result, ensure_ascii=False, indent=2))
     if result["failed"]:
         raise SystemExit(1)

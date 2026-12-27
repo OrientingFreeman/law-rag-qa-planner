@@ -1,0 +1,118 @@
+{
+  "corpus": {
+    "cases": 299,
+    "issues": 747,
+    "grouped": 5,
+    "explicit_signs": 210,
+    "conditions": 520,
+    "cases_with_facts": 218,
+    "candidates": {
+      "record": 300,
+      "lower_court": 254
+    },
+    "citations": 1399,
+    "change_warnings": 21,
+    "frontier": 674,
+    "review_required": true
+  },
+  "ranks": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "papers": {
+    "2023-intro": {
+      "units": 12,
+      "questions": 3,
+      "answered": 0,
+      "proposed": 0,
+      "precedents": {
+        "searched": 12,
+        "candidates": 12,
+        "fact_matches": 11,
+        "resolved": 0
+      },
+      "fresh": [],
+      "trace": "ec5d39b53074e4bedeea2fa09e4a64d6d89e20bad4873e00f668bdd2011726cd"
+    },
+    "2024-intro": {
+      "units": 24,
+      "questions": 6,
+      "answered": 0,
+      "proposed": 4,
+      "precedents": {
+        "searched": 20,
+        "candidates": 20,
+        "fact_matches": 20,
+        "resolved": 0
+      },
+      "fresh": [],
+      "trace": "f179cd1a889be002848f3561d5d80b336630dcb19acd215b627a6b8ea6eb113a"
+    },
+    "2025-intro": {
+      "units": 24,
+      "questions": 6,
+      "answered": 0,
+      "proposed": 2,
+      "precedents": {
+        "searched": 22,
+        "candidates": 22,
+        "fact_matches": 18,
+        "resolved": 0
+      },
+      "fresh": [],
+      "trace": "2460e24bdcf549e0371bbeb6f260124771db925bc349c5de742f2923ca3639ff"
+    },
+    "2026-intro": {
+      "units": 24,
+      "questions": 6,
+      "answered": 0,
+      "proposed": 1,
+      "precedents": {
+        "searched": 23,
+        "candidates": 23,
+        "fact_matches": 19,
+        "resolved": 0
+      },
+      "fresh": [],
+      "trace": "982f55cb0d30155adfb7c0689010e24922eb05fa6d0528ec71cbaaacb81e10ec"
+    },
+    "2026-military": {
+      "units": 100,
+      "questions": 25,
+      "answered": 4,
+      "proposed": 26,
+      "precedents": {
+        "searched": 74,
+        "candidates": 74,
+        "fact_matches": 67,
+        "resolved": 0
+      },
+      "fresh": [],
+      "trace": "140c9cd2d4d25e89ab450ccbb2b00bed2ce08cf72dad5d5a1d221bb7ef11f689"
+    },
+    "2021": {
+      "units": 96,
+      "questions": 24,
+      "answered": 0,
+      "proposed": 1,
+      "precedents": {
+        "searched": 91,
+        "candidates": 91,
+        "fact_matches": 81,
+        "resolved": 0
+      },
+      "fresh": [],
+      "trace": "38cccf4d17f3412c95f6852d518183856368ebfedea3eb1917e0867fb2fff605"
+    }
+  },
+  "contrasts": {
+    "pairs": 7,
+    "resolved": 10
+  }
+}

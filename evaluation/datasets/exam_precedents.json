@@ -1,0 +1,1497 @@
+{
+  "p100459": {
+    "day": "1985-05-14",
+    "docket": "85도441",
+    "digest": "3676271b4a4043684a6423e9a5f4740d2d1b368efb071765a7d1b240993ec043"
+  },
+  "p100687": {
+    "day": "1985-03-09",
+    "docket": "85도951",
+    "digest": "1422fed1a2eed9afba63e8f2982a97ce652a02269cfde14d5ef9c37e709c68d2"
+  },
+  "p102184": {
+    "day": "1986-09-17",
+    "docket": "86모46",
+    "digest": "245c54ce71dff4752af43849ff7fda60d1ce25ddfb01c20121b0a62e228a14ff"
+  },
+  "p102380": {
+    "day": "1986-10-28",
+    "docket": "86도1773",
+    "digest": "543b3d0ea50019dc38b9326fe980f375c97e8581c57d43528daa56f924c1d3ff"
+  },
+  "p103496": {
+    "day": "1987-08-18",
+    "docket": "87도1269",
+    "digest": "b2e87e76503187611276fd55cb096c127c5807bef5a8a0b49411216b3246f44c"
+  },
+  "p103961": {
+    "day": "1987-12-22",
+    "docket": "87도1020",
+    "digest": "dfae0b47fc39e96c5dba1b7f35ec3f9a161e68aaecbcc92f7d2e585571ded689"
+  },
+  "p105307": {
+    "day": "1989-06-13",
+    "docket": "88도1983",
+    "digest": "42dd53d5c22a8c2a3c6384094948b6eff74aac47012e705d37b1a4cd571b9f94"
+  },
+  "p105367": {
+    "day": "1989-06-27",
+    "docket": "89도351",
+    "digest": "a6cd4a5b3ab54320164d5406cef20c78ff01a948a5d764504d4572f4587976c1"
+  },
+  "p105617": {
+    "day": "1989-09-12",
+    "docket": "89도612",
+    "digest": "84a2e83476b1723c20b827acd96a3a943363ae0645a034f4ba04e43213e183b2"
+  },
+  "p106323": {
+    "day": "1990-02-13",
+    "docket": "89도2366",
+    "digest": "cb841ba5e19cd995fefd35c953dbbb967bbf59e67f9228f86e4d826c116a4d6a"
+  },
+  "p106627": {
+    "day": "1990-04-10",
+    "docket": "89도2415",
+    "digest": "0183ac74a6a6e7089902f083db48b74602905e2ae79f11c7d765c6dea4b319da"
+  },
+  "p106629": {
+    "day": "1990-04-10",
+    "docket": "90도16",
+    "digest": "53c5082cc1c9305075f369f2f7f972312ab9b326e35f3e1c89189c95ccd9811b"
+  },
+  "p107009": {
+    "day": "1990-06-22",
+    "docket": "90도741",
+    "digest": "4da65dbcf21d8941e2861292160acac34bc92cf45046ac2f37259b3d22d21f44"
+  },
+  "p107011": {
+    "day": "1990-06-22",
+    "docket": "90도767",
+    "digest": "54d7e45e61d5feca82a65b555c0875668f85ec0a4017a1d776187f9cf3c3166e"
+  },
+  "p107018": {
+    "day": "1990-06-26",
+    "docket": "90도765",
+    "digest": "c72a9146a19bd4a1f130c3c91ea19d3574749b3e0821fb5a2b21b1a4b2a95054"
+  },
+  "p107131": {
+    "day": "1990-07-24",
+    "docket": "90도1033",
+    "digest": "c7cebc763691750f2faf16b50de2a6a7c678911b6739c9870a2e09b97fe7848c"
+  },
+  "p107139": {
+    "day": "1990-07-24",
+    "docket": "90도1303",
+    "digest": "c82a348377687488bdbcd19ce05627b758ce02431a841dfd142d00e402a8974c"
+  },
+  "p107271": {
+    "day": "1990-09-14",
+    "docket": "90도1518",
+    "digest": "cf1cde75b5fc9166a7f1adaeec30701658d98b15b3accec263003df583b4611d"
+  },
+  "p107337": {
+    "day": "1990-09-25",
+    "docket": "90도1451",
+    "digest": "11e2ebb2b036ffe457aea1cdcc4b6e40f954e877069561b04d160f0b63eb871b"
+  },
+  "p107343": {
+    "day": "1990-09-25",
+    "docket": "90도1586",
+    "digest": "a72b22ec1e2d4b9b314d635862d6504f9d62baa00a478cee7a91d6efc82da2a2"
+  },
+  "p107353": {
+    "day": "1990-09-28",
+    "docket": "90도602",
+    "digest": "437eeb62ef8a01ec82608e80de9f1fbf659647c0a5e77096596e37223cb7e014"
+  },
+  "p107959": {
+    "day": "1990-12-21",
+    "docket": "90도2425",
+    "digest": "4922876af4848561b2ff79bbf17b8f91395468a6a4c2d633a86a870e089577f3"
+  },
+  "p107965": {
+    "day": "1990-12-26",
+    "docket": "90도2362",
+    "digest": "609e98bcc90a3f7e2359639a5dbcd3bcecbd3add933d30ac0b27177b70017a41"
+  },
+  "p108168": {
+    "day": "1991-02-08",
+    "docket": "90도2607",
+    "digest": "2fb741f64cf17d0baa0b1f55d51a9cf88d555585872e79ffe0fba8d7ce17af40"
+  },
+  "p108303": {
+    "day": "1991-03-12",
+    "docket": "90도2820",
+    "digest": "9d4b6215dc6da40567496c953c1c9a871281af66d62526b2eaf1d1b405f5995d"
+  },
+  "p108393": {
+    "day": "1991-03-28",
+    "docket": "91모24",
+    "digest": "023493ca22587d6c2976e21d69e6d3b054293a743071d60044a946b8b3e7f222"
+  },
+  "p108547": {
+    "day": "1991-04-22",
+    "docket": "91모10",
+    "digest": "b4c24197fd43ba8bf406d2bad792a3712f1633158a0863c5ce9f00139d7f47cf"
+  },
+  "p108548": {
+    "day": "1991-04-23",
+    "docket": "90도1132",
+    "digest": "964d757f89351a538fb5c21d8ac4470c22f118fa2e49c21bd2d18a7e944897a2"
+  },
+  "p108557": {
+    "day": "1991-04-23",
+    "docket": "91도212",
+    "digest": "5e71eaa8e5143dbe9f1f13a41c5e849d9935430ad25206148575929da6a6feb4"
+  },
+  "p108559": {
+    "day": "1991-04-23",
+    "docket": "91도314",
+    "digest": "eddb162168118955a6da84abd983d8eecfe401f2865de4b0b7143c3e8f58f132"
+  },
+  "p108643": {
+    "day": "1991-05-10",
+    "docket": "90도2102",
+    "digest": "38369440f93c5ef9880bcb2502c8409c1086f730797000aacb60b40647d19d3c"
+  },
+  "p108646": {
+    "day": "1991-05-10",
+    "docket": "91도453",
+    "digest": "4cbbabae97ab8facf4c149fb8b56905298cb41fb7503b9551847ce1af5e19728"
+  },
+  "p109022": {
+    "day": "1991-07-26",
+    "docket": "91도1270",
+    "digest": "5e389f21255d98d86a2f0e825dcc8aa1bb503abd6437a88e11bffc3365057143"
+  },
+  "p109193": {
+    "day": "1991-09-10",
+    "docket": "91도1689",
+    "digest": "fe1bf7767c0f8557e0a35638eeab8f470aa27d7a0b57aa272df882fe3552d253"
+  },
+  "p109202": {
+    "day": "1991-09-13",
+    "docket": "90도1751",
+    "digest": "aec8920ab8b04546a934bc505b17a72bbac956bf12be0e0756e323a907768cc5"
+  },
+  "p109332": {
+    "day": "1991-10-08",
+    "docket": "91도1734",
+    "digest": "48a18a57a8b7661aa2f2390cba22a9ac8416f402be8bb146a21de9e402962c36"
+  },
+  "p109413": {
+    "day": "1991-10-25",
+    "docket": "91도614",
+    "digest": "3999202a46c8866936d670868354915f11e4a8c7d15bffa2d912677c226be14c"
+  },
+  "p109415": {
+    "day": "1991-10-25",
+    "docket": "91도2085",
+    "digest": "7bb9db116a8b9dc8761396680b7f5a563b254179529e048ca829128973da450a"
+  },
+  "p109745": {
+    "day": "1994-01-11",
+    "docket": "93도2894",
+    "digest": "03cb5fbe73263fd66ef309f158b1539265872fd9b3addca252e018671f024091"
+  },
+  "p109860": {
+    "day": "1994-02-08",
+    "docket": "93도120",
+    "digest": "65074313479c915600823a1298d155d5cea7402a55896e9ffe1e7b5b6e40c12d"
+  },
+  "p109984": {
+    "day": "1994-03-11",
+    "docket": "93도3145",
+    "digest": "cd04907a5d5659aa5f13f910f270303507455144c3b368c182b8bb9c4fd2f259"
+  },
+  "p110044": {
+    "day": "1994-03-22",
+    "docket": "93도2080",
+    "digest": "c4b88dbc060a3fbc6b04759ac353b8927f7b35215a391aa3cdcff05783a7074d"
+  },
+  "p110157": {
+    "day": "1994-04-26",
+    "docket": "93도1689",
+    "digest": "6cdd7e902827507e758f8bda1ad3dd009f0e392800f5c52b074c1901983986ce"
+  },
+  "p110507": {
+    "day": "1994-07-29",
+    "docket": "93도955",
+    "digest": "e83fd40e4b554df8aeda02c531cd5f61505175d45caa51a101c0d633edc5a8f9"
+  },
+  "p110693": {
+    "day": "1994-09-09",
+    "docket": "94도902",
+    "digest": "3e70902bd023aed93fd329771dfe1601db41c350ec5874e8dd36d579ddb78ca6"
+  },
+  "p110804": {
+    "day": "1994-09-30",
+    "docket": "94도1146",
+    "digest": "1335801a33d94104f72e6ff797baf23214e4215a9741cc421eb36ea08ae02af4"
+  },
+  "p110807": {
+    "day": "1994-09-30",
+    "docket": "94도1990",
+    "digest": "076459eed29b03d3a3003d6736ded35cdd41a0216d3d9a76572e4de0ddd4a909"
+  },
+  "p110991": {
+    "day": "1994-10-25",
+    "docket": "94도2283",
+    "digest": "3db63087b8b62f44ec7cce0169ac51ca5f3a84d3a01f4e7861c44ec6fcdd2429"
+  },
+  "p111063": {
+    "day": "1994-11-04",
+    "docket": "94도129",
+    "digest": "bf0f1de84903bc7f2a6e6eb20a4b1465bc952873f38635d9399e323794ec1035"
+  },
+  "p111082": {
+    "day": "1994-11-11",
+    "docket": "94도1159",
+    "digest": "239a9fdb66dd9799f1c4c86de42588263b9a2ff80372b3a04fccd83864408537"
+  },
+  "p111252": {
+    "day": "1994-12-09",
+    "docket": "94도1680",
+    "digest": "a3271bcf165828d35896535894a2ae3d04d2a9741509c2617860f35e320d18e0"
+  },
+  "p111468": {
+    "day": "1995-02-03",
+    "docket": "94도2134",
+    "digest": "82bba9e74a8892d8b2fdcf28264f0bbc38869d66a4a2c9dd4d22d9f71e1fcd64"
+  },
+  "p111516": {
+    "day": "1995-02-10",
+    "docket": "94도1587",
+    "digest": "6e100c5dd81061f5ffef406ea7b2541aa7f8f046ad0a7109d68585542d2987c7"
+  },
+  "p111590": {
+    "day": "1995-02-24",
+    "docket": "94도252",
+    "digest": "cf2b9c34fb184406569fbd041ce13abcf3d31cad41726087acdfaae5a697cc8c"
+  },
+  "p111924": {
+    "day": "1995-05-09",
+    "docket": "94도3016",
+    "digest": "ae4ec6fb1be088bef383cb262c7a9484b228f69b91f5fbd8053e5f66129ff8d5"
+  },
+  "p111929": {
+    "day": "1995-05-12",
+    "docket": "94도1813",
+    "digest": "5bdcc8f30907db156ab8beee4b6cb63b0d13eb00b95ae18588f2b3d9572fd1f9"
+  },
+  "p111934": {
+    "day": "1995-05-12",
+    "docket": "95도484",
+    "digest": "cacaf2ce6a7eab7b33743c81e3d1afdfbc2f21827809548749c991f6b164b57a"
+  },
+  "p112047": {
+    "day": "1995-06-13",
+    "docket": "95도523",
+    "digest": "914b972c73f63f636b73c904f7bad165500552e4669f88461a5dee88ed4f14ec"
+  },
+  "p112050": {
+    "day": "1995-06-13",
+    "docket": "95도826",
+    "digest": "e2a68d5e7355519421cae5a8eb845506eb7fa376e89edea73ba56af9b04eb654"
+  },
+  "p112160": {
+    "day": "1995-06-30",
+    "docket": "94도993",
+    "digest": "9f3de55b6e2a5224d0774031d8421486a2b7f8063ce07701c91378d9b2bf90b6"
+  },
+  "p112238": {
+    "day": "1995-07-11",
+    "docket": "95도955",
+    "digest": "fec413757c6b8d5ef41ad91977cb82c2510d3ea09f1589db2ca41523932fb940"
+  },
+  "p112400": {
+    "day": "1995-08-17",
+    "docket": "95모49",
+    "digest": "640e6d6c50542ff43a0802594110872aa388c52e1bc4662823e81ba9269949a8"
+  },
+  "p112704": {
+    "day": "1995-10-12",
+    "docket": "95도1957",
+    "digest": "610dc95bd0e749e258a1950e49584f3838552e1c155247234bc5f3436c497398"
+  },
+  "p112828": {
+    "day": "1995-11-08",
+    "docket": "95모67",
+    "digest": "147ca9c566be1aa1d61d4109ab9f2bf82c9a039ac816dafadba3723d75155cf0"
+  },
+  "p113164": {
+    "day": "1996-01-26",
+    "docket": "95도1333",
+    "digest": "73074b7ab13429e65564469cc827d20da6310f19e3c9c887bda54aec1eb32ff9"
+  },
+  "p113476": {
+    "day": "1996-04-09",
+    "docket": "96도173",
+    "digest": "f0ee550d65cd2caaf6c025d2edee191b3143234ac8811a6c1b42dc975fcc45d1"
+  },
+  "p113688": {
+    "day": "1996-05-10",
+    "docket": "96도638",
+    "digest": "320dea6435692fd14965bc36a8ce5577b2badb4e50331b3d286ecb9268ebc857"
+  },
+  "p113826": {
+    "day": "1996-06-03",
+    "docket": "96모18",
+    "digest": "6c157f87cec3e4c0c2853821f3ae05d9241d75f86321b4ed3cc30993ade0aa84"
+  },
+  "p114173": {
+    "day": "1996-09-10",
+    "docket": "96도1252",
+    "digest": "e08f7f5c9c1fc36af0d22f2e6ea021df22d15a3ccf8426d8e349af24048247b6"
+  },
+  "p114255": {
+    "day": "1996-10-17",
+    "docket": "94도2865",
+    "digest": "98f2ab2c33be8b53257a84b410413441141e7ec05bf28a19c5be8172fcf6118b"
+  },
+  "p114426": {
+    "day": "1996-11-12",
+    "docket": "96도2158",
+    "digest": "941e6ab5eeb3d4c94ea5c265910208c3d3e5a4cd2056101b8b07fc5e4a292926"
+  },
+  "p114625": {
+    "day": "1996-12-10",
+    "docket": "96도2507",
+    "digest": "cdfd74870259f3aefabe9ce5f2357cd0bd46e0ca82bb1a433ae03e475e499eaf"
+  },
+  "p114673": {
+    "day": "1996-12-23",
+    "docket": "96도2673",
+    "digest": "37020db2283442a840e5c2dff964a76215210af2f1fa1f093b4b24f4a63ed696"
+  },
+  "p114722": {
+    "day": "1997-01-16",
+    "docket": "95모38",
+    "digest": "d4332f5e76492bc8aca47bf951ddab6081ccd7912106f1b8e28457dcc6a2ba68"
+  },
+  "p114860": {
+    "day": "1997-03-20",
+    "docket": "96도1167",
+    "digest": "4c661ffb31bdab9c5b0f55b4e892ccba7fd99bd1f0224e048a0fc38ceadec1f2"
+  },
+  "p115045": {
+    "day": "1997-04-08",
+    "docket": "96도2789",
+    "digest": "5eb0ca4a71d2fed9b1b210afb8b5542fb518e6243ed01d6ec68ba45e1ccfce38"
+  },
+  "p115054": {
+    "day": "1997-04-11",
+    "docket": "97도470",
+    "digest": "364b9388cd886263ea0656ff6ff461c3a997369fbc804eaa1237e2ed70bf271b"
+  },
+  "p115115": {
+    "day": "1997-04-22",
+    "docket": "95도748",
+    "digest": "1c0ff97a2fa15e61fd9719ca399f6e1e46aea9962b3086d96a1c3f15e12d13d9"
+  },
+  "p115569": {
+    "day": "1997-07-25",
+    "docket": "97도1142",
+    "digest": "c165d672915a8b8f6d2eadaa6fc8873d7a5e5e6a53b8f1276f38d1b801abe423"
+  },
+  "p115646": {
+    "day": "1997-08-22",
+    "docket": "97도1211",
+    "digest": "f6f555beb9a6a4a1508b5a7537fb81208921535c958282e07269270af1e750ac"
+  },
+  "p115647": {
+    "day": "1997-08-22",
+    "docket": "97도1240",
+    "digest": "ba37b2f3e48f1151fcea8d61103c76f75a85fb3c60fd2253b4b1733a9fb68a99"
+  },
+  "p115807": {
+    "day": "1997-09-30",
+    "docket": "97도1230",
+    "digest": "d76346fa00544725abf2665b2e3fae15a4ff74820c7e6971a249b8c0b3915f3f"
+  },
+  "p115881": {
+    "day": "1997-10-10",
+    "docket": "97도1720",
+    "digest": "11d9510aad76d36aa7edc53ef4379e11ead40b251106e3768a89bf8798f723e7"
+  },
+  "p116110": {
+    "day": "1997-11-28",
+    "docket": "97도2215",
+    "digest": "3057a8c7ab85d65f2f9939d2c6a036a24a9379027415cbacc562a88d71d4e0a6"
+  },
+  "p116176": {
+    "day": "1997-12-12",
+    "docket": "97도2463",
+    "digest": "82c836b79982aa7ecf5050640b650ec61c83e0747e53b9448e7682204ef573d4"
+  },
+  "p116409": {
+    "day": "1998-02-27",
+    "docket": "97도1770",
+    "digest": "ee8672e963c48d357b241c16154e80359f90888b22d13e266291e101a620eac6"
+  },
+  "p116477": {
+    "day": "1998-03-13",
+    "docket": "98도159",
+    "digest": "e8225ff23404e5170a971f42ae3795835ef965d42b25ac9a4db2797f11c68f2a"
+  },
+  "p116531": {
+    "day": "1998-03-26",
+    "docket": "97도1716",
+    "digest": "7db4c8b4f1c4f4415dfe0247d32fae0acdcd7774e667218ef3f0958d200ef0b6"
+  },
+  "p116532": {
+    "day": "1998-03-27",
+    "docket": "97도3079",
+    "digest": "c7c4b77cf830a7e98d4d1dcedfd16fd37da815a03d55263dad9e2545a4cd4344"
+  },
+  "p116533": {
+    "day": "1998-03-27",
+    "docket": "97도3119",
+    "digest": "8fd0dc1330ff47d7b61df831e97f5b11fc1fa5ddc61af2bec08450e7f65a42ca"
+  },
+  "p116589": {
+    "day": "1998-04-10",
+    "docket": "97도3234",
+    "digest": "4ca66d94ac3e01031f4c6dbae03f5994f2d9cb361b979af2404bcfb03a2b77c9"
+  },
+  "p117090": {
+    "day": "1998-09-25",
+    "docket": "98도2111",
+    "digest": "e0807eb13e329495b8070162b0452d721cbb4ef99b2e7f7234c564d61740d40f"
+  },
+  "p117317": {
+    "day": "1998-12-22",
+    "docket": "98도2890",
+    "digest": "8f66ee69451d167956bc312f0536f8377ad86175c330e088f78116daf067e2be"
+  },
+  "p117332": {
+    "day": "1998-12-14",
+    "docket": "98모127",
+    "digest": "1d0db61f786bc13977eb9064f15fbf7aea1ff2503d9f5a5bc974f3b48e1fc8d6"
+  },
+  "p117491": {
+    "day": "1999-03-09",
+    "docket": "98도4621",
+    "digest": "b139cf7fa3bd86e08dd0c417cf12789e0a571fba8b097523a62f62d6baeb691e"
+  },
+  "p117645": {
+    "day": "1999-04-23",
+    "docket": "99도915",
+    "digest": "160b9bf822d7baa4977cc157585d298fd7d3532aae42f8a92fc6cc3c9a3f07c7"
+  },
+  "p117692": {
+    "day": "1999-05-14",
+    "docket": "99도202",
+    "digest": "81f15595e10c8bae7326fdc413643df3267f9ca8bd1a04c9fe8f9e4cbbfffc34"
+  },
+  "p117838": {
+    "day": "1999-06-25",
+    "docket": "98도3927",
+    "digest": "1eb581e299512f76998ec262f7534e1932c1a1fad462f8eaf9eda8853a64914d"
+  },
+  "p117841": {
+    "day": "1999-06-25",
+    "docket": "99도1900",
+    "digest": "5cd3735729008baf1f4b7a6eb0f24d3a19ee8ff5cf9407f3aefa439fb44fcab9"
+  },
+  "p117887": {
+    "day": "1999-07-09",
+    "docket": "98도1719",
+    "digest": "ac6c2ea106eee69b3392c71d4bb780ef7c93b46d058a7b2a548f2757ac8069f5"
+  },
+  "p117888": {
+    "day": "1999-07-09",
+    "docket": "98도4088",
+    "digest": "771c2c8bc1f3a1c569bd32677825c76cb7d95f9f2577399581b36ee4e6ef80ef"
+  },
+  "p117947": {
+    "day": "1999-07-23",
+    "docket": "99도1911",
+    "digest": "4a637dc825a61bfc53f2fabe1ad76374277a74577f68340ee270ae3be7543e57"
+  },
+  "p117979": {
+    "day": "1999-08-20",
+    "docket": "99도2029",
+    "digest": "fe39bc61563000491e66eb70467089db7f74857f1cee246444101bbd8190f5c4"
+  },
+  "p118009": {
+    "day": "1999-08-24",
+    "docket": "99도1858",
+    "digest": "04579d38692163a1ab568038a5d003038fd4bec16c47be0ea4e8aff333fc8ba5"
+  },
+  "p118059": {
+    "day": "1999-09-03",
+    "docket": "98도968",
+    "digest": "3847a5bd648868413e657e3f20b721fac3f88bb9b7c6c04620c8a9c3553ef2ee"
+  },
+  "p118061": {
+    "day": "1999-09-03",
+    "docket": "99도2317",
+    "digest": "3961032bd43306cc5a47c6df7a840ffde5a8036afae36e54910aa99320e5c95b"
+  },
+  "p118228": {
+    "day": "1999-11-09",
+    "docket": "99도2530",
+    "digest": "9a68da44d66da7842a3a29dfe0652efc64c9770b1c4ac74e669651c177b55e5a"
+  },
+  "p121246": {
+    "day": "1991-11-22",
+    "docket": "91도2341",
+    "digest": "7125d2e25073b914004948549b8d626804ef9e3d21fb1c3ab4db20df34f6a14f"
+  },
+  "p121406": {
+    "day": "1991-12-24",
+    "docket": "91도2419",
+    "digest": "c3782b2ec4dfb96da9145e57fda0408d881ef80b5685bfd75a759f8f2f6ced7f"
+  },
+  "p121689": {
+    "day": "1992-02-28",
+    "docket": "91도2337",
+    "digest": "cffb6a563d211b9876e5b29a9736d17cfbd477346b426b47b08dd722283c9e47"
+  },
+  "p121769": {
+    "day": "1992-03-13",
+    "docket": "91도2281",
+    "digest": "bb562836cd64791c6a6f063ae8d4de5aa53b5c0620ad0dc8aba24668ea36f863"
+  },
+  "p122003": {
+    "day": "1992-04-24",
+    "docket": "92도256",
+    "digest": "04d701b2546d6165f9e049ec4818e3bfc1743316aa1707280840a42fea7a35e6"
+  },
+  "p122004": {
+    "day": "1992-04-24",
+    "docket": "92도490",
+    "digest": "9c655b85b4af6529f2ca842b745726f8d4fb95a38254a6aa03415469842658c6"
+  },
+  "p122088": {
+    "day": "1992-05-08",
+    "docket": "92도532",
+    "digest": "36bb2b45bf5b34b551799e09100b8a588e7466316e90f1d3c024f03991203aad"
+  },
+  "p122225": {
+    "day": "1992-06-12",
+    "docket": "92도873",
+    "digest": "a28c40603ee88b487b26d660074cc534227ffd166bab7372d0fbb9a0f7a3cd6c"
+  },
+  "p122291": {
+    "day": "1992-06-23",
+    "docket": "92도682",
+    "digest": "2b2af5e737eb3b908d31b066dba960e06c67248ae80f3112196355e65533dbec"
+  },
+  "p122570": {
+    "day": "1992-08-18",
+    "docket": "92도1244",
+    "digest": "94bf96d8f485699188dbcea0079fdb3ab50f4ad2c982bee1c35f4c37f53c36a8"
+  },
+  "p123499": {
+    "day": "1993-07-27",
+    "docket": "93도1435",
+    "digest": "a8708c30c5ceb7ee3fa4499e51e406c66bd56d400931c0ae97acd4709fa912f5"
+  },
+  "p123772": {
+    "day": "1993-09-24",
+    "docket": "93도1895",
+    "digest": "6027863bee73210987e16c64073757493572fe81bee435f5ea9bcedac9eac99a"
+  },
+  "p125024": {
+    "day": "2008-12-11",
+    "docket": "2008도4101",
+    "digest": "fdd483bbfd6e7c58c45fc91dff9806de9f178a9978cbadde59c8973e2468a3e6"
+  },
+  "p126718": {
+    "day": "2006-01-12",
+    "docket": "2005도7601",
+    "digest": "ce314f1081a189694ed67f644b520c6d860cf8be81e2a950cc86064e31c0cf47"
+  },
+  "p127162": {
+    "day": "2006-07-06",
+    "docket": "2005도6810",
+    "digest": "26010bba4c01f2a80cfccb71ffdf8a4a7239816f4df98878712e6faa521c8b80"
+  },
+  "p128182": {
+    "day": "1990-02-13",
+    "docket": "89모37",
+    "digest": "e236c5c73d774abe592ffa6181a9603085b8c83dbf4e1b31a554fc30f21b2891"
+  },
+  "p134347": {
+    "day": "2009-03-12",
+    "docket": "2008도11437",
+    "digest": "b8ecb034434fd8f7c04bc8a8ef18d23800545191cdb6302c0129ddfd77d8e680"
+  },
+  "p138989": {
+    "day": "2009-08-20",
+    "docket": "2008도8213",
+    "digest": "093f10de430536939affcd62324611e3ff6ee16a77c8fd66dbe2494fbb92210b"
+  },
+  "p139009": {
+    "day": "1994-03-11",
+    "docket": "93도958",
+    "digest": "7598c1f0a77ccef32d66987d15f95c9a8a7ebeb700fee4cfc0cec6e86a6e2d7b"
+  },
+  "p140066": {
+    "day": "2009-10-23",
+    "docket": "2009모1032",
+    "digest": "6c8e7db1bfdb56157ea3324beeb7ef392136b5724de5880b967506a17036f3d8"
+  },
+  "p140107": {
+    "day": "2009-10-22",
+    "docket": "2009도7436",
+    "digest": "2a1ee3740cb3084720903f3395a9e10aca7a42539540755c2c3d3448e0e9e22f"
+  },
+  "p140764": {
+    "day": "1991-02-26",
+    "docket": "90도2276",
+    "digest": "6dfe2eb184892caf5cec8cf930de214aa7a6306f4d2f1f925501677433967eca"
+  },
+  "p142117": {
+    "day": "1995-09-29",
+    "docket": "94도2187",
+    "digest": "e69494a57714d31eb991fd2928fafe321a521793ffea2094bf9631188ad2d88e"
+  },
+  "p146456": {
+    "day": "2009-07-16",
+    "docket": "2005모472",
+    "digest": "5643e4a97cb256bb5c6906547c86992600e8647995f6c793ec4d192d5fb05486"
+  },
+  "p146465": {
+    "day": "1996-08-16",
+    "docket": "94모51",
+    "digest": "52ec6b4d9551a4b8e2da3cf8ede7583874eae38c4dea9d2f1b892d74101b133e"
+  },
+  "p148791": {
+    "day": "1995-01-12",
+    "docket": "94도2687",
+    "digest": "4a8442b9b9db2027a4b931416f5ffb525eac16dfc496abf2e364bc0d0fe4a53c"
+  },
+  "p148883": {
+    "day": "2011-02-24",
+    "docket": "2010도14720",
+    "digest": "6ca5b99af1772bbdf492d9113a5f58589d58bc648cbb8ab5380038e46ebdc022"
+  },
+  "p149508": {
+    "day": "2011-04-14",
+    "docket": "2010도13583",
+    "digest": "9fab7cbe1128584a31ac0cce4f04702642c02dab2b08f6249c3cb79fb42385fc"
+  },
+  "p149734": {
+    "day": "2011-04-28",
+    "docket": "2009도10412",
+    "digest": "6443bd80d87c3b305d4885f97eae7db7719f5f1943c34648aedaf3502baf7451"
+  },
+  "p150933": {
+    "day": "2011-05-26",
+    "docket": "2011도3682",
+    "digest": "b4dd2d3b8ba1a1af930781ab53bbd87d0073f078aef5ed8aa4816cd61e74f82d"
+  },
+  "p154389": {
+    "day": "2011-07-14",
+    "docket": "2011도1960",
+    "digest": "ed7a2e5d54d64fa6930cd45b3b5e2ac4964679de16b900b372c6de698d6c64a3"
+  },
+  "p154411": {
+    "day": "2011-07-14",
+    "docket": "2011도3180",
+    "digest": "dad902d2e2e5d3bee570894a9a36c69b62a60c61e1c3b161219ba0bd09bbbc0b"
+  },
+  "p155025": {
+    "day": "1971-07-06",
+    "docket": "71도974",
+    "digest": "bccf9ee15f685f761c331c3f355627e94b4354fd689994af0c4bedae8cf436a3"
+  },
+  "p157101": {
+    "day": "2011-07-28",
+    "docket": "2011도1739",
+    "digest": "acdb83c5fccc2f0ead58a5a35a0197934090371de152a48f00ed69f21231cf86"
+  },
+  "p159466": {
+    "day": "2011-11-10",
+    "docket": "2011도8125",
+    "digest": "4ca05be1ecd58f7dc53b80e649569f6a2b876bc1034e564439f6ba5c257100c7"
+  },
+  "p159905": {
+    "day": "2011-12-22",
+    "docket": "2011도12927",
+    "digest": "08fac0a7e24cdaa667ff13787ff5b0549d9adac4206127b964fd2ecac904d2c3"
+  },
+  "p160716": {
+    "day": "2012-02-09",
+    "docket": "2011도7193",
+    "digest": "204bf3c3b0e8eadeabeea571959b0c504767922d65ec1279c3359474a54f55bd"
+  },
+  "p163543": {
+    "day": "2012-04-26",
+    "docket": "2012도1225",
+    "digest": "1b58201715c352f8b39388bcbb96e8d875a7a63b3fdb2d33e54f3db61915e899"
+  },
+  "p163896": {
+    "day": "2012-05-17",
+    "docket": "2009도6788",
+    "digest": "906274391ca892441419daeade03c0c1cb932969cd0272855a2ac8cdee573a12"
+  },
+  "p163971": {
+    "day": "2007-11-15",
+    "docket": "2007도3061",
+    "digest": "9b1c82c7e93e6df2b347def4e9ef97c2d67906599c12e709f7e365f8cd6ba5dd"
+  },
+  "p164177": {
+    "day": "2012-06-14",
+    "docket": "2012도534",
+    "digest": "ccafe82a02e35f86d6dab4d71f5580ffbcc7c1d4ad9e58a38c00f1f905b5909b"
+  },
+  "p164499": {
+    "day": "1995-06-16",
+    "docket": "94도1793",
+    "digest": "fe7aae27c44d6423bf0a91d2794898e4fb2330bfbd74ff1018cb0021fb2a66f3"
+  },
+  "p165293": {
+    "day": "2012-07-26",
+    "docket": "2012도2937",
+    "digest": "decb74f688676bfdab295ccbedc01381bbdc3ed0dedd87d271fbae7049b309ec"
+  },
+  "p166518": {
+    "day": "2012-11-15",
+    "docket": "2011도15258",
+    "digest": "46bee7a40263978cab6d7b5abcd0cac06330954f3530b64523e3cd60893aea4a"
+  },
+  "p166976": {
+    "day": "2012-12-27",
+    "docket": "2011도15869",
+    "digest": "ac19d6217f9ee45e861c4ff43360a37c57993b324cd33bac8887ef2f40af2b69"
+  },
+  "p168233": {
+    "day": "1990-09-25",
+    "docket": "90도1613",
+    "digest": "baf0dd281c96a4c03d9179d75dc08e83fd2c3cd61be9453b7ce9501487c68285"
+  },
+  "p168431": {
+    "day": "2013-03-14",
+    "docket": "2010도2094",
+    "digest": "a61b9e1fb885a8d3c96962ca9da0b3899d0e7278deca9c392ca2accc71bb3c61"
+  },
+  "p168439": {
+    "day": "2013-03-14",
+    "docket": "2012도13611",
+    "digest": "390ebbed51d4ba24c68dc5a7f80073632cf467f3420c11b07e0e726994846e72"
+  },
+  "p169091": {
+    "day": "2013-04-25",
+    "docket": "2013도1658",
+    "digest": "fb836ccb3a7244481b87b9fb45671a72363b122bd64e86371f340b35aaba60b6"
+  },
+  "p169593": {
+    "day": "2013-06-13",
+    "docket": "2012도16001",
+    "digest": "b906442b436b6753bb8e3cd40ef3e2ce382a507fef19ad7383b887767015a15c"
+  },
+  "p170960": {
+    "day": "2013-08-14",
+    "docket": "2012도13665",
+    "digest": "e615cfdd6ed1dc2cca58a672b0598a8f033d71f77ddf1229623ff217b63e0dd1"
+  },
+  "p171810": {
+    "day": "2013-11-28",
+    "docket": "2010도12244",
+    "digest": "63766d545663f53c9608d41ecec6b7230224852611b76ab775b20ab404afb764"
+  },
+  "p172539": {
+    "day": "2014-01-29",
+    "docket": "2013도13937",
+    "digest": "568dce4ffcda308f57b2f925d4759a240f258a1f2e8804b5fc05c8e698baea34"
+  },
+  "p172724": {
+    "day": "2014-02-21",
+    "docket": "2013도12652",
+    "digest": "7ed23bf32e8ec672dc3f3d6423cf8e93dc0eee7ceb0d0352a38e63424a6beb19"
+  },
+  "p172751": {
+    "day": "2014-02-27",
+    "docket": "2011도13999",
+    "digest": "0ea9333f4f0816e321e2f3224c2ddbc12a4317e92062a998174a0144a52a7da9"
+  },
+  "p173631": {
+    "day": "2014-04-30",
+    "docket": "2012도725",
+    "digest": "14f0638169efcdc524fbf617cd7e11859c3034dc98e66f3c670cd4be80939836"
+  },
+  "p173765": {
+    "day": "2014-05-30",
+    "docket": "2014모739",
+    "digest": "24de20f68e1407bcc78c1fd518c44331f33b43536408461c1e34c3ca02364361"
+  },
+  "p176476": {
+    "day": "2014-12-11",
+    "docket": "2014도7976",
+    "digest": "77d4d73c13118efa45ece7f474a1c5d5a47295f1fe09a93c8a653b8298364a66"
+  },
+  "p177593": {
+    "day": "2015-02-12",
+    "docket": "2012도4842",
+    "digest": "e232cfa966cfabc2c37efd11e64265b3530e17d43401754b701fe0a1483a4fff"
+  },
+  "p178136": {
+    "day": "2015-05-21",
+    "docket": "2011도1932",
+    "digest": "02e6dc637fb4534573ccdbbcfea52971b93f8d043e7e3724a221ae4d42740ca9"
+  },
+  "p178864": {
+    "day": "2015-07-16",
+    "docket": "2013모2347",
+    "digest": "4d0d6c5a409ce2472513ca7a1f32c24696f00f7c06f3319a6f40579d780798b6"
+  },
+  "p178872": {
+    "day": "2015-07-16",
+    "docket": "2015도2625",
+    "digest": "333867a92f2a5f9ca8e06537c733cc5081c73349edb5f929f4562b1237908318"
+  },
+  "p179196": {
+    "day": "2015-09-10",
+    "docket": "2015도7821",
+    "digest": "b3cc798637ca5e402e6dd618d72f6cdc741ffa8de4cb0ebd8e7fcacabda4918b"
+  },
+  "p184398": {
+    "day": "2016-02-18",
+    "docket": "2015도13726",
+    "digest": "8b8619498fd09546048dd1588f8659f7225190b9b3e7e2fa7ca5b3360872ad8e"
+  },
+  "p184526": {
+    "day": "2017-03-15",
+    "docket": "2016도19659",
+    "digest": "7970f25cccb26b824d4f58959f3247152fd0ab3b4596f02dcee3e8d206937d42"
+  },
+  "p184700": {
+    "day": "2017-04-07",
+    "docket": "2016도13263",
+    "digest": "ffef4ff04e5f17f93323c4ab8b5f4f2c95afeba6c4887c988b60fb28068e4e4f"
+  },
+  "p185571": {
+    "day": "2017-08-24",
+    "docket": "2017도5977",
+    "digest": "74fca665d5ff86b97d4c10dd2fb525e9a1837efdce3f50d3351d27f08a4f7b2e"
+  },
+  "p186257": {
+    "day": "2017-12-05",
+    "docket": "2017도12671",
+    "digest": "c5cbc2e9817c5f2e89dbb7cc50491c615f53c92c789080c41f6cf85f2c959b04"
+  },
+  "p186258": {
+    "day": "2017-12-05",
+    "docket": "2017도13458",
+    "digest": "731722a21814064f49359a4cc0d98c130b72dc2a326bbef85a35ed020ae060d7"
+  },
+  "p187515": {
+    "day": "2014-11-13",
+    "docket": "2013도1228",
+    "digest": "99eefe5354a05e57637100a5776ebdc65261152ff8efd0e32a8c1d8a58d34566"
+  },
+  "p187767": {
+    "day": "2016-02-18",
+    "docket": "2015도17115",
+    "digest": "146e24c54c298f004a3ac4971ba66ce9dcc8c8bcc2e345742088e0371e1f51a0"
+  },
+  "p190032": {
+    "day": "1995-02-24",
+    "docket": "94도3163",
+    "digest": "4a3b54e305ee593d938ae3615cfdfdfa9a051d657de1927073ae4c9d25d9867f"
+  },
+  "p191100": {
+    "day": "2000-12-08",
+    "docket": "99도214",
+    "digest": "ee5a9c781d450da18c21e595daaa85bf94d9e5b0b360c990526897256a22b3aa"
+  },
+  "p191889": {
+    "day": "2003-03-27",
+    "docket": "2002모81",
+    "digest": "d596e3937133619aa4b8ce6dae850638bf81dfc03ff3c4fd6588f922ae006cbc"
+  },
+  "p192973": {
+    "day": "2017-12-22",
+    "docket": "2017도12346",
+    "digest": "f9092f1db5313f06fda45336b7e26923091847ee8df47734bf8b501c172f0652"
+  },
+  "p193122": {
+    "day": "2017-12-28",
+    "docket": "2017도17628",
+    "digest": "87b29524653abbd7685eecb25154ec8454c77d3048a9c5490420c5449f1118ff"
+  },
+  "p194167": {
+    "day": "2018-02-08",
+    "docket": "2017도13263",
+    "digest": "139863a131bca5d6ed31269e6e12e51296ef9d23c7d3ded6dfff8f7b5aa080b6"
+  },
+  "p199857": {
+    "day": "2018-07-12",
+    "docket": "2018도6219",
+    "digest": "6d3e4e977f7f62d02e25dc7a004f912aa8499ea3e88aa0911d8aef57ec7ee166"
+  },
+  "p205784": {
+    "day": "1995-11-10",
+    "docket": "95도2088",
+    "digest": "dff04c9a7196de0e7ab1ef37bb5580e53ccdb90172444c3f97b48f377b59270d"
+  },
+  "p209140": {
+    "day": "1994-12-20",
+    "docket": "94모32",
+    "digest": "b30414d5c380426ea522f0f2599feb1b0f23023faa387f8241a159a32151f365"
+  },
+  "p209142": {
+    "day": "1990-08-24",
+    "docket": "90도1285",
+    "digest": "8e10ff5d8d2402a7226eef65154d16c03c938a97626932052c5c049756726f2c"
+  },
+  "p209151": {
+    "day": "2019-06-20",
+    "docket": "2018도20698",
+    "digest": "5ee57018d711715633b37111692311ebf6ebc8af1f3d310f71a76b3420964ebf"
+  },
+  "p209207": {
+    "day": "2015-07-16",
+    "docket": "2011모1839",
+    "digest": "9fc1a53a90192677ceac79734b09c323df324dafece089099ab3d71091dd6d9f"
+  },
+  "p209213": {
+    "day": "2013-04-11",
+    "docket": "2010도13774",
+    "digest": "b634370e19596ab938385a4d636b032bf4b6f972c41d7330af4691d7e1e801d2"
+  },
+  "p209915": {
+    "day": "1992-06-09",
+    "docket": "91도2221",
+    "digest": "06b1f9dde8bf7649554728705c21942b78f1d7895f433210565a915716610529"
+  },
+  "p210537": {
+    "day": "2019-11-21",
+    "docket": "2018도13945",
+    "digest": "8019461b83041848f286879a086e29eb2781397c6ba1238f905d650192f50320"
+  },
+  "p210557": {
+    "day": "2019-11-14",
+    "docket": "2019도13290",
+    "digest": "58471dc9109baadceece17e3f7c7416213db2e13948bf87235a39ff23c0426cc"
+  },
+  "p211095": {
+    "day": "1999-03-09",
+    "docket": "98도3169",
+    "digest": "a010f4b2b1286915de0e3d8ed504024f380042b3243bc0c6caa6cdc4ab820ddd"
+  },
+  "p211121": {
+    "day": "1999-01-26",
+    "docket": "98도3029",
+    "digest": "2350ec8fd0f23bbf30ee8f7b2592ec8f2f4eede864ca6007bf26105c46cc6435"
+  },
+  "p211177": {
+    "day": "1999-03-23",
+    "docket": "99도338",
+    "digest": "d9533b689937943b3f0612e24c8a68e4e23f6308aaeb13c76c9215ba95a17e4a"
+  },
+  "p211215": {
+    "day": "1997-11-25",
+    "docket": "97도2084",
+    "digest": "eb778977e7a6600b9007a79ad984e8e1e294b2c5942cf8d11ed7bb1ede12448e"
+  },
+  "p211861": {
+    "day": "1982-09-14",
+    "docket": "82도1000",
+    "digest": "6a8cf6c75cd63691978c8f76285868ad637c476f8e7be3ba053da0b9184645ab"
+  },
+  "p211869": {
+    "day": "1982-06-22",
+    "docket": "82도898",
+    "digest": "45040b9bf4291cd64bae1dfb95951f0bc723a0bb3b16f1341e29d15380f237ab"
+  },
+  "p214177": {
+    "day": "1978-10-31",
+    "docket": "78도2292",
+    "digest": "cd577ae1d6a0de5614256ef2f497dbfa576f8d1aeccbf2ef4e20692d2652c3bd"
+  },
+  "p215545": {
+    "day": "2010-01-14",
+    "docket": "2009도9344",
+    "digest": "a094a80edd38b6fd040142605a212fb033e58bf2ffa4c2f4af2ee24d4a8eb1ac"
+  },
+  "p215565": {
+    "day": "2009-12-24",
+    "docket": "2009도11401",
+    "digest": "2a884254c1268509b34153ce6d7a89a8538152fc55f01e9de99b6a651fc73552"
+  },
+  "p215915": {
+    "day": "2006-05-25",
+    "docket": "2004도3619",
+    "digest": "9a21cd8331bd387e6f860f633347543eda59e6041abfa5fe452bcb56a247fa27"
+  },
+  "p216107": {
+    "day": "2006-04-27",
+    "docket": "2006도735",
+    "digest": "fb18269f838e0c7e81977d7109f365a167dcf4c15edf29f95086be1c81c01f86"
+  },
+  "p216309": {
+    "day": "2007-09-07",
+    "docket": "2006도777",
+    "digest": "0c3c086bb4e4892259354abd6655ac72545d92dcf93967ef3eb50b32d1237209"
+  },
+  "p216383": {
+    "day": "2007-07-12",
+    "docket": "2006도3892",
+    "digest": "63395915e6110ab45902baea20be2beaec4ade2864d5f21977d1b8764716e05b"
+  },
+  "p216391": {
+    "day": "2007-07-12",
+    "docket": "2006도2339",
+    "digest": "58af70f16ddab05ea0373b638f58aa7049770745c2a2ac0d81e7389deb885f1c"
+  },
+  "p216619": {
+    "day": "2005-01-13",
+    "docket": "2004도6390",
+    "digest": "5a9fc056b6ec6b88a492b0e6ddd9d51b4952fe05c87379d762fb29f109b4cac6"
+  },
+  "p219709": {
+    "day": "2021-11-18",
+    "docket": "2016도348",
+    "digest": "a4903622f10760ce29d43c762536bcd8a17a7fa22131d06657885f87bbc41633"
+  },
+  "p219831": {
+    "day": "2021-12-30",
+    "docket": "2019도16259",
+    "digest": "fce69aec9f8c78434a462cf8ae2f962e1f90d33b55146df1b0aaa8cd96e5cf39"
+  },
+  "p222681": {
+    "day": "2022-06-16",
+    "docket": "2022도364",
+    "digest": "419e402d6134bdaf24674ab6a579b441bfa097e55a18e4af1c11639bd07e3095"
+  },
+  "p225457": {
+    "day": "2019-08-29",
+    "docket": "2018도13792",
+    "digest": "9d73bb2d281fec2e0280f8a6f5d72f137605cb508816fad520ffe206958ab7ba"
+  },
+  "p225741": {
+    "day": "2019-11-28",
+    "docket": "2013도6825",
+    "digest": "fbf70c9cf302cf2dd3f25e38469c701585f261a77f532b7d4507109a1e6eb9ff"
+  },
+  "p228543": {
+    "day": "2022-08-19",
+    "docket": "2020도1153",
+    "digest": "65476a7bd386ce1187b2840fd476be3411e5090a4d6bf33012941cbef9ed709f"
+  },
+  "p229241": {
+    "day": "2000-07-04",
+    "docket": "99도4341",
+    "digest": "0ca94e5bebc0b991e6a597821aa781280a31dfb7473b53251257d723aa5d7d04"
+  },
+  "p229321": {
+    "day": "2000-06-15",
+    "docket": "99도1108",
+    "digest": "73a35979e58053352d668f78b593d4fadd725f6cae67118d28283f1286bde9b4"
+  },
+  "p229805": {
+    "day": "2000-03-14",
+    "docket": "99도4923",
+    "digest": "de813d55bacd38745e164f16e511146aa1377c13971e80e3a8f02b8b1cc6f1f2"
+  },
+  "p229887": {
+    "day": "2000-02-25",
+    "docket": "99도4757",
+    "digest": "4fc472a47a39fbf2ff0c68d2deb5d93edd24744be457dd8c1b6bfdcbd9d2968e"
+  },
+  "p229903": {
+    "day": "2000-02-25",
+    "docket": "99도4305",
+    "digest": "a17931b4d4faa24a04e899c65492d53d93da4adb597f873d0505c1043a2f6bb6"
+  },
+  "p229939": {
+    "day": "2000-02-25",
+    "docket": "99도1252",
+    "digest": "1a55620ae330e617ee04949a8901ae809d7fa0e5bdd726dde960443705f765bc"
+  },
+  "p230055": {
+    "day": "2000-02-11",
+    "docket": "99도2983",
+    "digest": "722932b77eaa08d318b61380acda1dd7068b3ec74465c1de02d9cbcaa08a2b87"
+  },
+  "p230213": {
+    "day": "1999-12-28",
+    "docket": "98도138",
+    "digest": "40e30e91b736bb888741c8feecfb277ca32f8a3e1135a75109c97bdf67114c6f"
+  },
+  "p232085": {
+    "day": "2022-10-27",
+    "docket": "2022도9510",
+    "digest": "716cfbfc1d7da4adc385f5b6208163a6a3e75fa2a8c817e20d1ccac0915d0972"
+  },
+  "p233059": {
+    "day": "2022-12-15",
+    "docket": "2022도8824",
+    "digest": "225b48555c3e73e56b1398b62db677a92df46be5d583c19ed6a9a09849bd67e3"
+  },
+  "p235555": {
+    "day": "2023-06-29",
+    "docket": "2020도3705",
+    "digest": "1b8b58a25f3a53e75577a732abc5a779546a2246084b51f60b9ca587a5de2617"
+  },
+  "p237139": {
+    "day": "2022-01-27",
+    "docket": "2021도11170",
+    "digest": "c5531f4fbbaaedc60611de88f6a0858893f96fdaddd4aedce24e8bcf0496971d"
+  },
+  "p239055": {
+    "day": "1987-07-07",
+    "docket": "87도973",
+    "digest": "e530a483f3fcaaa3749b305e5a1cec5029dfec410ae1497e09ebf64a9043608a"
+  },
+  "p239999": {
+    "day": "2024-03-28",
+    "docket": "2023도15133",
+    "digest": "2e418d63fe1fa34e959772bae829e03b54e8dbb0ee2138435ef4306621d5ec58"
+  },
+  "p241201": {
+    "day": "2024-07-25",
+    "docket": "2021도1181",
+    "digest": "86dcf0310ef05fb76e9a4641b176e33717b98b299305eff0d47108d009ac7833"
+  },
+  "p241601": {
+    "day": "2024-09-12",
+    "docket": "2020도14843",
+    "digest": "8ca1e05e4aff689081746e08dc5ca7a7240639a9d833aea109359d306d3d1919"
+  },
+  "p241797": {
+    "day": "2024-10-08",
+    "docket": "2024도10062",
+    "digest": "7dabd08a6c36bb23546916a1d77a1a92e9ef6eb8775328e67f77a998ddebd4bd"
+  },
+  "p241991": {
+    "day": "2024-11-14",
+    "docket": "2024도11314",
+    "digest": "eed9dba82f81d451f47729e270ed6f13ebfabd20251914615d8e8c0031835e1a"
+  },
+  "p599677": {
+    "day": "1995-07-25",
+    "docket": "95도1148",
+    "digest": "dcd5857ad66d1444f09c46ab1df177877aa096fed91fd8e514f69ac6842a0b36"
+  },
+  "p599679": {
+    "day": "1995-09-26",
+    "docket": "95도1624",
+    "digest": "6f8153d01a1824a04dea143edd0472ccc8bb0fb1f3b33f63622890cc1447c8af"
+  },
+  "p600705": {
+    "day": "1996-12-23",
+    "docket": "95도1035",
+    "digest": "517252aae01c745faa592cd05a9781f1cd172cd9bec22de13debeeb95f7e8772"
+  },
+  "p600723": {
+    "day": "1999-08-11",
+    "docket": "99모93",
+    "digest": "0999c73b1c0342a50f545b8113d5fd2c743313bdda15ea3ccd173c8315b5e4f9"
+  },
+  "p600747": {
+    "day": "1997-07-22",
+    "docket": "96도2153",
+    "digest": "7d96078c561a48cbd49d4e1de467d187d97f9d0b06cf43ee1e2e653e60de931f"
+  },
+  "p600883": {
+    "day": "1997-06-13",
+    "docket": "96도2606",
+    "digest": "e74b798549db2de504b5f9b59007eb8f286b2640c2afad1191c567f3312b7a32"
+  },
+  "p601105": {
+    "day": "1992-08-18",
+    "docket": "92도1555",
+    "digest": "ea3e925266adb67d7a08269f043ff889c04c2a0d6e152881fe63faaee41a4697"
+  },
+  "p601571": {
+    "day": "1991-09-10",
+    "docket": "91모45",
+    "digest": "414f415466ea23d3f7aec66ba653d5c468378b9ba7f2c0d78df0c6fb7e585ccd"
+  },
+  "p601615": {
+    "day": "1987-06-23",
+    "docket": "87도705",
+    "digest": "cf4099bf83be40c65bdc1cdd30b0a9c77e85cd43b4e2643357a133e7e8c3b084"
+  },
+  "p601673": {
+    "day": "1991-11-08",
+    "docket": "91도1984",
+    "digest": "5048437f487a4c374afb9d6c10c4e03fdc2f05164f13120efc41b8f31ed54cb9"
+  },
+  "p601791": {
+    "day": "1990-10-30",
+    "docket": "90도1939",
+    "digest": "4d4709404a9840938634626e420002e23d504b6bd761be9cec61b36f58352cd1"
+  },
+  "p602051": {
+    "day": "1994-02-08",
+    "docket": "93도3318",
+    "digest": "02a20ae997cc2731996742cce6bee0deee981085b20271224a13f3f5daff60e4"
+  },
+  "p602059": {
+    "day": "1993-04-27",
+    "docket": "92도2171",
+    "digest": "6a5a4204443ac1fec54380a52c4f8691557065138fa5fd72729aabebb8f30b6b"
+  },
+  "p602103": {
+    "day": "1993-12-10",
+    "docket": "93도2711",
+    "digest": "867f5d6efdf256b0d1d6222e3ecb7cc1227b6aff6bd854e1d77c48cf620b989d"
+  },
+  "p602317": {
+    "day": "1992-03-13",
+    "docket": "92모1",
+    "digest": "8cc77395c78e4525e340dbb7a7c9f3d49fac678f567b38c03b243794e2b7a0d2"
+  },
+  "p602341": {
+    "day": "1992-04-14",
+    "docket": "92도442",
+    "digest": "871316973df43b71ee68db12007e5870c2a87a335f9ddf9b6595c1dd7c7e9a3e"
+  },
+  "p602357": {
+    "day": "1992-05-22",
+    "docket": "92도506",
+    "digest": "74b20f5df75edb35c618cb4a989e6d0bd3bcb9ebca21fc0df9336280f39f384c"
+  },
+  "p602397": {
+    "day": "1992-08-14",
+    "docket": "92도1211",
+    "digest": "219549ea91b951eb2d550ce34b374ed0713faf3957b9407c8e0a6873f4d4ff38"
+  },
+  "p603237": {
+    "day": "1993-02-23",
+    "docket": "92도2972",
+    "digest": "84c21b01c56159e4ecbb036e5ef5569fac13fdb5a78cd9c0e21fb5c1013025fa"
+  },
+  "p603301": {
+    "day": "1993-07-13",
+    "docket": "93도1056",
+    "digest": "afef852df1a2ed0e531a14d7a0b4c2c3e3b8e29ecc28da504073e623aafbac9e"
+  },
+  "p603375": {
+    "day": "1994-08-09",
+    "docket": "94도1318",
+    "digest": "b56720e71d90b39d078d2a89daec27f2b0e0d19296323286be5d89dd5864ff76"
+  },
+  "p603457": {
+    "day": "1995-07-28",
+    "docket": "95도1121",
+    "digest": "f5f4369549e826ff17c1a005552f1e1a548887a1481954aa2fe62e83750234cb"
+  },
+  "p603487": {
+    "day": "1999-04-15",
+    "docket": "99도357",
+    "digest": "08bd4782a730e3eb0e44d809d49af2c1194fe24831c0422931cd5e77b2372f16"
+  },
+  "p603959": {
+    "day": "1993-01-19",
+    "docket": "92도2554",
+    "digest": "e7db8a3d33ff636e2cbe46e239c7f9e627d0a428eb3fe5c8281b09ed2b16a8b8"
+  },
+  "p604753": {
+    "day": "1993-03-04",
+    "docket": "92모21",
+    "digest": "95e08d0a9bd2e2ec12dd588869e548055ab410ce910bf67a982e98bff3bf6046"
+  },
+  "p605949": {
+    "day": "2025-05-01",
+    "docket": "2024도15290",
+    "digest": "1eace899208fc6a122bf8bfaae48d60d6cf943722a98096fb38433c4f3204cc0"
+  },
+  "p607821": {
+    "day": "2025-07-18",
+    "docket": "2023도3673",
+    "digest": "2a459c2d5e25d881b5a0f7193b3c2607679ae3476ba0c3bd5420b73e856be7c5"
+  },
+  "p613375": {
+    "day": "2008-06-26",
+    "docket": "2008도3300",
+    "digest": "63ee0a25e37340bead5b468f8fad88872ffc172b863cf2fa946895f5c579cb0c"
+  },
+  "p615733": {
+    "day": "2010-09-30",
+    "docket": "2008도4762",
+    "digest": "7788805dcad6f742dad9facdf644bb528d3859021d9a403d1f9140ae9d98eceb"
+  },
+  "p618499": {
+    "day": "2026-03-19",
+    "docket": "2024도163",
+    "digest": "732e4dc4b075aee458852333bd910fa02d85ea4b38700016c1a7935297a34d5d"
+  },
+  "p64696": {
+    "day": "2008-09-25",
+    "docket": "2008도6985",
+    "digest": "5a68eeb40ca076c5a21064fb37f0c3f31b3ccc671c1b595b13602b230c7dfdcd"
+  },
+  "p64782": {
+    "day": "2008-09-12",
+    "docket": "2008모793",
+    "digest": "12a92cf44547efe21c3a2e626a7ccab500d09488e927b4ee43ae67e39fa1121a"
+  },
+  "p79088": {
+    "day": "1999-11-26",
+    "docket": "99도1904",
+    "digest": "d44c4229f9fb07b89ffd942093cae6d3f7a4f0ecfed4e917afa8eb55d932f7fd"
+  },
+  "p79940": {
+    "day": "2000-09-26",
+    "docket": "2000도2365",
+    "digest": "15e223fa65e0364f5427cb2cefa51d824a71bbb516428da82ab7cc9021f1b35f"
+  },
+  "p80970": {
+    "day": "2001-10-12",
+    "docket": "99도5294",
+    "digest": "cc17a82755c3ea177f7e3732de3615425fbe7be76a97c4bde131b8daaebe9b6b"
+  },
+  "p81638": {
+    "day": "2002-06-11",
+    "docket": "2000도5701",
+    "digest": "2ab9fe472d7e89319aa0f959c16431b251403173f18b81b40d788b06f01cf62b"
+  },
+  "p82839": {
+    "day": "2003-09-26",
+    "docket": "2003도763",
+    "digest": "2f835d18e4c905bc39d0d16fe80703dc3280b3091943c84e790d8b4ac3aaac31"
+  },
+  "p83049": {
+    "day": "2004-01-16",
+    "docket": "2003도5693",
+    "digest": "baaad899464f8dcc62843d620d4519c8a6ea7af96aa5c48b5488c756c5324687"
+  },
+  "p83543": {
+    "day": "2004-10-28",
+    "docket": "2004도5014",
+    "digest": "7ae0cc5793f0cc8d2cbb3966c9ecb1bb65ec78213acf79931ba198a8cf926b16"
+  },
+  "p83566": {
+    "day": "2004-11-11",
+    "docket": "2004도6784",
+    "digest": "0fe9b81c77742f963178b514b4fda6f1f4d82c6e98ecc994bb83e2a7139f1ec0"
+  },
+  "p83966": {
+    "day": "2005-07-15",
+    "docket": "2004도1565",
+    "digest": "1ae0e589c5ad045bd3e257aac8088984e9aee825e6c74099e3f150b2b2113ac1"
+  },
+  "p84007": {
+    "day": "2005-08-19",
+    "docket": "2005도2617",
+    "digest": "d63c6ea720e21da9d316af264d2f86583c93f96d685173c8e07d7deb48381345"
+  },
+  "p84121": {
+    "day": "2005-10-28",
+    "docket": "2005도1247",
+    "digest": "4853814a790647b907b7628c76cb3f00e5396c47059ff02ea32d8e6bb8ae3285"
+  },
+  "p84322": {
+    "day": "2006-02-08",
+    "docket": "2005모507",
+    "digest": "93a41e14f06054d759bcb97479f5eb879f577f87fe2684af4b4cdb58995b25a6"
+  },
+  "p84569": {
+    "day": "2006-06-15",
+    "docket": "2004도3424",
+    "digest": "33bc7bff49bc0529f906be9be9ae7b6a9a36bd260036ea4c38c5a2ba7cd90d35"
+  },
+  "p84571": {
+    "day": "2006-06-15",
+    "docket": "2006도1667",
+    "digest": "ea2184c1414f27768c93317dc823ad5f50bff8e4c16019205ca2fe5112e2e812"
+  },
+  "p84803": {
+    "day": "2006-10-13",
+    "docket": "2005모552",
+    "digest": "57091aa683f29fd76043a922cdf4e4530be9ca95506ad8d7fe656b4c98474b52"
+  },
+  "p84842": {
+    "day": "2006-11-23",
+    "docket": "2004도7900",
+    "digest": "9ea30c0b6b8cd2d24eb4fcd209d4f31d9f1d4334fcdfdb0171a49480203b0926"
+  },
+  "p84875": {
+    "day": "2006-12-18",
+    "docket": "2006모646",
+    "digest": "5ea51920a7bfb5c459e684bc210120a7f298ff6c8de333253ce3b28402b1cb4f"
+  },
+  "p84940": {
+    "day": "2007-01-26",
+    "docket": "2004도1632",
+    "digest": "0b8b331b6b0bb20f8e97049dab8f64bb709c884911a24e8c8dfbb3012fa64b5f"
+  },
+  "p85243": {
+    "day": "2007-07-26",
+    "docket": "2007도3219",
+    "digest": "d5eac6f4b6a382c91f27d860dee92675ea0b30a2efaa8c4fae58e0bad51591db"
+  },
+  "p85377": {
+    "day": "2007-10-25",
+    "docket": "2007도4069",
+    "digest": "99990120630f4b397c4804494bbc9536234e7b3113e338739559a6b25ead6012"
+  },
+  "p85556": {
+    "day": "2008-02-14",
+    "docket": "2007도10937",
+    "digest": "f4b9a987e985c6ccb6cdab178d3fe5e6f565dbdc4a2459871dc35c06a35ff62b"
+  },
+  "p85570": {
+    "day": "2008-02-28",
+    "docket": "2007도10004",
+    "digest": "290c12c8538d57f50baedc2bfff1cc0a96d3e99d557fd078b569b963644205d9"
+  },
+  "p85642": {
+    "day": "2008-04-10",
+    "docket": "2008도1274",
+    "digest": "beed12725fac3c4abca485eee81d2e22fdd441a865de716f3c79672430d432d1"
+  },
+  "p94082": {
+    "day": "1978-12-13",
+    "docket": "78도2309",
+    "digest": "c10e25c8ffabfb905cbf868f62cd175f92b4f383b3cf76ef34bb9c040e90aabc"
+  },
+  "p94570": {
+    "day": "1979-10-10",
+    "docket": "78도1793",
+    "digest": "dca50cc8b918f6b4f80d123a392ad5fb86e3157403929b148836dc8b933b20b3"
+  },
+  "p95029": {
+    "day": "1980-04-22",
+    "docket": "80도333",
+    "digest": "38507f269013d68e967481a58f44d4da6943d53a31d586f8daa2ae9d7298ad66"
+  },
+  "p95899": {
+    "day": "1981-07-07",
+    "docket": "81도1314",
+    "digest": "d0f3ffdab3140941528bf1935980cbed42ace999782b397c6d0d575e2df77404"
+  },
+  "p96248": {
+    "day": "1981-12-22",
+    "docket": "80도1547",
+    "digest": "109c7f003d698b2806b6209c59ee50c65d947bcf4fa5ee526381f0e97345f2d4"
+  },
+  "p97280": {
+    "day": "1983-02-08",
+    "docket": "82도2672",
+    "digest": "ee298c7e9f725fbc595c77519f12a24bc215ffeaa918d2dd844cbe7928a27fe5"
+  },
+  "p97618": {
+    "day": "1983-04-26",
+    "docket": "83도416",
+    "digest": "983f12c8922100aefa1a3954f8752a135453b6e85e2e9334932f8d574c89ef61"
+  },
+  "p98138": {
+    "day": "1983-09-13",
+    "docket": "83도712",
+    "digest": "0ee8a36ee2338f7d4f9754a8471fd553731287d9a80e3c1a8156ab97148cd44b"
+  },
+  "p98837": {
+    "day": "1984-02-28",
+    "docket": "83도3145",
+    "digest": "a34e053aa7884ec79b09486af483481d7db80e6db6f3ba4bdd9b36d2dcc32a65"
+  },
+  "p99789": {
+    "day": "1984-10-10",
+    "docket": "84도1552",
+    "digest": "a85c10893c4443fe247af8181d63132ca2fed50336d46cafd9c109c3e20638f5"
+  },
+  "p99921": {
+    "day": "1984-11-27",
+    "docket": "84도2252",
+    "digest": "dd0b3616dbe130a57d2b4114e07622b3dffa16a4a285e4b2712b2801175933ad"
+  }
+}

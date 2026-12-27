@@ -26,6 +26,8 @@ from law_rag.reasoning.exam_semantic import task
 from law_rag.reasoning.exam_search import local_index, retrieval_audit
 from law_rag.reasoning.exam_knowledge import catalog
 from law_rag.reasoning.exam_authorities import authority_index
+from law_rag.reasoning.exam_precedents import PrecedentIndex
+from law_rag.reasoning.exam_precedent_sources import load_cases
 from law_rag.reasoning import exam_requirement_alignment as requirements, exam_coverage as coverage
 from law_rag.reasoning import exam_issue_inference as issues
 from law_rag.reasoning.exam_requirement_alignment import evidence
@@ -208,6 +210,7 @@ def probe(
     diagnose=False,
     expand=False,
     discover=False,
+    precedents=None,
 ):
     """Score coverage on unseen four/five-choice texts without a key or reviewer data."""
     from collections import Counter
@@ -224,6 +227,11 @@ def probe(
     extraction = Counter()
     authority = Counter()
     aligned = Counter()
+    if precedents is not None:
+        if precedents.year != year:
+            raise ValueError("precedent year mismatch")
+        discover = True
+    cases = Counter(searched=0, candidates=0, fact_matches=0, resolved=0)
     expand = expand or discover
     diagnose = diagnose or expand
     discovery = Counter(searched=0, resolved=0, combined=0, retries=0)
@@ -373,6 +381,10 @@ def probe(
                         hits = coverage.review(bank, body, frame, hits, expand)
                     if discover:
                         hits = issues.review(bank, body, frame, hits)
+                    if precedents is not None and not hits:
+                        hits = precedents.review(
+                            body, frame, hits, passage=passage if narrative else ""
+                        )
                     aligned[frame["alignment"]["reason"]] += 1
                     if authority_trace:
                         trace[-1]["alignment"] = requirements.trace(frame["alignment"])
@@ -389,9 +401,17 @@ def probe(
             status, truth = conclusion(hits, frame["hold"] == "fragment")
             if diagnose:
                 audits.add(coverage.finish(frame, truth), trace[-1] if authority_trace else None)
+            case = frame.get("precedent")
+            if case:
+                cases["searched"] += 1
+                cases["resolved"] += truth is not None
+                cases["candidates"] += bool(case["candidates"])
+                cases["fact_matches"] += any(c["fact"] for c in case["candidates"])
+                if authority_trace:
+                    trace[-1]["precedent"] = case
             if discover and (route := frame.get("discovery")):
                 discovery["searched"] += 1
-                discovery["resolved"] += truth is not None
+                discovery["resolved"] += truth is not None and case is None
                 discovery["combined"] += (
                     truth is not None
                     and len({ref for p in route["proofs"] for ref in p["sources"]}) > 1
@@ -424,6 +444,7 @@ def probe(
         on_frozen(tuple((n, choice) for n, choice, _ in predictions if choice is not None))
     return dict(
         **report,
+        **({"precedents": dict(cases)} if precedents is not None else {}),
         **({"discovery": dict(discovery)} if discover else {}),
         **({"diagnostics": audits.report()} if diagnose else {}),
         **({"alignment_review": dict(aligned)} if align else {}),
@@ -487,6 +508,9 @@ def main():
         command.add_argument(
             "--authorities", type=Path, help="Verified local statute and holding cache"
         )
+        command.add_argument(
+            "--precedents", type=Path, help="Verified case files. Enables --discover."
+        )
     for command in (single, test, search):
         command.add_argument(
             "--discover",
@@ -542,6 +566,12 @@ def main():
             if getattr(args, "authorities", None)
             else None
         )
+        precedents = None
+        if getattr(args, "precedents", None):
+            if bank is None:
+                parser.error("--precedents requires --authorities")
+            args.discover = True
+            precedents = PrecedentIndex(load_cases(args.precedents), args.year)
         if getattr(args, "discover", False) and bank is None:
             parser.error("--discover requires --authorities")
         if args.mode in {"analyze", "probe"}:
@@ -576,6 +606,7 @@ def main():
                         diagnose=args.diagnose,
                         expand=args.expand,
                         discover=args.discover,
+                        precedents=precedents,
                         authority_trace=args.authority_trace,
                         raw_paper=args.raw_paper,
                         exclusions=Exclusions(args.exclude_export) if args.exclude_export else None,
@@ -593,6 +624,8 @@ def main():
                 result = dict(
                     authorities=bank.summary(), legacy=result if args.reference else result["count"]
                 )
+                if precedents is not None:
+                    result["precedents"] = precedents.knowledge(args.reference)
                 if args.reference:
                     result["units"] = [
                         u.describe(0, "")
@@ -618,6 +651,8 @@ def main():
                     result["authorities"] = bank.search(args.text, args.limit)
                     if args.discover:
                         route = issues.discover(bank, args.text, args.limit)
+                        if precedents is not None:
+                            result["precedents"] = precedents.search(args.text, args.limit)
                         result["discovery"] = route.report
                         result["discovered_sources"] = [evidence(u) for u in route.ranked]
                 print(json.dumps(result, ensure_ascii=False, indent=2))
@@ -647,6 +682,10 @@ def main():
                 hits = coverage.review(bank, args.text, frame, hits, args.expand)
             if args.discover:
                 hits = issues.review(bank, args.text, frame, hits)
+            if precedents is not None:
+                hits = precedents.review(
+                    args.text, frame, hits, detail=True, passage=args.passage or ""
+                )
             if nli is not None:
                 check, hits = entailment.review(args.text, args.year, frame, hits, nli)
                 frame["nli_review"] = check
@@ -658,7 +697,11 @@ def main():
             if args.diagnose:
                 coverage.finish(frame, truth)
                 if "discovery" in frame:
-                    frame["discovery"]["outcome"] = "held" if truth is None else "resolved"
+                    frame["discovery"]["outcome"] = (
+                        "held" if truth is None or "precedent" in frame else "resolved"
+                    )
+                if "precedent" in frame:
+                    frame["precedent"]["outcome"] = "held" if truth is None else "resolved"
             result = dict(
                 backend="hybrid" if args.model_dir else "concept_tfidf",
                 proposition=frame,
