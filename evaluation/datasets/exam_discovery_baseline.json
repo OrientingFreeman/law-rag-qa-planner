@@ -1,0 +1,250 @@
+{
+  "papers": {
+    "2023-intro": {
+      "units": 12,
+      "questions": 3,
+      "answered": 0,
+      "proposed": 0,
+      "excluded_questions": 17,
+      "cohort_digest": "742e5bb428f1431af2c909bdf3980c3e98b5005bfa737ce45035c04e91fe9df1",
+      "prediction_digest": "fb1f589ca24cc5e959731f82c748ff8625f2e590579b54600a9429c034a98e1a",
+      "discovery": {
+        "searched": 12,
+        "resolved": 0,
+        "combined": 0,
+        "retries": 12
+      },
+      "weak": {
+        "count": 10,
+        "resolved": 0,
+        "improved": 7,
+        "worse": 0,
+        "fallback": 2,
+        "before": 2,
+        "before_sum": 3657807,
+        "after": 2,
+        "after_sum": 4094444
+      },
+      "trace": "0ec29f006d5c5f962999f36e3b53ceaf26bd9cd769dfefd0e38e68aae187c819",
+      "selected": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "removal_checks": 0
+    },
+    "2024-intro": {
+      "units": 24,
+      "questions": 6,
+      "answered": 0,
+      "proposed": 4,
+      "excluded_questions": 14,
+      "cohort_digest": "8e05a6d8d8127e65bd2269f01f8dbc18e77beaa145c5d9c8e193942f00fba24d",
+      "prediction_digest": "12989bb1c4bb99377140a054ca228731c9be88c73b6c70357ddf96bf6b66ac30",
+      "discovery": {
+        "searched": 21,
+        "resolved": 1,
+        "combined": 1,
+        "retries": 20
+      },
+      "weak": {
+        "count": 19,
+        "resolved": 1,
+        "improved": 17,
+        "worse": 0,
+        "fallback": 0,
+        "before": 0,
+        "before_sum": 4848737,
+        "after": 2,
+        "after_sum": 6511182
+      },
+      "trace": "3d63f20b1525d43ceb4bc6773da4a48e418d0b566ad2ee2afb37932868981a57",
+      "selected": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "removal_checks": 2
+    },
+    "2025-intro": {
+      "units": 24,
+      "questions": 6,
+      "answered": 0,
+      "proposed": 2,
+      "excluded_questions": 14,
+      "cohort_digest": "1cac8d2a98ef7848e687c0384c6130a53bbc9f189e8842db33997233879a0095",
+      "prediction_digest": "882a21cae5fde12a65939419fc435a327b8bfef641070344b0780f5647eb4bbc",
+      "discovery": {
+        "searched": 22,
+        "resolved": 0,
+        "combined": 0,
+        "retries": 22
+      },
+      "weak": {
+        "count": 19,
+        "resolved": 0,
+        "improved": 14,
+        "worse": 0,
+        "fallback": 2,
+        "before": 7,
+        "before_sum": 7719847,
+        "after": 9,
+        "after_sum": 8499191
+      },
+      "trace": "2da3627b32ada22671f193ac9395b4c261a89b47f487ebd79b8c3e9cfaefa10b",
+      "selected": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "removal_checks": 0
+    },
+    "2026-intro": {
+      "units": 24,
+      "questions": 6,
+      "answered": 0,
+      "proposed": 1,
+      "excluded_questions": 14,
+      "cohort_digest": "3110ccb7d02ea839e31d227034b8f0caf558fd54ecd7dfc13b8250e8b299ee7d",
+      "prediction_digest": "9cb32a28da11b7525c620c12f9eed9d7f0bd911319ae93da7b2d97336160335f",
+      "discovery": {
+        "searched": 23,
+        "resolved": 0,
+        "combined": 0,
+        "retries": 23
+      },
+      "weak": {
+        "count": 19,
+        "resolved": 0,
+        "improved": 15,
+        "worse": 0,
+        "fallback": 3,
+        "before": 3,
+        "before_sum": 6330636,
+        "after": 5,
+        "after_sum": 7106815
+      },
+      "trace": "972f8a760217fbb59974e1af2630a3221b9cd0746977ae4f283abe9220af8f83",
+      "selected": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "removal_checks": 0
+    },
+    "2026-military": {
+      "units": 100,
+      "questions": 25,
+      "answered": 4,
+      "proposed": 26,
+      "excluded_questions": 0,
+      "cohort_digest": "67f6feef9761f079db2a1c8f8c46751f91a8bae20767fec1be0f16ee78f54744",
+      "prediction_digest": "9479b75f15af7cc18b570465bf4a7587c6db541e52992149b2b0cd58100f80e2",
+      "discovery": {
+        "searched": 82,
+        "resolved": 8,
+        "combined": 6,
+        "retries": 80
+      },
+      "weak": {
+        "count": 56,
+        "resolved": 2,
+        "improved": 38,
+        "worse": 0,
+        "fallback": 8,
+        "before": 23,
+        "before_sum": 22199928,
+        "after": 26,
+        "after_sum": 25076128
+      },
+      "trace": "470111acfed91c700ce486fb255fbc7432b80b582e7144e3e648c207b92e69c6",
+      "selected": "84dfc656a07edbc804eeb22ebb1eb34d1089977d5ccaed0897d2c6eefdb4c6cf",
+      "removal_checks": 18
+    },
+    "2021": {
+      "units": 96,
+      "questions": 24,
+      "answered": 0,
+      "proposed": 1,
+      "excluded_questions": 1,
+      "cohort_digest": "232e98c802f5fbcf23b1944b0e049938b010456d33aa88c08eb21949302e6419",
+      "prediction_digest": "50f0f94e104dc4f418f41033316fa488ef7a95ad7652968e78af9cfb80b62d4d",
+      "discovery": {
+        "searched": 87,
+        "resolved": 0,
+        "combined": 0,
+        "retries": 87
+      },
+      "weak": {
+        "count": 73,
+        "resolved": 0,
+        "improved": 53,
+        "worse": 0,
+        "fallback": 10,
+        "before": 18,
+        "before_sum": 27657872,
+        "after": 32,
+        "after_sum": 31685232
+      },
+      "trace": "35d23881029324ec387b7fc129d00b19b5f8c35fa7b2bf5082543bcbd434498e",
+      "selected": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "removal_checks": 0
+    }
+  },
+  "retrieval": {
+    "count": 16,
+    "before": 10,
+    "after": 16,
+    "ranks": [
+      [
+        2,
+        1
+      ],
+      [
+        null,
+        2
+      ],
+      [
+        null,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        null,
+        7
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        null,
+        3
+      ],
+      [
+        null,
+        6
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        null,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "query_digest": "45ef89569318abd0da89e79c8cca05c682c3810be592e914f45f23f813da8d24"
+  }
+}
