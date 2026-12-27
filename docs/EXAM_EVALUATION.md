@@ -2,6 +2,52 @@
 
 [쟁점 검출](INTEGRATED_EVIDENCE.md), 선지 판단, 문항 선택, 정답표 대조를 분리한다. 결과는 검토용이며 학습 기록이나 원본 정답을 바꾸지 않는다. 서버의 공개 응답과도 분리한다.
 
+## 29단계 미판단 사유 진단과 추가 근거 대조
+
+### 실행 방법
+
+`--diagnose`는 28단계의 판단을 유지하고 미판단 사유를 분류한다. `--expand`는 진단 후 근거가 충분한 선지만 다시 판단한다. 두 옵션은 `analyze`와 `probe`에서 `--align`을 포함하며 검증된 `--authorities` 캐시가 필요하다. 기존 옵션과 원본 DB, 공개 API는 그대로다.
+
+```bash
+kb="$HOME/.cache/legal-choices/authorities27.json"
+# 캐시가 없을 때만 실행
+python3 -m tools.prepare_exam_authorities "$kb" --download
+claim='공판준비절차에서 법원은 증거신청을 하도록 할 수 있고, 증거조사의 순서 및 방법을 정할 수 있다.'
+python3 -m tools.evaluate_choices analyze "$claim" --year 2026 --authorities "$kb" --diagnose
+python3 -m tools.evaluate_choices analyze "$claim" --year 2026 --authorities "$kb" --expand
+```
+
+예제에서 최초 분류는 `compound_review`다. [형사소송법 제266조의9](https://www.law.go.kr/법령/형사소송법/제266조의9)의 같은 절차·같은 주체가 가진 두 권한을 각각 확인하면 `listed_power`와 `truth=true`가 나온다. 두 번째 권한을 확인할 수 없다면 결론을 보류한다. 목록에 없는 행위의 금지는 추론하지 않는다.
+
+- [진단 코드](../law_rag/reasoning/exam_coverage.py)는 기존 판단이 없는 선지에 `proposition.diagnosis`를 붙인다. `category`는 우선 점검 사유, `next_check`는 후속 검토 항목이다. `prior_hold`, `rules`, `outcome`, `final_hold`로 재검토 경로를 추적한다. 실제 적용 근거는 `alignment.steps[].sources`에 있다.
+- `probe`의 `diagnostics`는 최초 분류, 추가 판단 수, 남은 사유와 검토 항목을 집계한다. `--authority-trace`를 함께 사용하면 원문 없이 단위별 진단을 남긴다. 진단용 후보는 상위 8개 중 정규화한 선지의 고유한 연속 세 글자 조각을 가장 많이 포함한 근거다. 단일 후보가 45% 미만이면 `weak_overlap`으로 분류하고, 8개를 합쳤을 때 45% 이상이면 여러 근거의 결합 가능성을 먼저 점검한다. 이 기준은 검토 순서를 정하는 휴리스틱이다. 실제 근거 누락을 확정하거나 참·거짓을 정하지 않는다.
+- [추가 대조 규칙](../law_rag/reasoning/exam_projections.py)은 양태와 어순의 제한적 변형, 같은 조건과 주체가 있는 두 근거의 생략 복원, 같은 판본의 조문 표제와 앞 항 참조, 열거된 행위, 조건이 보존된 중첩 단서를 처리한다. `compound_review`는 전체 절과 예외를 모두 확인한 지정 규칙만 해제할 수 있다. 지문 의존, 판본 불확실성, 충돌과 모델의 거부는 유지한다. 새 판단이 포함된 문항은 모든 선지의 판단이 필요하다.
+- 추가 판례는 [98도2111](https://www.law.go.kr/LSW/precInfoP.do?precSeq=117090), [2017도17628](https://www.law.go.kr/LSW/precInfoP.do?precSeq=193122), [2006모646](https://www.law.go.kr/LSW/precInfoP.do?precSeq=84875), [2007도10937](https://www.law.go.kr/LSW/precInfoP.do?precSeq=85556), [92모21](https://www.law.go.kr/LSW/precInfoP.do?precSeq=604753)의 검토한 쟁점만 지원한다. 사건번호, 판시사항·요지 해시, 주체와 사실 전제가 일치해야 한다. 15개 자체 작성 대조 예제로 해당 규칙을 직접 확인한다. 미등록 사실관계나 다른 판례에 자동 적용하지 않는다.
+
+### 재현 결과
+
+| 평가 자료 | 28단계 선지 | 29단계 선지 | 29단계 응답 |
+| --- | ---: | ---: | ---: |
+| 개발용 국가직 9급 개론 2023~2026 | 0/84 | 6/84 | 0/21 |
+| 개발용 군무원 9급 2026 | 15/100 | 18/100 | 3/25 |
+| 개발용 합계 | 15/184 | 24/184 | 3/46 |
+| 별도 국가직 7급 2021 | 1/96 | 1/96 | 0/24 |
+
+기존 46문항은 이번 규칙 개발에 활용했다. 169개 보류 중 9개를 추가로 판단했다. 최종 정답표와 발문 방향에서 간접 추정한 값과 새 판단 9개가 일치했다. 개별 선지의 독립적인 정오 검증이나 미학습 정확도로 볼 수 없다. 응답한 군무원 세 문항은 그대로다. 남은 160개 중 단일 후보와 문구 중복이 낮은 123개는 8개를 합쳐도 낮은 88개와 여러 후보로 분산된 35개다. 다른 37개는 복합문 16개, 주체 5개, 판본 등 출처 상태 4개, 열거 4개, 조건 3개, 판례 3개, 참조와 예외 각 1개다.
+
+별도 시험은 [2021년 국가직 7급 가책형](https://cbtnow.kr/시험/7급-국가직-형사소송법/2021년/pdf/)이다. 기존 문제은행, 9급 5개 시험지 및 종전 7급 6개 시험지와 세 글자 조각의 자카드 유사도가 0.85 이상인 선지가 하나라도 있는 문항을 제외했다. 25문항 중 1문항을 제외했다. 새 판단이 없어 다른 시험에 대한 일반화 개선은 확인되지 않았다. 해당 연도는 2012년 시행본만 후보로 쓸 수 있어 판본 제한도 있다.
+
+### 검증 절차
+
+28단계의 문제지 다섯 개를 `papers`에, [7급 자료 목록](../evaluation/datasets/exam_holdout_baseline.json)의 여섯 PDF와 `2021.pdf`를 `grade7`에 준비한다. [검증 도구](../tools/check_exam_coverage.py)가 문제지 해시, 종전 예측과 판단 근거 보존, 단위별 결과 및 [회귀 기준](../evaluation/datasets/exam_coverage_baseline.json)을 검사한다.
+
+```bash
+(cd ../Legal_Choices && bash run.sh export-lr) > /tmp/lc-questions.jsonl
+python3 -m tools.check_exam_coverage "$kb" papers grade7 /tmp/lc-questions.jsonl
+```
+
+정상 종료 표시는 `PASS coverage diagnostics`다. 선택적으로 `--keys keys`를 추가하면 예측과 근거 기록 검증을 마친 후에만 정답표를 연다. `keys` 폴더에 28단계의 `military-key.pdf`와 [2024 가](https://gosi24.com/wp-content/uploads/2026/09/2024-국가공무원9급-필기-최종정답.pdf), [2025 나](https://gosi24.com/wp-content/uploads/2026/09/2025-국가공무원9급-필기-최종정답.pdf), [2026 가](https://gosi24.com/wp-content/uploads/2026/09/2026-국가공무원9급-필기-최종정답.pdf) 정답표를 각각 `2024-key.pdf`, `2025-key.pdf`, `2026-key.pdf`로 둔다. 원문, 정답표 및 모델 파일을 저장소에 넣지 않는다.
+
 ## 28단계 검색 근거와 선지의 요건별 함의·모순 판단
 
 `--authorities`에 `--align`을 추가하면 검증된 법령·판례가 선지의 주장을 뒷받침하는지 확인한다. 결과는 검토용이다. 기존 평가와 비교할 수 있도록 옵션을 생략하면 27단계 경로를 유지한다. 원본 DB, 정답표, 공개 API와 기존 `freeze`·`score`의 스키마를 바꾸지 않는다.

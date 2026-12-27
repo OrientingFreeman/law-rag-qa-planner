@@ -189,7 +189,12 @@ def review(bank, text, frame, hits, *, context="", allow=True):
             review_required=True,
         )
         return hits
-    result = frame["alignment"] = infer(bank, text)
+    return bind(frame, hits, infer(bank, text))
+
+
+def bind(frame, hits, result):
+    """Apply the same conflict, model and prior-hold checks to every projection."""
+    frame["alignment"] = result
     if result["reason"] == "conflict":
         frame["hold"] = "alignment_conflict"
         return []

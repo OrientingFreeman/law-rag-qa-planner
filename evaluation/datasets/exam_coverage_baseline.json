@@ -1,0 +1,254 @@
+{
+  "cases": 15,
+  "papers": {
+    "2023-intro": {
+      "questions": 3,
+      "units": 12,
+      "excluded": 17,
+      "previous": 0,
+      "proposed": 0,
+      "prior_answers": 0,
+      "answered": 0,
+      "cohort": "742e5bb428f1431af2c909bdf3980c3e98b5005bfa737ce45035c04e91fe9df1",
+      "audit": "9e965823701f7083f93551a928d9113fa734a324664484be7d5597123f8962b3",
+      "predictions": "fb1f589ca24cc5e959731f82c748ff8625f2e590579b54600a9429c034a98e1a",
+      "diagnostics": {
+        "version": "kr.criminal.coverage.29",
+        "diagnosed": 12,
+        "resolved": 0,
+        "initial": {
+          "weak_overlap": 10,
+          "compound_review": 1,
+          "source_review": 1
+        },
+        "remaining": {
+          "weak_overlap": 10,
+          "compound_review": 1,
+          "source_review": 1
+        },
+        "next_checks": {
+          "inspect_joint_sources": 2,
+          "inspect_retrieval": 8,
+          "align_each_clause": 1,
+          "verify_version_or_status": 1
+        },
+        "rules": {}
+      }
+    },
+    "2024-intro": {
+      "questions": 6,
+      "units": 24,
+      "excluded": 14,
+      "previous": 0,
+      "proposed": 3,
+      "prior_answers": 0,
+      "answered": 0,
+      "cohort": "8e05a6d8d8127e65bd2269f01f8dbc18e77beaa145c5d9c8e193942f00fba24d",
+      "audit": "5cb850a18b4c68bd6500de9c8195c4e2a6270e4caeae424efcab7d1bc9c4c910",
+      "predictions": "b67053869b07a9490fb6468b47a26a538a4b54d71ed961b3756b545aa54970f7",
+      "diagnostics": {
+        "version": "kr.criminal.coverage.29",
+        "diagnosed": 24,
+        "resolved": 3,
+        "initial": {
+          "source_review": 1,
+          "weak_overlap": 19,
+          "compound_review": 1,
+          "predicate_review": 2,
+          "role_review": 1
+        },
+        "remaining": {
+          "source_review": 1,
+          "weak_overlap": 19,
+          "compound_review": 1
+        },
+        "next_checks": {
+          "verify_version_or_status": 1,
+          "inspect_retrieval": 19,
+          "align_each_clause": 1
+        },
+        "rules": {
+          "exercise_context": 1,
+          "appointment_duty": 1,
+          "attendance_scope": 1
+        }
+      }
+    },
+    "2025-intro": {
+      "questions": 6,
+      "units": 24,
+      "excluded": 14,
+      "previous": 0,
+      "proposed": 2,
+      "prior_answers": 0,
+      "answered": 0,
+      "cohort": "1cac8d2a98ef7848e687c0384c6130a53bbc9f189e8842db33997233879a0095",
+      "audit": "57d9e1f84416e179f9c65525b98fb2c24fb062d4511145f4028afcaa3ac03aa2",
+      "predictions": "882a21cae5fde12a65939419fc435a327b8bfef641070344b0780f5647eb4bbc",
+      "diagnostics": {
+        "version": "kr.criminal.coverage.29",
+        "diagnosed": 24,
+        "resolved": 2,
+        "initial": {
+          "weak_overlap": 19,
+          "compound_review": 4,
+          "reference_review": 1
+        },
+        "remaining": {
+          "weak_overlap": 19,
+          "compound_review": 2,
+          "reference_review": 1
+        },
+        "next_checks": {
+          "inspect_joint_sources": 7,
+          "inspect_retrieval": 12,
+          "align_each_clause": 2,
+          "resolve_reference": 1
+        },
+        "rules": {
+          "shared_condition": 1,
+          "decision_reference": 1
+        }
+      }
+    },
+    "2026-intro": {
+      "questions": 6,
+      "units": 24,
+      "excluded": 14,
+      "previous": 0,
+      "proposed": 1,
+      "prior_answers": 0,
+      "answered": 0,
+      "cohort": "3110ccb7d02ea839e31d227034b8f0caf558fd54ecd7dfc13b8250e8b299ee7d",
+      "audit": "961af5a29315703cb3d6d4cf0f9c8b4816b37a29c1d34980866e56382be76032",
+      "predictions": "9cb32a28da11b7525c620c12f9eed9d7f0bd911319ae93da7b2d97336160335f",
+      "diagnostics": {
+        "version": "kr.criminal.coverage.29",
+        "diagnosed": 24,
+        "resolved": 1,
+        "initial": {
+          "weak_overlap": 19,
+          "source_review": 1,
+          "list_review": 1,
+          "reference_review": 1,
+          "condition_review": 1,
+          "holding_review": 1
+        },
+        "remaining": {
+          "weak_overlap": 19,
+          "source_review": 1,
+          "list_review": 1,
+          "condition_review": 1,
+          "holding_review": 1
+        },
+        "next_checks": {
+          "inspect_joint_sources": 3,
+          "verify_version_or_status": 1,
+          "inspect_retrieval": 16,
+          "bind_each_list_item": 1,
+          "compare_conditions": 1,
+          "compare_case_facts": 1
+        },
+        "rules": {
+          "consequence": 1
+        }
+      }
+    },
+    "2026-military": {
+      "questions": 25,
+      "units": 100,
+      "excluded": 0,
+      "previous": 15,
+      "proposed": 18,
+      "prior_answers": 3,
+      "answered": 3,
+      "cohort": "67f6feef9761f079db2a1c8f8c46751f91a8bae20767fec1be0f16ee78f54744",
+      "audit": "0b7be9199d5551f1a1398eea38cc3affdcd1e42e7cd26f4d49fa0dd69e289012",
+      "predictions": "af6e1aa8015670153ad8847bb82f176010188ebcf38c60c050b6e785ace9ae2b",
+      "diagnostics": {
+        "version": "kr.criminal.coverage.29",
+        "diagnosed": 85,
+        "resolved": 3,
+        "initial": {
+          "weak_overlap": 56,
+          "condition_review": 3,
+          "compound_review": 12,
+          "role_review": 5,
+          "source_review": 1,
+          "list_review": 4,
+          "exception_review": 2,
+          "holding_review": 2
+        },
+        "remaining": {
+          "weak_overlap": 56,
+          "condition_review": 2,
+          "compound_review": 12,
+          "role_review": 5,
+          "source_review": 1,
+          "list_review": 3,
+          "exception_review": 1,
+          "holding_review": 2
+        },
+        "next_checks": {
+          "inspect_retrieval": 33,
+          "compare_conditions": 2,
+          "align_each_clause": 12,
+          "inspect_joint_sources": 23,
+          "check_actor_binding": 5,
+          "verify_version_or_status": 1,
+          "bind_each_list_item": 3,
+          "compare_exception_scope": 1,
+          "compare_case_facts": 2
+        },
+        "rules": {
+          "listed_power": 1,
+          "qualified_default": 1,
+          "exclusive_object": 1
+        }
+      }
+    },
+    "2021": {
+      "questions": 24,
+      "units": 96,
+      "excluded": 1,
+      "previous": 1,
+      "proposed": 1,
+      "prior_answers": 0,
+      "answered": 0,
+      "cohort": "232e98c802f5fbcf23b1944b0e049938b010456d33aa88c08eb21949302e6419",
+      "audit": "4cf0f896194bc0b6f0e1adeb5d42ce95d8bfe6f93ee12d99d0693593a78f337f",
+      "predictions": "50f0f94e104dc4f418f41033316fa488ef7a95ad7652968e78af9cfb80b62d4d",
+      "diagnostics": {
+        "version": "kr.criminal.coverage.29",
+        "diagnosed": 95,
+        "resolved": 0,
+        "initial": {
+          "weak_overlap": 73,
+          "compound_review": 9,
+          "source_review": 1,
+          "context_review": 8,
+          "holding_review": 3,
+          "condition_review": 1
+        },
+        "remaining": {
+          "weak_overlap": 73,
+          "compound_review": 9,
+          "source_review": 1,
+          "context_review": 8,
+          "holding_review": 3,
+          "condition_review": 1
+        },
+        "next_checks": {
+          "inspect_retrieval": 55,
+          "align_each_clause": 9,
+          "inspect_joint_sources": 18,
+          "verify_version_or_status": 1,
+          "inspect_shared_context": 8,
+          "compare_case_facts": 3,
+          "compare_conditions": 1
+        },
+        "rules": {}
+      }
+    }
+  }
+}

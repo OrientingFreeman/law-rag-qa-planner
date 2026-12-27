@@ -26,7 +26,7 @@ from law_rag.reasoning.exam_semantic import task
 from law_rag.reasoning.exam_search import local_index, retrieval_audit
 from law_rag.reasoning.exam_knowledge import catalog
 from law_rag.reasoning.exam_authorities import authority_index
-from law_rag.reasoning import exam_requirement_alignment as requirements
+from law_rag.reasoning import exam_requirement_alignment as requirements, exam_coverage as coverage
 from .evidence_cli import records
 from law_rag.reasoning import exam_entailment as entailment
 from law_rag.reasoning.exam_nli_model import KoreanNLI
@@ -203,6 +203,8 @@ def probe(
     bank=None,
     authority_trace=False,
     align=False,
+    diagnose=False,
+    expand=False,
 ):
     """Score coverage on unseen four/five-choice texts without a key or reviewer data."""
     from collections import Counter
@@ -219,6 +221,9 @@ def probe(
     extraction = Counter()
     authority = Counter()
     aligned = Counter()
+    diagnose = diagnose or expand
+    align = align or diagnose
+    audits = coverage.Diagnostics()
     if align and bank is None:
         raise ValueError("alignment requires --authorities")
     trace = []
@@ -303,6 +308,14 @@ def probe(
                         trace.append(
                             bank.trace(uid, "context_review", bank.search(passage + " " + body, 3))
                         )
+            if diagnose:
+                for index, (_, body, _) in enumerate(inputs):
+                    frame = dict(hold="case_context", alignment=dict(reason="context_review"))
+                    coverage.review(bank, body, frame, [], expand)
+                    audits.add(
+                        coverage.finish(frame, None),
+                        trace[index - len(inputs)] if authority_trace else None,
+                    )
             report["questions"] += 1
             report["units"] += len(inputs)
             holds["case_context"] += len(inputs)
@@ -351,6 +364,8 @@ def probe(
                         context=passage if narrative else "",
                         allow=not task(q["stem"]) and not is_order_stem(q["stem"]),
                     )
+                    if diagnose:
+                        hits = coverage.review(bank, body, frame, hits, expand)
                     aligned[frame["alignment"]["reason"]] += 1
                     if authority_trace:
                         trace[-1]["alignment"] = requirements.trace(frame["alignment"])
@@ -365,6 +380,8 @@ def probe(
                 else:
                     checks["skipped"] += 1
             status, truth = conclusion(hits, frame["hold"] == "fragment")
+            if diagnose:
+                audits.add(coverage.finish(frame, truth), trace[-1] if authority_trace else None)
             if align and authority_trace:
                 trace[-1].update(truth=truth, method=frame.get("method"), hold=frame["hold"])
             report["units"] += 1
@@ -390,6 +407,7 @@ def probe(
         on_frozen(tuple((n, choice) for n, choice, _ in predictions if choice is not None))
     return dict(
         **report,
+        **({"diagnostics": audits.report()} if diagnose else {}),
         **({"alignment_review": dict(aligned)} if align else {}),
         **({"authority_trace": trace} if authority_trace else {}),
         **({"authority_review": dict(authority)} if bank is not None else {}),
@@ -456,6 +474,16 @@ def main():
             "--align", action="store_true", help="Compare requirements using verified --authorities"
         )
         command.add_argument(
+            "--diagnose",
+            action="store_true",
+            help="Classify holds without changing --align decisions",
+        )
+        command.add_argument(
+            "--expand",
+            action="store_true",
+            help="Diagnose and retry eligible holds with verified sources",
+        )
+        command.add_argument(
             "--llm-dir",
             type=Path,
             help="Extract and verify evidence with the pinned local Qwen model",
@@ -490,6 +518,9 @@ def main():
             if getattr(args, "authorities", None)
             else None
         )
+        if args.mode in {"analyze", "probe"}:
+            args.diagnose = args.diagnose or args.expand
+            args.align = args.align or args.diagnose
         if getattr(args, "align", False) and bank is None:
             parser.error("--align requires --authorities")
         llm = LocalSelector(args.llm_dir) if getattr(args, "llm_dir", None) else None
@@ -515,6 +546,8 @@ def main():
                         llm=llm,
                         bank=bank,
                         align=args.align,
+                        diagnose=args.diagnose,
+                        expand=args.expand,
                         authority_trace=args.authority_trace,
                         raw_paper=args.raw_paper,
                         exclusions=Exclusions(args.exclude_export) if args.exclude_export else None,
@@ -578,6 +611,8 @@ def main():
                 hits = requirements.review(
                     bank, args.text, frame, hits, context=args.passage or "", allow=not spec
                 )
+            if args.diagnose:
+                hits = coverage.review(bank, args.text, frame, hits, args.expand)
             if nli is not None:
                 check, hits = entailment.review(args.text, args.year, frame, hits, nli)
                 frame["nli_review"] = check
@@ -586,6 +621,8 @@ def main():
             if not hits and frame.get("suggestions"):
                 frame["suggestions"] = ranker.search(args.text, args.year, 3, "general")
             status, truth = conclusion(hits, frame["hold"] == "fragment")
+            if args.diagnose:
+                coverage.finish(frame, truth)
             result = dict(
                 backend="hybrid" if args.model_dir else "concept_tfidf",
                 proposition=frame,

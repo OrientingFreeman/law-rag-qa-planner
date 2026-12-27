@@ -81,12 +81,15 @@ class Exclusions:
             if q["paper"]["subject"] != SUBJECT:
                 continue
             for _, body, _ in _review_units(q):
-                grams = shingles(body)
-                for term in grams:
-                    self.postings[term].append(len(self.sizes))
-                self.sizes.append(len(grams))
+                self.add(body)
         if not self.sizes:
             raise ValueError("no procedure development units to compare")
+
+    def add(self, body):
+        grams = shingles(body)
+        for term in grams:
+            self.postings[term].append(len(self.sizes))
+        self.sizes.append(len(grams))
 
     def overlaps(self, body):
         grams = shingles(body)
