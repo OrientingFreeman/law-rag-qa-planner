@@ -1,0 +1,131 @@
+{
+  "model": "Qwen/Qwen3-0.6B@c1899de289a04d12100db370d81485cdf75e47ca",
+  "papers": {
+    "2023-intro": {
+      "units": 12,
+      "questions": 3,
+      "proposed": 0,
+      "answered": 0,
+      "prediction_digest": "fb1f589ca24cc5e959731f82c748ff8625f2e590579b54600a9429c034a98e1a",
+      "case_llm": {
+        "eligible": 12,
+        "called": 6,
+        "selected": 4,
+        "resolved": 0,
+        "vetoed": 0,
+        "reasons": {
+          "no_candidate": 6,
+          "abstain": 2,
+          "unreviewed": 4
+        }
+      },
+      "fresh": [],
+      "trace": "f721c9dc42417f475c71d03b5496a6fa2d0d7efd2e5e761cc95f1afce2901454"
+    },
+    "2024-intro": {
+      "units": 24,
+      "questions": 6,
+      "proposed": 8,
+      "answered": 0,
+      "prediction_digest": "9d60608f58baf9e34c71e209b919b7497161f206c14545101bcd26392e40a7ef",
+      "case_llm": {
+        "eligible": 16,
+        "called": 4,
+        "selected": 3,
+        "resolved": 0,
+        "vetoed": 0,
+        "reasons": {
+          "no_candidate": 12,
+          "unreviewed": 3,
+          "abstain": 1
+        }
+      },
+      "fresh": [],
+      "trace": "5997e891e7137dce45a6ce30971bc94d313335a032be6ecb31ec8c35b16d49b2"
+    },
+    "2025-intro": {
+      "units": 24,
+      "questions": 6,
+      "proposed": 6,
+      "answered": 0,
+      "prediction_digest": "face0627020e41a48e43b30daf72e811cf3c6f32c38815ba214950db990dc2ac",
+      "case_llm": {
+        "eligible": 16,
+        "called": 3,
+        "selected": 3,
+        "resolved": 0,
+        "vetoed": 0,
+        "reasons": {
+          "no_candidate": 13,
+          "unreviewed": 3
+        }
+      },
+      "fresh": [],
+      "trace": "168f1435c5a79efddb3fb183feb5c240ccb2cdefd186eda3836162d9a865462b"
+    },
+    "2026-intro": {
+      "units": 24,
+      "questions": 6,
+      "proposed": 3,
+      "answered": 0,
+      "prediction_digest": "b134336e646183a2aede068fde5e93a2d156664469179728cc25546bba1e3a72",
+      "case_llm": {
+        "eligible": 21,
+        "called": 0,
+        "selected": 0,
+        "resolved": 0,
+        "vetoed": 0,
+        "reasons": {
+          "no_candidate": 21
+        }
+      },
+      "fresh": [],
+      "trace": "720187390d38860e883d16ec33b80695a0bdae20e1edbe4a6dd9a673375ef73c"
+    },
+    "2026-military": {
+      "units": 100,
+      "questions": 25,
+      "proposed": 29,
+      "answered": 4,
+      "prediction_digest": "8512c785f85a02b5faa7602fac850fbb0d8ae7ef47585c3d69e41b9d7a28d883",
+      "case_llm": {
+        "eligible": 70,
+        "called": 16,
+        "selected": 15,
+        "resolved": 0,
+        "vetoed": 0,
+        "reasons": {
+          "no_candidate": 54,
+          "unreviewed": 14,
+          "abstain": 1,
+          "condition_review": 1
+        }
+      },
+      "fresh": [],
+      "trace": "4942bf5d4a1ede229900e7dd9e1b644e654ee06ca6b19b3c4bf9bee65bf737e3"
+    },
+    "2021": {
+      "units": 96,
+      "questions": 24,
+      "proposed": 1,
+      "answered": 0,
+      "prediction_digest": "50f0f94e104dc4f418f41033316fa488ef7a95ad7652968e78af9cfb80b62d4d",
+      "case_llm": {
+        "eligible": 84,
+        "called": 20,
+        "selected": 17,
+        "resolved": 0,
+        "vetoed": 0,
+        "reasons": {
+          "no_candidate": 64,
+          "abstain": 3,
+          "unreviewed": 13,
+          "condition_review": 3,
+          "scope_review": 1
+        }
+      },
+      "fresh": [],
+      "trace": "714706903737c00f14e8e1affad8566b711d8a0dc6dde98d43a2a62b6a34c46d"
+    }
+  }
+}

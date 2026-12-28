@@ -68,10 +68,12 @@ def measure(rows, bank, index, excluded, old):
     )
 
 
-def replay(cache, precedents, development, grade7, export):
+def replay(cache, precedents, development, grade7, export, *, baseline=PREVIOUS, evaluate=measure):
     docs = load(cache)
     cases = load_cases(precedents)
-    expected = json.loads(PREVIOUS.read_text("utf8"))["papers"]
+    expected = json.loads(baseline.read_text("utf8"))
+    if "papers" in expected:
+        expected = expected["papers"]
     lc = Exclusions(export)
     separate = Exclusions(export)
     results = {}
@@ -83,11 +85,13 @@ def replay(cache, precedents, development, grade7, export):
         year = int(name[:4])
         if year not in indexes:
             indexes[year] = PrecedentIndex(cases, year)
-        results[name] = measure(rows, AuthorityIndex(docs, year), indexes[year], lc, expected[name])
+        results[name] = evaluate(
+            rows, AuthorityIndex(docs, year), indexes[year], lc, expected[name]
+        )
     for name, entry in json.loads(GRADE7.read_text("utf8")).items():
         add_paper(separate, read(grade7, name, entry["pdf_digest"]))
     rows = papers["2021"] = read(grade7, "2021", NEW_PAPER)
-    results["2021"] = measure(
+    results["2021"] = evaluate(
         rows, AuthorityIndex(docs, 2021), PrecedentIndex(cases, 2021), separate, expected["2021"]
     )
     return results, papers

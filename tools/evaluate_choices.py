@@ -28,6 +28,7 @@ from law_rag.reasoning.exam_knowledge import catalog
 from law_rag.reasoning.exam_authorities import authority_index
 from law_rag.reasoning.exam_precedents import PrecedentIndex
 from law_rag.reasoning.exam_case_application import CaseApplication
+from law_rag.reasoning.exam_case_llm import CaseGeneralizer
 from law_rag.reasoning.exam_precedent_sources import load_cases
 from law_rag.reasoning import exam_requirement_alignment as requirements, exam_coverage as coverage
 from law_rag.reasoning import exam_issue_inference as issues
@@ -213,6 +214,7 @@ def probe(
     discover=False,
     precedents=None,
     apply_cases=False,
+    case_llm=None,
 ):
     """Score coverage on unseen four/five-choice texts without a key or reviewer data."""
     from collections import Counter
@@ -233,9 +235,13 @@ def probe(
         if precedents.year != year:
             raise ValueError("precedent year mismatch")
         discover = True
+    apply_cases = apply_cases or case_llm is not None
     if apply_cases and precedents is None:
         raise ValueError("case application requires --precedents")
     application = CaseApplication(precedents) if apply_cases else None
+    generalizer = CaseGeneralizer(precedents, case_llm) if case_llm is not None else None
+    generalized = Counter(eligible=0, called=0, selected=0, resolved=0, vetoed=0)
+    general_reasons = Counter()
     applied = Counter(checked=0, resolved=0, protected=0, vetoed=0)
     cases = Counter(searched=0, candidates=0, fact_matches=0, resolved=0)
     expand = expand or discover
@@ -395,6 +401,10 @@ def probe(
                         hits = application.review(
                             body, frame, hits, passage=passage if narrative else ""
                         )
+                    if generalizer is not None and not hits:
+                        hits = generalizer.review(
+                            body, frame, hits, passage=passage if narrative else ""
+                        )
                     aligned[frame["alignment"]["reason"]] += 1
                     if authority_trace:
                         trace[-1]["alignment"] = requirements.trace(frame["alignment"])
@@ -411,11 +421,21 @@ def probe(
             status, truth = conclusion(hits, frame["hold"] == "fragment")
             if diagnose:
                 audits.add(coverage.finish(frame, truth), trace[-1] if authority_trace else None)
+            proposal = frame.get("case_llm")
+            if proposal:
+                generalized["eligible"] += 1
+                generalized["called"] += proposal["called"]
+                generalized["selected"] += "id" in proposal
+                generalized["resolved"] += truth is not None
+                generalized["vetoed"] += "relation" in proposal and truth is None
+                general_reasons[proposal["reason"]] += 1
+                if authority_trace:
+                    trace[-1]["case_llm"] = proposal
             mapping = frame.get("application")
             if mapping:
                 applied["protected"] += mapping["reason"] == "protected_hold"
                 applied["checked"] += mapping["reason"] != "protected_hold"
-                applied["resolved"] += truth is not None
+                applied["resolved"] += truth is not None and proposal is None
                 applied["vetoed"] += bool(mapping["proofs"]) and truth is None
                 if authority_trace:
                     trace[-1]["application"] = mapping
@@ -462,6 +482,11 @@ def probe(
         on_frozen(tuple((n, choice) for n, choice, _ in predictions if choice is not None))
     return dict(
         **report,
+        **(
+            {"case_llm": dict(generalized, reasons=dict(general_reasons))}
+            if case_llm is not None
+            else {}
+        ),
         **({"application": dict(applied)} if apply_cases else {}),
         **({"precedents": dict(cases)} if precedents is not None else {}),
         **({"discovery": dict(discovery)} if discover else {}),
@@ -538,6 +563,11 @@ def main():
         )
     for command in (single, test):
         command.add_argument(
+            "--case-llm-dir",
+            type=Path,
+            help="Use a pinned local model to align precedent frames after --apply-cases",
+        )
+        command.add_argument(
             "--apply-cases",
             action="store_true",
             help="Compare scoped facts and effects using --precedents",
@@ -596,6 +626,11 @@ def main():
                 parser.error("--precedents requires --authorities")
             args.discover = True
             precedents = PrecedentIndex(load_cases(args.precedents), args.year)
+        case_dir = getattr(args, "case_llm_dir", None)
+        if case_dir:
+            if precedents is None:
+                parser.error("--case-llm-dir requires --precedents")
+            args.apply_cases = True
         if getattr(args, "apply_cases", False) and precedents is None:
             parser.error("--apply-cases requires --precedents")
         if getattr(args, "discover", False) and bank is None:
@@ -607,6 +642,9 @@ def main():
         if getattr(args, "align", False) and bank is None:
             parser.error("--align requires --authorities")
         llm = LocalSelector(args.llm_dir) if getattr(args, "llm_dir", None) else None
+        case_llm = None
+        if case_dir:
+            case_llm = llm if case_dir == args.llm_dir else LocalSelector(case_dir)
         nli = KoreanNLI(args.nli_dir) if getattr(args, "nli_dir", None) else None
         if args.mode in {"nli", "nli-audit"}:
             report = (
@@ -634,6 +672,7 @@ def main():
                         discover=args.discover,
                         precedents=precedents,
                         apply_cases=args.apply_cases,
+                        case_llm=case_llm,
                         authority_trace=args.authority_trace,
                         raw_paper=args.raw_paper,
                         exclusions=Exclusions(args.exclude_export) if args.exclude_export else None,
@@ -717,6 +756,10 @@ def main():
                 hits = CaseApplication(precedents).review(
                     args.text, frame, hits, detail=True, passage=args.passage or ""
                 )
+            if case_llm is not None and not hits:
+                hits = CaseGeneralizer(precedents, case_llm).review(
+                    args.text, frame, hits, detail=True, passage=args.passage or ""
+                )
             if nli is not None:
                 check, hits = entailment.review(args.text, args.year, frame, hits, nli)
                 frame["nli_review"] = check
@@ -736,7 +779,11 @@ def main():
                         "held" if truth is None or "application" in frame else "resolved"
                     )
                 if "application" in frame:
-                    frame["application"]["outcome"] = "held" if truth is None else "resolved"
+                    frame["application"]["outcome"] = (
+                        "held" if truth is None or "case_llm" in frame else "resolved"
+                    )
+                if "case_llm" in frame:
+                    frame["case_llm"]["outcome"] = "held" if truth is None else "resolved"
             result = dict(
                 backend="hybrid" if args.model_dir else "concept_tfidf",
                 proposition=frame,
