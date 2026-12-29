@@ -143,3 +143,15 @@ def test_hearing_and_time():
         )
         is None
     )
+
+
+def test_scope_changes():
+    assert (
+        run_rule(
+            "representative",
+            "피해자 본인의 고소권이 소멸하더라도 피해자의 법정대리인은 고소권을 행사할 수 있다.",
+        )
+        is True
+    )
+    assert run_rule("investigation", "친고죄에서 고소는 수사의 조건이다.") is False
+    assert run_rule("investigation", "친고죄에서 고소는 소추의 조건이다.") is None
