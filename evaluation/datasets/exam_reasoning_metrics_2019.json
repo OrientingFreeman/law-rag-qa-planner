@@ -1,0 +1,256 @@
+{
+  "all": {
+    "attached": 75,
+    "base": {
+      "answered": 20,
+      "correct": 13,
+      "passed": false,
+      "percent": 65.0,
+      "questions": 20
+    },
+    "changes": {
+      "changed_wrong": [],
+      "fixed": [
+        9,
+        12
+      ],
+      "lost": [
+        3
+      ]
+    },
+    "combination_estimates": {
+      "abstained": 0,
+      "compared": 27,
+      "matched": 21
+    },
+    "derived_truth": {
+      "compared": 1,
+      "matched": 1
+    },
+    "errors": {
+      "10": [
+        "conditional",
+        "no_selected_source",
+        "review_action",
+        "review_actor",
+        "review_condition",
+        "review_procedure",
+        "unknown"
+      ],
+      "17": [
+        "conditional",
+        "review_action",
+        "review_actor",
+        "review_condition",
+        "review_force",
+        "review_procedure"
+      ],
+      "20": [
+        "conditional",
+        "review_action",
+        "review_actor",
+        "review_condition",
+        "review_exception",
+        "review_force",
+        "review_procedure"
+      ],
+      "3": [
+        "combination",
+        "conditional",
+        "review_action",
+        "review_actor",
+        "review_condition",
+        "review_exception",
+        "review_force",
+        "routing_regression",
+        "unknown"
+      ],
+      "4": [
+        "combination",
+        "conditional",
+        "review_action",
+        "review_actor",
+        "review_condition",
+        "review_exception",
+        "review_force",
+        "review_procedure"
+      ],
+      "8": [
+        "conditional",
+        "review_action",
+        "review_condition",
+        "review_exception",
+        "review_quantities",
+        "unknown"
+      ]
+    },
+    "kinds": {
+      "context": {
+        "base_correct": 0,
+        "correct": 0,
+        "questions": 1
+      },
+      "group": {
+        "base_correct": 4,
+        "correct": 4,
+        "questions": 6
+      },
+      "matrix": {
+        "base_correct": 1,
+        "correct": 2,
+        "questions": 2
+      },
+      "single": {
+        "base_correct": 8,
+        "correct": 8,
+        "questions": 11
+      }
+    },
+    "methods": {
+      "combination": 8,
+      "context": 1,
+      "grounded": 11
+    },
+    "routed": {
+      "answered": 20,
+      "correct": 14,
+      "passed": false,
+      "percent": 70.0,
+      "questions": 20
+    },
+    "states": {
+      "CONDITIONAL": 61,
+      "TRUE": 1,
+      "UNKNOWN": 17
+    }
+  },
+  "distinct": {
+    "attached": 67,
+    "base": {
+      "answered": 18,
+      "correct": 11,
+      "passed": false,
+      "percent": 61.11,
+      "questions": 18
+    },
+    "changes": {
+      "changed_wrong": [],
+      "fixed": [
+        9,
+        12
+      ],
+      "lost": [
+        3
+      ]
+    },
+    "combination_estimates": {
+      "abstained": 0,
+      "compared": 23,
+      "matched": 17
+    },
+    "derived_truth": {
+      "compared": 1,
+      "matched": 1
+    },
+    "errors": {
+      "10": [
+        "conditional",
+        "no_selected_source",
+        "review_action",
+        "review_actor",
+        "review_condition",
+        "review_procedure",
+        "unknown"
+      ],
+      "17": [
+        "conditional",
+        "review_action",
+        "review_actor",
+        "review_condition",
+        "review_force",
+        "review_procedure"
+      ],
+      "20": [
+        "conditional",
+        "review_action",
+        "review_actor",
+        "review_condition",
+        "review_exception",
+        "review_force",
+        "review_procedure"
+      ],
+      "3": [
+        "combination",
+        "conditional",
+        "review_action",
+        "review_actor",
+        "review_condition",
+        "review_exception",
+        "review_force",
+        "routing_regression",
+        "unknown"
+      ],
+      "4": [
+        "combination",
+        "conditional",
+        "review_action",
+        "review_actor",
+        "review_condition",
+        "review_exception",
+        "review_force",
+        "review_procedure"
+      ],
+      "8": [
+        "conditional",
+        "review_action",
+        "review_condition",
+        "review_exception",
+        "review_quantities",
+        "unknown"
+      ]
+    },
+    "kinds": {
+      "context": {
+        "base_correct": 0,
+        "correct": 0,
+        "questions": 1
+      },
+      "group": {
+        "base_correct": 4,
+        "correct": 4,
+        "questions": 6
+      },
+      "matrix": {
+        "base_correct": 0,
+        "correct": 1,
+        "questions": 1
+      },
+      "single": {
+        "base_correct": 7,
+        "correct": 7,
+        "questions": 10
+      }
+    },
+    "methods": {
+      "combination": 7,
+      "context": 1,
+      "grounded": 10
+    },
+    "routed": {
+      "answered": 18,
+      "correct": 12,
+      "passed": false,
+      "percent": 66.67,
+      "questions": 18
+    },
+    "states": {
+      "CONDITIONAL": 55,
+      "TRUE": 1,
+      "UNKNOWN": 15
+    }
+  },
+  "lock": "941bc46160267615c367253c1059ac2d356eee6c56bd2a17dce846e5626d63a4",
+  "role": "transfer",
+  "target_80": false,
+  "year": "2019"
+}

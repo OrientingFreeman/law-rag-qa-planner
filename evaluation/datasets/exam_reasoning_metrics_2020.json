@@ -1,0 +1,184 @@
+{
+  "all": {
+    "attached": 80,
+    "base": {
+      "answered": 20,
+      "correct": 14,
+      "passed": false,
+      "percent": 70.0,
+      "questions": 20
+    },
+    "changes": {
+      "changed_wrong": [
+        20
+      ],
+      "fixed": [
+        16,
+        17
+      ],
+      "lost": []
+    },
+    "combination_estimates": {
+      "abstained": 0,
+      "compared": 19,
+      "matched": 10
+    },
+    "derived_truth": {
+      "compared": 2,
+      "matched": 2
+    },
+    "errors": {
+      "14": [
+        "combination",
+        "conditional",
+        "review_action",
+        "review_actor",
+        "review_condition",
+        "review_procedure",
+        "unknown"
+      ],
+      "20": [
+        "combination",
+        "conditional",
+        "review_action",
+        "review_actor",
+        "review_condition",
+        "review_force",
+        "review_procedure",
+        "unknown"
+      ],
+      "5": [
+        "conditional",
+        "review_action",
+        "review_actor",
+        "review_condition",
+        "review_exception",
+        "review_force",
+        "review_procedure"
+      ],
+      "8": [
+        "combination",
+        "conditional",
+        "review_action",
+        "review_condition",
+        "review_force",
+        "unknown"
+      ]
+    },
+    "kinds": {
+      "group": {
+        "base_correct": 0,
+        "correct": 2,
+        "questions": 4
+      },
+      "matrix": {
+        "base_correct": 0,
+        "correct": 0,
+        "questions": 1
+      },
+      "single": {
+        "base_correct": 14,
+        "correct": 14,
+        "questions": 15
+      }
+    },
+    "methods": {
+      "combination": 5,
+      "grounded": 15
+    },
+    "routed": {
+      "answered": 20,
+      "correct": 16,
+      "passed": true,
+      "percent": 80.0,
+      "questions": 20
+    },
+    "states": {
+      "CONDITIONAL": 59,
+      "TRUE": 2,
+      "UNKNOWN": 19
+    }
+  },
+  "distinct": {
+    "attached": 68,
+    "base": {
+      "answered": 17,
+      "correct": 13,
+      "passed": true,
+      "percent": 76.47,
+      "questions": 17
+    },
+    "changes": {
+      "changed_wrong": [
+        20
+      ],
+      "fixed": [
+        16,
+        17
+      ],
+      "lost": []
+    },
+    "combination_estimates": {
+      "abstained": 0,
+      "compared": 12,
+      "matched": 6
+    },
+    "derived_truth": {
+      "compared": 0,
+      "matched": 0
+    },
+    "errors": {
+      "20": [
+        "combination",
+        "conditional",
+        "review_action",
+        "review_actor",
+        "review_condition",
+        "review_force",
+        "review_procedure",
+        "unknown"
+      ],
+      "5": [
+        "conditional",
+        "review_action",
+        "review_actor",
+        "review_condition",
+        "review_exception",
+        "review_force",
+        "review_procedure"
+      ]
+    },
+    "kinds": {
+      "group": {
+        "base_correct": 0,
+        "correct": 2,
+        "questions": 3
+      },
+      "single": {
+        "base_correct": 13,
+        "correct": 13,
+        "questions": 14
+      }
+    },
+    "methods": {
+      "combination": 3,
+      "grounded": 14
+    },
+    "routed": {
+      "answered": 17,
+      "correct": 15,
+      "passed": true,
+      "percent": 88.24,
+      "questions": 17
+    },
+    "states": {
+      "CONDITIONAL": 53,
+      "UNKNOWN": 15
+    }
+  },
+  "lock": "54868bb6bde3f247669daceb961cd87add6789ed78cb9dce19a9e132b43cebb0",
+  "matches_104": false,
+  "role": "regression",
+  "target_80": true,
+  "year": "2020"
+}

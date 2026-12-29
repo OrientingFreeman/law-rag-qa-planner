@@ -373,3 +373,28 @@ def test_probability_alignment_excludes_rule_confirmations():
     result = group_metrics([row], [rec], [3])
     assert result["combination_estimates"] == dict(compared=3, matched=2, abstained=1)
     assert result["derived_truth"] == dict(compared=1, matched=1)
+
+
+@pytest.mark.parametrize("year", [2019, 2020])
+def test_published_aggregates_match_frozen_cohort_and_changes(year):
+    from tools.run_reasoning import DATA, read, digest
+
+    split = read(DATA / "exam_reasoning_split.json")["papers"][str(year)]
+    lock_data = read(DATA / f"exam_reasoning_lock_{year}.json")
+    result = read(DATA / f"exam_reasoning_metrics_{year}.json")
+    assert result["lock"] == digest(lock_data) and split["batch"] == lock_data["batch"]
+    assert lock_data["calibration"] == digest(read(DATA / "exam_reasoning_calibration.json"))
+    for name, omit in (("all", []), ("distinct", split["overlaps"])):
+        m = result[name]
+        assert (
+            m["routed"]["questions"]
+            == 20 - len(omit)
+            == sum(v["questions"] for v in m["kinds"].values())
+        )
+        assert m["routed"]["correct"] == sum(v["correct"] for v in m["kinds"].values())
+        assert m["routed"]["correct"] - m["base"]["correct"] == len(m["changes"]["fixed"]) - len(
+            m["changes"]["lost"]
+        )
+        assert not set(map(int, m["errors"])) & set(omit)
+        assert m["routed"]["questions"] - m["routed"]["correct"] == len(m["errors"])
+    assert result["target_80"] == (result["all"]["routed"]["correct"] >= 16)
