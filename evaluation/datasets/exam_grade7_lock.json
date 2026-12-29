@@ -1,0 +1,28 @@
+{
+  "batch": "37e34661e8253221b1a583087b804111670f768365afbd3649b293b382069cb8",
+  "checked": 80,
+  "conflicts": 0,
+  "contradicted": 0,
+  "date": "2020-09-26",
+  "direct_run": "04924ac55b899b44dd0bb19a2dc3a0273c72613e472f7928f322bc0c51c44617",
+  "layouts": {
+    "group": 4,
+    "matrix": 1,
+    "single": 15
+  },
+  "plan": "025cc8fd9aa748939d6dabe4dc7214300111ed79225da5537d463d2cef86f825",
+  "predictions": {
+    "direct": "5428e2e761374f9355b777206da3bda8263cbad74e0c68e0ec669e328ab37f92",
+    "integrated": "360925ab3403327ea27c852da25b9899e785498324708568acaf934e8dfee606",
+    "rag": "360925ab3403327ea27c852da25b9899e785498324708568acaf934e8dfee606"
+  },
+  "primary": "integrated",
+  "questions": 20,
+  "retrieved": 17,
+  "rule_choices": 0,
+  "run": "52103aee4ce16be39a70a85148b31d2d1e7fc97ec7c666eac1ff6e3f6089bd2a",
+  "runtime": "0.3.38",
+  "supported": 2,
+  "threads": 8,
+  "weights": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+}
