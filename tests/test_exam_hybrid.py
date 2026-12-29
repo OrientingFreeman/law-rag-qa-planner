@@ -99,3 +99,14 @@ def test_edition_selection_stops_at_cutoff_without_resurrecting_deleted_rules():
     assert u.text == "당시 규칙" and u.ref == "형사소송규칙 제2조의1 제1항"
     assert next(supplements(docs, "2020-09-27")).previous == ("l1",)
     assert not list(supplements(docs, "2021-05-01"))
+
+
+def test_queries_keep_negation_and_do_not_use_neighboring_propositions():
+    from law_rag.reasoning.exam_queries import expand
+
+    q = expand("검사가 구속된 경우에 대한 설명으로 옳은 것은? ㄱ. 다른 명제", "기소할 수 없다.")
+    assert q.actor == "검사가" and q.original == "기소할 수 없다."
+    assert "다른 명제" not in q.contextual
+    assert any("공소제기" in s for s in q.alternatives)
+    assert all("없다" in s for s in q.alternatives)
+    assert not expand("검사가 또는 법원이 판단할 사항?", "해당한다").actor
