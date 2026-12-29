@@ -9,7 +9,7 @@ from .exam_entailment import relation, NO
 from .exam_evaluation import digest
 from .exam_reviewed import compact
 from .exam_norms import NORMS
-from .exam_auto_spans import eligible
+from .exam_auto_spans import eligible, cross
 
 
 def normal(text):
@@ -65,7 +65,7 @@ class Engine:
             if link.get("change_review")
         }
         self.index = defaultdict(list)
-        self.sources = {u.key: u for u in eligible(day, self.changed)}
+        self.sources = {u.key: u for u in (*eligible(day, self.changed), *cross(day))}
         for k, u in self.bank.units.items():
             if u.case:
                 row = available[u.source]["rows"][k.split(".")[1]]

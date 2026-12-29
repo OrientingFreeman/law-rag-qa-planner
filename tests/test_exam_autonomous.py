@@ -180,3 +180,18 @@ def test_custodian_and_warrant():
         )
         is None
     )
+
+
+def test_cross_examination_distinguishes_leading_questions():
+    from law_rag.reasoning.exam_auto_spans import cross
+
+    assert not list(cross("2010-01-01"))
+    assert {u.source for u in cross("2025-01-01")} == {"l228983"}
+    idx = Engine({}, "2025-06-01")
+    assert idx.prove("", "반대신문에서 새로운 사항에 대한 신문은 재판장의 허가가 필요하다.")[0][
+        "truth"
+    ]
+    assert not idx.prove("", "반대신문에서 유도신문은 원칙적으로 허용된다.")
+    assert not idx.prove(
+        "", "반대신문에서 유도신문과 새로운 사항에 대한 신문은 모두 허가없이 허용된다."
+    )[0]["truth"]
