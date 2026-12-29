@@ -78,3 +78,82 @@ def test_bounded_generation_closes_and_counts_without_exporting_text():
     text = prompt(BATCH["rows"][0])
     assert structured(text).endswith(SUFFIX)
     assert structured(text).split("user\n")[-1] == text.split("user\n")[-1]
+
+
+@pytest.mark.parametrize("provider", ["openai", "gemini"])
+def test_hosted_boundaries_and_protocol(monkeypatch, provider):
+    import io, json
+    from law_rag.reasoning.exam_live import prompt
+    from law_rag.reasoning.exam_remote import Hosted, ENV
+
+    monkeypatch.delenv(ENV[provider], raising=False)
+    with pytest.raises(ValueError, match="allow-remote"):
+        Hosted(provider, "model")
+    with pytest.raises(ValueError, match=ENV[provider]):
+        Hosted(provider, "model", enabled=True)
+    monkeypatch.setenv(ENV[provider], "never-persist")
+    with pytest.raises(ValueError):
+        Hosted(provider, "evil/../model", enabled=True)
+    backend = Hosted(provider, "model", enabled=True, steps=True)
+
+    def post(req, timeout):
+        data = json.loads(req.data)
+        assert timeout == 90 and "never-persist" not in req.full_url + str(data)
+        assert "<|im_start|>" not in str(data) and "질문" in str(data)
+        if provider == "openai":
+            assert req.full_url == "https://api.openai.com/v1/responses"
+            assert req.get_header("Authorization") == "Bearer never-persist"
+            assert data["store"] is False and data["max_output_tokens"] == 512
+            payload = dict(
+                status="completed",
+                output=[
+                    dict(type="reasoning"),
+                    dict(type="message", content=[dict(type="output_text", text=" C ")]),
+                ],
+                usage=dict(input_tokens=10, output_tokens=12),
+            )
+        else:
+            assert (
+                req.full_url
+                == "https://generativelanguage.googleapis.com/v1beta/models/model:generateContent"
+            )
+            assert (
+                req.get_header("X-goog-api-key") == "never-persist" and "systemInstruction" in data
+            )
+            payload = dict(
+                candidates=[
+                    dict(
+                        finishReason="STOP",
+                        content=dict(parts=[dict(thought=True, text="ignored"), dict(text="C")]),
+                    )
+                ],
+                usageMetadata=dict(promptTokenCount=10, totalTokenCount=22),
+            )
+        return io.BytesIO(json.dumps(payload).encode())
+
+    monkeypatch.setattr(backend, "_open", post)
+    result = backend.answer(prompt(BATCH["rows"][0]))
+    assert result == dict(choice=3, input_tokens=10, output_tokens=12, status="ok")
+    assert "never-persist" not in str(backend.config)
+
+
+def test_refusal_partial_response_and_rate_limit(monkeypatch):
+    from urllib.error import HTTPError
+    from law_rag.reasoning.exam_remote import Hosted, parse
+    from law_rag.reasoning.exam_live import prompt
+
+    for text in ("B or C", "", "정답 A", "AB", "(D)"):
+        item = dict(type="message", content=[dict(type="output_text", text=text)])
+        assert parse("openai", dict(status="completed", output=[item]))["choice"] is None
+    assert parse("gemini", dict(candidates=[dict(finishReason="MAX_TOKENS")]))["choice"] is None
+    assert parse("openai", dict(status="incomplete"))["choice"] is None
+    monkeypatch.setenv("OPENAI_API_KEY", "private")
+    backend = Hosted("openai", "test", enabled=True)
+
+    def fail(*args, **kwargs):
+        raise HTTPError("url", 429, "private", {}, None)
+
+    monkeypatch.setattr(backend, "_open", fail)
+    for status in ("http_429", "blocked"):
+        res = backend.answer(prompt(BATCH["rows"][0]))
+        assert res["status"] == status and res["choice"] is None and "private" not in str(res)
