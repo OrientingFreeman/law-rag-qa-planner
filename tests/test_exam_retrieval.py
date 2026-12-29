@@ -1,0 +1,23 @@
+import json
+from types import SimpleNamespace
+from law_rag.reasoning.exam_authorities import Unit
+from law_rag.reasoning.exam_live_grounding import Grounding
+from tools.audit_retrieval import audit
+
+
+def source(key, text, day="2019-01-01"):
+    return Unit(key, key, "", text, "p12345", day, "precedent_review")
+
+
+def engine(*units):
+    return SimpleNamespace(day="2020-09-26", sources={u.key: u for u in units})
+
+
+def test_diagnose_preserves_plan_and_hides_text():
+    s = "긴 문장을 대조하기 위한 합성 시험 문구를 여기에 기록한다"
+    g = Grounding(engine(source("a", s), source("b", "가나다라마바사아자차" * 40)))
+    row = ["질문?", s, "짧다", "가나다라마바사아자차" * 3, "일치하지않는주제" * 5]
+    report = audit(dict(rows=[row], year=2020, overlaps=[]), g)
+    assert report["miss_reasons"] == {"short": 1, "long_unit": 1, "no_overlap": 1}
+    assert report["records"][0]["hits"] == g.search(row)
+    assert s not in json.dumps(report, ensure_ascii=False)

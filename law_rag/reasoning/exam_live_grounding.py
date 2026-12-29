@@ -13,28 +13,46 @@ class Grounding(AuthoritySignals):
         self.sources = engine.sources
         self.cutoff = engine.day
 
-    def nearest(self, body):
+    def nearest(self, body, rejected=None):
         value = normal(body)
+        if rejected is None:
+            rejected = set()
         if len(value) < 18:
+            rejected.add("short")
             return
         grams = sorted({value[i : i + 4] for i in range(len(value) - 3)})
         scores = Counter(k for gram in grams for k in self.postings.get(gram, ()))
+        if not scores:
+            rejected.add("no_overlap")
         for key, n in scores.most_common(8):
             unit = self.sources[key]
             if n < 6 or n / len(grams) < 0.35:
+                if not rejected:
+                    rejected.add("below_threshold")
                 break
             if (
                 unit.day > self.cutoff
                 or len(unit.text) > 320
                 or re.search("반대의견|별개의견|<\\|", unit.text)
             ):
+                rejected.add(
+                    "date"
+                    if unit.day > self.cutoff
+                    else "long_unit" if len(unit.text) > 320 else "unsafe"
+                )
                 continue
             yield (round(n / len(grams), 6), key)
 
     def search(self, row):
+        return self.diagnose(row)["hits"]
+
+    def diagnose(self, row):
         ranked = {}
+        attempts = []
         for option in row[1:]:
-            match = next(self.nearest(option), None)
+            rejected = set()
+            match = next(self.nearest(option, rejected), None)
+            attempts.append(dict(candidate=match[1] if match else None, rejected=sorted(rejected)))
             if match:
                 score, key = match
                 ranked[key] = max(score, ranked.get(key, 0))
@@ -47,7 +65,11 @@ class Grounding(AuthoritySignals):
                 continue
             hits.append(dict(id=key, day=u.day, ref=u.ref, hash=digest(u.text), score=ranked[key]))
             size += len(u.text)
-        return sorted(hits, key=lambda h: h["id"])
+        chosen = {hit["id"] for hit in hits}
+        for entry in attempts:
+            key = entry["candidate"]
+            entry["status"] = "hit" if key in chosen else "budget" if key else "miss"
+        return dict(hits=sorted(hits, key=lambda h: h["id"]), options=attempts)
 
     def render(self, row, hits):
         if not hits or self.search(row) != hits:
