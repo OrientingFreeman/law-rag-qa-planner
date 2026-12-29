@@ -105,3 +105,27 @@ def test_nested_exceptions_need_all_relevant_facts():
     assert apply_branches(nested, {"봉인한": True, "해제한": False}, shape(x)) is False
     assert apply_branches(nested, {"봉인한": True, "해제한": True}, shape(x)) is True
     assert not branches(rule.replace("신청인은", "법원은", 1))
+
+
+from types import SimpleNamespace
+from law_rag.reasoning.exam_authorities import Unit
+from law_rag.reasoning.exam_independent import CounterIndex
+
+
+def fixture_index(texts):
+    units = {
+        str(i): Unit(str(i), "ref", "", t, "l123456", "2019-01-01", "new")
+        for i, t in enumerate(texts)
+    }
+    return CounterIndex(
+        SimpleNamespace(sources=units, day="2020-01-01", bank=SimpleNamespace(year=2020))
+    )
+
+
+def test_counter_index_both_polarities_and_no_closed_world_inference():
+    x, y = "검사는 서류를 접수할 수 있다", "검사는 서류를 접수할 수 없다"
+    index = fixture_index([x, y])
+    assert verdict(index.search(x)) == "CONFLICT"
+    assert verdict(index.search(y.replace("검사는", "법원은"))) == "UNKNOWN"
+    assert verdict(fixture_index([y]).search(x)) == "FALSE"
+    assert verdict(fixture_index([x]).search(y)) == "FALSE"

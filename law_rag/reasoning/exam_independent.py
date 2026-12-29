@@ -59,3 +59,49 @@ def truth(check):
     return {"TRUE": True, "FALSE": False, "CONFLICT": None, "CONDITIONAL": None, "UNKNOWN": None}[
         check["state"]
     ]
+
+
+class CounterIndex:
+    """Lookup both signs by aligned scope. No discovery-only material can confirm a claim."""
+
+    def __init__(self, engine):
+        from collections import defaultdict
+        from .exam_requirement_alignment import usable
+        from .exam_scope import shape, branches
+
+        self.engine = engine
+        self.by_root = defaultdict(list)
+        self.guarded = []
+        for u in engine.sources.values():
+            if u.day > engine.day or u.case or u.items or not usable(engine.bank, u):
+                continue
+            if rules := branches(u.text):
+                self.guarded.append((u, rules))
+            elif s := shape(u.text):
+                self.by_root[s.root].append((u, s))
+
+    def search(self, text):
+        from .exam_scope import shape, comparison, scoped_exception
+
+        result = []
+        target = shape(text)
+        if target:
+            for u, source in self.by_root.get(target.root, ()):
+                if (value := comparison(source, target)) is not None:
+                    result.append(proof("aligned_scope", value, [u]))
+        for u, rules in self.guarded:
+            if (value := scoped_exception(rules, text)) is not None:
+                result.append(proof("guarded_scope", value, [u]))
+        return result
+
+    def check(self, stem, text, option, hits):
+        result = independent(self.engine, stem, text, option, hits)
+        result["proofs"].extend(self.search(text))
+        return update(result)
+
+
+def update(result):
+    proofs = result["proofs"]
+    result["state"] = verdict(proofs, result["state"] == "CONDITIONAL")
+    result["counter"] = any(not p["truth"] for p in proofs)
+    return result
