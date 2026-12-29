@@ -14,6 +14,26 @@ from law_rag.reasoning.integrated_choices import _review_units
 from .evidence_cli import records
 
 
+def split_choices(raw, number):
+    """Allow explicit inline back-references only with four unambiguous line starts."""
+    marks = re.findall("[①-⑳]", raw)
+    order = list("①②③④")
+    if raw.count("?") == 1:
+        if marks == order:
+            return re.split("[①-④]", raw)
+        if re.findall(r"(?m)^[①-⑳](?=\s)", raw) == order:
+            parts = re.split(r"(?m)^[①-④](?=\s)", raw)
+            for i, part in enumerate(parts):
+                refs = re.findall("[①-⑳]", part)
+                if any(ref not in order[: max(0, i - 1)] for ref in refs) or re.search(
+                    r"[①-⑳](?!의\s)", part
+                ):
+                    break
+            else:
+                return parts
+    raise ValueError(f"review boundaries of question {number}")
+
+
 def parse_paper(text, year):
     header = rf"(?m)^{year}년도 국가공무원 7급 공채 제2차 필기시험 형사소송법 (?:[가-힣] )?책형 [0-9]+ ?쪽\s*$"
     if year == 2026:
@@ -27,7 +47,12 @@ def parse_paper(text, year):
     military = re.match(r"형사소송법\(([79])급\) ([678]) - 1", text)
     if year in (2025, 2026) and military:
         grade, pages = military.groups()
-        if (year, grade, pages) not in {(2026, "7", "8"), (2026, "9", "7"), (2025, "7", "6")}:
+        if (year, grade, pages) not in {
+            (2026, "7", "8"),
+            (2026, "9", "7"),
+            (2025, "7", "6"),
+            (2025, "9", "7"),
+        }:
             raise ValueError("unexpected grade or page count")
         header = rf"(?m)^형사소송법\({grade}급\) {pages} - ([1-9])\s*$"
         if re.findall(header, text.replace("\f", "\n")) != list("12345678"[: int(pages)]):
@@ -58,9 +83,7 @@ def parse_paper(text, year):
         raise ValueError("unexpected text before question 1")
     rows = []
     for i, raw in enumerate(split[2::2], 1):
-        if re.findall("[①-⑳]", raw) != list("①②③④") or raw.count("?") != 1:
-            raise ValueError(f"review boundaries of question {i}")
-        row = [" ".join(x.split()) for x in re.split("[①-④]", raw)]
+        row = [" ".join(x.split()) for x in split_choices(raw, i)]
         if "?" not in row[0] or not all(row):
             raise ValueError(f"review question {i}")
         row[0] = row[0].replace("? (다툼이 있는 경우 판례에 의함)", "?")
