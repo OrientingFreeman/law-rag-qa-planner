@@ -1,0 +1,115 @@
+{
+  "all": {
+    "assisted": {
+      "questions": 25,
+      "answered": 22,
+      "correct": 22,
+      "correct_with_all_units_decided": 20,
+      "units": 101,
+      "decided": 99,
+      "origins": {
+        "memory": 44,
+        "cited": 47,
+        "prior": 8,
+        "held": 2
+      },
+      "passed": true
+    },
+    "cited": {
+      "questions": 25,
+      "answered": 15,
+      "correct": 15,
+      "correct_with_all_units_decided": 5,
+      "units": 101,
+      "decided": 55,
+      "origins": {
+        "held": 46,
+        "cited": 47,
+        "prior": 8
+      },
+      "passed": false
+    },
+    "local": {
+      "questions": 25,
+      "answered": 0,
+      "correct": 0,
+      "correct_with_all_units_decided": 0,
+      "units": 101,
+      "decided": 8,
+      "origins": {
+        "held": 93,
+        "prior": 8
+      },
+      "passed": false
+    },
+    "prior": {
+      "questions": 25,
+      "answered": 0,
+      "correct": 0,
+      "correct_with_all_units_decided": 0,
+      "units": 101,
+      "decided": 8,
+      "origins": {
+        "held": 93,
+        "prior": 8
+      },
+      "passed": false
+    }
+  },
+  "without_overlaps": {
+    "assisted": {
+      "questions": 15,
+      "answered": 13,
+      "correct": 13,
+      "correct_with_all_units_decided": 13,
+      "units": 61,
+      "decided": 61,
+      "origins": {
+        "memory": 26,
+        "cited": 33,
+        "prior": 2
+      },
+      "passed": true
+    },
+    "cited": {
+      "questions": 15,
+      "answered": 10,
+      "correct": 10,
+      "correct_with_all_units_decided": 4,
+      "units": 61,
+      "decided": 35,
+      "origins": {
+        "held": 26,
+        "cited": 33,
+        "prior": 2
+      },
+      "passed": false
+    },
+    "local": {
+      "questions": 15,
+      "answered": 0,
+      "correct": 0,
+      "correct_with_all_units_decided": 0,
+      "units": 61,
+      "decided": 2,
+      "origins": {
+        "held": 59,
+        "prior": 2
+      },
+      "passed": false
+    },
+    "prior": {
+      "questions": 15,
+      "answered": 0,
+      "correct": 0,
+      "correct_with_all_units_decided": 0,
+      "units": 61,
+      "decided": 2,
+      "origins": {
+        "held": 59,
+        "prior": 2
+      },
+      "passed": false
+    }
+  }
+}

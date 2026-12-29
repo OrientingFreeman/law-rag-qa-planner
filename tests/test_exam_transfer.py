@@ -1,6 +1,18 @@
+import json
+import sys
+from io import BytesIO
+from types import SimpleNamespace
+
 import pytest
 
+from law_rag.reasoning.exam_evaluation import digest
+from law_rag.reasoning.exam_transfer import TransferIndex, literal, topic
+from law_rag.reasoning.exam_transfer_model import infer, parse, validate
+from tools.check_transfer import verify
+from tools.freeze_transfer import freeze, project, resolve
+from tools.score_transfer import answers, measure
 from tools.transfer_exam import extract, units, check
+from tools.transfer_ollama import generate
 
 
 def test_separate_reprint():
@@ -23,10 +35,6 @@ def test_fail_closed(bad):
         extract("1. 질문? " + bad + "\n정답", 1)
     with pytest.raises(ValueError):
         units(["질문? ㄱ. 가 ㄷ. 다", "a", "b", "c", "d"])
-
-
-from types import SimpleNamespace
-from law_rag.reasoning.exam_transfer import TransferIndex, literal, topic
 
 
 def test_scope_and_modality():
@@ -63,11 +71,6 @@ def test_blind_retrieval():
     assert topic("다음 중 사유가 아닌 것은?") == "사유"
 
 
-from law_rag.reasoning.exam_transfer_model import infer, parse, validate
-from law_rag.reasoning.exam_evaluation import digest
-import sys
-
-
 def test_model_boundary():
     r = dict(
         as_of="2024-02-01",
@@ -88,10 +91,6 @@ def test_model_boundary():
         validate([dict(r, claim="edited")])
     result = list(infer([r], [sys.executable, "-c", "print('bad')"]))
     assert parse([r], result)[r["id"]]["truth"] is None
-
-
-from tools.freeze_transfer import project, resolve
-from tools.score_transfer import answers, measure
 
 
 def test_mask_projection():
@@ -120,11 +119,6 @@ def test_fixed_denominators():
     assert len(answers("61 형사소송법 7급" + " 1" * 25)) == 25
 
 
-from tools.transfer_ollama import generate
-from io import BytesIO
-import json
-
-
 def test_local_generation():
     def send(req, timeout):
         assert req.full_url == "http://127.0.0.1:11434/api/generate"
@@ -137,3 +131,55 @@ def test_local_generation():
     assert generate("test", payload, send) == "ok"
     with pytest.raises(ValueError):
         generate("test", payload, lambda *a, **k: BytesIO(b'{"done":false}'))
+
+
+def test_registered_record_fails_before_key(tmp_path):
+    f = tmp_path / "record"
+    f.write_text("{}")
+    with pytest.raises(ValueError, match="registered predictions"):
+        verify(tmp_path / "missing", f, tmp_path / "no-key")
+
+
+def test_fuse_and_replay():
+    batch = dict(year=2024, rows=[["가장 옳은 것은?", "가", "나", "다", "라"]])
+    idx = TransferIndex({}, "2024-01-01")
+    req = [idx.request(batch["rows"][0][0], claim)[0] for claim in batch["rows"][0][1:]]
+    items = [dict(id=r["id"], prior=None, literal=None) for r in req]
+    plan = dict(batch=digest(batch), groups=[dict(items=items, prior=None)])
+    lines = [
+        r["id"][:8]
+        + (" E M " if n == 0 else " C M ")
+        + "조건의 일치 여부에 관한 독립적인 시험 입력"
+        for n, r in enumerate(req)
+    ]
+    pred = freeze(batch, plan, req, lines, "test")
+    assert pred == freeze(batch, plan, req[::-1], lines[::-1], "test") | {"requests": digest(req)}
+    assert pred["results"]["assisted"][0]["choice"] == 1
+    assert pred["results"]["cited"][0]["choice"] is None
+    items.reverse()
+    with pytest.raises(ValueError, match="mixed inputs"):
+        freeze(batch, plan, req, lines, "test")
+
+
+def test_published_metrics_are_consistent():
+    from tools.transfer_exam import MANIFEST
+
+    meta = json.loads(MANIFEST.read_text())
+    snapshot = json.loads(MANIFEST.with_name("exam_transfer_results.json").read_text())
+    assert snapshot["all"]["prior"]["units"] == meta["statements"]
+    assert snapshot["without_overlaps"]["prior"]["questions"] == meta["questions"] - len(
+        meta["overlaps"]
+    )
+    for cohort in snapshot.values():
+        for row in cohort.values():
+            assert (
+                row["correct_with_all_units_decided"]
+                <= row["correct"]
+                <= row["answered"]
+                <= row["questions"]
+            )
+            assert sum(row["origins"].values()) == row["units"]
+            assert row["passed"] == (
+                100 * row["decided"] > 80 * row["units"]
+                and 100 * row["correct"] > 70 * row["questions"]
+            )

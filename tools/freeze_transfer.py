@@ -7,7 +7,7 @@ import re
 from law_rag.reasoning.exam_transfer import topic, compact
 from law_rag.reasoning.exam_transfer_model import parse, PROMPT
 from law_rag.reasoning.exam_evaluation import digest
-from tools.transfer_exam import units, check
+from tools.transfer_exam import units, check, MANIFEST
 from tools.run_transfer import save
 
 MODES = ("prior", "local", "cited", "assisted")
@@ -119,10 +119,16 @@ if __name__ == "__main__":
     data = json.loads(a.paper.read_text())
     if not a.custom:
         check(data)
+    plan = json.loads(a.plan.read_text())
+    requests = json.loads(a.requests.read_text())
+    if not a.custom:
+        pins = json.loads(MANIFEST.with_name("exam_transfer_lock.json").read_text())
+        if digest(plan) != pins["plan"] or digest(requests) != pins["requests"]:
+            raise ValueError("benchmark inputs changed")
     result = freeze(
         data,
-        json.loads(a.plan.read_text()),
-        json.loads(a.requests.read_text()),
+        plan,
+        requests,
         a.responses.read_text().splitlines(),
         a.model,
     )

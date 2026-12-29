@@ -20,7 +20,7 @@ def answers(text):
 
 def measure(rows, keys, excluded):
     origins = Counter()
-    correct = answered = n = 0
+    correct = answered = n = complete_correct = 0
     for i, (row, key) in enumerate(zip(rows, keys, strict=True), 1):
         if i in excluded:
             continue
@@ -28,12 +28,16 @@ def measure(rows, keys, excluded):
         origins.update(row["origins"])
         answered += row["choice"] is not None
         correct += row["choice"] == key
+        complete_correct += row["choice"] == key and not {"held", "conflict"}.intersection(
+            row["origins"]
+        )
     count = sum(origins.values())
     decided = count - origins["held"] - origins["conflict"]
     return dict(
         questions=n,
         answered=answered,
         correct=correct,
+        correct_with_all_units_decided=complete_correct,
         units=count,
         decided=decided,
         origins=dict(origins),
