@@ -1,0 +1,23 @@
+{
+  "artifacts": {
+    "features": "4acf1f98d1484e843fbe062d19404e2fb428889e22372bc1dd3fa9a2d8b00caa",
+    "inference": "ce3e4cbb2f692d87751358a919a0a1179ce6389e27cc9b076e7bfbac7f6542fd",
+    "report": "795db178058987f634b67576e1d8d14c73793307d345a0ac4c4217c6a2e13883"
+  },
+  "predictions": {
+    "grounded": "f94f59a20889b9b9ed440cba70c377ff3b4a5c1522e44bce14e564fdc83d96e4",
+    "hybrid": "c90bde0a0b95c479d63c8911472abe9e0c5d423182444dba2ba50f2f81f962ab",
+    "model": "63684c557de212bc7dfb66069b52e74fea3d3a96fe0db24c9af527c539c97b29",
+    "previous": "84fab9242f4a414ae9b1f3d7338cc699d393b55d5738424b36c421a8ba39b42f",
+    "revised": "29d3d013f81d87931600df2b8a2eac90ccd2e3996bd717b6e8ef7d924d441cd9",
+    "routed": "29d3d013f81d87931600df2b8a2eac90ccd2e3996bd717b6e8ef7d924d441cd9"
+  },
+  "primary": "grounded",
+  "reviews": 5,
+  "sources": {
+    "grounded_estimate": 3,
+    "historical_estimate": 5,
+    "model_estimate": 17
+  },
+  "spec": "536b426b29cfcec47980a64597fd153947e480b9e758b6919d784a6419299319"
+}

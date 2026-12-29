@@ -330,3 +330,27 @@ def test_audit_rejects_altered_prompt_or_missing_review(monkeypatch):
     ):
         with pytest.raises(ValueError):
             a.verify_reviews({}, {}, f, before, dict(report, **change), None)
+
+
+def test_chunked_weights_retry_before_writing_and_reject_wrong_range(tmp_path, monkeypatch):
+    import io
+    from tools import prepare_exam_model as model
+
+    calls = []
+
+    def receive(req, timeout):
+        part = req.get_header("Range")
+        calls.append(part)
+        start, end = map(int, part.split("=")[1].split("-"))
+        data = io.BytesIO(b"" if len(calls) == 1 else b"abcde"[start : end + 1])
+        data.status = 206
+        data.headers = {"Content-Range": f"bytes {start}-{end}/5"}
+        return data
+
+    monkeypatch.setattr(model, "urlopen", receive)
+    target = tmp_path / "weights"
+    model.download_gguf("https://example.invalid/", target, 5, 3)
+    assert calls == ["bytes=0-2", "bytes=0-2", "bytes=3-4"]
+    assert target.read_bytes() == b"abcde"
+    with pytest.raises(ValueError, match="range"):
+        model.download_gguf("https://example.invalid/", tmp_path / "bad", 6, 3)

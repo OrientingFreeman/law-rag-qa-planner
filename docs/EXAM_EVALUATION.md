@@ -1,5 +1,7 @@
 # 형사소송법 기출 정답 평가
 
+[66단계 이후 로컬 LLM 평가](EXAM_LIVE.md)
+
 [51~65단계 자동 추론 및 독립 시험 검증](EXAM_AUTONOMOUS.md)
 
 [45~50단계 외부 시험의 모델 보조 평가 및 재채점](EXAM_TRANSFER.md)
