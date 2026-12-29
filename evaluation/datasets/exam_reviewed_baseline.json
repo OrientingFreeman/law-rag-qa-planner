@@ -103,9 +103,9 @@
   "2024-intro": {
     "questions": 6,
     "units": 24,
-    "proposed": 19,
-    "answered": 5,
-    "prediction_digest": "a471654c9cdf3356e9dfec514ec8c75f89518b52f90c5aeda17eb570aac8be1e",
+    "proposed": 21,
+    "answered": 6,
+    "prediction_digest": "80d13b02c3dbec8538c3ce901d029a6892c18fac3a55e61164e4b6f28196a2fc",
     "fresh": [
       [
         "probe-14:1",
@@ -119,6 +119,13 @@
         false,
         [
           "direct_examination"
+        ]
+      ],
+      [
+        "probe-15:ㄹ",
+        true,
+        [
+          "stop"
         ]
       ],
       [
@@ -183,13 +190,24 @@
         [
           "dismissal_appeal"
         ]
+      ],
+      [
+        "probe-20:4",
+        true,
+        [
+          "double"
+        ]
       ]
     ],
-    "trace": "9f1d58c9c3dc10e36150eba06dee184c2a5f5f6c998e8c5826be54b7079a3ca7",
+    "trace": "93a9588b6eba9ee489548263a94bc72b8ddbd3ab879f6b89fc3dd417654b6ead",
     "answers": [
       [
         14,
         2
+      ],
+      [
+        15,
+        4
       ],
       [
         16,
@@ -212,9 +230,9 @@
   "2025-intro": {
     "questions": 6,
     "units": 24,
-    "proposed": 20,
-    "answered": 3,
-    "prediction_digest": "395fb3f122227dad9be60fdc0d87bb41fb1781b1a28fc7c38684edf669d1830d",
+    "proposed": 21,
+    "answered": 4,
+    "prediction_digest": "afa3bfd140a57cb7c582cc94f5f120b60a65a346ecaffcb2b05943897d260a46",
     "fresh": [
       [
         "probe-14:1",
@@ -273,6 +291,13 @@
         ]
       ],
       [
+        "probe-17:4",
+        false,
+        [
+          "voluntary"
+        ]
+      ],
+      [
         "probe-18:1",
         true,
         [
@@ -315,7 +340,7 @@
         ]
       ]
     ],
-    "trace": "b8368aaa2d0a26f76602a3cd4abc3ecf336644ab8d6c7e8b348ef29ad065aa3a",
+    "trace": "d8550c4c2b75667f393a9679abef11e3585202dd432d0d33840fa9c86265d46b",
     "answers": [
       [
         15,
@@ -326,6 +351,10 @@
         3
       ],
       [
+        17,
+        4
+      ],
+      [
         20,
         4
       ]
@@ -334,10 +363,17 @@
   "2026-intro": {
     "questions": 6,
     "units": 24,
-    "proposed": 16,
-    "answered": 4,
-    "prediction_digest": "c1d12e8e04eda95cfdc492aae5b933abbc7d95c5a76f87cc0a3d9f86b72c0325",
+    "proposed": 20,
+    "answered": 6,
+    "prediction_digest": "1f955448884c516753e247332004be6972acf990799cc56e14b8281cb6ccabb3",
     "fresh": [
+      [
+        "probe-14:1",
+        false,
+        [
+          "preservation"
+        ]
+      ],
       [
         "probe-14:3",
         true,
@@ -350,6 +386,13 @@
         false,
         [
           "pretrial_issues"
+        ]
+      ],
+      [
+        "probe-15:3",
+        true,
+        [
+          "disclose"
         ]
       ],
       [
@@ -402,6 +445,13 @@
         ]
       ],
       [
+        "probe-19:1",
+        false,
+        [
+          "classroom"
+        ]
+      ],
+      [
         "probe-19:3",
         true,
         [
@@ -413,6 +463,13 @@
         true,
         [
           "recording_original"
+        ]
+      ],
+      [
+        "probe-20:2",
+        false,
+        [
+          "suspended"
         ]
       ],
       [
@@ -430,7 +487,7 @@
         ]
       ]
     ],
-    "trace": "35bad4d061b93753d8e2a7b21578c52fee6858c010f33c751fd1aa1884afe746",
+    "trace": "16de726a707a019259d275ba1a1af1d20a2a0360f25f40adc96bbdc6977cf791",
     "answers": [
       [
         14,
@@ -447,15 +504,23 @@
       [
         18,
         4
+      ],
+      [
+        19,
+        1
+      ],
+      [
+        20,
+        2
       ]
     ]
   },
   "2026-military": {
     "questions": 25,
     "units": 100,
-    "proposed": 59,
-    "answered": 10,
-    "prediction_digest": "19716db0864029e07a50b77c3724447b36195e81469d496229e37d1b50933054",
+    "proposed": 71,
+    "answered": 14,
+    "prediction_digest": "1449d46d2a218b66c2c6f6ae04135ddb4eefff9b5e08c7ffa24ee957e9e9e04c",
     "fresh": [
       [
         "probe-2:1",
@@ -528,6 +593,20 @@
         ]
       ],
       [
+        "probe-7:3",
+        false,
+        [
+          "limits"
+        ]
+      ],
+      [
+        "probe-7:4",
+        true,
+        [
+          "demand"
+        ]
+      ],
+      [
         "probe-8:2",
         true,
         [
@@ -539,6 +618,13 @@
         false,
         [
           "third_party_scope"
+        ]
+      ],
+      [
+        "probe-8:4",
+        true,
+        [
+          "abandoned"
         ]
       ],
       [
@@ -619,6 +705,41 @@
         ]
       ],
       [
+        "probe-15:3",
+        true,
+        [
+          "joint"
+        ]
+      ],
+      [
+        "probe-15:4",
+        false,
+        [
+          "falsehood"
+        ]
+      ],
+      [
+        "probe-17:1",
+        true,
+        [
+          "exclude"
+        ]
+      ],
+      [
+        "probe-17:4",
+        true,
+        [
+          "private"
+        ]
+      ],
+      [
+        "probe-18:1",
+        true,
+        [
+          "venue"
+        ]
+      ],
+      [
         "probe-18:3",
         true,
         [
@@ -630,6 +751,13 @@
         false,
         [
           "panel_retains"
+        ]
+      ],
+      [
+        "probe-20:2",
+        true,
+        [
+          "revocation"
         ]
       ],
       [
@@ -647,10 +775,31 @@
         ]
       ],
       [
+        "probe-21:3",
+        true,
+        [
+          "impeach"
+        ]
+      ],
+      [
         "probe-22:1",
         true,
         [
           "invalid_from_outset"
+        ]
+      ],
+      [
+        "probe-22:4",
+        true,
+        [
+          "lesser"
+        ]
+      ],
+      [
+        "probe-23:2",
+        true,
+        [
+          "summary_order"
         ]
       ],
       [
@@ -668,7 +817,7 @@
         ]
       ]
     ],
-    "trace": "90f75c5c752b6e09941142356797f3cba7d8fef4d90a79a19884d9d90e86f7c7",
+    "trace": "8b18d39674498f91cf20751c87359e7e463be7cc5a50321013cac8047db3bc49",
     "answers": [
       [
         1,
@@ -687,6 +836,10 @@
         2
       ],
       [
+        8,
+        3
+      ],
+      [
         9,
         3
       ],
@@ -700,6 +853,18 @@
       ],
       [
         13,
+        3
+      ],
+      [
+        17,
+        3
+      ],
+      [
+        18,
+        4
+      ],
+      [
+        22,
         3
       ],
       [

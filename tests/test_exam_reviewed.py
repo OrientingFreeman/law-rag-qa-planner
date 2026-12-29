@@ -414,3 +414,32 @@ def test_specific_exception_cannot_imply_unconditional_opposite():
     r = next(r for r in mod.RULES if r.name == "traffic")
     assert r.pattern().fullmatch(r.scope + "위법하다")["opposite"]
     assert not r.pattern().fullmatch(r.scope + "항상적법하다")
+
+
+@pytest.mark.parametrize(
+    "claim,expected",
+    [
+        (
+            "제1심 형사사건에 관하여 지방법원 본원과 지원 사이의 관할의 분배는 토지관할의 분배에 해당한다.",
+            True,
+        ),
+        (
+            "제1심 형사사건에 관하여 지방법원 본원과 지원 사이의 관할의 분배는 토지관할의 분배에 해당하지 않는다.",
+            False,
+        ),
+        (
+            "제1심 민사사건에 관하여 지방법원 본원과 지원 사이의 관할의 분배는 토지관할의 분배에 해당한다.",
+            None,
+        ),
+        ("재심청구사건에서는 증거보전절차는 허용되지 않는다.", True),
+        ("재심심판절차에서는 증거보전절차는 허용되지 않는다.", None),
+    ],
+)
+def test_holdings_predicate_contrasts(claim, expected):
+    matches = [m for r in mod.RULES if (m := r.pattern().fullmatch(mod.compact(claim)))]
+    assert [bool(m["expected"]) for m in matches] == ([] if expected is None else [expected])
+
+
+def test_retrial_on_the_merits_does_not_establish_penalty_after_pardon():
+    claim = "특별사면으로 형 선고의 효력이 상실된 유죄의 확정판결에 대하여 재심개시결정이 이루어져 재심심판법원이 심급에 따라 다시 심판한 결과 유죄로 인정되는 경우 원판결보다 중하지 아니한 형을 선고하여야 한다."
+    assert not any(r.pattern().fullmatch(mod.compact(claim)) for r in mod.RULES)
