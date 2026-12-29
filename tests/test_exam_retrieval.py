@@ -41,3 +41,16 @@ def test_expansion_is_disjoint_and_requires_complete_verified_cache(tmp_path):
     )
     with pytest.raises(ValueError, match="changed"):
         load_cases(f, expansion=True)
+
+
+def test_concept_search_preserves_opposites_but_excludes_unsafe_units():
+    from law_rag.reasoning.exam_retrieval import ConceptGrounding
+
+    body = "검사가 공소를 제기할 수 있다."
+    g = ConceptGrounding(
+        engine(source("a", body), source("b", body, "2020-09-27"), source("c", body + " 별개의견"))
+    )
+    row = ["공소제기?", "검사가 기소할 수 없다.", "무관", "보류", "기타"]
+    assert [x["id"] for x in g.search(row)] == ["a"]
+    assert "truth" not in g.search(row)[0]
+    assert not g.search(["기타?"] + ["새로운 내용"] * 4)
