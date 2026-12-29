@@ -261,10 +261,17 @@
   "2026-military": {
     "questions": 25,
     "units": 100,
-    "proposed": 51,
-    "answered": 7,
-    "prediction_digest": "886bf9e386eca7c2b795b99394ab04939feb33ae5d73e39a4790c57f7b1af093",
+    "proposed": 59,
+    "answered": 10,
+    "prediction_digest": "19716db0864029e07a50b77c3724447b36195e81469d496229e37d1b50933054",
     "fresh": [
+      [
+        "probe-2:1",
+        false,
+        [
+          "duty_on_duty"
+        ]
+      ],
       [
         "probe-2:3",
         false,
@@ -280,6 +287,20 @@
         ]
       ],
       [
+        "probe-3:1",
+        true,
+        [
+          "custody_hearing_counsel"
+        ]
+      ],
+      [
+        "probe-3:3",
+        false,
+        [
+          "repeated_arrest_request"
+        ]
+      ],
+      [
         "probe-5:2",
         true,
         [
@@ -287,10 +308,24 @@
         ]
       ],
       [
+        "probe-6:1",
+        true,
+        [
+          "attendance_departure"
+        ]
+      ],
+      [
         "probe-6:2",
         false,
         [
           "attendance_exception"
+        ]
+      ],
+      [
+        "probe-6:4",
+        true,
+        [
+          "absent_sentencing"
         ]
       ],
       [
@@ -357,10 +392,24 @@
         ]
       ],
       [
+        "probe-12:1",
+        true,
+        [
+          "process_powers"
+        ]
+      ],
+      [
         "probe-12:2",
         true,
         [
           "delegated_warrant"
+        ]
+      ],
+      [
+        "probe-12:3",
+        true,
+        [
+          "executing_order_notice"
         ]
       ],
       [
@@ -418,17 +467,32 @@
         [
           "sentence_after_remand"
         ]
+      ],
+      [
+        "probe-25:1",
+        false,
+        [
+          "custodian_disposal"
+        ]
       ]
     ],
-    "trace": "726ae694bd46a96f2028f88f5133fe933b3dd62d16b11fa9027a688c8ac8b126",
+    "trace": "90f75c5c752b6e09941142356797f3cba7d8fef4d90a79a19884d9d90e86f7c7",
     "answers": [
       [
         1,
         3
       ],
       [
+        2,
+        2
+      ],
+      [
         4,
         1
+      ],
+      [
+        6,
+        2
       ],
       [
         9,
@@ -436,6 +500,10 @@
       ],
       [
         10,
+        4
+      ],
+      [
+        12,
         4
       ],
       [

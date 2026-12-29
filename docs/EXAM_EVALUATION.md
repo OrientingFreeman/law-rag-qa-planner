@@ -41,6 +41,7 @@ python -m tools.check_exam_reviewed "$kb" "$cases" papers /tmp/lc-questions.json
 | 단계 | 범위 | 판단 / 184 | 응답 / 46 |
 |---|---|---:|---:|
 | 39 | 단일정답형과 조합형 소거 추론 | 93 | 16 |
+| 40 | 구속·소환·공판 출석과 압수물 처분 | 101 | 19 |
 
 ## 33단계 로컬 LLM을 이용한 판례와 선지의 요건 대응
 

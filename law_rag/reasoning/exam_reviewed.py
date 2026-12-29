@@ -649,7 +649,86 @@ SENTENCING = (
     ),
 )
 
-RULES = TRIAL + DISCLOSURE + HEARING + ORIGINAL + DIGITAL + PROCEEDINGS + MEDIA + SENTENCING
+# Compound claims with prerequisites stated independently of the outcome.
+CUSTODY = (
+    Rule(
+        "duty_on_duty",
+        (provision("234.1", "누구든지"), provision("234.2", "그 직무를 행함에 있어")),
+        "공무원은직무집행과무관하게우연히알게된범죄에대하여도고발의무가",
+        "없다",
+        "있다|있고이경우대리인으로하여금고발하게할수도있다",
+    ),
+    Rule(
+        "repeated_arrest_request",
+        (provision("200-2.4", "다시 체포영장을 청구하는 취지 및 이유"),),
+        "(?:영장에의하여체포된피의자에대하여)?검사가(?:사법경찰관의신청에따라)?구속영장을청구하였으나기각된경우(?:피의자를즉시석방해야하고)?동일한범죄사실로다시체포영장을(?:사법경찰관이신청할수없고)?검사가청구",
+        "하는것이항상금지되지는않는다",
+        "할수도?없다",
+    ),
+    Rule(
+        "custody_hearing_counsel",
+        (provision("201-2.2", "구인한 후 심문"), provision("201-2.8", "직권으로 변호인을 선정")),
+        "체포되지(?:않은|아니한)피의자에대하여구속영장이청구된경우(?:관할)?지방법원판사는(?:구인영장|구인을위한구속영장)을발부하여구인한후피의자를심문해야하고심문할피의자에게변호인이없으면직권으로변호인을선정",
+        *MUST,
+    ),
+    Rule(
+        "attendance_departure",
+        (
+            provision("276.0", "특별한 규정이 없으면 개정하지 못한다"),
+            provision("281.1", "허가없이 퇴정하지 못한다"),
+            provision("297.1", "퇴정하게 하고"),
+        ),
+        "피고인이공판기일에출석하지(?:않은|아니한)때에는특별한규정이없으면개정하지못하지만출석한피고인은재판장의허가없이퇴정하지못하고재판장은일정한사유가있으면피고인을퇴정하게",
+        *CAN,
+    ),
+    Rule(
+        "absent_sentencing",
+        (
+            provision("365.1", "다시 기일"),
+            provision("365.2", "피고인의 진술없이 판결"),
+            provision("277.0", "피고인만이 정식재판의 청구를 하여 판결"),
+        ),
+        "(?:항소심에서피고인이정당한사유없이(?:2회|두번)연속불출석한경우나)?약식명령에피고인만정식재판을청구한경우에피고인의출석없이판결을선고",
+        *CAN,
+    ),
+    Rule(
+        "process_powers",
+        (
+            provision("68.0", "피고인을 소환"),
+            provision("79.0", "출석 또는 동행"),
+            provision("73.0", "구인 또는 구금함에는 구속영장"),
+            provision("70.1", "피고인을 구속할 수 있다"),
+        ),
+        "(?:수소(?:\\(受訴\\))?)?법원은피고인을소환하거나출석·동행을명할수도있고구속영장을발부하여구인또는구금",
+        "할수(?:도)?있다",
+        "할수없다",
+    ),
+    Rule(
+        "executing_order_notice",
+        (
+            provision("85.1", "그 사본을 교부"),
+            provision("85.3", "급속을 요하는 때"),
+            provision("85.4", "신속히 구속영장을 제시"),
+            provision("88.0", "즉시 공소사실의 요지와 변호인을 선임"),
+        ),
+        "구속영장을집행함에는피고인에게반드시영장을제시함은물론사본을교부해야하고즉시공소사실의요지에더하여변호인을선임할수있음까지고지",
+        *MUST,
+    ),
+    Rule(
+        "custodian_disposal",
+        (
+            provision("486.1", "관보에 공고"),
+            provision("486.2", "국고에 귀속"),
+            provision("486.3", "보관하기 어려운 물건은 공매"),
+        ),
+        "압수물환부대상자의소재가불명하거나기타사유로환부를할수없는경우관보공고후3(?:개월|월)이내에환부의청구가없는때에는국고에귀속하며보관이어렵거나가치가없으면모두폐기",
+        *CAN[::-1],
+    ),
+)
+
+RULES = (
+    TRIAL + DISCLOSURE + HEARING + ORIGINAL + DIGITAL + PROCEEDINGS + MEDIA + SENTENCING + CUSTODY
+)
 
 
 class Review:

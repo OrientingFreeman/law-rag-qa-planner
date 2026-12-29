@@ -345,3 +345,26 @@ def test_statement_constraints():
     for s in ["ㄱ, ㄷ, ㄹ", "ㄱ, ㄷ", "ㄱ, ㄱ", "ㄱ, ㅁ"]:
         q["options"][3]["body"] = s
         assert decide_reviewed(q, us)[0] is None
+
+
+@pytest.mark.parametrize(
+    "text,verdict",
+    [
+        (
+            "약식명령에 피고인만 정식재판을 청구한 경우에 피고인의 출석 없이 판결을 선고할 수 있다.",
+            True,
+        ),
+        (
+            "약식명령에 피고인만 정식재판을 청구한 경우에 피고인의 출석 없이 판결을 선고할 수 없다.",
+            False,
+        ),
+        (
+            "약식명령에 검사만 정식재판을 청구한 경우에 피고인의 출석 없이 판결을 선고할 수 있다.",
+            None,
+        ),
+        ("보관이 어렵거나 가치가 없으면 모두 폐기할 수 있다.", None),
+    ],
+)
+def test_custody_boundaries(text, verdict):
+    matches = [m for r in mod.CUSTODY if (m := r.pattern().fullmatch(mod.compact(text)))]
+    assert [bool(m["expected"]) for m in matches] == ([] if verdict is None else [verdict])
