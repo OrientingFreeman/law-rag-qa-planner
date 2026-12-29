@@ -53,7 +53,7 @@ class ConceptGrounding(Grounding):
         norm = sqrt(sum(w * w for w in v.values())) or 1
         return {t: w / norm for t, w in v.items()}
 
-    def ranked(self, stem, claim):
+    def ranked(self, stem, claim, *, trace=None):
         query = self.vector(features(claim))
         topic = self.vector(features(stem.partition("?")[0]))
         shape = structure(claim)
@@ -61,6 +61,13 @@ class ConceptGrounding(Grounding):
         for term, value in query.items():
             for key, weight in self.inverted.get(term, ()):
                 scores[key] += weight * value
+        if trace is not None:
+            trace.update(
+                recalled=len(scores),
+                outside_shortlist=max(0, len(scores) - 24),
+                weak_overlap=0,
+                below_threshold=0,
+            )
         ranked = []
         for key, similarity in scores.most_common(24):
             unit = self.sources[key]
@@ -69,6 +76,8 @@ class ConceptGrounding(Grounding):
             concepts = sum(t.startswith("#") for t in shared)
             # One generic concept or a common ending alone is not enough.
             if triples < 3 and not (concepts >= 2 or concepts and triples >= 1):
+                if trace is not None:
+                    trace["weak_overlap"] += 1
                 continue
             candidate = self.shapes[key]
             same = sum(
@@ -80,6 +89,11 @@ class ConceptGrounding(Grounding):
                 score = 1
             if score >= 0.205:
                 ranked.append((round(score, 6), key))
+            elif trace is not None:
+                trace["below_threshold"] += 1
+        if trace is not None:
+            trace["qualified"] = len(ranked)
+            trace["alternatives"] = max(0, len(ranked) - 1)
         return sorted(ranked, key=lambda p: (-p[0], p[1]))
 
     def claims(self, row):
@@ -89,9 +103,15 @@ class ConceptGrounding(Grounding):
         attempts = []
         scores = {}
         for body in self.claims(row):
-            ranked = self.ranked(row[0], body)
+            trace = {}
+            ranked = self.ranked(row[0], body, trace=trace)
             key = ranked[0][1] if ranked else None
-            attempts.append(dict(candidate=key, rejected=[] if key else ["weak_alignment"]))
+            reason = (
+                "no_overlap"
+                if not trace["recalled"]
+                else "below_threshold" if trace["below_threshold"] else "weak_overlap"
+            )
+            attempts.append(dict(candidate=key, trace=trace, rejected=[] if key else [reason]))
             if key:
                 scores[key] = max(scores.get(key, 0), ranked[0][0])
         chosen = {}
@@ -105,4 +125,6 @@ class ConceptGrounding(Grounding):
         for item in attempts:
             key = item["candidate"]
             item["status"] = "hit" if key in chosen else "budget" if key else "miss"
+            if item["status"] == "budget":
+                item["rejected"] = ["unit_cap" if len(chosen) >= 4 else "character_budget"]
         return dict(hits=[chosen[k] for k in sorted(chosen)], options=attempts)
