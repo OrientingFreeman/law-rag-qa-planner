@@ -1,0 +1,16 @@
+{
+  "paper": "b31d3fcd3884f3d464b3866a698efe711769e3223571b8bff04486e8aefd0464",
+  "key": "99078ef0759da1d0bb8a67ff95a62da3bc2a997440744d793270bb76da4d4122",
+  "source": "https://gong.knconects.com/txt_img/open/open2025_07/guide/%ED%98%95%EC%82%AC%EC%86%8C%EC%86%A1%EB%B2%95_7%EA%B8%89%28%EC%B5%9C%EC%A2%85%29.pdf",
+  "key_source": "https://gong.knconects.com/board/file/9/%E2%98%852025%EB%85%84%EB%8F%84_%EC%9D%BC%EB%B0%98%EA%B5%B0%EB%AC%B4%EC%9B%90_%EC%B1%84%EC%9A%A9_%ED%95%84%EA%B8%B0%EC%8B%9C%ED%97%98_%EC%A0%95%EB%8B%B5%EA%B0%80%EC%95%88%28%EC%B5%9C%EC%A2%85%29_%EA%B3%B5%EA%B2%BD%EC%B1%84.pdf",
+  "day": "2025-07-05",
+  "target_percent": 95,
+  "primary": "all",
+  "secondary": "without_overlaps",
+  "batch": "31331812fe0dd79b4ac7bfc9cecac4616428045d57e972e0162f1db587c86c4b",
+  "questions": 25,
+  "statements": 100,
+  "overlaps": [
+    23
+  ]
+}

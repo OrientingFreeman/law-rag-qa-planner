@@ -24,15 +24,17 @@ def parse_paper(text, year):
         pages = re.findall(header, text.replace("\f", "\n"))
         if len(pages) < 2 or pages != [str(i + 1) for i in range(len(pages))]:
             raise ValueError("unexpected grade 9 pages")
-    military = re.match(r"형사소송법\(([79])급\) ([78]) - 1", text)
-    if year == 2026 and military:
+    military = re.match(r"형사소송법\(([79])급\) ([678]) - 1", text)
+    if year in (2025, 2026) and military:
         grade, pages = military.groups()
-        if (grade, pages) not in {("7", "8"), ("9", "7")}:
+        if (year, grade, pages) not in {(2026, "7", "8"), (2026, "9", "7"), (2025, "7", "6")}:
             raise ValueError("unexpected grade or page count")
         header = rf"(?m)^형사소송법\({grade}급\) {pages} - ([1-9])\s*$"
         if re.findall(header, text.replace("\f", "\n")) != list("12345678"[: int(pages)]):
             raise ValueError("unexpected military paper pages")
-        title = f"형사소송법({grade}급)\n(과목코드 : 133)\n2026년 군무원 채용시험 응시번호 : 성명 :"
+        title = (
+            f"형사소송법({grade}급)\n(과목코드 : 133)\n{year}년 군무원 채용시험 응시번호 : 성명 :"
+        )
         if text.count(title) != 1:
             raise ValueError("unexpected military paper header")
         text = text.replace(title, "")

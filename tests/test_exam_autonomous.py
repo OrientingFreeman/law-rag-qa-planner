@@ -1,0 +1,17 @@
+import pytest
+from tools.exam_independent import assessed
+from tools.exam_holdout import parse_paper
+
+
+def test_independent_boundaries():
+    title = "형사소송법(7급)\n(과목코드 : 133)\n2025년 군무원 채용시험 응시번호 : 성명 :"
+    pages = [f"형사소송법(7급) 6 - {i}\n" for i in range(1, 7)]
+    pages[0] += title + "\n"
+    for n in range(25):
+        pages[n // 5] += f"{n+1}. 사례? 사실관계\n① 하나 ② 둘 ③ 셋 ④ 넷\n"
+    s = "\f".join(pages)
+    rows = parse_paper(s, 2025)
+    assert len(rows) == 25 and len(assessed(rows[0])) == 4
+    for broken in (s.replace("6 - 2", "6 - 3"), s.replace("②", "①"), s.replace("7급", "9급")):
+        with pytest.raises(ValueError):
+            parse_paper(broken, 2025)
