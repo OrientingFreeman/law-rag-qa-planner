@@ -141,3 +141,22 @@ def test_signal_direction_and_eligibility():
     )
     assert r["history"] == [-1] * 4
     assert r["eligible"] == [False, True, True, True]
+
+
+def test_ranking_does_not_override_rules_or_resolve_conflicts():
+    from tools.live_results import combine
+
+    row = dict(
+        rule=None,
+        conflict=False,
+        eligible=[False, True, True, True],
+        history=[0] * 4,
+        matches=[None, None, dict(score=-3.0), None],
+        positive=False,
+    )
+    x = [99.0, 0.0, -1.0, -2.0]
+    assert combine(x, row, 0, 0) == 2
+    assert combine(x, row, 0, 1) == 3
+    assert combine(x, dict(row, rule=4), 0, 1) == 4
+    assert combine(x, dict(row, conflict=True), 0, 1) is None
+    assert combine(x, dict(row, eligible=[False] * 4), 0, 1) is None

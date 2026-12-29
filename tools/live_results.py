@@ -54,3 +54,41 @@ def totals(predictions, keys, excluded=()):
         percent=round(100 * hits / n, 2),
         passed=10 * hits > 7 * n,
     )
+
+
+def combine(logits, record, history, contrast):
+    """Adjust a model estimate. Keep confirmed rule results and conflicts separate."""
+    if record["conflict"]:
+        return None
+    if record["rule"] is not None:
+        return record["rule"]
+    scores = []
+    for logit, prior, match, eligible in zip(
+        logits, record["history"], record["matches"], record["eligible"], strict=True
+    ):
+        weight = (1 if record["positive"] else -1) * match["score"] if match else 0
+        scores.append(
+            logit + history * max(-2, min(prior, 2)) + contrast * weight
+            if eligible
+            else float("-inf")
+        )
+    return best(scores)
+
+
+def predict(batch, run, features, history, contrast):
+    if features["batch"] != digest(batch):
+        raise ValueError("feature mismatch")
+    logits = validate(batch, run)
+    choices = [
+        combine(s, r, history, contrast) for s, r in zip(logits, features["records"], strict=True)
+    ]
+    return dict(
+        batch=digest(batch),
+        model_run=digest(run),
+        features=digest(features),
+        history=history,
+        contrast=contrast,
+        previous=features["previous"],
+        model=[best(s) for s in logits],
+        hybrid=choices,
+    )
