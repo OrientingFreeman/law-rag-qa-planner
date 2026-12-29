@@ -8,6 +8,7 @@ import re
 from .integrated_choices import audit, _review_units, SUBJECT
 from .exam_propositions import analyze_units, is_order_stem
 
+from .exam_conditions import UNAVAILABLE, scoped_statement
 from .exam_semantic import select, task
 from .exam_subsumption import complete_case, case_passage
 from .exam_llm import VERSION as EXTRACTION
@@ -265,6 +266,14 @@ def summarize(rows, keys):
 
 def decide_reviewed(q, units):
     """Second pass for a single-key exam. Never infer or overwrite an option truth."""
+    if scoped_statement(q):
+        if any(
+            u["truth"] is not None
+            and u.get("proposition", {}).get("reviewed", {}).get("condition") != UNAVAILABLE
+            for u in units
+        ):
+            return None, "context_review"
+        q = dict(q, stem="옳은 것만을 모두 고르면?")
     initial = decide(q, units)
     if initial[0] is not None or initial[1] not in {
         "incomplete_projection",

@@ -8,6 +8,7 @@ import re
 
 from .exam_procedural_rules import PROCEDURE, TEXTS
 from .exam_provisions import resolve as resolve_provision
+from .exam_conditions import PREDICATE, UNAVAILABLE, asks_unavailability
 from .exam_holdings import HOLDINGS, QUOTES
 from .exam_excerpts import resolve as resolve_excerpt
 from .exam_entailment import YES, NO
@@ -824,7 +825,7 @@ class Review:
             return None
         return u
 
-    def review(self, text, frame, hits, *, passage="", detail=False):
+    def review(self, text, frame, hits, *, passage="", detail=False, statement_stem=""):
         if hits or passage.strip() or frame.get("hold") != "no_rule" or frame.get("comparisons"):
             return hits
         if (
@@ -844,6 +845,11 @@ class Review:
         audit = frame["reviewed"] = dict(
             version=VERSION, reason="no_scope", proofs=[], review_required=True
         )
+        if statement_stem and asks_unavailability(statement_stem):
+            if not claim.endswith("경우"):
+                return hits
+            audit["condition"] = UNAVAILABLE
+            claim += PREDICATE
         for rule, pattern in self.rules:
             if not (m := pattern.fullmatch(claim)):
                 continue

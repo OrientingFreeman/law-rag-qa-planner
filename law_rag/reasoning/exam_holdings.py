@@ -278,3 +278,30 @@ HOLDINGS += (
         (("cpa.457-2.1", "중한 종류의 형을 선고하지 못한다"),),
     ),
 )
+
+# These are tests of unavailability alone. Admissibility separately requires reliability.
+NECESSITY = (("cpa.314.0", "그 밖에 이에 준하는 사유로 인하여 진술할 수 없는 때"),)
+UNAVAILABLE = "형사소송법제314조의진술불능사유에해당"
+FAILS = ("하지않는다", "한다")
+HOLDINGS += (
+    holding(
+        "refusal",
+        "법정에출석한증인이(?:정당하게)?증언거부권을행사하여증언을거부한경우(?:는)?" + UNAVAILABLE,
+        FAILS,
+        NECESSITY,
+    ),
+    holding(
+        "absence",
+        "10세남짓의성추행피해자인진술자가만5세무렵에당한성추행으로인하여외상후스트레스증후군을앓고있다는등의이유로공판정에출석하지(?:아니한|않은)경우(?:는)?"
+        + UNAVAILABLE,
+        FAILS,
+        NECESSITY,
+    ),
+    holding(
+        "summons",
+        "법원이증인으로채택하여수차례소환을하였으나(?:피고인의보복이두렵다는이유로주거를옮기고또)?소환에도응하지않아결국구인장을발부하였지만구인장이집행되지(?:않는|아니하는)등법정에서의신문이불가능한상태의경우(?:는)?"
+        + UNAVAILABLE,
+        FAILS[::-1],
+        NECESSITY,
+    ),
+)

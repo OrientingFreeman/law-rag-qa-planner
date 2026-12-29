@@ -80,7 +80,7 @@ def recheck(directory=None):
     return len(seen)
 
 
-DIGEST = "6a726409f9b3cd3bd6772ad0dc96ce83803c57cdb72c225a2ede00851cd8aaa0"
+DIGEST = "c0ea3871c00955f746b797e260d76e258bf4dab5823d6afef6f05690b27862b6"
 
 
 if __name__ == "__main__":

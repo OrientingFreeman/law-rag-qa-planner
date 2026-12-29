@@ -13,6 +13,7 @@ from law_rag.reasoning.exam_evaluation import digest
 from law_rag.reasoning.exam_precedent_sources import load_cases
 from law_rag.reasoning.exam_precedents import PrecedentIndex
 from law_rag.reasoning.exam_sources import load
+from law_rag.reasoning.exam_conditions import asks_unavailability
 from .check_exam_coverage import BASE, BASELINE, KEYS, GRADE7, NEW_PAPER, add_paper, read, indirect
 from .evaluate_choices import probe
 from .exam_holdout import Exclusions
@@ -120,14 +121,20 @@ def check_keys(folder, results, papers, *, sources=None):
             if label.isdigit():
                 ok = indirect(key, form, [(n, int(label), head, truth)])
             else:
-                if form == "9급" or not re.search(r"옳은 것만을 모두 고르면\?", head):
-                    raise ValueError("unsupported combination")
+                if form == "9급":
+                    if not asks_unavailability(head.partition("?")[0] + "?"):
+                        raise ValueError("unsupported military combination")
+                    subject, count = "형사소송법", 25
+                else:
+                    if not re.search(r"옳은 것만을 모두 고르면\?", head):
+                        raise ValueError("unsupported combination")
+                    subject, count = "형사소송법개론", 20
                 lines = [
                     s.split()[3:]
                     for s in key.splitlines()
-                    if re.match(rf"^\s*\d+\s+형사소송법개론\s+{form}\s+", s)
+                    if re.match(rf"^\s*\d+\s+{subject}\s+{form}\s+", s)
                 ]
-                if len(lines) != 1 or len(lines[0]) != 20 or set(lines[0]) - set("1234"):
+                if len(lines) != 1 or len(lines[0]) != count or set(lines[0]) - set("1234"):
                     raise ValueError("unexpected final key layout")
                 chosen = options[int(lines[0][n - 1]) - 1]
                 if not re.fullmatch("[ㄱ-ㅎ](?:, *[ㄱ-ㅎ])*", chosen):

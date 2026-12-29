@@ -539,9 +539,9 @@
   "2026-military": {
     "questions": 25,
     "units": 100,
-    "proposed": 80,
-    "answered": 17,
-    "prediction_digest": "f33079bb0a707c0a15a6fd7696513ce2de8b8bd980a0e8c39f264462663983fb",
+    "proposed": 83,
+    "answered": 18,
+    "prediction_digest": "60daec7338e1ee60f56e771324377916201fd54dcbb92fbb1bd51923d7b9ea21",
     "fresh": [
       [
         "probe-2:1",
@@ -831,6 +831,27 @@
         ]
       ],
       [
+        "probe-19:ㄱ",
+        false,
+        [
+          "refusal"
+        ]
+      ],
+      [
+        "probe-19:ㄷ",
+        false,
+        [
+          "absence"
+        ]
+      ],
+      [
+        "probe-19:ㄹ",
+        true,
+        [
+          "summons"
+        ]
+      ],
+      [
         "probe-20:2",
         true,
         [
@@ -901,7 +922,7 @@
         ]
       ]
     ],
-    "trace": "632b21b782b4deec132b89420678557aae1225b22d3c2fb135c8ac04ddbad139",
+    "trace": "4174a92d3bb86849fb0d73d888ba01fb6c3e037a291b1146b6e855e821f8ce1e",
     "answers": [
       [
         1,
@@ -954,6 +975,10 @@
       [
         18,
         4
+      ],
+      [
+        19,
+        2
       ],
       [
         21,

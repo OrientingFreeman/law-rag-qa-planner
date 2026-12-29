@@ -29,6 +29,7 @@ from law_rag.reasoning.exam_authorities import authority_index
 from law_rag.reasoning.exam_precedents import PrecedentIndex
 from law_rag.reasoning.exam_case_application import CaseApplication
 from law_rag.reasoning.exam_case_llm import CaseGeneralizer
+from law_rag.reasoning.exam_conditions import scoped_statement
 from law_rag.reasoning.exam_reviewed import Review
 from law_rag.reasoning.exam_evaluation import decide_reviewed
 from law_rag.reasoning.exam_precedent_sources import load_cases
@@ -414,7 +415,11 @@ def probe(
                         )
                     if reviewer is not None and not hits:
                         hits = reviewer.review(
-                            body, frame, hits, passage=passage if narrative else ""
+                            body,
+                            frame,
+                            hits,
+                            passage=passage if narrative else "",
+                            statement_stem=q["stem"] if scoped_statement(q) else "",
                         )
                     aligned[frame["alignment"]["reason"]] += 1
                     if authority_trace:

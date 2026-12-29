@@ -490,3 +490,49 @@ def test_provision_article_context_and_edition():
 def test_procedure_scope(text, expected):
     m = [v for r in mod.RULES if (v := r.pattern().fullmatch(mod.compact(text)))]
     assert [bool(x["expected"]) for x in m] == ([] if expected is None else [expected])
+
+
+def test_condition_is_bound_to_stem_only(monkeypatch, review):
+    from law_rag.reasoning.exam_conditions import asks_unavailability
+    from law_rag.reasoning.exam_authorities import Unit
+
+    stem = "다음 중 형사소송법 제314조의 진술불능사유에 해당하는 경우만을 모두 고르면?"
+    body = "법정에 출석한 증인이 증언거부권을 행사하여 증언을 거부한 경우"
+    monkeypatch.setattr(
+        review,
+        "resolve",
+        lambda key, text: Unit(key, key, "test", text, "p123456", "2020-01-01", "precedent_review"),
+    )
+    assert asks_unavailability(stem)
+    for other in (
+        "",
+        stem.replace("314", "313"),
+        stem.replace("해당하는", "해당하지 않는"),
+        stem.replace("진술불능사유", "증거능력"),
+    ):
+        assert not asks_unavailability(other)
+        assert not review.review(body, frame(), [], statement_stem=other)
+    f = frame()
+    assert review.review(body, f, [], statement_stem=stem)[0]["truth"] is False
+    assert f["reviewed"]["condition"] == "cpa.314.0"
+    assert not review.review(
+        "노인성 치매로 인한 기억력 장애 등이 있는 경우", frame(), [], statement_stem=stem
+    )
+    assert not review.review(body, frame(), [], statement_stem=stem, passage="별도 지문")
+
+
+def test_condition_elimination_preserves_partial_statement():
+    from law_rag.reasoning.exam_evaluation import decide_reviewed
+
+    q, us = single_choice(
+        [False, None, False, True],
+        "형사소송법 제314조의 진술불능사유에 해당하는 경우만을 모두 고른 것은?",
+    )
+    q["units"] = [dict(label=k, kind="statement", body=k) for k in "ㄱㄴㄷㄹ"]
+    for o, labels in zip(q["options"], ["ㄱ, ㄹ", "ㄱ, ㄴ", "ㄴ, ㄹ", "ㄷ, ㄹ"]):
+        o["body"] = labels
+    assert decide_reviewed(q, us) == (None, "context_review")
+    for u in us:
+        u["proposition"]["reviewed"]["condition"] = "cpa.314.0"
+    assert decide_reviewed(q, us) == (3, "combination_elimination")
+    assert us[1]["truth"] is None
