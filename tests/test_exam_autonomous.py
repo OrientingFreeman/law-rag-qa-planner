@@ -30,3 +30,22 @@ def test_independent_projection():
     assert solve(row, g)["choice"] is None
     with pytest.raises(ValueError):
         prepare(dict(year=2025, rows=[row], answers=[]), {}, {}, {})
+
+
+from law_rag.reasoning.exam_auto import Engine
+
+
+def test_effect_and_cutoff():
+    body = "검사는 의견을 서면으로 제출할 수 있다."
+    docs = {
+        "a": dict(
+            day="2023-12-01",
+            id="l123456",
+            rows={"cpa.1.1": dict(text=body, title="의견", items=False)},
+        )
+    }
+    idx = Engine(docs, "2024-01-01")
+    assert idx.prove("", body)[0]["truth"]
+    assert not idx.prove("", body.replace("있다", "없다"))[0]["truth"]
+    assert not idx.prove("", body.replace("검사", "피고인"))
+    assert not Engine(docs, "2023-11-30").prove("", body)

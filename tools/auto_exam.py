@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 from law_rag.reasoning.exam_evaluation import digest
-from law_rag.reasoning.exam_transfer import compact
+from law_rag.reasoning.exam_auto import Engine
 from tools.exam_independent import assessed
 from tools.freeze_transfer import project
 from tools.run_transfer import save, load, load_cases, AuthorityIndex, PrecedentIndex, probe
@@ -82,13 +82,16 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     for k in ("batch", "bank", "cases", "supplement", "output"):
         p.add_argument(k, type=Path)
+    p.add_argument("--date", required=True)
     a = p.parse_args()
     batch = json.loads(a.batch.read_text())
     docs = load(a.bank)
     cases = load_cases(a.cases)
     extra = load_cases(a.supplement, supplement=True)
     baseline = prepare(batch, docs, cases, extra)
-    save(a.output, predict(batch, baseline))
+    if int(a.date[:4]) != batch["year"]:
+        raise ValueError("wrong year")
+    save(a.output, predict(batch, baseline, Engine(docs | cases | extra, a.date)))
 
 
 if __name__ == "__main__":
