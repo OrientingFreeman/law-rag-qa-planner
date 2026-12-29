@@ -209,3 +209,32 @@ def test_case_roles_and_temporal_direction():
         "신청인은자료의소유자이다"
     ]
     assert not explicit_facts("갑이 자료의 소유자라고 주장한다. 옳은 것은?")
+
+
+from law_rag.reasoning.exam_chains import Chains
+
+
+def test_chain_needs_every_hop_within_the_cutoff_and_retains_paths():
+    rules = [
+        "신청인은 자료의 소유자인 경우에는 신청인은 열람권이 있다.",
+        "신청인은 열람권이 있는 경우에는 법원은 신청을 접수해야 한다.",
+    ]
+    idx = fixture_index(rules)
+    idx.engine.prove = lambda *args: []
+    chain = Chains(idx)
+    target = "법원은 신청을 접수해야 한다."
+    assert not chain.derive("", target, [])
+    f = explicit_facts("신청인은 자료의 소유자이다. 질문?")
+    result = chain.derive("", target, f)
+    assert len(result) == 1 and result[0]["ids"] == ["0", "1"] and result[0]["facts"]
+    assert not chain.derive("", target.replace("법원", "검찰"), f)
+    assert not chain.derive("", target, f, ("1",))
+    assert not chain.derive("", target, f, ("x", "y", "z", "w"))
+
+
+def test_chain_does_not_propagate_a_conflicting_intermediate_fact():
+    idx = fixture_index(
+        ["신청인은 열람권이 있는 경우에는 법원은 신청을 접수해야 한다.", "신청인은 열람권이 없다."]
+    )
+    idx.engine.prove = lambda *args: []
+    assert not Chains(idx).derive("", "법원은 신청을 접수해야 한다", ["신청인은열람권이있다"])
