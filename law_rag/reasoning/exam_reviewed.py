@@ -6,6 +6,8 @@ No answer, question identifier, search rank or model score is a premise.
 from dataclasses import dataclass
 import re
 
+from .exam_procedural_rules import PROCEDURE, TEXTS
+from .exam_provisions import resolve as resolve_provision
 from .exam_holdings import HOLDINGS, QUOTES
 from .exam_excerpts import resolve as resolve_excerpt
 from .exam_entailment import YES, NO
@@ -738,7 +740,7 @@ RULES = (
     + MEDIA
     + SENTENCING
     + CUSTODY
-    + tuple(Rule(*fields) for fields in HOLDINGS)
+    + tuple(Rule(*fields) for fields in HOLDINGS + PROCEDURE)
 )
 
 
@@ -764,6 +766,9 @@ class Review:
         self.checked = set()
 
     def resolve(self, key, anchor):
+        if key.startswith("law."):
+            u = resolve_provision(TEXTS, key, self.bank.year)
+            return u if u and anchor and anchor == u.text else None
         if key.startswith("quote."):
             u = resolve_excerpt(QUOTES, key, self.bank.year, self.index.changed)
             return u if u and anchor and anchor == u.text else None

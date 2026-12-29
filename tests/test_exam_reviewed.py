@@ -278,7 +278,10 @@ def test_reviewed_registry_and_missing_context():
     for r in mod.RULES:
         for key, anchor in r.sources:
             assert anchor and (
-                key in mod.QUOTES or key.startswith("cpa.") or key.split(".")[0] in cases
+                key in mod.TEXTS
+                or key in mod.QUOTES
+                or key.startswith("cpa.")
+                or key.split(".")[0] in cases
             )
         assert not r.pattern().fullmatch(mod.compact(ambiguous))
 
@@ -443,3 +446,47 @@ def test_holdings_predicate_contrasts(claim, expected):
 def test_retrial_on_the_merits_does_not_establish_penalty_after_pardon():
     claim = "특별사면으로 형 선고의 효력이 상실된 유죄의 확정판결에 대하여 재심개시결정이 이루어져 재심심판법원이 심급에 따라 다시 심판한 결과 유죄로 인정되는 경우 원판결보다 중하지 아니한 형을 선고하여야 한다."
     assert not any(r.pattern().fullmatch(mod.compact(claim)) for r in mod.RULES)
+
+
+def test_court_rule_cannot_be_backdated():
+    from law_rag.reasoning.exam_provisions import resolve
+
+    assert resolve(mod.TEXTS, "law.credit", 2023) is None
+    assert resolve(mod.TEXTS, "law.credit", 2026).source == "l228983"
+    assert resolve(mod.TEXTS, "law.inspect", 2025) is None
+
+
+def test_provision_article_context_and_edition():
+    from law_rag.reasoning.exam_provisions import extract
+
+    raw = (
+        '<input id="lsId" value="005988"><input id="lsNm" value="형사소송규칙">'
+        '<input id="lsiSeq" value="112233"><input id="efYd" value="20210101">'
+        '<p class="pty1_p4">제5조의2(신청) ① 신청인</p>'
+        '<p class="pty1_de2h">1. 당사자</p><p class="pty1_de2_1">② 처리</p>'
+    ).encode()
+    assert extract(raw, "l112233", "005988")[1] == {"5-2.1": "신청인 1. 당사자", "5-2.2": "처리"}
+    for k, law in (("l112233", "001671"), ("l112234", "005988")):
+        with pytest.raises(ValueError):
+            extract(raw, k, law)
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("배심원은 법원의 증거능력에 관한 심리에 관여할 수 있다.", False),
+        ("배심원은 법원의 증거능력에 관한 심리에 관여할 수 없다.", True),
+        ("배심원은 법원의 증명력에 관한 심리에 관여할 수 없다.", None),
+        (
+            "피고인은 증거보전절차의 처분에 관한 서류와 증거물의 열람 또는 등사를 판사에게 신청할 수 있다.",
+            True,
+        ),
+        (
+            "제3자는 증거보전절차의 처분에 관한 서류와 증거물의 열람 또는 등사를 판사에게 신청할 수 있다.",
+            None,
+        ),
+    ],
+)
+def test_procedure_scope(text, expected):
+    m = [v for r in mod.RULES if (v := r.pattern().fullmatch(mod.compact(text)))]
+    assert [bool(x["expected"]) for x in m] == ([] if expected is None else [expected])
