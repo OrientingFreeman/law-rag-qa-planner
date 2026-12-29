@@ -104,3 +104,20 @@ def test_reordered_or_truncated_model_records_rejected():
     for invalid in (records[:1], records[::-1], [records[0], dict(records[1], logits=[True] * 4)]):
         with pytest.raises(ValueError):
             validate(batch, dict(run, records=invalid))
+
+
+def test_contrasts_are_scope_sensitive():
+    from law_rag.reasoning.exam_contrast import contrast, direction
+
+    text = "피의자는신청이있는날부터24시간이내에자료를교부할수있다"
+    assert contrast(text, text)[0] == "exact"
+    for old, new, kind in [
+        ("24", "48", "quantity"),
+        ("피의자", "피고인", "actor"),
+        ("있다", "없다", "inverse"),
+    ]:
+        assert contrast(text, text.replace(old, new)) == (kind, -3.0)
+    assert contrast(text, text.replace("교부", "반드시교부")) is None
+    assert contrast(text, text.replace("24시간", "3일").replace("자료", "문서")) is None
+    assert direction(["가장 적절하지 않은 것은?"]) is False
+    assert direction(["옳은 것은? ㄱ. 내용"]) is None
