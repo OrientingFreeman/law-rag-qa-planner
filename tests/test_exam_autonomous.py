@@ -49,3 +49,30 @@ def test_effect_and_cutoff():
     assert not idx.prove("", body.replace("있다", "없다"))[0]["truth"]
     assert not idx.prove("", body.replace("검사", "피고인"))
     assert not Engine(docs, "2023-11-30").prove("", body)
+
+
+from types import SimpleNamespace
+from law_rag.reasoning.exam_norms import NORMS
+from law_rag.reasoning.exam_auto import normal
+
+
+def run_rule(name, claim, context=""):
+    norm = next(n for n in NORMS if n.name == name)
+    docs = {
+        k: SimpleNamespace(text=" ".join(t for i, t in norm.anchors if k == i))
+        for k, _ in norm.anchors
+    }
+    assert not norm.match(context, normal(claim), {}, normal)
+    r = norm.match(context, normal(claim), docs, normal)
+    return r[0] if r else None
+
+
+def test_limitation():
+    s = "공소시효를 계산할 때는 초일을 산입한다."
+    assert run_rule("limitations_day", s) is True
+    assert run_rule("limitations_day", s.replace("한다", "하지 않는다")) is False
+    assert run_rule("limitations_day", s.replace("공소시효", "상소기간")) is None
+    assert (
+        run_rule("prosecution_withdrawal", "검사는 제1심 판결 선고 전까지 공소를 취소할 수 있다.")
+        is True
+    )

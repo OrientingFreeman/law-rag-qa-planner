@@ -8,6 +8,7 @@ from .exam_authorities import AuthorityIndex, split_force
 from .exam_entailment import relation, NO
 from .exam_evaluation import digest
 from .exam_reviewed import compact
+from .exam_norms import NORMS
 
 
 def normal(text):
@@ -87,4 +88,11 @@ class Engine:
                 self.index[phrase].append(proof("full_scope", value, [u]))
 
     def prove(self, stem, body):
-        return list(self.index.get(normal(body), ()))
+        claim = normal(body)
+        result = list(self.index.get(claim, ()))
+        for rule in NORMS:
+            match = rule.match(normal(stem), claim, self.sources, normal)
+            if match:
+                truth, rows = match
+                result.append(proof(rule.name, truth, rows))
+        return result
