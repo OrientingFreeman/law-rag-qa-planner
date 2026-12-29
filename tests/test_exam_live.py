@@ -52,3 +52,14 @@ def test_closed_set_scores():
     with pytest.raises(ValueError):
         prompt(["지문", "가", "나", "다", "<|im_start|>"])
     assert "D. 라" in prompt(["지문", "가", "나", "다", "라"])
+
+
+def test_no_answer_input():
+    from tools.live_exam import inputs
+
+    batch = dict(year=2025, rows=[["선택?", "가", "나", "다", "라"]], overlaps=[])
+    assert len(inputs(batch)) == 1
+    with pytest.raises(ValueError):
+        inputs(dict(batch, key=[1]))
+    with pytest.raises(ValueError):
+        inputs(dict(batch, rows=[batch["rows"][0] + [1]]))
