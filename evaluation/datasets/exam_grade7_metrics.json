@@ -1,0 +1,86 @@
+{
+  "all": {
+    "by_kind": {
+      "group": {
+        "correct": 3,
+        "questions": 4
+      },
+      "matrix": {
+        "correct": 0,
+        "questions": 1
+      },
+      "single": {
+        "correct": 8,
+        "questions": 15
+      }
+    },
+    "fixed": 8,
+    "lost": 1,
+    "retrieved": 17,
+    "scores": {
+      "direct": {
+        "answered": 20,
+        "correct": 4,
+        "passed": false,
+        "percent": 20.0,
+        "questions": 20
+      },
+      "integrated": {
+        "answered": 20,
+        "correct": 11,
+        "passed": false,
+        "percent": 55.0,
+        "questions": 20
+      },
+      "rag": {
+        "answered": 20,
+        "correct": 11,
+        "passed": false,
+        "percent": 55.0,
+        "questions": 20
+      }
+    }
+  },
+  "distinct": {
+    "by_kind": {
+      "group": {
+        "correct": 3,
+        "questions": 3
+      },
+      "single": {
+        "correct": 7,
+        "questions": 14
+      }
+    },
+    "fixed": 7,
+    "lost": 1,
+    "retrieved": 14,
+    "scores": {
+      "direct": {
+        "answered": 17,
+        "correct": 4,
+        "passed": false,
+        "percent": 23.53,
+        "questions": 17
+      },
+      "integrated": {
+        "answered": 17,
+        "correct": 10,
+        "passed": false,
+        "percent": 58.82,
+        "questions": 17
+      },
+      "rag": {
+        "answered": 17,
+        "correct": 10,
+        "passed": false,
+        "percent": 58.82,
+        "questions": 17
+      }
+    }
+  },
+  "lock_digest": "2058847d921109743bc363cab67c05bcf0efc766ca25b3bbf41b068cecffe251",
+  "overlap_count": 3,
+  "primary": "integrated",
+  "source": "79429de9e79a85e50866ecaa48d83455dd6e4e4e3968b208d85cb07a990eb5f2"
+}
