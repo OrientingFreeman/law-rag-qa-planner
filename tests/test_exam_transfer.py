@@ -88,3 +88,33 @@ def test_model_boundary():
         validate([dict(r, claim="edited")])
     result = list(infer([r], [sys.executable, "-c", "print('bad')"]))
     assert parse([r], result)[r["id"]]["truth"] is None
+
+
+from tools.freeze_transfer import project, resolve
+from tools.score_transfer import answers, measure
+
+
+def test_mask_projection():
+    row = ["옳은 것만을 모두 고른 것은? ㄱ. A ㄴ. B ㄷ. C", "ㄱ, ㄴ", "ㄴ", "ㄱ, ㄷ", "ㄷ"]
+    assert project(row, [True, True, None]) == 1
+    assert project(row, [True, None, None]) is None
+    assert project(row[:-1] + ["ㄴ, ㄱ"], [True, True, False]) is None
+    single = ["옳지 않은 것은?", "A", "B", "C", "D"]
+    assert project(single, [True, None, True, True]) == 2
+    assert project(single, [False, None, False, True]) is None
+    assert project(["무엇인가?"] + single[1:], [True, None, False, True]) is None
+    assert resolve(
+        "assisted", dict(prior=True, literal=None), dict(truth=False, reference=None)
+    ) == (None, "conflict")
+
+
+def test_fixed_denominators():
+    good = dict(choice=1, origins=["memory"] * 4 + ["held"])
+    held = dict(choice=None, origins=["conflict"] + ["held"] * 4)
+    assert not measure([good], [1], [])["passed"]
+    all_decided = dict(choice=1, origins=["memory"] * 5)
+    assert not measure([all_decided] * 10, [1] * 7 + [2] * 3, [])["passed"]
+    assert measure([all_decided] * 9 + [held], [1] * 10, [])["passed"]
+    with pytest.raises(ValueError):
+        answers("61 형사소송법 7급 2")
+    assert len(answers("61 형사소송법 7급" + " 1" * 25)) == 25
