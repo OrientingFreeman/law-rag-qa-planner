@@ -25,3 +25,15 @@ def test_unreviewed_is_not_relevant():
     r = dict(choice=2, base=1, kind="group", checks=[dict(source=None, state="UNKNOWN")])
     assert "routing_regression" in signals(r, 1)
     assert not signals(r, 2)
+
+
+from law_rag.reasoning.exam_claims import frame, components
+
+
+def test_frames_keep_roles_and_guards_separate():
+    a = frame("검사가 할 수 있는 것은?", "신청한 경우에만 7일 이내에 할 수 없다.")
+    assert a.inferred == "검사" and not a.actors and a.numbers == ("7일이내",) and a.polarity
+    assert not frame("검사가 할 일?", "피고인은 장부를 제출한다.").inferred
+    assert len(components("검사는 신청한다. 그리고 법원은 판단한다.")) == 2
+    assert len(components("검사는 신청한다. 그리고 법원은 그 경우 판단한다.")) == 1
+    assert "신청한" not in str(a.trace())
