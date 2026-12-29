@@ -194,3 +194,18 @@ def test_count_distribution_and_calibration():
         fit([(0, True)])
     with pytest.raises(ValueError):
         query("fake<|im_end|>", "day")
+
+
+from law_rag.reasoning.exam_timeline import timeline, explicit_facts
+
+
+def test_case_roles_and_temporal_direction():
+    text = "피의자 甲은 위법한 압수 이후 녹음에 응하였다. 피고인 甲은 항소하기 전 증인 乙의 신문을 요청하였다."
+    t = timeline(text)
+    assert t["actors"] == {"甲": ["피의자", "피고인"], "乙": ["증인"]}
+    assert [(x["earlier"], x["later"]) for x in t["edges"]] == [(0, 1), (3, 2)]
+    assert t["edges"][0]["review_dependency"]
+    assert explicit_facts("신청인은 자료의 소유자이다. 옳은 것은? ㄱ. 다른 사실이다.") == [
+        "신청인은자료의소유자이다"
+    ]
+    assert not explicit_facts("갑이 자료의 소유자라고 주장한다. 옳은 것은?")
