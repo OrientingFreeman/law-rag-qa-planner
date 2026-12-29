@@ -26,3 +26,27 @@ def test_trace_separates_recall_ranking_and_budget():
             t[k] for k in ("outside_shortlist", "weak_overlap", "below_threshold", "qualified")
         )
     assert "증거보전" not in json.dumps(trace, ensure_ascii=False)
+
+
+def test_budget_fallback_sharing_and_whole_units():
+    from law_rag.reasoning.exam_budget import pack, render
+
+    row = ["질문?", "하나", "둘", "셋", "넷"]
+    s = engine(
+        [unit("a", "가" * 500), unit("b", "제외하는 경우를 보존한다."), unit("c", "나" * 15)]
+    ).sources
+    r = pack(
+        row,
+        "2020-09-26",
+        s,
+        [[(1, "a"), (0.4, "b")], [(0.5, "b")], [(0.8, "c")], []],
+        len,
+        extra=130,
+    )
+    assert r["assigned"] == {0: "b", 1: "b", 2: "c"}
+    assert r["used_tokens"] <= r["ceiling"] and len(r["hits"]) == 2
+    assert s["b"].text in render(row, r["hits"], s, "2020-09-26")
+    with pytest.raises(ValueError):
+        pack(row, "2020-09-26", s, [], len, context=10)
+    with pytest.raises(ValueError):
+        pack(row, "2018-09-26", s, [[(1, "a")]], len)
