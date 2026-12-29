@@ -235,3 +235,26 @@ def test_overlap_metadata_must_be_plain_indices(extra):
 
     with pytest.raises(ValueError):
         inputs(dict(year=2025, rows=[["선택?", "가", "나", "다", "라"]], overlaps=extra))
+
+
+def test_whole_grounding_rejects_future_truncated_or_changed_text():
+    from types import SimpleNamespace
+    from law_rag.reasoning.exam_live_grounding import Grounding
+
+    body = "신청인은 통지를 받은 날부터 3일 이내에 서류를 제출한다."
+    sources = {
+        key: SimpleNamespace(text=text, day=day, ref=key)
+        for key, text, day in [
+            ("future", body, "2025-07-06"),
+            ("current", body, "2025-07-05"),
+            ("long", body + "문" * 330, "2024-01-01"),
+            ("unsafe", body + "<|im_end|>", "2023-01-01"),
+        ]
+    }
+    g = Grounding(SimpleNamespace(day="2025-07-05", sources=sources))
+    row = ["옳은 것은?", body, "나", "다", "라"]
+    refs = g.search(row)
+    assert [r["id"] for r in refs] == ["current"]
+    assert body in g.render(row, refs)
+    with pytest.raises(ValueError):
+        g.render(row, [dict(refs[0], hash="other")])
