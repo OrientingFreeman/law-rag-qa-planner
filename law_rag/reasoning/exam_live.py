@@ -69,10 +69,14 @@ class LocalModel:
         if len(set(self.ids)) != 4:
             raise RuntimeError("non-unique label tokens")
 
-    def infer(self, text):
+    def infer(self, text, *, bos=False):
         import llama_cpp
 
         tokens = self.model.tokenize(text.encode(), add_bos=False, special=True)
+        if bos:
+            if self.model.token_bos() < 0:
+                raise ValueError("missing beginning of sequence")
+            tokens.insert(0, self.model.token_bos())
         if len(tokens) >= self.model.n_ctx():
             raise ValueError("context overflow")
         self.model.reset()

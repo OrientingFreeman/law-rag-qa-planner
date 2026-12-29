@@ -1,8 +1,9 @@
-"""Pinned local alternatives sharing the same Qwen3.5 tokenizer conventions."""
+"""Pinned local alternatives with family-specific chat templates."""
 
 from dataclasses import dataclass
 from . import exam_live
 from .exam_deliberate import deliberate, structured
+from .exam_remote import messages
 
 
 @dataclass(frozen=True)
@@ -19,6 +20,13 @@ class Variant:
 
 
 MODELS = {
+    "gemma3-4b": Variant(
+        "ggml-org/gemma-3-4b-it-GGUF",
+        "d0976223747697cb51e056d85c532013931fe52e",
+        "gemma-3-4b-it-Q4_K_M.gguf",
+        "882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863",
+        2489757856,
+    ),
     "9b": Variant(
         exam_live.MODEL, exam_live.REVISION, exam_live.WEIGHTS, exam_live.SHA256, 5680522464
     ),
@@ -30,6 +38,15 @@ MODELS = {
         1280835840,
     ),
 }
+
+
+def gemma_chat(text):
+    system, user = messages(text)
+    if any(
+        marker in system + user for marker in ("<start_of_turn>", "<end_of_turn>", "<bos>", "<eos>")
+    ):
+        raise ValueError("embedded Gemma delimiter")
+    return f"<start_of_turn>user\n{system}\n\n{user}<end_of_turn>\n<start_of_turn>model\n"
 
 
 class Local:
@@ -44,6 +61,8 @@ class Local:
         )
         if type(think_tokens) != int or not 0 <= think_tokens <= 2048:
             raise ValueError("invalid thinking budget")
+        if think_tokens and name == "gemma3-4b":
+            raise ValueError("native thinking requires Qwen3.5")
         if think_tokens:
             self.config["think_tokens"] = think_tokens
         if steps:
@@ -54,7 +73,10 @@ class Local:
         if self.config.get("steps"):
             text = structured(text)
         budget = self.config.get("think_tokens")
-        result = deliberate(self.backend, text, budget) if budget else self.backend.infer(text)
+        if self.config["model"] == "gemma3-4b":
+            result = self.backend.infer(gemma_chat(text), bos=True)
+        else:
+            result = deliberate(self.backend, text, budget) if budget else self.backend.infer(text)
         scores = result["logits"]
         label = scores.index(max(scores)) + 1 if scores.count(max(scores)) == 1 else None
         return dict(

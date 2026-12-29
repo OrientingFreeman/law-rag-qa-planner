@@ -219,3 +219,78 @@ def test_cannot_pass_one_run_twice():
     assert validated(BATCH, Corpus(), [run])["batch"] == run["batch"]
     with pytest.raises(ValueError, match="duplicate"):
         validated(BATCH, Corpus(), [run, run])
+
+
+def test_selector_respects_unpriced_and_infeasible_strategies():
+    from law_rag.reasoning.exam_selection import select, Limits
+
+    def row(model, hits, price, delay):
+        x = dict(usd_per_question=price, p95_ms=delay, correct=hits, answered=25, questions=25)
+        return dict(config={"model": model}, direct=x, rag=x)
+
+    rows = [row("missing", 25, None, 10), row("slow", 19, 0.03, 300), row("cheap", 18, 0, 20)]
+    assert select(rows, Limits())["index"] == 1
+    assert select(rows, Limits(tolerance_points=4))["index"] == 2
+    assert select(rows, Limits(max_usd=0.02))["index"] == 2
+    assert select(rows, Limits(max_p95_ms=30))["index"] == 2
+    assert select(rows, Limits(max_p95_ms=19)) is None
+    assert select(rows, Limits(), lambda cfg: cfg["model"] == "cheap")["index"] == 2
+    rows[1]["direct"]["answered"] = 20
+    assert select(rows, Limits())["index"] == 2
+    for bad in (float("nan"), -1, float("inf")):
+        with pytest.raises(ValueError):
+            Limits(max_usd=bad)
+
+
+def test_leave_one_out_cannot_use_held_answer_to_choose():
+    from law_rag.reasoning.exam_selection import evaluate_selection, Limits
+
+    r = remote_trial()
+    # Only the second record has different predictions. When it is held out
+    # the first tied record forces direct. No benefit from knowing the second key.
+    result = evaluate_selection([r], [1, 3], {"openai/abc": [1, 1]}, Limits())
+    assert result["correct"] == 1 and result["questions"] == 2
+    assert result["choices"] == {"0/direct": 1, "0/rag": 1}
+    skipped = evaluate_selection([r], [1, 3], {}, Limits())
+    assert skipped["answered"] == 0 and skipped["questions"] == 2
+
+
+def test_auto_runs_only_selected_mode_and_never_implies_consent(monkeypatch):
+    from tools.select_exam import available, apply_choice
+
+    monkeypatch.setenv("GEMINI_API_KEY", "private")
+    assert not available(dict(provider="gemini"), None, False)
+    backend = Backend()
+    choice = dict(config=backend.config, mode="rag")
+    record = apply_choice(BATCH, choice, backend, Corpus())
+    assert len(backend.calls) == 2 and backend.calls[1] == "근거가 있는 문항"
+    assert all(a["review_required"] for a in record["answers"])
+    with pytest.raises(ValueError):
+        apply_choice(BATCH, choice, backend)
+    with pytest.raises(ValueError):
+        apply_choice(BATCH, dict(choice, config={}), backend, Corpus())
+
+
+def test_score_lock_covers_latency_used_for_selection(tmp_path):
+    from tools.score_comparison import score, validated
+
+    trial = remote_trial()
+    expected = validated(BATCH, Corpus(), [trial])
+    trial["records"][1]["rag"]["elapsed_ns"] += 1
+    with pytest.raises(ValueError, match="changed since lock"):
+        score(BATCH, Corpus(), [trial], tmp_path / "missing", {}, expected)
+
+
+def test_gemma_turn_adapter_keeps_same_question_and_rejects_control_tokens(tmp_path):
+    from law_rag.reasoning.exam_variants import gemma_chat
+    from law_rag.reasoning.exam_live import prompt
+
+    text = prompt(BATCH["rows"][0])
+    gemma = gemma_chat(text)
+    assert gemma.startswith("<start_of_turn>user\n")
+    assert gemma.endswith("<end_of_turn>\n<start_of_turn>model\n")
+    assert "질문?" in gemma and "A. 가" in gemma and "<|im_start|>" not in gemma
+    with pytest.raises(ValueError):
+        gemma_chat(text.replace("질문?", "<bos>질문?"))
+    with pytest.raises(ValueError, match="Qwen"):
+        Local(tmp_path, "gemma3-4b", 1, think_tokens=1)

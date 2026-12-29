@@ -1,0 +1,226 @@
+{
+  "batch": "20dbe13b4c012bf0f763a68cd599d8c779b2e5feeb737d15fae07c2151f1a87e",
+  "date": "2025-07-05",
+  "grade": "9급",
+  "leave_one_out": {
+    "answered": 25,
+    "choices": {
+      "0/rag": 25
+    },
+    "correct": 15,
+    "limits": {
+      "max_p95_ms": null,
+      "max_usd": null,
+      "min_coverage": 1.0,
+      "tolerance_points": 0.0
+    },
+    "percent": 60.0,
+    "questions": 25
+  },
+  "plan": "06d793240f0b4a3059f616575ceb002d2a230fda20a158dc66ea64d0102ed934",
+  "rates": {},
+  "recommendation": {
+    "config": {
+      "model": "9b",
+      "provider": "local",
+      "runtime": "0.3.38",
+      "threads": 8,
+      "weights": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+    },
+    "index": 0,
+    "mode": "rag",
+    "p95_ms": 90527.965655,
+    "percent": 60.0,
+    "usd": 0.0
+  },
+  "results": [
+    {
+      "config": {
+        "model": "9b",
+        "provider": "local",
+        "runtime": "0.3.38",
+        "threads": 8,
+        "weights": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+      },
+      "direct": {
+        "answered": 25,
+        "api_usd": 0.0,
+        "correct": 10,
+        "mean_ms": 23889.5269318,
+        "p95_ms": 45512.798782,
+        "percent": 40.0,
+        "questions": 25,
+        "status": {
+          "ok": 25
+        },
+        "thinking": {},
+        "usd_per_question": 0.0
+      },
+      "experiment_api_usd": 0.0,
+      "paired": {
+        "fixed": 6,
+        "lost": 1,
+        "retrieved": 12
+      },
+      "rag": {
+        "answered": 25,
+        "api_usd": 0.0,
+        "correct": 15,
+        "mean_ms": 32509.10623732,
+        "p95_ms": 90527.965655,
+        "percent": 60.0,
+        "questions": 25,
+        "status": {
+          "ok": 25
+        },
+        "thinking": {},
+        "usd_per_question": 0.0
+      },
+      "unique_inputs": 37
+    },
+    {
+      "config": {
+        "model": "2b",
+        "provider": "local",
+        "runtime": "0.3.38",
+        "threads": 8,
+        "weights": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"
+      },
+      "direct": {
+        "answered": 25,
+        "api_usd": 0.0,
+        "correct": 6,
+        "mean_ms": 2424.49066956,
+        "p95_ms": 3192.148179,
+        "percent": 24.0,
+        "questions": 25,
+        "status": {
+          "ok": 25
+        },
+        "thinking": {},
+        "usd_per_question": 0.0
+      },
+      "experiment_api_usd": 0.0,
+      "paired": {
+        "fixed": 0,
+        "lost": 2,
+        "retrieved": 12
+      },
+      "rag": {
+        "answered": 25,
+        "api_usd": 0.0,
+        "correct": 4,
+        "mean_ms": 3105.5127187599996,
+        "p95_ms": 4568.092556,
+        "percent": 16.0,
+        "questions": 25,
+        "status": {
+          "ok": 25
+        },
+        "thinking": {},
+        "usd_per_question": 0.0
+      },
+      "unique_inputs": 37
+    },
+    {
+      "config": {
+        "model": "9b",
+        "provider": "local",
+        "runtime": "0.3.38",
+        "steps": true,
+        "think_tokens": 96,
+        "threads": 8,
+        "weights": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+      },
+      "direct": {
+        "answered": 25,
+        "api_usd": 0.0,
+        "correct": 8,
+        "mean_ms": 54892.91383172,
+        "p95_ms": 78898.835867,
+        "percent": 32.0,
+        "questions": 25,
+        "status": {
+          "ok": 25
+        },
+        "thinking": {
+          "limit": 25
+        },
+        "usd_per_question": 0.0
+      },
+      "experiment_api_usd": 0.0,
+      "paired": {
+        "fixed": 5,
+        "lost": 0,
+        "retrieved": 12
+      },
+      "rag": {
+        "answered": 25,
+        "api_usd": 0.0,
+        "correct": 13,
+        "mean_ms": 56085.05542328,
+        "p95_ms": 85142.975938,
+        "percent": 52.0,
+        "questions": 25,
+        "status": {
+          "ok": 25
+        },
+        "thinking": {
+          "limit": 25
+        },
+        "usd_per_question": 0.0
+      },
+      "unique_inputs": 37
+    },
+    {
+      "config": {
+        "model": "gemma3-4b",
+        "provider": "local",
+        "runtime": "0.3.38",
+        "threads": 8,
+        "weights": "882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863"
+      },
+      "direct": {
+        "answered": 25,
+        "api_usd": 0.0,
+        "correct": 7,
+        "mean_ms": 9166.48497256,
+        "p95_ms": 14642.806042,
+        "percent": 28.0,
+        "questions": 25,
+        "status": {
+          "ok": 25
+        },
+        "thinking": {},
+        "usd_per_question": 0.0
+      },
+      "experiment_api_usd": 0.0,
+      "paired": {
+        "fixed": 2,
+        "lost": 3,
+        "retrieved": 12
+      },
+      "rag": {
+        "answered": 25,
+        "api_usd": 0.0,
+        "correct": 6,
+        "mean_ms": 11926.125237080001,
+        "p95_ms": 24940.036718,
+        "percent": 24.0,
+        "questions": 25,
+        "status": {
+          "ok": 25
+        },
+        "thinking": {},
+        "usd_per_question": 0.0
+      },
+      "unique_inputs": 37
+    }
+  ],
+  "runs": [
+    "82d2ad63758e3307c6072962b48a543489abf73f38466e66f33a2089e6571200",
+    "b4976c007a8cdb3e05573ceebc9e570af4dd1c5142fa34e5482f320d50c2ec3f",
+    "04861d6d84c5933b3a09dcef2a388699f98217a5dc463f247ca37e24df8de3f9",
+    "fb1aaa7cdd245ea6193d0adefeda3e49fcc7a4aec96583f6553495e7dade9d30"
+  ]
+}

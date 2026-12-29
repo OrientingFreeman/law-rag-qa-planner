@@ -7,6 +7,8 @@ from pathlib import Path
 from law_rag.reasoning.exam_metrics import check_run, summary, digest
 from tools.compare_exam import plan, index, save
 from tools.live_paper import LIVE
+from tools.select_exam import constraints, limits
+from law_rag.reasoning.exam_selection import select, evaluate_selection
 from tools.exam_independent import SPEC
 from tools.score_autonomous import keys
 
@@ -32,8 +34,10 @@ def validated(batch, ground, runs):
     )
 
 
-def score(batch, ground, runs, key_file, rates):
+def score(batch, ground, runs, key_file, rates, expected=None):
     lock = validated(batch, ground, runs)
+    if expected is not None and lock != expected:
+        raise ValueError("calibration run changed since lock")
     spec = next((s for s in (read(LIVE), read(SPEC)) if s["batch"] == lock["batch"]), None)
     if spec is None or spec["day"] != ground.cutoff:
         raise ValueError("unregistered regression paper")
@@ -55,17 +59,23 @@ def main():
         p.add_argument(arg, type=Path)
     p.add_argument("--date", required=True)
     p.add_argument("--key", type=Path)
+    p.add_argument("--lock", type=Path, help="Require the same pre-scoring hashes")
     p.add_argument("--rates", type=Path)
     p.add_argument("--runs", nargs="+", type=Path, required=True)
+    constraints(p)
     a = p.parse_args()
     batch = read(a.batch)
     ground = index(a.bank, a.cases, a.supplement, a.date)
     runs = [read(f) for f in a.runs]
     if not a.key:
+        if a.lock:
+            p.error("provide --key when checking --lock")
         save(a.output, validated(batch, ground, runs))
         return
     rates = read(a.rates) if a.rates else {}
-    report, _ = score(batch, ground, runs, a.key, rates)
+    report, sheet = score(batch, ground, runs, a.key, rates, read(a.lock) if a.lock else None)
+    report["recommendation"] = select(report["results"], limits(a))
+    report["leave_one_out"] = evaluate_selection(runs, sheet, rates, limits(a))
     save(a.output, report)
 
 

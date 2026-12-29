@@ -70,7 +70,7 @@ def main():
     inputs(batch)
     if a.provider == "local":
         if not a.directory or a.model not in MODELS:
-            p.error("local inference needs --directory and --model 2b or 9b")
+            p.error("local inference needs --directory and --model from " + ", ".join(MODELS))
         backend = Local(a.directory, a.model, a.threads, a.think_tokens, a.steps)
     else:
         if a.think_tokens:
