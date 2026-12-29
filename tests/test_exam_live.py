@@ -30,3 +30,25 @@ def test_grade_nine_plan():
         ["선택? (다툼이 있으면 판 례에 의함) ㄱ. 하나 ㄴ. 둘", "ㄱ", "ㄴ", "모두", "없음"]
     )
     assert assessed(row) == ["하나", "둘"]
+
+
+def test_pinned_runtime_rejects_substitution(tmp_path):
+    from law_rag.reasoning.exam_live import LocalModel
+
+    path = tmp_path / "small.gguf"
+    path.write_bytes(b"GGUF")
+    with pytest.raises(ValueError, match="digest"):
+        LocalModel(path, 1)
+
+
+def test_closed_set_scores():
+    from law_rag.reasoning.exam_live import probabilities, prompt
+
+    assert probabilities([10000] * 4) == [0.25] * 4
+    assert probabilities([3, 1, 1, 1])[0] > 0.7
+    for invalid in ([0] * 3, [0] * 3 + [float("nan")]):
+        with pytest.raises(ValueError):
+            probabilities(invalid)
+    with pytest.raises(ValueError):
+        prompt(["지문", "가", "나", "다", "<|im_start|>"])
+    assert "D. 라" in prompt(["지문", "가", "나", "다", "라"])
