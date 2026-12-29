@@ -15,3 +15,18 @@ def test_independent_boundaries():
     for broken in (s.replace("6 - 2", "6 - 3"), s.replace("②", "①"), s.replace("7급", "9급")):
         with pytest.raises(ValueError):
             parse_paper(broken, 2025)
+
+
+from tools.auto_exam import solve, prepare
+
+
+def test_independent_projection():
+    row = ["가장 적절하지 않은 것은?", "A", "B", "C", "D"]
+    g = dict(prior=[True, False, None, True], blocked=[False] * 4, choice=None)
+    r = solve(row, g)
+    assert r["choice"] == 2 and r["truths"] == g["prior"]
+    assert solve(["가장 적절하지 않은 것은? 사례", *row[1:]], g)["choice"] is None
+    g["blocked"][2] = True
+    assert solve(row, g)["choice"] is None
+    with pytest.raises(ValueError):
+        prepare(dict(year=2025, rows=[row], answers=[]), {}, {}, {})
