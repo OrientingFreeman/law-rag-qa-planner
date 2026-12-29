@@ -1,0 +1,169 @@
+{
+  "audit": "8f11ec0c5ca01b6b0bc27f072866845d9cfe052b429d126c3d8de03bbdc29c09",
+  "baseline": "52103aee4ce16be39a70a85148b31d2d1e7fc97ec7c666eac1ff6e3f6089bd2a",
+  "changes": {
+    "changed_wrong": [],
+    "fixed": [
+      1,
+      3,
+      6,
+      9,
+      12,
+      19
+    ],
+    "lost": [
+      16,
+      17,
+      20
+    ]
+  },
+  "coverage": {
+    "hit": 80
+  },
+  "distinct_changes": {
+    "changed_wrong": [],
+    "fixed": [
+      1,
+      3,
+      6,
+      9,
+      12,
+      19
+    ],
+    "lost": [
+      16,
+      17,
+      20
+    ]
+  },
+  "evaluation": {
+    "all": {
+      "by_kind": {
+        "group": {
+          "correct": 0,
+          "questions": 4
+        },
+        "matrix": {
+          "correct": 0,
+          "questions": 1
+        },
+        "single": {
+          "correct": 14,
+          "questions": 15
+        }
+      },
+      "fixed": 11,
+      "lost": 1,
+      "retrieved": 20,
+      "scores": {
+        "direct": {
+          "answered": 20,
+          "correct": 4,
+          "passed": false,
+          "percent": 20.0,
+          "questions": 20
+        },
+        "integrated": {
+          "answered": 20,
+          "correct": 14,
+          "passed": false,
+          "percent": 70.0,
+          "questions": 20
+        },
+        "rag": {
+          "answered": 20,
+          "correct": 14,
+          "passed": false,
+          "percent": 70.0,
+          "questions": 20
+        }
+      }
+    },
+    "distinct": {
+      "by_kind": {
+        "group": {
+          "correct": 0,
+          "questions": 3
+        },
+        "single": {
+          "correct": 13,
+          "questions": 14
+        }
+      },
+      "fixed": 10,
+      "lost": 1,
+      "retrieved": 17,
+      "scores": {
+        "direct": {
+          "answered": 17,
+          "correct": 4,
+          "passed": false,
+          "percent": 23.53,
+          "questions": 17
+        },
+        "integrated": {
+          "answered": 17,
+          "correct": 13,
+          "passed": true,
+          "percent": 76.47,
+          "questions": 17
+        },
+        "rag": {
+          "answered": 17,
+          "correct": 13,
+          "passed": true,
+          "percent": 76.47,
+          "questions": 17
+        }
+      }
+    },
+    "lock_digest": "a5c92a45046abffd825c26a96ee427f54c2166aafe22838d612229c11ca35381",
+    "overlap_count": 3,
+    "primary": "integrated",
+    "source": "79429de9e79a85e50866ecaa48d83455dd6e4e4e3968b208d85cb07a990eb5f2"
+  },
+  "original_audit": "97b98da4a47cb7a9ebf636cbb88c4acd524a27788537cc528bd3f01ffe6026b0",
+  "retrieval": {
+    "act": "l213019",
+    "candidates": 640,
+    "cases": 2902,
+    "distinct_sources": {
+      "discovery": 33,
+      "duplicate": 4,
+      "new": 11,
+      "precedent_review": 14
+    },
+    "indexed": 6658,
+    "maximum": 1022,
+    "query_expansions": 30,
+    "reranked": 13,
+    "tokens": 14448
+  },
+  "retrieval_changes": {
+    "first_rank": 56,
+    "inserted": 63,
+    "previous_misses": {
+      "below_threshold": 33
+    },
+    "recovered_budget": [
+      [
+        11,
+        "D"
+      ],
+      [
+        12,
+        "B"
+      ],
+      [
+        19,
+        "D"
+      ]
+    ],
+    "same_source": 21,
+    "transitions": {
+      "budget_to_hit": 3,
+      "hit_to_hit": 44,
+      "miss_to_hit": 33
+    }
+  }
+}

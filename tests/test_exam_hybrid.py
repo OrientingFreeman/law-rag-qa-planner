@@ -312,3 +312,29 @@ def test_regression_is_retrieval_only_and_covers_same_claims():
     assert sum(new["option_status"].values()) == sum(old["option_status"].values())
     assert new["option_status"]["miss"] == len(new["uncovered"])
     assert new["retrieved"] + len(new["missing"]) == new["questions"]
+
+
+def test_stage104_results_are_bound_to_same_controls_and_retain_group_regression():
+    from tools.score_hybrid import DATA, digest
+
+    def read(name):
+        return json.loads((DATA / ("exam_" + name + ".json")).read_text())
+
+    old, new = read("grade7_lock"), read("hybrid_lock")
+    before, metrics = read("grade7_metrics"), read("hybrid_metrics")
+    after = metrics["evaluation"]
+    assert metrics["baseline"] == old["run"] and after["lock_digest"] == digest(new)
+    for key in ("batch", "direct_run", "date", "weights", "threads", "runtime", "checked"):
+        assert new[key] == old[key]
+    assert new["predictions"]["direct"] == old["predictions"]["direct"]
+    assert sum(metrics["coverage"].values()) == new["checked"]
+    for cohort, key in (("all", "changes"), ("distinct", "distinct_changes")):
+        changes = metrics[key]
+        a = before[cohort]["scores"]
+        b = after[cohort]["scores"]
+        assert a["direct"] == b["direct"]
+        assert b["integrated"]["correct"] - a["integrated"]["correct"] == len(
+            changes["fixed"]
+        ) - len(changes["lost"])
+    assert after["all"]["by_kind"]["group"] == {"questions": 4, "correct": 0}
+    assert metrics["changes"]["lost"] == [16, 17, 20]
