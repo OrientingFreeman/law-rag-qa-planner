@@ -157,3 +157,65 @@ def test_refusal_partial_response_and_rate_limit(monkeypatch):
     for status in ("http_429", "blocked"):
         res = backend.answer(prompt(BATCH["rows"][0]))
         assert res["status"] == status and res["choice"] is None and "private" not in str(res)
+
+
+def remote_trial():
+    backend = Backend()
+    backend.config = dict(provider="openai", model="abc")
+    return experiment(BATCH, Corpus(), backend)
+
+
+def test_measurement_charges_shared_inputs_once_and_keeps_refusals():
+    from law_rag.reasoning.exam_metrics import summary
+
+    run = remote_trial()
+    run["records"][1]["direct"].update(choice=None, status="incomplete")
+    report = summary(run, [1, 3], {"openai/abc": [1.0, 4.0]})
+    assert report["direct"]["percent"] == 50
+    assert report["direct"]["answered"] == 1 and report["rag"]["answered"] == 2
+    assert report["rag"]["percent"] == 100
+    assert report["paired"] == dict(retrieved=1, fixed=1, lost=0)
+    assert report["experiment_api_usd"] == pytest.approx(30 / 1e6)
+    assert report["rag"]["api_usd"] == pytest.approx(20 / 1e6)
+    assert summary(run, [1, 3], {})["direct"]["api_usd"] is None
+    run["records"][1]["rag"]["output_tokens"] = None
+    assert summary(run, [1, 3], {"openai/abc": [1.0, 4.0]})["experiment_api_usd"] is None
+    with pytest.raises(ValueError):
+        summary(run, [1, 3], {"openai/abc": [-5, 9]})
+
+
+@pytest.mark.parametrize(
+    "change", ["date", "reused", "evidence", "truncated", "order", "status", "time", "weights"]
+)
+def test_tampering_fails_before_sheet_read(change, tmp_path):
+    from tools.score_comparison import score
+
+    run = remote_trial()
+    first, second = run["records"]
+    if change == "date":
+        run["date"] = "2026-01-01"
+    if change == "reused":
+        first["rag"]["choice"] = 2
+    if change == "evidence":
+        second["evidence"] = []
+    if change == "truncated":
+        run["records"].pop()
+    if change == "order":
+        run["records"].reverse()
+    if change == "status":
+        second["rag"]["choice"] = None
+    if change == "time":
+        second["rag"]["elapsed_ns"] = -1
+    if change == "weights":
+        run["config"] = dict(provider="local", model="9b", weights="bad")
+    with pytest.raises(ValueError, match="cohort|mismatch|response|timing|weights"):
+        score(BATCH, Corpus(), [run], tmp_path / "missing", {})
+
+
+def test_cannot_pass_one_run_twice():
+    from tools.score_comparison import validated
+
+    run = remote_trial()
+    assert validated(BATCH, Corpus(), [run])["batch"] == run["batch"]
+    with pytest.raises(ValueError, match="duplicate"):
+        validated(BATCH, Corpus(), [run, run])
