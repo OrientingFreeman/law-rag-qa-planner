@@ -50,3 +50,34 @@ def test_budget_fallback_sharing_and_whole_units():
         pack(row, "2020-09-26", s, [], len, context=10)
     with pytest.raises(ValueError):
         pack(row, "2018-09-26", s, [[(1, "a")]], len)
+
+
+def test_case_import_deduplicates_and_respects_changed_dockets(tmp_path):
+    from law_rag.reasoning.exam_library import collect, extend_cases, load_cache, fingerprint
+
+    row = dict(
+        법원명="대법원",
+        사건번호="2011도998877",
+        선고일자="20111230",
+        판시사항="쟁점",
+        판결요지="검토용 판단",
+        참조조문="형사소송법",
+        참조판례="",
+        판례정보일련번호="998877",
+    )
+    docs = collect(
+        [dict(row, 판결요지="별개의견"), dict(row, 판시사항="[1] 첫째 [2] 둘째"), row, row]
+    )
+    assert len(docs) == 1 and docs["p998877"]["rows"]["1"]["text"] == "검토용 판단"
+    file = tmp_path / "docs"
+    file.write_text("{}")
+    with pytest.raises(ValueError):
+        load_cache(file, fingerprint(docs))
+    case = docs["p998877"]
+    e = engine([])
+    e.changed = set()
+    extend_cases(e, {**docs, "p800000": dict(case, day="2021-01-01", changed=[row["사건번호"]])})
+    assert list(e.sources) == ["p998877.1"]
+    e.changed.add(row["사건번호"])
+    extend_cases(e, docs)
+    assert not e.sources
