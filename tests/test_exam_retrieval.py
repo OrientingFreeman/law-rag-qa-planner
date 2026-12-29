@@ -127,3 +127,33 @@ def test_verified_group_elimination_preserves_unknowns():
     review = assess(row, e, [])
     assert decide(review, 3) == 1
     assert [x["truth"] for x in review["checks"]] == [True, None, None, False]
+
+
+def test_hosted_dual_run_is_opt_in_bounded_and_lockable(monkeypatch, tmp_path):
+    import pytest
+    from tools import compare_hosted as h
+
+    b = dict(year=2020, rows=[["질문?", "가", "나", "다", "라"]], overlaps=[])
+    g = Grounding(engine())
+    models = dict(openai="example", gemini="example")
+    out = tmp_path / "trial"
+    monkeypatch.setenv("OPENAI_API_KEY", "never-record-this")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    info = h.compare(b, g, models, out)
+    assert info["calls_per_model"] == 1 and not out.exists() and "never-record" not in str(info)
+    with pytest.raises(ValueError, match="allowance"):
+        h.compare(b, g, models, out, enabled=True, cap=1)
+    calls = []
+
+    def mock(self, text):
+        calls.append(self.config["provider"])
+        return dict(status="ok", choice=1, input_tokens=20, output_tokens=1)
+
+    monkeypatch.setattr(h.Hosted, "answer", mock)
+    with pytest.raises(ValueError, match="GEMINI_API_KEY"):
+        h.compare(b, g, models, out, enabled=True, cap=2)
+    assert not calls and not out.exists()
+    monkeypatch.setenv("GEMINI_API_KEY", "never-record-this")
+    lock = h.compare(b, g, models, out, enabled=True, cap=2)
+    assert len(lock["runs"]) == 2 and set(calls) == set(models)
+    assert all("never-record" not in path.read_text() for path in out.iterdir())

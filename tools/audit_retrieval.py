@@ -5,7 +5,7 @@ from collections import Counter
 import json
 from pathlib import Path
 from tools.live_exam import inputs, digest, save
-from tools.review_live import index
+from tools.compare_exam import index
 
 
 def audit(batch, ground):
@@ -33,9 +33,13 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for k in ("batch", "bank", "cases", "supplement", "output"):
         p.add_argument(k, type=Path)
+    p.add_argument("--expansion", type=Path, help="Use stage 92 cache with proposition retrieval")
     p.add_argument("--date", required=True)
     a = p.parse_args()
     save(
         a.output,
-        audit(json.loads(a.batch.read_text()), index(a.bank, a.cases, a.supplement, a.date)),
+        audit(
+            json.loads(a.batch.read_text()),
+            index(a.bank, a.cases, a.supplement, a.date, a.expansion),
+        ),
     )

@@ -7,7 +7,14 @@ from time import perf_counter_ns
 from law_rag.reasoning.exam_variants import MODELS, Local
 from law_rag.reasoning.exam_remote import Hosted
 from tools.live_exam import inputs, digest, save
-from tools.review_live import index
+from tools.review_live import index as baseline, corpus
+from law_rag.reasoning.exam_composite import CompositeGrounding
+
+
+def index(bank, cases, supplement, day, expansion=None):
+    if expansion is None:
+        return baseline(bank, cases, supplement, day)
+    return CompositeGrounding(corpus(bank, cases, supplement, day, expansion))
 
 
 def plan(batch, ground):
@@ -49,6 +56,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     for arg in ("batch", "bank", "cases", "supplement", "output"):
         p.add_argument(arg, type=Path)
+    p.add_argument("--expansion", type=Path, help="Use stage 92 cache with proposition retrieval")
     p.add_argument("--date", required=True)
     p.add_argument("--provider", choices=("local", "openai", "gemini"), default="local")
     p.add_argument("--model", required=True)
@@ -83,7 +91,7 @@ def main():
             max_output=a.max_output,
             timeout=a.timeout,
         )
-    ground = index(a.bank, a.cases, a.supplement, a.date)
+    ground = index(a.bank, a.cases, a.supplement, a.date, a.expansion)
     save(a.output, experiment(batch, ground, backend))
 
 

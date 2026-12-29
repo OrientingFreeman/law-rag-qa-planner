@@ -57,6 +57,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     for arg in ("batch", "bank", "cases", "supplement", "output"):
         p.add_argument(arg, type=Path)
+    p.add_argument("--expansion", type=Path, help="Use stage 92 cache with proposition retrieval")
     p.add_argument("--date", required=True)
     p.add_argument("--key", type=Path)
     p.add_argument("--lock", type=Path, help="Require the same pre-scoring hashes")
@@ -65,7 +66,7 @@ def main():
     constraints(p)
     a = p.parse_args()
     batch = read(a.batch)
-    ground = index(a.bank, a.cases, a.supplement, a.date)
+    ground = index(a.bank, a.cases, a.supplement, a.date, a.expansion)
     runs = [read(f) for f in a.runs]
     if not a.key:
         if a.lock:
@@ -74,6 +75,8 @@ def main():
         return
     rates = read(a.rates) if a.rates else {}
     report, sheet = score(batch, ground, runs, a.key, rates, read(a.lock) if a.lock else None)
+    if a.expansion:
+        report["retriever"] = "composite"
     report["recommendation"] = select(report["results"], limits(a))
     report["leave_one_out"] = evaluate_selection(runs, sheet, rates, limits(a))
     save(a.output, report)

@@ -84,6 +84,7 @@ def main():
     p.add_argument("--allow-remote", action="store_true")
     for name in ("batch", "bank", "cases", "supplement", "output"):
         p.add_argument("--" + name, type=Path)
+    p.add_argument("--expansion", type=Path, help="Use stage 92 cache with proposition retrieval")
     p.add_argument("--date")
     constraints(p)
     a = p.parse_args()
@@ -106,7 +107,9 @@ def main():
     if chosen["mode"] == "rag":
         if not all((a.date, a.bank, a.cases, a.supplement)):
             p.error("RAG requires --date, --bank, --cases and --supplement")
-        ground = index(a.bank, a.cases, a.supplement, a.date)
+        if (report.get("retriever") == "composite") != bool(a.expansion):
+            p.error("use the calibrated retrieval mode and matching --expansion")
+        ground = index(a.bank, a.cases, a.supplement, a.date, a.expansion)
     backend = connect(chosen["config"], a.directory, a.allow_remote)
     result = apply_choice(batch, chosen, backend, ground)
     save(a.output, dict(result, calibration=digest(report)))
