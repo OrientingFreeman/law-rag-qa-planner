@@ -190,3 +190,22 @@ def test_historical_votes_check_scope_and_abstain_on_conflict():
     for old, new in [("3일", "4일"), ("피고인", "검사")]:
         assert idx.lookup(body.replace(old, new)) is None
     assert HistoricalIndex([([body, body], [True, False])]).lookup(body) is None
+
+
+def test_history_cannot_displace_authority_or_reverse_polarity():
+    from tools.refine_live import refine
+
+    feat = dict(
+        rule=None,
+        conflict=False,
+        eligible=[True] * 4,
+        positive=False,
+        history=[1, 0, 0, 0],
+        matches=[None] * 4,
+    )
+    votes = [None, dict(score=-0.8), None, None]
+    assert refine(1, feat, [1, 0, 0, 0], votes, False) == 2
+    assert refine(1, dict(feat, positive=True), [1, 0, 0, 0], votes, False) == 1
+    assert (
+        refine(1, dict(feat, matches=[dict(score=3)] + [None] * 3), [1, 0, 0, 0], votes, False) == 1
+    )
