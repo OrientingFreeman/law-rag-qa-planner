@@ -8,6 +8,7 @@ from tempfile import NamedTemporaryFile
 
 from law_rag.reasoning.exam_precedent_sources import (
     SCHEMA,
+    case_specs,
     catalog,
     supplement_catalog,
     extract,
@@ -25,13 +26,16 @@ def read_html(path):
         return extract(path.stem, f.read(MAX_BYTES + 1))
 
 
-def prepare(output, directory=None, *, download=False, supplement=False):
+def prepare(output, directory=None, *, download=False, supplement=False, expansion=False):
     if download and directory is not None:
         raise ValueError("select only one source")
-    specs = supplement_catalog() if supplement else catalog()
+    if expansion:
+        specs = case_specs(supplement=supplement, expansion=True)
+    else:
+        specs = supplement_catalog() if supplement else catalog()
 
     def validate(path):
-        return load_cases(path, supplement=supplement)
+        return load_cases(path, supplement=supplement, expansion=expansion)
 
     if output.exists() and directory is None:
         return summary(validate(output))
@@ -86,7 +90,11 @@ def atomic(path, data, validate=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
+        "--expansion", action="store_true", help="Prepare the stage 92 retrieval corpus separately"
+    )
+    group.add_argument(
         "--supplement", action="store_true", help="Prepare reviewed supplement in a separate cache"
     )
     parser.add_argument("path", type=Path, help="Output cache or, with --inspect, p<ID>.html")
@@ -103,7 +111,11 @@ def main():
             result = dict(case=doc, spec=spec(doc), review_required=True)
         else:
             result = prepare(
-                args.path, args.html_dir, download=args.download, supplement=args.supplement
+                args.path,
+                args.html_dir,
+                download=args.download,
+                supplement=args.supplement,
+                expansion=args.expansion,
             )
         print(json.dumps(result, ensure_ascii=False, indent=2))
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as e:

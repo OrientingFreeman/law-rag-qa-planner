@@ -67,10 +67,15 @@ def review(batch, run, features, report, ground, model):
     return dict(report, grounded=answers, reviews=audits)
 
 
-def index(bank, cases, supplement, day):
-    return Grounding(
-        Engine(load(bank) | load_cases(cases) | load_cases(supplement, supplement=True), day)
-    )
+def corpus(bank, cases, supplement, day, expansion=None):
+    docs = load(bank) | load_cases(cases) | load_cases(supplement, supplement=True)
+    if expansion is not None:
+        docs.update(load_cases(expansion, expansion=True))
+    return Engine(docs, day)
+
+
+def index(bank, cases, supplement, day, expansion=None):
+    return Grounding(corpus(bank, cases, supplement, day, expansion))
 
 
 if __name__ == "__main__":

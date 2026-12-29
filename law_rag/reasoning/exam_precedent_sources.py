@@ -266,7 +266,20 @@ def supplement_catalog():
     return json.loads(CATALOG.with_name("exam_supplement.json").read_text("utf8"))
 
 
-def load_cases(path, *, supplement=False):
+def case_specs(*, supplement=False, expansion=False):
+    if not expansion:
+        return supplement_catalog() if supplement else catalog()
+    if supplement:
+        raise ValueError("choose one supplemental catalog")
+    extra = json.loads(CATALOG.with_name("exam_expansion.json").read_text("utf8"))
+    prior = catalog() | supplement_catalog()
+    merged = prior | extra
+    if prior.keys() & extra.keys() or len({v["docket"] for v in merged.values()}) != len(merged):
+        raise ValueError("duplicate case in expansion")
+    return extra
+
+
+def load_cases(path, *, supplement=False, expansion=False):
     if path.stat().st_size > 64_000_000:
         raise ValueError("oversized precedent cache")
     data = json.loads(path.read_text("utf8"))
@@ -276,7 +289,7 @@ def load_cases(path, *, supplement=False):
         or not isinstance(data.get("cases"), list)
     ):
         raise ValueError("invalid precedent cache")
-    specs = supplement_catalog() if supplement else catalog()
+    specs = case_specs(supplement=supplement, expansion=expansion)
     out = {}
     seen = set()
     for doc in data["cases"]:

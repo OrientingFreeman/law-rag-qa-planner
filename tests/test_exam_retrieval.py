@@ -21,3 +21,23 @@ def test_diagnose_preserves_plan_and_hides_text():
     assert report["miss_reasons"] == {"short": 1, "long_unit": 1, "no_overlap": 1}
     assert report["records"][0]["hits"] == g.search(row)
     assert s not in json.dumps(report, ensure_ascii=False)
+
+
+def test_expansion_is_disjoint_and_requires_complete_verified_cache(tmp_path):
+    import pytest
+    from law_rag.reasoning.exam_precedent_sources import case_specs, load_cases, SCHEMA
+
+    assert len(case_specs(expansion=True)) == 103
+    with pytest.raises(ValueError):
+        case_specs(expansion=True, supplement=True)
+    f = tmp_path / "extra"
+    f.write_text(json.dumps(dict(schema=SCHEMA, cases=[])))
+    with pytest.raises(ValueError, match="incomplete"):
+        load_cases(f, expansion=True)
+    f.write_text(
+        json.dumps(
+            dict(schema=SCHEMA, cases=[dict(id="p102365", day="1986-10-28", docket="84도693")])
+        )
+    )
+    with pytest.raises(ValueError, match="changed"):
+        load_cases(f, expansion=True)
