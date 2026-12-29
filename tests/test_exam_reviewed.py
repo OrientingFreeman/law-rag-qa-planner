@@ -233,3 +233,56 @@ def test_retrial_scope(text, expected):
     r = next(r for r in mod.RULES if r.name == "retrial_object")
     m = r.pattern().fullmatch(mod.compact(text))
     assert (bool(m["expected"]) if m else None) is expected
+
+
+@pytest.mark.parametrize(
+    "name,scope,yes,no,condition,changed",
+    [
+        (
+            "remote_storage",
+            "압수·수색영장에 컴퓨터 등 정보처리장치에 저장된 전자정보만 기재되어 있는 경우 원격지 서버에 저장된 전자정보를 압수",
+            "할 수 없다",
+            "할 수 있다",
+            "만 기재",
+            "도 기재",
+        ),
+        (
+            "recording_original",
+            "녹음테이프의 대화내용이 중단되었다고 볼 만한 사정이 없다는 점만으로는 녹음테이프가 원본이라는 점이 증명된 것으로 볼 수",
+            "없다",
+            "있다",
+            "점만으로는",
+            "점과 다른 자료로",
+        ),
+        (
+            "sentence_midpoint",
+            "피고인이 제1심 판결 선고 시 소년에 해당하여 부정기형을 선고받았고 피고인만이 항소한 항소심에서 피고인이 성년에 이르러 제1심의 부정기형을 정기형으로 변경해야 할 경우 불이익변경금지 원칙 위반 여부를 판단하는 기준은 부정기형의",
+            "장기와 단기의 중간형이다",
+            "단기이다",
+            "피고인만이",
+            "검사만이",
+        ),
+    ],
+)
+def test_reviewed_scope_and_conclusion(name, scope, yes, no, condition, changed):
+    p = next(r for r in mod.RULES if r.name == name).pattern()
+    assert p.fullmatch(mod.compact(scope + yes))["expected"]
+    assert p.fullmatch(mod.compact(scope + no))["opposite"]
+    assert not p.fullmatch(mod.compact(scope.replace(condition, changed) + yes))
+
+
+def test_reviewed_registry_and_missing_context():
+    assert len({r.name for r in mod.RULES}) == len(mod.RULES)
+    cases = mod.catalog().keys() | mod.supplement_catalog().keys()
+    ambiguous = "재판장은 증인신문 전에 증인에게 먼저 위증의 벌을 경고한 다음 선서서에 따라 선서하도록 해야 하고, 증언거부권을 행사할 수 있음을 설명해야 한다."
+    for r in mod.RULES:
+        for key, anchor in r.sources:
+            assert anchor and (key.startswith("cpa.") or key.split(".")[0] in cases)
+        assert not r.pattern().fullmatch(mod.compact(ambiguous))
+
+
+def test_reviewed_frozen_predictions(tmp_path):
+    from tools.check_exam_reviewed import verify_answers
+
+    with pytest.raises(ValueError, match="unfrozen"):
+        verify_answers(tmp_path, tmp_path, {})

@@ -69,9 +69,9 @@
   "2024-intro": {
     "questions": 6,
     "units": 24,
-    "proposed": 14,
+    "proposed": 15,
     "answered": 0,
-    "prediction_digest": "246c38536a6682c7e9d2e0a4fd7842c1d3cc065d3154a81e6d81d34d35624b00",
+    "prediction_digest": "31f6ac57fbabb5a293f9766e7c56271196c673e2b549133139afbad4e32fa583",
     "fresh": [
       [
         "probe-14:1",
@@ -92,6 +92,13 @@
         true,
         [
           "offsite_warrant"
+        ]
+      ],
+      [
+        "probe-16:3",
+        false,
+        [
+          "remote_storage"
         ]
       ],
       [
@@ -116,7 +123,7 @@
         ]
       ]
     ],
-    "trace": "6645ac5d989f44c64f87adf8c75f39997d4f2616ae4ca87d9dbb156d68d4154e",
+    "trace": "2aeb514e8a6717d5d90d6f32a7d7b79767b3e2e32cd86cd6d2ee40ca9ec6f1a0",
     "answers": []
   },
   "2025-intro": {
@@ -154,9 +161,9 @@
   "2026-intro": {
     "questions": 6,
     "units": 24,
-    "proposed": 6,
+    "proposed": 10,
     "answered": 0,
-    "prediction_digest": "ebc530f8dc3439499dd7e3efa945713809344b336de53204bc60fd63ca7aa79e",
+    "prediction_digest": "4c5ef792b09cf10f21f1b953459c6cfeb33d6fd65550f84f269668460c89affe",
     "fresh": [
       [
         "probe-15:2",
@@ -178,17 +185,45 @@
         [
           "defence_on_appeal"
         ]
+      ],
+      [
+        "probe-19:3",
+        true,
+        [
+          "nonverbal_sound"
+        ]
+      ],
+      [
+        "probe-19:4",
+        true,
+        [
+          "recording_original"
+        ]
+      ],
+      [
+        "probe-20:3",
+        true,
+        [
+          "sentence_midpoint"
+        ]
+      ],
+      [
+        "probe-20:4",
+        true,
+        [
+          "partial_acquittal"
+        ]
       ]
     ],
-    "trace": "927acfd4123593376a915c708742513d756f5612b63a13e2fcae94cc949b92b5",
+    "trace": "ee468e3c055f05b755662fd06bddfe430cf4d579a8cb706dff1da85a9e354aca",
     "answers": []
   },
   "2026-military": {
     "questions": 25,
     "units": 100,
-    "proposed": 50,
+    "proposed": 51,
     "answered": 6,
-    "prediction_digest": "13ee435638db0d29e794b4ca57e64c6b1daa22488a464180b976102163692043",
+    "prediction_digest": "c1069ee1830818aa64ed1ac6b4930ca01b4dae1c60cd8c20cd6a5d83c3a51c9a",
     "fresh": [
       [
         "probe-2:3",
@@ -275,13 +310,6 @@
         ]
       ],
       [
-        "probe-11:2",
-        false,
-        [
-          "oath_exceptions"
-        ]
-      ],
-      [
         "probe-11:3",
         false,
         [
@@ -324,10 +352,24 @@
         ]
       ],
       [
+        "probe-20:3",
+        true,
+        [
+          "completed_consent"
+        ]
+      ],
+      [
         "probe-21:1",
         true,
         [
           "impeachment_use"
+        ]
+      ],
+      [
+        "probe-22:1",
+        true,
+        [
+          "invalid_from_outset"
         ]
       ],
       [
@@ -338,7 +380,7 @@
         ]
       ]
     ],
-    "trace": "2132aea5fc84c6f0d981355c9bf98aea0947e9f9a903325db7275bf849f4be8b",
+    "trace": "726ae694bd46a96f2028f88f5133fe933b3dd62d16b11fa9027a688c8ac8b126",
     "answers": [
       [
         1,

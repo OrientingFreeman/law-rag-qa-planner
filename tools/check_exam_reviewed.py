@@ -80,15 +80,67 @@ def replay(cache, precedents, development, export, supplement=None):
     return results
 
 
+def verify_answers(keys, development, results):
+    """Read keys only after comparing the frozen replay with the regression file."""
+    from hashlib import sha256
+    import subprocess
+    import re
+    from .check_exam_case_application import check_keys, KEYS, BASELINE
+
+    sources = dict(KEYS)
+    sources["2023-intro"] = (
+        "2023-key.pdf",
+        "나",
+        "6879bf708fab024d590544bfef45f2c4f4a68db03802af2b42151d7535d6ce59",
+    )
+    sources["2026-military"] = (
+        "military-key.pdf",
+        "9급",
+        json.loads(BASELINE.read_text())["key_digest"],
+    )
+    if digest(results) != digest(json.loads(EXPECTED.read_text())):
+        raise ValueError("unfrozen predictions")
+    papers = {
+        n: read(development, n, entry["digest"])
+        for n, entry in json.loads(BASE.read_text())["papers"].items()
+    }
+    options = check_keys(keys, results, papers, sources=sources)
+    attempted = correct = 0
+    for name, result in results.items():
+        if not result["answers"]:
+            continue
+        filename, form, checksum = sources[name]
+        path = (keys / filename).resolve()
+        if sha256(path.read_bytes()).hexdigest() != checksum:
+            raise ValueError("unexpected answer sheet")
+        text = subprocess.check_output(["pdftotext", "-layout", str(path), "-"]).decode()
+        subject = "형사소송법" if form == "9급" else "형사소송법개론"
+        rows = [
+            line.split()[3:]
+            for line in text.splitlines()
+            if re.match(rf"^\s*\d+\s+{subject}\s+{form}\s+", line)
+        ]
+        if len(rows) != 1 or len(rows[0]) != len(papers[name]) or set(rows[0]) - set("1234"):
+            raise ValueError("unexpected key layout")
+        for n, prediction in result["answers"]:
+            attempted += 1
+            correct += rows[0][n - 1] == str(prediction)
+    return dict(new_options=options, attempted=attempted, correct=correct)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("cache", "precedents", "development", "export"):
         parser.add_argument(arg, type=Path)
     parser.add_argument("--supplement", type=Path)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--keys", type=Path)
     args = vars(parser.parse_args())
+    keys = args.pop("keys")
     check = args.pop("check")
     results = replay(**args)
     print(json.dumps(results, ensure_ascii=False, indent=2))
     if check and digest(results) != digest(json.loads(EXPECTED.read_text())):
         raise SystemExit("reviewed regression")
+    if keys:
+        print(verify_answers(keys, args["development"], results))

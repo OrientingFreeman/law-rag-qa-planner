@@ -97,8 +97,8 @@ def replay(cache, precedents, development, grade7, export, *, baseline=PREVIOUS,
     return results, papers
 
 
-def check_keys(folder, results, papers):
-    sources = dict(KEYS)
+def check_keys(folder, results, papers, *, sources=None):
+    sources = dict(KEYS if sources is None else sources)
     sources["2026-military"] = (
         "military-key.pdf",
         "9급",
