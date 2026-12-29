@@ -359,3 +359,17 @@ def test_review_bound_to_baseline_is_never_used_for_routing():
     assert r["audit"] == baseline["audit"]
     assert r["summary"] == relevance([i["grade"] for i in r["items"]])
     assert len(set((x["question"], x["label"]) for x in r["items"])) == 20
+
+
+def test_probability_alignment_excludes_rule_confirmations():
+    row = combo()
+    layout = layout_for(row)
+    c = checks(layout, ["TRUE", "UNKNOWN", "UNKNOWN", "UNKNOWN"])
+    for x in c:
+        x["source"] = "k"
+    rec = dict(
+        base=3, choice=3, method="combination", checks=c, kind="group", beliefs=[1, 0.1, 0.5, 0.9]
+    )
+    result = group_metrics([row], [rec], [3])
+    assert result["combination_estimates"] == dict(compared=3, matched=2, abstained=1)
+    assert result["derived_truth"] == dict(compared=1, matched=1)

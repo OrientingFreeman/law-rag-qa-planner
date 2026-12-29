@@ -1,7 +1,6 @@
 """Grade only complete, frozen results, separating regression from first-use transfer."""
 
 import argparse
-import json
 from pathlib import Path
 from collections import Counter, defaultdict
 from hashlib import sha256
@@ -22,6 +21,7 @@ def group_metrics(rows, records, keys, omit=()):
     states = Counter()
     errors = {}
     methods = Counter()
+    binary = Counter()
     seen = compared = matched = 0
     for i, (row, r, key) in enumerate(zip(rows, records, keys, strict=True), 1):
         if i in omit:
@@ -47,6 +47,11 @@ def group_metrics(rows, records, keys, omit=()):
             states[c["state"]] += 1
             seen += c["source"] is not None
             v = truth(c)
+            if pattern and "beliefs" in r and v is None:
+                probability = r["beliefs"][j]
+                binary["compared"] += 1
+                binary["matched"] += probability != 0.5 and (probability > 0.5) == pattern[j]
+                binary["abstained"] += probability == 0.5
             if v is not None and pattern:
                 compared += 1
                 matched += v == pattern[j]
@@ -59,6 +64,7 @@ def group_metrics(rows, records, keys, omit=()):
         states=states,
         attached=seen,
         errors=errors,
+        combination_estimates=dict(binary),
         derived_truth=dict(compared=compared, matched=matched),
     )
 
@@ -90,6 +96,8 @@ def score(batch, result, frozen, path):
         all=group_metrics(*args),
         distinct=group_metrics(*args, batch["overlaps"]),
     )
+    main = result["all"]["routed"]
+    result["target_80"] = main["correct"] * 5 >= main["questions"] * 4
     if year == "2020":
         ref = read(DATA / "exam_hybrid_lock.json")
         result["matches_104"] = frozen["predictions"]["base"] == ref["predictions"]["integrated"]
