@@ -14,6 +14,13 @@ def inputs(batch):
     rows = batch["rows"]
     if not isinstance(rows, list) or not rows or any(not isinstance(r, list) for r in rows):
         raise ValueError("invalid rows")
+    excluded = batch["overlaps"]
+    if (
+        not isinstance(excluded, list)
+        or any(type(i) is not int or not 1 <= i <= len(rows) for i in excluded)
+        or sorted(set(excluded)) != excluded
+    ):
+        raise ValueError("invalid or repeated overlap indices")
     return [prompt(r) for r in rows]
 
 

@@ -209,3 +209,29 @@ def test_history_cannot_displace_authority_or_reverse_polarity():
     assert (
         refine(1, dict(feat, matches=[dict(score=3)] + [None] * 3), [1, 0, 0, 0], votes, False) == 1
     )
+
+
+def test_user_decisions_do_not_certify_model_truth():
+    from tools.solve_live import decisions
+
+    feature = dict(positive=False, rule=None, conflict=False)
+    features = dict(records=[feature, dict(feature, conflict=True), dict(feature, rule=4)])
+    report = dict(
+        routed=[1, None, 4],
+        revised=[1, None, 4],
+        previous=[1, None, 4],
+        alignments=[[None] * 4] * 3,
+    )
+    result = decisions(report, features)
+    assert [x["source"] for x in result] == ["model_estimate", "abstained", "rule"]
+    assert all(x["review_required"] for x in result)
+    with pytest.raises(ValueError):
+        decisions(dict(report, revised=[1, 1, 4]), features)
+
+
+@pytest.mark.parametrize("extra", [[0], [2], [True], [1, 1], {"key": 1}])
+def test_overlap_metadata_must_be_plain_indices(extra):
+    from tools.live_exam import inputs
+
+    with pytest.raises(ValueError):
+        inputs(dict(year=2025, rows=[["선택?", "가", "나", "다", "라"]], overlaps=extra))
