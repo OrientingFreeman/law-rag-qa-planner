@@ -110,3 +110,30 @@ def test_queries_keep_negation_and_do_not_use_neighboring_propositions():
     assert any("공소제기" in s for s in q.alternatives)
     assert all("없다" in s for s in q.alternatives)
     assert not expand("검사가 또는 법원이 판단할 사항?", "해당한다").actor
+
+
+def test_bm25_normalizes_legal_phrases_and_ranks_rare_terms():
+    from law_rag.reasoning.exam_hybrid import BM25
+
+    b = BM25({"a": "법원의 판결", "b": "법원의 기소 관련 판결", "c": "항고인의 이의신청"})
+    assert max(b.rank("공소제기 관련 판결").items(), key=lambda x: x[1])[0] == "b"
+    assert b.rank("") == {}
+
+
+def test_hybrid_cache_checks_order_and_bytes(tmp_path):
+    np = pytest.importorskip("numpy")
+    from law_rag.reasoning.exam_hybrid import matrix
+
+    cache = tmp_path / "vectors"
+    encoder = SimpleNamespace(encode=lambda xs: np.ones((len(xs), 384)))
+    a = matrix(["a", "b"], encoder, cache)
+    assert np.allclose(a, matrix(["a", "b"], None, cache))
+    with pytest.raises(ValueError, match="mismatch"):
+        matrix(["b", "a"], None, cache)
+    with np.load(cache) as data:
+        saved = dict(data)
+    saved["matrix"][0, 1] = 4
+    with cache.open("wb") as f:
+        np.savez(f, **saved)
+    with pytest.raises(ValueError, match="mismatch"):
+        matrix(["a", "b"], None, cache)
