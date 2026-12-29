@@ -1,0 +1,130 @@
+{
+  "all": {
+    "grounded": {
+      "answered": 25,
+      "correct": 13,
+      "passed": false,
+      "percent": 52.0,
+      "questions": 25
+    },
+    "hybrid": {
+      "answered": 25,
+      "correct": 11,
+      "passed": false,
+      "percent": 44.0,
+      "questions": 25
+    },
+    "model": {
+      "answered": 25,
+      "correct": 10,
+      "passed": false,
+      "percent": 40.0,
+      "questions": 25
+    },
+    "previous": {
+      "answered": 22,
+      "correct": 8,
+      "passed": false,
+      "percent": 32.0,
+      "questions": 25
+    },
+    "revised": {
+      "answered": 25,
+      "correct": 10,
+      "passed": false,
+      "percent": 40.0,
+      "questions": 25
+    },
+    "routed": {
+      "answered": 25,
+      "correct": 10,
+      "passed": false,
+      "percent": 40.0,
+      "questions": 25
+    }
+  },
+  "analysis": {
+    "changes": {
+      "fixed": 3,
+      "lost": 0,
+      "still_wrong": 0
+    },
+    "groups": {
+      "aligned": {
+        "correct": 3,
+        "questions": 6
+      },
+      "complex_or_unknown_direction": {
+        "correct": 0,
+        "questions": 3
+      },
+      "no_second_pass": {
+        "correct": 6,
+        "questions": 11
+      },
+      "reviewed": {
+        "correct": 4,
+        "questions": 5
+      }
+    },
+    "polarity": {
+      "complex": {
+        "correct": 0,
+        "questions": 3
+      },
+      "negative": {
+        "correct": 9,
+        "questions": 15
+      },
+      "positive": {
+        "correct": 4,
+        "questions": 7
+      }
+    }
+  },
+  "primary": "grounded",
+  "without_overlaps": {
+    "grounded": {
+      "answered": 21,
+      "correct": 11,
+      "passed": false,
+      "percent": 52.38,
+      "questions": 21
+    },
+    "hybrid": {
+      "answered": 21,
+      "correct": 9,
+      "passed": false,
+      "percent": 42.86,
+      "questions": 21
+    },
+    "model": {
+      "answered": 21,
+      "correct": 8,
+      "passed": false,
+      "percent": 38.1,
+      "questions": 21
+    },
+    "previous": {
+      "answered": 18,
+      "correct": 6,
+      "passed": false,
+      "percent": 28.57,
+      "questions": 21
+    },
+    "revised": {
+      "answered": 21,
+      "correct": 8,
+      "passed": false,
+      "percent": 38.1,
+      "questions": 21
+    },
+    "routed": {
+      "answered": 21,
+      "correct": 8,
+      "passed": false,
+      "percent": 38.1,
+      "questions": 21
+    }
+  }
+}

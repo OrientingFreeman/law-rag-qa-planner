@@ -354,3 +354,19 @@ def test_chunked_weights_retry_before_writing_and_reject_wrong_range(tmp_path, m
     assert target.read_bytes() == b"abcde"
     with pytest.raises(ValueError, match="range"):
         model.download_gguf("https://example.invalid/", tmp_path / "bad", 6, 3)
+
+
+def test_paired_changes_and_complete_error_accounting():
+    from tools.score_live import diagnose
+
+    r = dict(
+        reviews=[dict(question=i) for i in (1, 2, 3)],
+        revised=[1, 2, 3, None],
+        grounded=[2, 1, 1, None],
+        alignments=[[None] * 4] * 4,
+    )
+    features = dict(records=[dict(positive=False, conflict=False, rule=None, matches=[])] * 4)
+    data = diagnose(r, features, [2, 2, 2, 2])
+    assert data["changes"] == dict(fixed=1, lost=1, still_wrong=1)
+    assert data["polarity"]["negative"] == dict(correct=1, questions=4)
+    assert sum(x["questions"] for x in data["groups"].values()) == 4

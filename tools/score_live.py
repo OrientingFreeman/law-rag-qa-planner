@@ -10,7 +10,7 @@ from tools.live_results import totals, digest, best
 from tools.review_live import choose
 from tools.score_autonomous import keys
 from tools.solve_live import decisions
-from tools.live_route import ROUTE
+from tools.live_route import ROUTE, group
 from law_rag.reasoning.exam_live import RUNTIME, SHA256, probabilities
 
 LOCKED = LIVE.with_name("exam_live_lock.json")
@@ -93,12 +93,52 @@ def seal(data, spec):
     )
 
 
+def diagnose(report, features, sheet):
+    """Disjoint error buckets and paired transitions, never inputs to inference."""
+    reviewed = {r["question"] for r in report["reviews"]}
+    buckets = {}
+    polarity = {}
+    changes = Counter()
+    for i, (pre, post, feat, votes, key) in enumerate(
+        zip(
+            report["revised"],
+            report[PRIMARY],
+            features["records"],
+            report["alignments"],
+            sheet,
+            strict=True,
+        ),
+        1,
+    ):
+        if i in reviewed:
+            cause = "reviewed"
+            if pre != post:
+                changes["fixed" if key == post else "lost" if key == pre else "still_wrong"] += 1
+        elif feat["conflict"] or feat["rule"]:
+            cause = "rule_or_conflict"
+        elif feat["positive"] is None:
+            cause = "complex_or_unknown_direction"
+        elif any(feat["matches"]) or any(votes):
+            cause = "aligned"
+        else:
+            cause = "no_second_pass"
+        for table, name in ((buckets, cause), (polarity, group(feat))):
+            entry = table.setdefault(name, dict(questions=0, correct=0))
+            entry["questions"] += 1
+            entry["correct"] += int(post == key)
+    return dict(
+        groups=buckets,
+        polarity=polarity,
+        changes={k: changes[k] for k in ("fixed", "lost", "still_wrong")},
+    )
+
+
 def evaluate(data, spec, keyfile):
     if seal(data, spec) != json.loads(LOCKED.read_text()):
         raise ValueError("prediction drift before scoring")
     sheet = keys(keyfile, spec["key"], "형사소송법", spec["grade"], spec["questions"])
     r = data["report"]
-    result = {"primary": PRIMARY}
+    result = {"primary": PRIMARY, "analysis": diagnose(r, data["features"], sheet)}
     for group, excluded in (("all", ()), ("without_overlaps", spec["overlaps"])):
         result[group] = {name: totals(r[name], sheet, excluded) for name in METHODS}
     return result
