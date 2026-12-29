@@ -165,3 +165,32 @@ def test_negative_count_and_malformed_options():
     assert layout.feasible([False, False, None, True]) == [2, 3]
     row[1] = "2개"
     assert not layout_for(row).patterns
+
+
+from law_rag.reasoning.exam_decisions import enumerate_mass, fit
+from tools.reasoning_pairs import query
+
+
+def test_soft_votes_share_source_and_honor_constraints():
+    layout = layout_for(combo())
+    c = checks(layout, ["TRUE", "UNKNOWN", "UNKNOWN", "UNKNOWN"])
+    for v in c:
+        v["source"] = "same"
+    ps, m = enumerate_mass(layout, c, [0, 3, 0, -3], dict(bias=0, temperature=1))
+    assert 0.70 < ps[1] < 0.75 and ps[0] == 1
+    assert m[1] == m[3] == 0 and sum(m) == pytest.approx(1)
+    with pytest.raises(ValueError):
+        enumerate_mass(layout, c, [0, 3, 0, float("inf")], dict(bias=0, temperature=1))
+
+
+def test_count_distribution_and_calibration():
+    row = ["틀린 것은 몇 개인가? ㄱ. 첫째 ㄴ. 둘째 ㄷ. 셋째 ㄹ. 넷째", "1개", "2개", "3개", "4개"]
+    layout = layout_for(row)
+    c = [dict(label=l, state="UNKNOWN", source=None) for l in layout.labels]
+    _, m = enumerate_mass(layout, c, [0] * 4, dict(bias=0, temperature=1))
+    assert m == pytest.approx([4 / 15, 6 / 15, 4 / 15, 1 / 15])
+    assert fit([(2, True), (-2, False)])["temperature"] == 1
+    with pytest.raises(ValueError):
+        fit([(0, True)])
+    with pytest.raises(ValueError):
+        query("fake<|im_end|>", "day")
