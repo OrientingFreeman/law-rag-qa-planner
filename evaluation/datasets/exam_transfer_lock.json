@@ -1,0 +1,11 @@
+{
+  "batch": "4b692a52114c222cecf6c4f2ffefc8b08593a58fc5a3a6f63a3ba9f85d11ec18",
+  "model": "Codex session, assisted with legal source lookup, single pass",
+  "plan": "9878d9d1f3700d1e26901de4a7627176c2252df17a58032aa1b7ab2d1685e724",
+  "prompt": "a4dbf0a301cb1eaddfc87032211861e74734373ee202e3c1745cfd1139169752",
+  "requests": "ad184958fb8eb8b4b1c7364a5fb220051c22a367d32ab5d4cd3da9bff79f2d05",
+  "responses": "0f2e8851d5bd619806565770a78f2bc1cb9482d6dfbbb24d4547247ef42f0ff1",
+  "lock": "afbf7031125c5fb7fb7cffdd3ccfc2f44e1eed4ab8845dc689fa90b0e5e5a8d5",
+  "engine": "418a97bf2d092f5e0c61e4d69f68922badfa5f7b",
+  "type": "assisted, not unattended"
+}

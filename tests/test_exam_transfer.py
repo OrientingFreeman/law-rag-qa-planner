@@ -118,3 +118,22 @@ def test_fixed_denominators():
     with pytest.raises(ValueError):
         answers("61 형사소송법 7급 2")
     assert len(answers("61 형사소송법 7급" + " 1" * 25)) == 25
+
+
+from tools.transfer_ollama import generate
+from io import BytesIO
+import json
+
+
+def test_local_generation():
+    def send(req, timeout):
+        assert req.full_url == "http://127.0.0.1:11434/api/generate"
+        payload = json.loads(req.data)
+        assert payload["model"] == "test" and json.loads(payload["prompt"]) == {"claim": "명제"}
+        assert payload["options"]["temperature"] == 0 and not payload["stream"]
+        return BytesIO(b'{"done":true,"response":"ok"}')
+
+    payload = {"instructions": "test", "request": {"claim": "명제"}}
+    assert generate("test", payload, send) == "ok"
+    with pytest.raises(ValueError):
+        generate("test", payload, lambda *a, **k: BytesIO(b'{"done":false}'))
