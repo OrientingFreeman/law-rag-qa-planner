@@ -268,3 +268,42 @@ def test_grounded_review_requires_margin_and_preserves_elimination():
     assert choose(1, 2, 1, [True] * 4, [0, 0, 5, 0]) == 3
     assert choose(1, 2, 1, [True, True, False, True], [0, 0, 5, 0]) == 1
     assert choose(1, 2, 1, [True] * 4, [0, 0, 0, 0]) == 1
+
+
+def test_scoring_drift_precedes_key_io(tmp_path, monkeypatch):
+    from tools import score_live as s
+
+    lock = tmp_path / "lock"
+    lock.write_text('{"expected":true}')
+    monkeypatch.setattr(s, "LOCKED", lock)
+    monkeypatch.setattr(s, "seal", lambda *_: {})
+    monkeypatch.setattr(s, "keys", lambda *_: pytest.fail("opened key before validation"))
+    with pytest.raises(ValueError, match="prediction drift"):
+        s.evaluate({}, {}, tmp_path / "not-read")
+
+
+def test_seal_rejects_model_or_second_pass_rewrites():
+    from tools.score_live import seal, ROUTE, METHODS, digest, RUNTIME, SHA256, json
+
+    spec = dict(batch="batch", questions=1, day="2025-07-05")
+    run = dict(batch="batch", weights=SHA256, runtime=RUNTIME, records=[dict(logits=[3, 1, 0, 0])])
+    features = dict(
+        batch="batch",
+        date=spec["day"],
+        previous=[1],
+        records=[dict(rule=None, conflict=False, positive=False)],
+    )
+    r = dict(
+        batch="batch",
+        model_run=digest(run),
+        features=digest(features),
+        router=digest(json.loads(ROUTE.read_text())),
+        alignments=[[None] * 4],
+        reviews=[],
+        **{name: [1] for name in METHODS},
+    )
+    data = dict(inference=run, features=features, report=r)
+    assert seal(data, spec)["reviews"] == 0
+    for method in ("grounded", "model"):
+        with pytest.raises(ValueError):
+            seal(dict(data, report=dict(r, **{method: [2]})), spec)
