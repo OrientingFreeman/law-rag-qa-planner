@@ -99,3 +99,22 @@ def test_court_boundaries():
         )
         is False
     )
+
+
+def test_separate_evidence():
+    assert (
+        run_rule(
+            "official",
+            "외국공무원이 직무상 증명할 수 있는 사항에 관하여 작성한 문서",
+            "당연히증거능력이있는서류",
+        )
+        is True
+    )
+    assert (
+        run_rule("official", "외국공무원이 직무상 증명할 수 있는 사항에 관하여 작성한 문서") is None
+    )
+    assert (
+        run_rule("juvenile", "소년보호사건에서 소년의 자백만으로 비행사실을 인정할 수 있다.")
+        is True
+    )
+    assert run_rule("juvenile", "형사사건에서 소년의 자백만으로 비행사실을 인정할 수 있다.") is None
