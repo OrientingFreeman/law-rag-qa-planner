@@ -179,3 +179,14 @@ def test_route_requires_paired_support_and_preserves_model_fallback():
     assert route(p, f, summary)["routed"] == [1] * 8 + [2]
     assert not summary["negative"]["use_previous"]
     assert not fit(p, f, [2] * 8 + [1])["positive"]["use_previous"]
+
+
+def test_historical_votes_check_scope_and_abstain_on_conflict():
+    from law_rag.reasoning.exam_parallels import HistoricalIndex
+
+    body = "피고인은 처분을 통지받은 날부터 3일 이내에 신청서를 제출할 수 있다."
+    idx = HistoricalIndex([([body], [True])])
+    assert idx.lookup(body.replace("있다", "없다"))["score"] < 0
+    for old, new in [("3일", "4일"), ("피고인", "검사")]:
+        assert idx.lookup(body.replace(old, new)) is None
+    assert HistoricalIndex([([body, body], [True, False])]).lookup(body) is None

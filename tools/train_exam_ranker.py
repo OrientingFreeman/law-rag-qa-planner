@@ -7,7 +7,7 @@ from law_rag.reasoning.exam_evaluation import SUBJECT
 from tools.exam_holdout import Exclusions
 
 
-def train(path, year, rows):
+def examples_before(path, year, rows):
     mask = Exclusions.from_claims(claim for row in rows for claim in row[1:])
     examples = []
     with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
@@ -39,4 +39,8 @@ def train(path, year, rows):
             examples.append(
                 ([t for i, t in pairs], [(i == int(key)) == direction for i, t in pairs])
             )
-    return Ranker(examples)
+    return examples
+
+
+def train(path, year, rows):
+    return Ranker(examples_before(path, year, rows))
