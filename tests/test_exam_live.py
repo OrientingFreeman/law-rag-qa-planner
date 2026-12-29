@@ -121,3 +121,23 @@ def test_contrasts_are_scope_sensitive():
     assert contrast(text, text.replace("24시간", "3일").replace("자료", "문서")) is None
     assert direction(["가장 적절하지 않은 것은?"]) is False
     assert direction(["옳은 것은? ㄱ. 내용"]) is None
+
+
+def test_signal_direction_and_eligibility():
+    from tools.live_features import signals
+
+    class Stub:
+        def score(self, x):
+            return 1
+
+        def feature(self, x):
+            return None
+
+    r = signals(
+        ["옳지 않은 것은?", "가", "나", "다", "라"],
+        dict(choice=None, conflict=False, truths=[True, None, None, None]),
+        Stub(),
+        Stub(),
+    )
+    assert r["history"] == [-1] * 4
+    assert r["eligible"] == [False, True, True, True]
