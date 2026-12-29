@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from . import exam_live
+from .exam_deliberate import deliberate, structured
 
 
 @dataclass(frozen=True)
@@ -32,7 +33,7 @@ MODELS = {
 
 
 class Local:
-    def __init__(self, directory, name, threads):
+    def __init__(self, directory, name, threads, think_tokens=0, steps=False):
         v = MODELS[name]
         self.config = dict(
             provider="local",
@@ -41,15 +42,25 @@ class Local:
             runtime=exam_live.RUNTIME,
             threads=threads,
         )
+        if type(think_tokens) != int or not 0 <= think_tokens <= 2048:
+            raise ValueError("invalid thinking budget")
+        if think_tokens:
+            self.config["think_tokens"] = think_tokens
+        if steps:
+            self.config["steps"] = True
         self.backend = exam_live.LocalModel(directory / v.WEIGHTS, threads, variant=v)
 
     def answer(self, text):
-        result = self.backend.infer(text)
+        if self.config.get("steps"):
+            text = structured(text)
+        budget = self.config.get("think_tokens")
+        result = deliberate(self.backend, text, budget) if budget else self.backend.infer(text)
         scores = result["logits"]
         label = scores.index(max(scores)) + 1 if scores.count(max(scores)) == 1 else None
         return dict(
             choice=label,
             input_tokens=result["tokens"],
-            output_tokens=0,
+            output_tokens=result.get("generated", 0),
+            **(dict(stop=result["stop"]) if budget else {}),
             status="ok" if label else "tie",
         )

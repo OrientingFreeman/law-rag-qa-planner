@@ -53,3 +53,28 @@ def test_wrong_weight_cannot_be_compared(tmp_path, name):
     (tmp_path / MODELS[name].WEIGHTS).write_bytes(b"wrong")
     with pytest.raises(ValueError, match="unexpected"):
         Local(tmp_path, name, 1)
+
+
+def test_bounded_generation_closes_and_counts_without_exporting_text():
+    from types import SimpleNamespace
+    from law_rag.reasoning.exam_deliberate import bounded, structured, SUFFIX
+    from law_rag.reasoning.exam_live import prompt
+
+    calls = []
+    m = SimpleNamespace(
+        n_ctx=lambda: 32,
+        token_eos=lambda: 9,
+        eval=calls.append,
+        reset=lambda: calls.append("reset"),
+        _ctx=SimpleNamespace(kv_cache_clear=lambda: calls.append("clear")),
+    )
+    for seq, expected in [([5, 6], (2, "limit")), ([5, 7], (1, "closed")), ([9], (0, "eos"))]:
+        calls.clear()
+        assert bounded(m, [1], 7, [7, 8], 2, iter(seq).__next__) == expected
+        assert calls[:3] == ["reset", "clear", [1]]
+        assert calls[-1] == [7, 8]
+    with pytest.raises(ValueError):
+        bounded(m, [1], 7, [7, 8], 30, lambda: 7)
+    text = prompt(BATCH["rows"][0])
+    assert structured(text).endswith(SUFFIX)
+    assert structured(text).split("user\n")[-1] == text.split("user\n")[-1]

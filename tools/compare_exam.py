@@ -52,13 +52,15 @@ def main():
     p.add_argument("--model", choices=MODELS, required=True)
     p.add_argument("--directory", type=Path, required=True)
     p.add_argument("--threads", type=int, default=8)
+    p.add_argument("--think-tokens", type=int, default=0)
+    p.add_argument("--steps", action="store_true", help="Add staged legal analysis instructions")
     a = p.parse_args()
     if a.output.exists():
         raise FileExistsError(a.output)
     batch = json.loads(a.batch.read_text())
     inputs(batch)
     ground = index(a.bank, a.cases, a.supplement, a.date)
-    backend = Local(a.directory, a.model, a.threads)
+    backend = Local(a.directory, a.model, a.threads, a.think_tokens, a.steps)
     save(a.output, experiment(batch, ground, backend))
 
 
