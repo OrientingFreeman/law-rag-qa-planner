@@ -10,9 +10,28 @@ from tools.freeze_transfer import project
 from tools.run_transfer import save, load, load_cases, AuthorityIndex, PrecedentIndex, probe
 
 
+def supported_row(row):
+    context = row[0].partition("?")[2].strip()
+    return not context or context.startswith("ㄱ.")
+
+
 def prepare(batch, docs, cases, extra, day=None):
     if set(batch) - {"rows", "year", "overlaps"} or type(batch["year"]) != int:
         raise ValueError("answer-free input required")
+    # A narrative, numeric count or paired list is not a list of standalone claims.
+    # Keep every question and slot in the score even if legacy segmentation cannot run.
+    standalone = [i for i, r in enumerate(batch["rows"]) if supported_row(r)]
+    if len(standalone) != len(batch["rows"]):
+        eligible = [batch["rows"][i] for i in standalone]
+        groups = [
+            dict(prior=[None] * len(assessed(r)), blocked=[False] * len(assessed(r)), choice=None)
+            for r in batch["rows"]
+        ]
+        if eligible:
+            sub = prepare(dict(year=batch["year"], rows=eligible), docs, cases, extra, day)
+            for i, g in zip(standalone, sub["groups"], strict=True):
+                groups[i] = g
+        return dict(batch=digest(batch), groups=groups)
     year = batch["year"]
     if day:
         # Year-based applicability alone would allow later decisions in the same year.
@@ -54,7 +73,7 @@ def prepare(batch, docs, cases, extra, day=None):
 
 def solve(row, group, engine=None):
     stem, _, context = row[0].partition("?")
-    supported = not context.strip() or context.strip().startswith("ㄱ.")
+    supported = supported_row(row)
     truths = []
     audit = []
     conflict = False

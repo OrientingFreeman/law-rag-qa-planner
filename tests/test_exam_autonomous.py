@@ -220,3 +220,25 @@ def test_similarity_influences_only_estimates():
     signals = AuthoritySignals(SimpleNamespace(sources={"u": SimpleNamespace(text=s)}))
     assert signals.score(s) > 0 and signals.score(s.replace("있다", "없다")) < 0
     assert signals.score("의견") == 0
+
+
+def test_unparsed_count_is_not_four_claims():
+    from tools.auto_exam import predict
+
+    q = ["옳은 것의 개수는? 문장 목록", "1개", "2개", "3개", "4개"]
+    b = {"year": 2025, "rows": [q]}
+    r = predict(b, prepare(b, {}, {}, {}))["records"]
+    assert len(r) == 1 and r[0]["choice"] is None and r[0]["truths"] == [None] * 4
+
+
+def test_ranking_cannot_relabel_or_inflate_totals():
+    from tools.score_autonomous import totals
+
+    q = dict(choice=1, truths=[True, None, None, None], conflict=False)
+    records = [q] * 19 + [dict(q, choice=None)]
+    actual = totals(records, [None] * 19 + [dict(candidate=1)], [1] * 20)
+    assert actual["passed"] and actual["correct"] == 19 and actual["decided"] == 20
+    assert actual["additional_correct"] == 1 and actual["answered"] == 19
+    assert not totals(records, [None] * 20, [2] + [1] * 19)["passed"]
+    with pytest.raises(ValueError):
+        totals([q], [dict(candidate=2)], [2])
