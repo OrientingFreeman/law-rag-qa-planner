@@ -1,8 +1,37 @@
 """Boolean constraints and calibrated soft votes are evaluated separately."""
 
 import re
-from .exam_composite import split, Split, LETTERS
+from .exam_composite import split, Split
 from .exam_independent import truth
+
+
+def shared_case(stem):
+    raw = stem.partition("?")[2]
+    prefix = re.split(
+        r"(?<!\S)(?:[ㄱ-ㅎ][.)]|(?:피고인\s*)?[甲乙丙丁戊己庚辛壬癸]\s*[-:–—])", raw, 1
+    )[0]
+    return (
+        re.sub(r"^\s*(?:\(다툼이 (?:있는 경우|있으면) 판례에 의함\))?\s*", "", prefix)
+        .removesuffix(" ")
+        .removesuffix("<보기>")
+        .strip()
+    )
+
+
+def category(stem):
+    m = re.fullmatch(
+        r"(.{2,90}?)이?\s*되는\s*것\s*\(○\)과\s*그렇지\s*않은\s*것\s*\(×\)을\s*바르게\s*연결한\s*것은",
+        stem.partition("?")[0].strip(),
+    )
+    return m[1] if m else ""
+
+
+def binary_subject(stem, body):
+    topic = category(stem)
+    condition = shared_case(stem)
+    if topic:
+        body = f"‘{body}’은 {topic}이 되는 경우이다."
+    return f"공통 사실관계: {condition}\n판단할 진술: {body}" if condition else body
 
 
 def layout_for(row):
@@ -12,17 +41,26 @@ def layout_for(row):
     # Admit alternate count/group wordings only after every label has been parsed.
     question, _, tail = row[0].partition("?")
     head = re.sub(r"\s+", "", question)
+    if category(row[0]) and layout.labels != tuple("ABCD"):
+        matrix = [re.sub(r"[ /,]", "", raw) for raw in row[1:]]
+        if len(set(matrix)) == 4 and all(
+            len(x) == len(layout.labels) and set(x) <= {"○", "×"} for x in matrix
+        ):
+            return Split(
+                "matrix",
+                layout.labels,
+                layout.claims,
+                tuple(tuple(m == "○" for m in x) for x in matrix),
+            )
     m = re.search(
-        r"(옳지않은|틀린|옳은|맞는)것(만을?모두고른것은|만을?고르면|을모두고르면|의개수는|은몇개인가|은모두몇개인가)$",
+        r"(옳지않은|틀린|옳은|맞는)것(만을?모두고른것은|만을?모두고르면|만을?고르면|을모두고르면|의개수는|은몇개인가|은모두몇개인가)$",
         head,
     )
     if not m or layout.labels == tuple("ABCD"):
         return layout
     labels = layout.labels
     first = re.search(r"(?:[ㄱ-ㅎ][.)]|[甲乙丙丁戊己庚辛壬癸]\s*[-:–—])", tail)
-    if not first or re.sub(
-        r"\s+|<보기>|\(다툼이 (?:있는 경우|있으면) 판례에 의함\)", "", tail[: first.start()]
-    ):
+    if not first or (shared_case(row[0]) and not tail[: first.start()].strip().endswith("<보기>")):
         return layout
     positive = m[1] in ("옳은", "맞는")
     count = "개" in m[2]

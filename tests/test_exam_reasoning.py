@@ -238,3 +238,83 @@ def test_chain_does_not_propagate_a_conflicting_intermediate_fact():
     )
     idx.engine.prove = lambda *args: []
     assert not Chains(idx).derive("", "법원은 신청을 접수해야 한다", ["신청인은열람권이있다"])
+
+
+from law_rag.reasoning.exam_router import route
+from tools.run_reasoning import lock
+from tools.prepare_reasoning import validate
+
+
+def test_elliptical_exception_only_lifts_explicit_duty():
+    rules = branches("신청인은 문서를 제출하여야 한다. 다만, 봉인한 때에는 그러하지 아니하다.")
+    assert scoped_exception(rules, "봉인한 때에는 신청인은 문서를 제출할 의무가 없다") is True
+    assert scoped_exception(rules, "봉인한 때에는 신청인은 문서를 제출할 수 없다") is None
+
+
+def test_routing_conflicts_deduction_and_joint_choice():
+    layout = layout_for(combo())
+    c = checks(layout, ["TRUE", "FALSE", "UNKNOWN", "TRUE"])
+    for r in c:
+        r["source"] = None
+    logits = [4.0, 1.0, 2.0, 3.0]
+    assert route(layout, c, logits, [], {})["choice"] == 3
+    c[2]["state"] = "CONFLICT"
+    assert route(layout, c, logits, [], {})["choice"] is None
+    for r in c:
+        r["state"] = "UNKNOWN"
+    assert route(layout, c, logits, [-3, 3, 3, -3], dict(bias=0, temperature=1))["choice"] == 2
+
+
+def test_unchanged_single_and_rejection_of_reserved_data():
+    layout = layout_for(["옳은 것은?", "a", "b", "c", "d"])
+    c = checks(layout, ["FALSE", "UNKNOWN", "UNKNOWN", "UNKNOWN"])
+    logits = [5.0, 2.0, 3.0, 1.0]
+    assert route(layout, c, logits, [], {})["choice"] == 3
+    assert route(layout, c, logits, [], {}, relative=True)["choice"] == 1
+    with pytest.raises(ValueError):
+        validate(dict(year=2017, rows=[], overlaps=[]))
+    a = dict(records=[dict(base=1, baseline_model=1, choice=2)])
+    b = dict(records=[dict(base=1, baseline_model=1, choice=3)])
+    assert lock(a)["result"] != lock(b)["result"]
+
+
+from tools.score_reasoning import group_metrics
+from tools.run_reasoning import replay
+
+
+def test_aggregate_abstentions_and_group_labels_are_separate():
+    row = combo()
+    layout = layout_for(row)
+    c = checks(layout, ["TRUE", "FALSE", "UNKNOWN", "TRUE"])
+    for x in c:
+        x["source"] = "k"
+    rec = dict(base=3, choice=None, method="review", checks=c, kind="group")
+    result = group_metrics([row], [rec], [3])
+    assert result["base"]["correct"] == 1 and result["routed"]["answered"] == 0
+    assert result["routed"]["questions"] == 1 and result["changes"]["lost"] == [1]
+    assert result["derived_truth"] == dict(compared=3, matched=3)
+
+
+def test_replay_rejects_an_unrelated_run_before_reading_sources():
+    with pytest.raises(ValueError, match="changed run"):
+        replay({}, None, {}, dict(control={}), {})
+
+
+from law_rag.reasoning.exam_decisions import shared_case, binary_subject
+
+
+def test_common_case_and_classification_do_not_leak_neighbor_answers():
+    row = combo()
+    row[0] = row[0].replace("? ", "? 피의자 甲은 신청했다. <보기> ")
+    assert layout_for(row).kind == "group" and shared_case(row[0]) == "피의자 甲은 신청했다."
+    prompt = binary_subject(row[0], "첫째")
+    assert "신청했다" in prompt and "둘째" not in prompt
+    row = [
+        "검토 대상이 되는 것(○)과 그렇지 않은 것(×)을 바르게 연결한 것은? ㄱ. 주장 ㄴ. 증거",
+        "○ / ○",
+        "○ / ×",
+        "× / ○",
+        "× / ×",
+    ]
+    assert layout_for(row).patterns[1] == (True, False)
+    assert "검토 대상이 되는" in binary_subject(row[0], "증거")

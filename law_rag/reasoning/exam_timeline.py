@@ -52,7 +52,7 @@ def timeline(text):
                         dict(
                             earlier=i,
                             later=j,
-                            review_dependency=events[i if i < len(events) else j]["disputed"],
+                            review_dependency=node["disputed"],
                         )
                     )
             events.append(node)

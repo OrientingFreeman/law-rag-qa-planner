@@ -83,7 +83,13 @@ def branches(source):
         m = re.fullmatch(r"(.{2,}?)(?:경우에는|때에는)(.+)", normal(p))
         if not m or re.search("또는|아니면|다만|제외|그밖|전항", m[1]):
             return ()
-        effect = shape(m[2])
+        # A proviso lifting a duty does not create a prohibition. Do not infer
+        # the opposite of an unrestricted permission from an elliptical clause.
+        previous = result[-1].effect
+        if m[2] in ("그러하지아니하다", "그러하지않다") and previous.effect == "의무":
+            effect = Shape(previous.root, "의무없음")
+        else:
+            effect = shape(m[2])
         if (
             not effect
             or effect.root != base.root

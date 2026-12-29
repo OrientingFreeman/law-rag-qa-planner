@@ -8,7 +8,7 @@ from .exam_live import digest
 
 def verdict(proofs, conditional=False):
     votes = {p["truth"] for p in proofs}
-    if any(type(t) is not bool for t in votes):
+    if any(type(p["truth"]) is not bool for p in proofs):
         raise ValueError("untyped proof")
     if len(votes) == 2:
         return "CONFLICT"
