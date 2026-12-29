@@ -1,0 +1,122 @@
+{
+  "x.recusal": {
+    "source": "p82125",
+    "section": "yo",
+    "paragraph": 0,
+    "start": 38,
+    "text": "정지되는 소송진행에 판결의 선고는 포함되지 아니한다",
+    "ref": "2002도4893",
+    "day": "2002-11-13",
+    "digest": "a50c31d64c400f633c25437e2d81ec1354fa199736750584b49e9008a4e716f3"
+  },
+  "x.expert": {
+    "source": "p213915",
+    "section": "yo",
+    "paragraph": 0,
+    "start": 57,
+    "text": "유죄의 증거로 할 수 있는 증거능력이 없다",
+    "ref": "76도2960",
+    "day": "1976-10-12",
+    "digest": "0a4938e7f38fb6ad6b6cfde34833ea57d3f3a2068eb77e74538187645dc92a3f"
+  },
+  "x.visits": {
+    "source": "p168624",
+    "section": "jun",
+    "paragraph": 2,
+    "start": 119,
+    "text": "당연히 증거능력이 있는 서류로 볼 수는 없다",
+    "ref": "2011도5459",
+    "day": "2012-10-25",
+    "digest": "e01bb3e8ecc25eeec4bb357de0f328d4a254697f8d4bf5f87faa2fab5383f11d"
+  },
+  "x.juvenile": {
+    "source": "p96995",
+    "section": "yo",
+    "paragraph": 0,
+    "start": 38,
+    "text": "자백이외의 다른 증거가 없다 하더라도",
+    "ref": "82모36",
+    "day": "1982-10-15",
+    "digest": "869977d392ec1df44a9fae461dbe097b60c10a3ad47171e68e32c2477d54e7bc"
+  },
+  "x.absent": {
+    "source": "p221957",
+    "section": "yo",
+    "paragraph": 0,
+    "start": 109,
+    "text": "법정대리인으로서 적법한 고소권자에 해당한다고 보아야 한다",
+    "ref": "2021도2488",
+    "day": "2022-05-26",
+    "digest": "af93307365fbeb8dec5c62198674863cbc01b40ac8a8056c9022e995e3204360"
+  },
+  "x.appeal": {
+    "source": "p178693",
+    "section": "jun",
+    "paragraph": 6,
+    "start": 212,
+    "text": "새로운 범죄사실을 유죄로 인정하는 경우에도 마찬가지이다",
+    "ref": "2014도6472",
+    "day": "2014-08-20",
+    "digest": "eeff7959ed4eea9ffa5f6db12e76cf885572666f2bd98b9883ba4764b0b732d2"
+  },
+  "x.open": {
+    "source": "p179486",
+    "section": "jun",
+    "paragraph": 14,
+    "start": 464,
+    "text": "변호인의 반대신문권이 보장되었더라도 달리 볼 수 없으며",
+    "ref": "2014도5939",
+    "day": "2015-10-29",
+    "digest": "885200406227a42a339a0669131d6cf8a07a1a1194c97f2478043c762d1bcb72"
+  },
+  "x.limit": {
+    "source": "p240647",
+    "section": "yo",
+    "paragraph": 0,
+    "start": 176,
+    "text": "무관정보’라 한다)를 탐색·복제·출력하는 것은 원칙적으로 위법한 압수·수색",
+    "ref": "2020도3050",
+    "day": "2024-04-16",
+    "digest": "a2efbdb5a68252644363a247939260f9226953234e0634b19efeda8cf93400b1"
+  },
+  "x.military": {
+    "source": "p182957",
+    "section": "yo",
+    "paragraph": 0,
+    "start": 1459,
+    "text": "특정 군사범죄에 대하여는 군사법원이 전속적인 재판권을 가지므로",
+    "ref": "2016초기318",
+    "day": "2016-06-16",
+    "digest": "6c0cb6f79b4feaaea8f03294053c799dc3bacf1408fba4e3d7521e72ac37ef2d"
+  },
+  "x.warrant": {
+    "source": "p208728",
+    "section": "jun",
+    "paragraph": 10,
+    "start": 254,
+    "text": "판사의 서명날인란에는 서명만 있고",
+    "ref": "2018도20504",
+    "day": "2019-07-11",
+    "digest": "ee8c2501dc40b99447e09ab20d5dd4b904a09a670ed9f5ae2be2bf6830e627e9"
+  },
+  "x.admit": {
+    "source": "p208728",
+    "section": "jun",
+    "paragraph": 19,
+    "start": 187,
+    "text": "유죄 인정의 증거로 사용할 수 있는 경우에 해당한다",
+    "ref": "2018도20504",
+    "day": "2019-07-11",
+    "digest": "bfe36c1043046746a400ec1d92f1e2ca023a89dcdf65d328647202906a0534c6"
+  },
+  "x.withdraw": {
+    "source": "p238283",
+    "section": "jun",
+    "paragraph": 10,
+    "start": 359,
+    "text": "그 항소심 절차에서는 처벌을 희망하는 의사표시를 철회할 수 없다고 보아야 한다",
+    "ref": "2022도11786",
+    "day": "2022-11-30",
+    "digest": "aa4699bb4f1dbd734661d2a56d069087eb5a36ac2e2380edc115d0d7b190c2df"
+  }
+}

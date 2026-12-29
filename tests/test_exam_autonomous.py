@@ -76,3 +76,13 @@ def test_limitation():
         run_rule("prosecution_withdrawal", "검사는 제1심 판결 선고 전까지 공소를 취소할 수 있다.")
         is True
     )
+
+
+from law_rag.reasoning.exam_auto_spans import eligible, spans
+
+
+def test_date_and_change_gates():
+    first = min(r["day"] for r in spans().values())
+    assert not list(eligible("1954-01-01", set()))
+    docs = list(eligible(first, set()))
+    assert docs and not list(eligible(first, {u.ref for u in docs}))
