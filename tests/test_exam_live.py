@@ -167,3 +167,15 @@ def test_calibration_rejects_unseen_input_before_reading_sheet(tmp_path):
 
     with pytest.raises(ValueError, match="grade-seven"):
         calibrate({}, {}, {}, tmp_path / "missing")
+
+
+def test_route_requires_paired_support_and_preserves_model_fallback():
+    from tools.live_route import fit, route, digest
+
+    row = dict(positive=True, rule=None, conflict=False, eligible=[True] * 4)
+    f = dict(records=[row] * 9)
+    p = dict(features=digest(f), previous=[1] * 8 + [None], hybrid=[2] * 9)
+    summary = fit(p, f, [1] * 8 + [2])
+    assert route(p, f, summary)["routed"] == [1] * 8 + [2]
+    assert not summary["negative"]["use_previous"]
+    assert not fit(p, f, [2] * 8 + [1])["positive"]["use_previous"]

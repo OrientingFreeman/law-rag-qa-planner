@@ -1,0 +1,30 @@
+{
+  "policy": "b2a51bdf3c848c6398f8e18ceff79a6441a520858b3f485a3eaa25131ff1ca9d",
+  "groups": {
+    "positive": {
+      "paired": 12,
+      "previous": 6,
+      "hybrid": 4,
+      "use_previous": true
+    },
+    "negative": {
+      "paired": 11,
+      "previous": 6,
+      "hybrid": 7,
+      "use_previous": false
+    },
+    "complex": {
+      "paired": 0,
+      "previous": 0,
+      "hybrid": 0,
+      "use_previous": false
+    }
+  },
+  "development": {
+    "questions": 25,
+    "answered": 25,
+    "correct": 14,
+    "percent": 56.0,
+    "passed": false
+  }
+}
