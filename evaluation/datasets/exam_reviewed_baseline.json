@@ -2,10 +2,17 @@
   "2023-intro": {
     "questions": 3,
     "units": 12,
-    "proposed": 8,
+    "proposed": 11,
     "answered": 3,
-    "prediction_digest": "bf00a9e8ef00cfc1657e17d549152361763bff883b0636e56723c509e573b61e",
+    "prediction_digest": "799bca3dd12cf3b82693dbab4ae28e7a9d3551b43b197c5e760b8dc04f5eb6ad",
     "fresh": [
+      [
+        "probe-1:1",
+        true,
+        [
+          "seizure"
+        ]
+      ],
       [
         "probe-1:2",
         true,
@@ -18,6 +25,13 @@
         false,
         [
           "prosecutor_participation"
+        ]
+      ],
+      [
+        "probe-1:4",
+        true,
+        [
+          "call"
         ]
       ],
       [
@@ -49,6 +63,13 @@
         ]
       ],
       [
+        "probe-4:2",
+        true,
+        [
+          "extraordinary"
+        ]
+      ],
+      [
         "probe-4:3",
         false,
         [
@@ -63,7 +84,7 @@
         ]
       ]
     ],
-    "trace": "4031fe7471d64f3fa65502a5b2ea60228f2b3ee88b06c29be56ade88ca5d3a62",
+    "trace": "08412877c54b0a3e064cec0a1e2e1146509319349ea903b7c14b4e2a7efaf311",
     "answers": [
       [
         1,
@@ -82,9 +103,9 @@
   "2024-intro": {
     "questions": 6,
     "units": 24,
-    "proposed": 15,
-    "answered": 4,
-    "prediction_digest": "84e0232c00dfacaa0b87641fe5d84eb14107751d41f4f3f97d0683efba8e338e",
+    "proposed": 19,
+    "answered": 5,
+    "prediction_digest": "a471654c9cdf3356e9dfec514ec8c75f89518b52f90c5aeda17eb570aac8be1e",
     "fresh": [
       [
         "probe-14:1",
@@ -115,10 +136,31 @@
         ]
       ],
       [
+        "probe-16:4",
+        true,
+        [
+          "storage"
+        ]
+      ],
+      [
+        "probe-19:1",
+        true,
+        [
+          "records"
+        ]
+      ],
+      [
         "probe-19:3",
         true,
         [
           "record_misprint"
+        ]
+      ],
+      [
+        "probe-19:4",
+        true,
+        [
+          "unrecorded"
         ]
       ],
       [
@@ -129,6 +171,13 @@
         ]
       ],
       [
+        "probe-20:2",
+        false,
+        [
+          "traffic"
+        ]
+      ],
+      [
         "probe-20:3",
         true,
         [
@@ -136,7 +185,7 @@
         ]
       ]
     ],
-    "trace": "2aeb514e8a6717d5d90d6f32a7d7b79767b3e2e32cd86cd6d2ee40ca9ec6f1a0",
+    "trace": "9f1d58c9c3dc10e36150eba06dee184c2a5f5f6c998e8c5826be54b7079a3ca7",
     "answers": [
       [
         14,
@@ -153,21 +202,81 @@
       [
         19,
         2
+      ],
+      [
+        20,
+        2
       ]
     ]
   },
   "2025-intro": {
     "questions": 6,
     "units": 24,
-    "proposed": 9,
-    "answered": 1,
-    "prediction_digest": "b5248c698c27a63eacf67cc3d49b20941abf03ffcf14605debbf621828bd0a68",
+    "proposed": 20,
+    "answered": 3,
+    "prediction_digest": "395fb3f122227dad9be60fdc0d87bb41fb1781b1a28fc7c38684edf669d1830d",
     "fresh": [
+      [
+        "probe-14:1",
+        false,
+        [
+          "separate"
+        ]
+      ],
+      [
+        "probe-14:4",
+        false,
+        [
+          "corporation"
+        ]
+      ],
+      [
+        "probe-15:3",
+        false,
+        [
+          "mistaken"
+        ]
+      ],
+      [
+        "probe-15:4",
+        true,
+        [
+          "perjury"
+        ]
+      ],
       [
         "probe-16:1",
         false,
         [
           "simplified_revocation"
+        ]
+      ],
+      [
+        "probe-16:2",
+        false,
+        [
+          "summary"
+        ]
+      ],
+      [
+        "probe-16:4",
+        false,
+        [
+          "denial"
+        ]
+      ],
+      [
+        "probe-17:3",
+        true,
+        [
+          "burden"
+        ]
+      ],
+      [
+        "probe-18:1",
+        true,
+        [
+          "whole"
         ]
       ],
       [
@@ -178,33 +287,83 @@
         ]
       ],
       [
+        "probe-18:3",
+        false,
+        [
+          "indirect"
+        ]
+      ],
+      [
+        "probe-20:2",
+        true,
+        [
+          "photo"
+        ]
+      ],
+      [
         "probe-20:3",
         true,
         [
           "provisional_return"
         ]
+      ],
+      [
+        "probe-20:4",
+        false,
+        [
+          "warrant"
+        ]
       ]
     ],
-    "trace": "32c32172b743c252ea4302b42b23def9b5de2820f5cd9809c84323d34d4ff3d5",
+    "trace": "b8368aaa2d0a26f76602a3cd4abc3ecf336644ab8d6c7e8b348ef29ad065aa3a",
     "answers": [
+      [
+        15,
+        3
+      ],
       [
         16,
         3
+      ],
+      [
+        20,
+        4
       ]
     ]
   },
   "2026-intro": {
     "questions": 6,
     "units": 24,
-    "proposed": 10,
-    "answered": 1,
-    "prediction_digest": "66994bbac155099cbf72a69a0feba576b091c70b2fc3e8e73b5ce27c62febbb2",
+    "proposed": 16,
+    "answered": 4,
+    "prediction_digest": "c1d12e8e04eda95cfdc492aae5b933abbc7d95c5a76f87cc0a3d9f86b72c0325",
     "fresh": [
+      [
+        "probe-14:3",
+        true,
+        [
+          "bribery"
+        ]
+      ],
       [
         "probe-15:2",
         false,
         [
           "pretrial_issues"
+        ]
+      ],
+      [
+        "probe-17:1",
+        false,
+        [
+          "questioning"
+        ]
+      ],
+      [
+        "probe-17:2",
+        true,
+        [
+          "minutes"
         ]
       ],
       [
@@ -219,6 +378,27 @@
         true,
         [
           "defence_on_appeal"
+        ]
+      ],
+      [
+        "probe-18:ㄱ",
+        true,
+        [
+          "multiple"
+        ]
+      ],
+      [
+        "probe-18:ㄷ",
+        true,
+        [
+          "message"
+        ]
+      ],
+      [
+        "probe-18:ㄹ",
+        true,
+        [
+          "reconstruction"
         ]
       ],
       [
@@ -250,11 +430,23 @@
         ]
       ]
     ],
-    "trace": "ee468e3c055f05b755662fd06bddfe430cf4d579a8cb706dff1da85a9e354aca",
+    "trace": "35bad4d061b93753d8e2a7b21578c52fee6858c010f33c751fd1aa1884afe746",
     "answers": [
+      [
+        14,
+        3
+      ],
       [
         15,
         2
+      ],
+      [
+        17,
+        1
+      ],
+      [
+        18,
+        4
       ]
     ]
   },

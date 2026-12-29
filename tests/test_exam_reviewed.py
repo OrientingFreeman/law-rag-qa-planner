@@ -277,7 +277,9 @@ def test_reviewed_registry_and_missing_context():
     ambiguous = "재판장은 증인신문 전에 증인에게 먼저 위증의 벌을 경고한 다음 선서서에 따라 선서하도록 해야 하고, 증언거부권을 행사할 수 있음을 설명해야 한다."
     for r in mod.RULES:
         for key, anchor in r.sources:
-            assert anchor and (key.startswith("cpa.") or key.split(".")[0] in cases)
+            assert anchor and (
+                key in mod.QUOTES or key.startswith("cpa.") or key.split(".")[0] in cases
+            )
         assert not r.pattern().fullmatch(mod.compact(ambiguous))
 
 
@@ -368,3 +370,47 @@ def test_statement_constraints():
 def test_custody_boundaries(text, verdict):
     matches = [m for r in mod.CUSTODY if (m := r.pattern().fullmatch(mod.compact(text)))]
     assert [bool(m["expected"]) for m in matches] == ([] if verdict is None else [verdict])
+
+
+def test_verified_excerpt_dates_and_changes():
+    from law_rag.reasoning.exam_excerpts import resolve
+
+    key = "quote.records"
+    row = mod.QUOTES[key]
+    year = int(row["day"][:4])
+    assert not resolve(mod.QUOTES, key, year, {})
+    assert resolve(mod.QUOTES, key, year + 1, {}).text == row["text"]
+    assert not resolve(mod.QUOTES, key, year + 1, {row["ref"]: {"changed"}})
+
+
+def test_verify_judgment_excerpt():
+    from law_rag.reasoning.exam_excerpts import audit
+
+    text = "처분은 위법하지 않다."
+    raw = f'<input id="precSeq" value="99999"><span>[대법원 2020. 2. 3. 선고 2019도12 판결]</span><h4 id="jun-99999"></h4><h5>【이 유】</h5><p class="pty4_dep1">{text}</p>'.encode()
+    row = dict(
+        source="p99999",
+        section="jun",
+        paragraph=0,
+        start=0,
+        text="처분은",
+        ref="2019도12",
+        day="2020-02-03",
+        digest=fingerprint(text),
+    )
+    audit(row, raw)
+    for change in [
+        dict(start=1),
+        dict(source="p99998"),
+        dict(text="처분이"),
+        dict(digest=""),
+        dict(ref="2019도13"),
+    ]:
+        with pytest.raises(ValueError):
+            audit(dict(row, **change), raw)
+
+
+def test_specific_exception_cannot_imply_unconditional_opposite():
+    r = next(r for r in mod.RULES if r.name == "traffic")
+    assert r.pattern().fullmatch(r.scope + "위법하다")["opposite"]
+    assert not r.pattern().fullmatch(r.scope + "항상적법하다")
