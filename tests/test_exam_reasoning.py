@@ -67,3 +67,24 @@ def test_independent_never_uses_other_options(monkeypatch):
         None, "절차", "검사는 신청한다.", dict(candidate=None, label="x"), [{"id": "other"}]
     )
     assert r["state"] == "UNKNOWN" and not r["counter"]
+
+
+from law_rag.reasoning.exam_scope import comparison, shape
+
+
+@pytest.mark.parametrize(
+    "a,b,v",
+    [
+        ("검사는 자료를 제출할 수 있다", "검사는 자료를 제출하여야 한다", None),
+        ("검사는 자료를 제출하여야 한다", "검사는 자료를 제출할 수 있다", True),
+        ("검사는 자료를 제출할 수 있다", "검사는 자료를 제출할 수 없다", False),
+        ("검사는 자료를 제출할 수 있다", "법원은 자료를 제출할 수 없다", None),
+        ("자료제출기간은 7일이다", "자료제출기간은 14일이다", False),
+        ("자료제출기간은 7일이다", "자료제출기간은 1개월이다", None),
+        ("신청인은 7일 이내에 신고한다", "신청인은 3일 이내에 신고한다", None),
+        ("대상 자료는 증거능력이 있다", "대상 자료는 증거능력이 없다", False),
+        ("대상 자료는 증거능력이 있다", "대상 자료는 증거능력이 되지 않는다", None),
+    ],
+)
+def test_full_shape_only(a, b, v):
+    assert comparison(shape(a), shape(b)) is v
