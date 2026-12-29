@@ -1,0 +1,151 @@
+{
+  "audit": "8f11ec0c5ca01b6b0bc27f072866845d9cfe052b429d126c3d8de03bbdc29c09",
+  "scope": "2020 composite items only, qualitative model review, not legal gold",
+  "items": [
+    {
+      "question": 8,
+      "label": "ㄱ",
+      "id": "cpa.201-2.1",
+      "grade": 2,
+      "note": "심문 시점과 예외를 함께 제시"
+    },
+    {
+      "question": 8,
+      "label": "ㄴ",
+      "id": "cpa.213.2",
+      "grade": 2,
+      "note": "인도 후 확인할 사항과 동행 요구 조건이 대응"
+    },
+    {
+      "question": 8,
+      "label": "ㄷ",
+      "id": "cpa.94.0",
+      "grade": 1,
+      "note": "구속취소에 보석 청구 자료가 배정됨"
+    },
+    {
+      "question": 8,
+      "label": "ㄹ",
+      "id": "p114101.1",
+      "grade": 2,
+      "note": "다른 범죄사실을 근거로 한 구속의 판단을 직접 다룸"
+    },
+    {
+      "question": 14,
+      "label": "ㄱ",
+      "id": "p113061.1",
+      "grade": 1,
+      "note": "명백한 오기만 다루며 동의 기재의 효과가 빠짐"
+    },
+    {
+      "question": 14,
+      "label": "ㄴ",
+      "id": "p113061.1",
+      "grade": 1,
+      "note": "두 기재 간 충돌을 다루지 않음"
+    },
+    {
+      "question": 14,
+      "label": "ㄷ",
+      "id": "p113061.1",
+      "grade": 1,
+      "note": "변호인 출석과 진술 기재의 관계가 빠짐"
+    },
+    {
+      "question": 14,
+      "label": "ㄹ",
+      "id": "p98341.1",
+      "grade": 2,
+      "note": "판결 선고 기재와 검찰서기 보고서의 충돌을 다룸"
+    },
+    {
+      "question": 16,
+      "label": "ㄱ",
+      "id": "cpa.266-3.3",
+      "grade": 1,
+      "note": "목록 자체의 열람 제한 쟁점이 빠짐"
+    },
+    {
+      "question": 16,
+      "label": "ㄴ",
+      "id": "cpa.266-3.3",
+      "grade": 2,
+      "note": "통지 방식을 직접 규정"
+    },
+    {
+      "question": 16,
+      "label": "ㄷ",
+      "id": "cpa.266-11.3",
+      "grade": 1,
+      "note": "자료 요구와 거부 후의 신청은 절차가 다름"
+    },
+    {
+      "question": 16,
+      "label": "ㄹ",
+      "id": "cpa.266-11.3",
+      "grade": 1,
+      "note": "신청 절차만으로 즉시항고 여부를 판단하기 어려움"
+    },
+    {
+      "question": 17,
+      "label": "ㄱ",
+      "id": "p125345.1",
+      "grade": 1,
+      "note": "공소사실 관계와 형의 수가 다름"
+    },
+    {
+      "question": 17,
+      "label": "ㄴ",
+      "id": "p125345.1",
+      "grade": 1,
+      "note": "항소와 상고의 구별이 필요함"
+    },
+    {
+      "question": 17,
+      "label": "ㄷ",
+      "id": "p604753.1",
+      "grade": 2,
+      "note": "재판 이유만을 다투는 경우를 직접 다룸"
+    },
+    {
+      "question": 17,
+      "label": "ㄹ",
+      "id": "p179196.1",
+      "grade": 2,
+      "note": "상소취하와 피고인 동의 사이의 관계를 명시"
+    },
+    {
+      "question": 20,
+      "label": "ㄱ",
+      "id": "p114166.1",
+      "grade": 1,
+      "note": "사용 목적과 사전 고지 절차가 다름"
+    },
+    {
+      "question": 20,
+      "label": "ㄴ",
+      "id": "p83148.3",
+      "grade": 0,
+      "note": "녹음 경위 대신 재전문진술 사례가 배정됨"
+    },
+    {
+      "question": 20,
+      "label": "ㄷ",
+      "id": "p85246.2",
+      "grade": 0,
+      "note": "임의동행 대신 포괄일죄 관련 사례가 배정됨"
+    },
+    {
+      "question": 20,
+      "label": "ㄹ",
+      "id": "cpa.364.3",
+      "grade": 1,
+      "note": "다시 조사할 필요까지 직접 명시하지 않음"
+    }
+  ],
+  "summary": {
+    "reviewed": 20,
+    "decisive": 7,
+    "precision": 0.35
+  }
+}

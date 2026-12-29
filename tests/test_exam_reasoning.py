@@ -331,3 +331,31 @@ def test_matrix_column_heading_is_not_part_of_final_statement():
     assert layout_for(row).claims[-1] == "끝 문장이다."
     row[0] = row[0].replace("ㄱ ㄴ", "ㄴ ㄱ")
     assert layout_for(row).claims[-1].endswith("ㄴ ㄱ")
+
+
+def test_paper_inventory_uses_separate_calibration_and_reserves():
+    from tools.prepare_reasoning import SPLIT
+    import json
+
+    d = json.loads(SPLIT.read_text())
+    papers = d["papers"]
+    assert {p["role"] for p in papers.values()} == {
+        "calibration",
+        "reserved",
+        "transfer",
+        "regression",
+    }
+    assert len({p["batch"] for p in papers.values()}) == len(papers)
+    assert all(papers[str(y)]["role"] == "reserved" for y in (2017, 2018))
+    assert all(len(v) == 64 for v in d["controls"].values())
+
+
+def test_review_bound_to_baseline_is_never_used_for_routing():
+    import json
+    from tools.prepare_reasoning import DATA
+
+    r = json.loads((DATA / "exam_reasoning_review.json").read_text())
+    baseline = json.loads((DATA / "exam_hybrid_metrics.json").read_text())
+    assert r["audit"] == baseline["audit"]
+    assert r["summary"] == relevance([i["grade"] for i in r["items"]])
+    assert len(set((x["question"], x["label"]) for x in r["items"])) == 20

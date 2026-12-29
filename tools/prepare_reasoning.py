@@ -94,9 +94,29 @@ def validate(batch):
     return info["day"]
 
 
+def download(folder):
+    from urllib.parse import quote
+    from tools.prepare_discovery import fetch
+
+    for key, checksum in json.loads(SPLIT.read_text())["controls"].items():
+        if key.startswith("n"):
+            grade, year, subject = (
+                9,
+                key[1:5],
+                "형사소송법개론" if key.endswith("1") else "형사소송법",
+            )
+        else:
+            grade, year, subject = 7, key, "형사소송법"
+        url = f"https://alltests.ai.kr/gong{grade}/" + quote(f"{year}-국가직-{grade}급-{subject}/")
+        fetch([url] * 2, folder / (key + ".html"), checksum=checksum)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
     p.add_argument("output", type=Path)
+    p.add_argument("--download", action="store_true", help="Acquire only the pinned source pages")
     args = p.parse_args()
+    if args.download:
+        download(args.folder)
     prepare(args.folder, args.output)
