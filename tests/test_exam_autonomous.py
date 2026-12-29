@@ -86,3 +86,16 @@ def test_date_and_change_gates():
     assert not list(eligible("1954-01-01", set()))
     docs = list(eligible(first, set()))
     assert docs and not list(eligible(first, {u.ref for u in docs}))
+
+
+def test_court_boundaries():
+    assert run_rule("pronouncement", "기피신청이 있어도 판결선고는 정지되지 않는다.") is True
+    assert run_rule("pronouncement", "기피신청이 있어도 증인신문은 정지되지 않는다.") is None
+    assert run_rule("order_review", "항고로 다툴 수 있다.") is None
+    assert (
+        run_rule(
+            "indigence",
+            "피고인이 빈곤으로 변호인을 선임할 수 없는 경우 직권으로 변호인을 선정해야 한다.",
+        )
+        is False
+    )
