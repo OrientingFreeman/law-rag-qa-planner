@@ -73,3 +73,34 @@ def test_download_does_not_replace_corrupt_file(tmp_path):
     with pytest.raises(ValueError):
         prepare(tmp_path, exam_live)
     assert path.read_bytes() == b"invalid"
+
+
+def test_strict_threshold_and_full_denominator():
+    from tools.live_results import totals, best
+
+    assert best([1, 2, 2, 1]) is None
+    assert best([0, 1, 2, 1]) == 3
+    assert not totals([1] * 7 + [None] * 3, [1] * 10)["passed"]
+    assert totals([1] * 18 + [None] * 7, [1] * 25)["passed"]
+    assert totals([1] * 17 + [None] * 8, [1] * 25)["percent"] == 68
+    assert totals([1] * 17 + [None] * 8, [1] * 25, [25])["questions"] == 24
+    for p in [[1], [1, True], [1, 0]]:
+        with pytest.raises(ValueError):
+            totals(p, [1, 1])
+
+
+def test_reordered_or_truncated_model_records_rejected():
+    from tools.live_results import validate, digest, RUNTIME, SHA256
+    from tools.live_exam import inputs
+
+    batch = dict(
+        year=2025, rows=[[x + "?", "가", "나", "다", "라"] for x in ("첫", "둘")], overlaps=[]
+    )
+    records = [
+        dict(prompt=digest(t), tokens=12, logits=[0.0, 1.0, 2.0, 3.0]) for t in inputs(batch)
+    ]
+    run = dict(batch=digest(batch), runtime=RUNTIME, weights=SHA256, records=records)
+    assert len(validate(batch, run)) == 2
+    for invalid in (records[:1], records[::-1], [records[0], dict(records[1], logits=[True] * 4)]):
+        with pytest.raises(ValueError):
+            validate(batch, dict(run, records=invalid))
