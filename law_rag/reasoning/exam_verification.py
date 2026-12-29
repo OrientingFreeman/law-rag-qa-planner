@@ -76,9 +76,9 @@ def assess(row, engine, hits):
             )
     truths = [r["truth"] for r in checks]
     feasible = layout.feasible(truths) if checks else []
-    conflict = any(x["conflict"] for x in checks) or bool(checks and not feasible)
     # Relative superlatives don't imply all remaining options are false.
     relative = layout.kind == "single" and "가장" in row[0]
+    conflict = any(x["conflict"] for x in checks) or bool(checks and not relative and not feasible)
     unique = (
         not conflict
         and not relative

@@ -1,0 +1,110 @@
+{
+  "composite": {
+    "batch": "37e34661e8253221b1a583087b804111670f768365afbd3649b293b382069cb8",
+    "date": "2020-09-26",
+    "expansion_hits": 4,
+    "miss_reasons": {
+      "weak_alignment": 33
+    },
+    "missing": [
+      1,
+      3,
+      9
+    ],
+    "option_status": {
+      "budget": 3,
+      "hit": 44,
+      "miss": 33
+    },
+    "questions": 20,
+    "retrieved": 17,
+    "shared_only": 0
+  },
+  "concept": {
+    "batch": "37e34661e8253221b1a583087b804111670f768365afbd3649b293b382069cb8",
+    "date": "2020-09-26",
+    "expansion_hits": 2,
+    "miss_reasons": {
+      "weak_alignment": 46
+    },
+    "missing": [
+      1,
+      3,
+      8,
+      9,
+      14,
+      16,
+      17,
+      20
+    ],
+    "option_status": {
+      "budget": 3,
+      "hit": 31,
+      "miss": 46
+    },
+    "questions": 20,
+    "retrieved": 12,
+    "shared_only": 0
+  },
+  "expanded": {
+    "batch": "37e34661e8253221b1a583087b804111670f768365afbd3649b293b382069cb8",
+    "date": "2020-09-26",
+    "expansion_hits": 1,
+    "miss_reasons": {
+      "below_threshold": 32,
+      "long_unit": 7,
+      "short": 20
+    },
+    "missing": [
+      1,
+      3,
+      6,
+      8,
+      9,
+      10,
+      14,
+      15,
+      16,
+      17,
+      20
+    ],
+    "option_status": {
+      "budget": 1,
+      "hit": 20,
+      "miss": 59
+    },
+    "questions": 20,
+    "retrieved": 9,
+    "shared_only": 0
+  },
+  "original": {
+    "batch": "37e34661e8253221b1a583087b804111670f768365afbd3649b293b382069cb8",
+    "date": "2020-09-26",
+    "expansion_hits": 0,
+    "miss_reasons": {
+      "below_threshold": 36,
+      "long_unit": 5,
+      "short": 20
+    },
+    "missing": [
+      1,
+      3,
+      6,
+      8,
+      9,
+      10,
+      14,
+      15,
+      16,
+      17,
+      20
+    ],
+    "option_status": {
+      "hit": 19,
+      "miss": 61
+    },
+    "questions": 20,
+    "retrieved": 9,
+    "shared_only": 0
+  }
+}

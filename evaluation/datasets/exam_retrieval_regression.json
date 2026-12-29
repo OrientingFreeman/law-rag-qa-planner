@@ -1,0 +1,105 @@
+{
+  "composite": {
+    "batch": "20dbe13b4c012bf0f763a68cd599d8c779b2e5feeb737d15fae07c2151f1a87e",
+    "date": "2025-07-05",
+    "expansion_hits": 1,
+    "miss_reasons": {
+      "weak_alignment": 47
+    },
+    "missing": [],
+    "option_status": {
+      "budget": 2,
+      "context_only": 3,
+      "hit": 49,
+      "miss": 47
+    },
+    "questions": 25,
+    "retrieved": 25,
+    "shared_only": 2
+  },
+  "concept": {
+    "batch": "20dbe13b4c012bf0f763a68cd599d8c779b2e5feeb737d15fae07c2151f1a87e",
+    "date": "2025-07-05",
+    "expansion_hits": 1,
+    "miss_reasons": {
+      "weak_alignment": 49
+    },
+    "missing": [
+      9,
+      12
+    ],
+    "option_status": {
+      "budget": 2,
+      "hit": 49,
+      "miss": 49
+    },
+    "questions": 25,
+    "retrieved": 23,
+    "shared_only": 0
+  },
+  "expanded": {
+    "batch": "20dbe13b4c012bf0f763a68cd599d8c779b2e5feeb737d15fae07c2151f1a87e",
+    "date": "2025-07-05",
+    "expansion_hits": 1,
+    "miss_reasons": {
+      "below_threshold": 56,
+      "long_unit": 5,
+      "short": 12
+    },
+    "missing": [
+      1,
+      3,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      16,
+      20,
+      24,
+      25
+    ],
+    "option_status": {
+      "budget": 2,
+      "hit": 25,
+      "miss": 73
+    },
+    "questions": 25,
+    "retrieved": 13,
+    "shared_only": 0
+  },
+  "original": {
+    "batch": "20dbe13b4c012bf0f763a68cd599d8c779b2e5feeb737d15fae07c2151f1a87e",
+    "date": "2025-07-05",
+    "expansion_hits": 0,
+    "miss_reasons": {
+      "below_threshold": 60,
+      "long_unit": 2,
+      "short": 12
+    },
+    "missing": [
+      1,
+      3,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      16,
+      19,
+      20,
+      24,
+      25
+    ],
+    "option_status": {
+      "budget": 2,
+      "hit": 24,
+      "miss": 74
+    },
+    "questions": 25,
+    "retrieved": 12,
+    "shared_only": 0
+  }
+}

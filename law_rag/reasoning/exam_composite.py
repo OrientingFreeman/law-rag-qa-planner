@@ -3,7 +3,9 @@
 from dataclasses import dataclass
 import re
 from .exam_ranker import polarity
-from .exam_retrieval import ConceptGrounding
+from .exam_retrieval import ConceptGrounding, cosine
+from .exam_search import features, normalize
+from .exam_live import digest
 
 LETTERS = "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ"
 PARTIES = "甲乙丙丁戊己庚辛壬癸"
@@ -105,10 +107,46 @@ class CompositeGrounding(ConceptGrounding):
     def claims(self, row):
         return split(row).claims
 
+    def shared_context(self, row, layout):
+        # Short hypotheticals often omit the issue named in the stem. A heading
+        # match is context for the whole question, never a proof for each party.
+        if layout.kind != "context" or layout.labels == tuple("ABCD"):
+            return []
+        topic = normalize(row[0].partition("?")[0])
+        queries = [self.vector(features(claim)) for claim in layout.claims]
+        ranked = []
+        for key, v in self.vectors.items():
+            u = self.sources[key]
+            if u.case or not u.title:
+                continue
+            terms = [w.removesuffix("의") for w in u.title.split()]
+            if sum(map(len, terms)) < 5 or any(len(w) < 2 or w not in topic for w in terms):
+                continue
+            score = max(cosine(q, v) for q in queries)
+            if score >= 0.08:
+                ranked.append((round(score, 6), key))
+        refs = []
+        budget = 540
+        for score, key in sorted(ranked, key=lambda x: (-x[0], x[1])):
+            u = self.sources[key]
+            if len(u.text) > budget or len(refs) >= 2:
+                continue
+            refs.append(
+                dict(id=key, day=u.day, ref=u.ref, hash=digest(u.text), score=score, scope="shared")
+            )
+            budget -= len(u.text)
+        return sorted(refs, key=lambda h: h["id"])
+
     def diagnose(self, row):
         result = super().diagnose(row)
         layout = split(row)
         result["kind"] = layout.kind
+        shared = self.shared_context(row, layout)
+        if shared:
+            result["hits"] = shared
+            for item in result["options"]:
+                if item["candidate"]:
+                    item["status"] = "context_only"
         for item, label in zip(result["options"], layout.labels, strict=True):
             item["label"] = label
         return result

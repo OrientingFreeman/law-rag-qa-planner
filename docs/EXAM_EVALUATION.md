@@ -1,5 +1,7 @@
 # 형사소송법 기출 정답 평가
 
+[91~97단계 검색 누락·명제 분해와 국가직 7급 평가](EXAM_RETRIEVAL.md)
+
 [86~90단계 모델 비교와 자동 선택](EXAM_COMPARISON.md)
 
 [66단계 이후 로컬 LLM 평가](EXAM_LIVE.md)
