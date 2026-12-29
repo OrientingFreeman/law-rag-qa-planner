@@ -1,0 +1,27 @@
+{
+  "batch": "4b692a52114c222cecf6c4f2ffefc8b08593a58fc5a3a6f63a3ba9f85d11ec18",
+  "source": "https://files-scs.pstatic.net/2024/11/22/brebl5wG1y/2024%EB%85%84%20%EA%B5%B0%EB%AC%B4%EC%9B%90%207%EA%B8%89%20%ED%98%95%EC%82%AC%EC%86%8C%EC%86%A1%EB%B2%95%20%EB%AC%B8%EC%A0%9C.pdf",
+  "paper": "e386dbd9f257e8741741f59f12d76df20ac21aeb81cca9851c161676f53722fe",
+  "key_source": "https://gong.knconects.com/board/file/9/%E2%98%852024%EB%85%84%EB%8F%84_%EC%9D%BC%EB%B0%98%EA%B5%B0%EB%AC%B4%EC%9B%90_%EC%B1%84%EC%9A%A9_%ED%95%84%EA%B8%B0%EC%8B%9C%ED%97%98_%EC%A0%95%EB%8B%B5%EA%B0%80%EC%95%88%28%EC%B5%9C%EC%A2%85%29.pdf",
+  "key": "6fb2c2696f8e62f8740b62a5eda417ee1e660a36dbee31e3fbf84a566f7cfe51",
+  "questions": 25,
+  "statements": 101,
+  "overlaps": [
+    3,
+    5,
+    11,
+    14,
+    15,
+    16,
+    19,
+    21,
+    22,
+    25
+  ],
+  "primary": "all",
+  "secondary": "without_overlaps",
+  "strictly_above_percent": {
+    "decided": 80,
+    "correct": 70
+  }
+}
