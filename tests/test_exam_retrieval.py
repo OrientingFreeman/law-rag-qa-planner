@@ -80,3 +80,50 @@ def test_split_groups_matrix_count_and_ambiguous_context():
     assert split(["고르면? ㄱ. 사유 ㄷ. 누락", *groups]).kind == "unparsed"
     parties = split(["고르면? <보기> 피고인 甲 –사례1 피고인 乙 –사례2", *groups])
     assert parties.claims == ("사례1", "사례2") and not parties.patterns
+
+
+def test_scope_changes_counterexamples_and_conflicts():
+    from law_rag.reasoning.exam_verification import verify_claim, decide
+    import pytest
+
+    text = "검사는 법원의 허가를 얻은 경우에 기록을 검토할 수 있다."
+    u = source("a", text)
+    e = engine(u)
+    e.bank = SimpleNamespace(year=None)
+    e.prove = lambda stem, claim: (
+        [dict(rule="test", truth=True, sources=[dict(id="a")])]
+        if claim.endswith("검토할수있다") and claim.startswith("검사는법원의허가를얻은경우에")
+        else []
+    )
+    refs = Grounding(e).search(["질문?", text])
+    changed = verify_claim(e, "", text.replace("검사는", "법원은"), refs)
+    assert changed["truth"] is None and changed["comparisons"][0]["slots"]["actor"] == "different"
+    assert verify_claim(e, "", text.replace("법원의 허가를 얻은 경우에", ""), refs)["truth"] is None
+    opposite = text.replace("있다", "없다")
+    assert verify_claim(e, "", opposite, refs)["truth"] is False
+    e.prove = lambda *_: [dict(rule="test", truth=True, sources=[dict(id="a")])]
+    conflict = verify_claim(e, "", opposite, refs)
+    assert conflict["conflict"] and decide(conflict, 2) is None
+    with pytest.raises(ValueError, match="source mismatch"):
+        verify_claim(e, "", text, [dict(refs[0], hash="wrong")])
+
+
+def test_verified_group_elimination_preserves_unknowns():
+    from law_rag.reasoning.exam_verification import assess, decide
+
+    e = engine(source("a", "합성 근거"))
+    e.prove = lambda stem, body: (
+        [dict(rule="test", truth=body == "첫째", sources=[dict(id="a")])]
+        if body in ("첫째", "넷째")
+        else []
+    )
+    row = [
+        "옳은 것만을 모두 고르면? ㄱ. 첫째 ㄴ. 둘째 ㄷ. 셋째 ㄹ. 넷째",
+        "ㄱ, ㄴ",
+        "ㄱ, ㄹ",
+        "ㄴ, ㄷ",
+        "ㄷ, ㄹ",
+    ]
+    review = assess(row, e, [])
+    assert decide(review, 3) == 1
+    assert [x["truth"] for x in review["checks"]] == [True, None, None, False]
