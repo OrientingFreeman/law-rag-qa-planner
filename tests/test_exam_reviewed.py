@@ -94,3 +94,36 @@ def test_combination_needs_every_source(review):
     review.rules = [(rule, rule.pattern())]
     f = frame()
     assert not review.review(CLAIM, f, []) and f["reviewed"]["blocked"] == "cpa.35.2"
+
+
+@pytest.mark.parametrize(
+    "name,base,yes,no",
+    [
+        (
+            "witness_compulsion",
+            "법원은 정당한 사유 없이 법원의 소환에 응하지 아니하는 증인을 ",
+            "구인할 수 있다",
+            "구금할 수 있다",
+        ),
+        ("examination_order", "재판장은 신문순서를 변경", "할 수 있다", "할 수 없다"),
+        (
+            "catalogue_access",
+            "검사는 서류 등의 목록의 열람·등사를 거부",
+            "할 수 없다",
+            "할 수 있다",
+        ),
+        ("jurisdiction_inquiry", "법원은 직권으로 관할을 조사", "하여야 한다", "할 의무가 없다"),
+        (
+            "custody_jurisdiction",
+            "상소 중 소송기록이 원심법원에 있는 경우 구속기간의 갱신의 결정은 ",
+            "원심법원이 해야 한다",
+            "상소법원이 해야 한다",
+        ),
+    ],
+)
+def test_licensed_contrast(name, base, yes, no):
+    pattern = next(r for r in mod.RULES if r.name == name).pattern()
+    assert pattern.fullmatch(mod.compact(base + yes))["expected"]
+    assert pattern.fullmatch(mod.compact(base + no))["opposite"]
+    assert not pattern.fullmatch(mod.compact("다만 " + base + yes))
+    assert not pattern.fullmatch(mod.compact(base + no + "는 예외가 있다"))

@@ -95,19 +95,117 @@
   "2026-military": {
     "questions": 25,
     "units": 100,
-    "proposed": 30,
-    "answered": 4,
-    "prediction_digest": "4d4cc2e45fc4541ac4b463b51d7960086bee98339901d4e0ea5b1c9c491d4e56",
+    "proposed": 44,
+    "answered": 6,
+    "prediction_digest": "601c7f11394161867358f23ab3f49317199e5d10f54978f0b67b6d968659d5d7",
     "fresh": [
+      [
+        "probe-2:3",
+        false,
+        [
+          "disposition_reasons"
+        ]
+      ],
+      [
+        "probe-2:4",
+        false,
+        [
+          "petition_consent"
+        ]
+      ],
       [
         "probe-5:2",
         true,
         [
           "preserve_testimony"
         ]
+      ],
+      [
+        "probe-6:2",
+        false,
+        [
+          "attendance_exception"
+        ]
+      ],
+      [
+        "probe-10:1",
+        true,
+        [
+          "offered_material"
+        ]
+      ],
+      [
+        "probe-10:2",
+        true,
+        [
+          "sentencing_material"
+        ]
+      ],
+      [
+        "probe-10:3",
+        true,
+        [
+          "catalogue_access"
+        ]
+      ],
+      [
+        "probe-10:4",
+        false,
+        [
+          "compulsion_sanction"
+        ]
+      ],
+      [
+        "probe-11:1",
+        false,
+        [
+          "witness_compulsion"
+        ]
+      ],
+      [
+        "probe-11:2",
+        false,
+        [
+          "oath_exceptions"
+        ]
+      ],
+      [
+        "probe-11:3",
+        false,
+        [
+          "examination_order"
+        ]
+      ],
+      [
+        "probe-12:2",
+        true,
+        [
+          "delegated_warrant"
+        ]
+      ],
+      [
+        "probe-12:4",
+        false,
+        [
+          "custody_jurisdiction"
+        ]
+      ],
+      [
+        "probe-13:1",
+        false,
+        [
+          "change_of_judge"
+        ]
+      ],
+      [
+        "probe-18:3",
+        true,
+        [
+          "jurisdiction_inquiry"
+        ]
       ]
     ],
-    "trace": "9cdfafbbe0ea2586a16933c6290ddd2ed31aa540fc1d0dc84fa9bbc8e4aae8f7",
+    "trace": "4a2b89d6eb583e7c520fbbfcfa2b417bde8a4ca0ca2731f4de58ebf03bc64743",
     "answers": [
       [
         1,
@@ -119,6 +217,14 @@
       ],
       [
         9,
+        3
+      ],
+      [
+        10,
+        4
+      ],
+      [
+        13,
         3
       ],
       [
