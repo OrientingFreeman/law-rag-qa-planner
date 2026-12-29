@@ -54,3 +54,29 @@ def test_concept_search_preserves_opposites_but_excludes_unsafe_units():
     assert [x["id"] for x in g.search(row)] == ["a"]
     assert "truth" not in g.search(row)[0]
     assert not g.search(["기타?"] + ["새로운 내용"] * 4)
+
+
+def test_split_groups_matrix_count_and_ambiguous_context():
+    from law_rag.reasoning.exam_composite import split
+
+    passage = " ㄱ. 첫째 ㄴ. 둘째 ㄷ. 셋째 ㄹ. 넷째"
+    groups = ["ㄱ, ㄴ", "ㄱ, ㄹ", "ㄴ, ㄷ", "ㄷ, ㄹ"]
+    group = split(["옳지 않은 것만을 모두 고르면?" + passage, *groups])
+    assert group.claims == ("첫째", "둘째", "셋째", "넷째")
+    assert group.feasible([False, None, None, True]) == [1]
+    matrix = split(
+        [
+            "옳은 것(○)과 옳지 않은 것(×)을 연결하면?" + passage,
+            "○ / × / ○ / ○",
+            "○○○○",
+            "○○××",
+            "××××",
+        ]
+    )
+    assert matrix.feasible([True, False, None, None]) == [1]
+    count = split(["옳지 않은 것의 개수는?" + passage, "1개", "2개", "3개", "4개"])
+    assert count.feasible([False, True, None, False]) == [2, 3]
+    assert not split(["옳은 것만을 모두 고르면?" + passage, "ㄱ, ㄱ", *groups[1:]]).patterns
+    assert split(["고르면? ㄱ. 사유 ㄷ. 누락", *groups]).kind == "unparsed"
+    parties = split(["고르면? <보기> 피고인 甲 –사례1 피고인 乙 –사례2", *groups])
+    assert parties.claims == ("사례1", "사례2") and not parties.patterns
