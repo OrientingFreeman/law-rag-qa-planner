@@ -23,3 +23,8 @@ evaluation/training/checkpoints/
 evaluation/training/readiness_*.json
 data/official_cache/*.json
 !data/official_cache/.gitkeep
+
+# External local inference weights and private exam runs
+*.gguf
+*.gguf.part
+.live-exam/

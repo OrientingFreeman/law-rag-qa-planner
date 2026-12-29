@@ -1,6 +1,6 @@
 """Local Qwen3.5 multiple-choice inference. No key, network or answer replay."""
 
-from hashlib import file_digest
+from .exam_embeddings import verify
 import math
 from .exam_evaluation import digest
 
@@ -9,6 +9,7 @@ REVISION = "3885219b6810b007914f3a7950a8d1b469d598a5"
 WEIGHTS = "Qwen3.5-9B-Q4_K_M.gguf"
 SHA256 = "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
 RUNTIME = "0.3.38"
+FILES = {WEIGHTS: SHA256}
 LABELS = "ABCD"
 
 
@@ -35,9 +36,7 @@ class LocalModel:
     def __init__(self, path, threads):
         if not 1 <= threads <= 128:
             raise ValueError("invalid thread count")
-        with path.open("rb") as f:
-            if file_digest(f, "sha256").hexdigest() != SHA256:
-                raise ValueError("wrong GGUF digest")
+        verify(path, WEIGHTS, files=FILES, model=MODEL, revision=REVISION)
         import llama_cpp
 
         if llama_cpp.__version__ != RUNTIME:

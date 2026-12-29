@@ -6,7 +6,7 @@ import shutil
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 
-from law_rag.reasoning import exam_embeddings, exam_nli_model, exam_llm_model
+from law_rag.reasoning import exam_embeddings, exam_nli_model, exam_llm_model, exam_live
 
 
 def prepare(directory, spec=exam_embeddings):
@@ -38,6 +38,13 @@ if __name__ == "__main__":
         "--llm", action="store_true", help="Prepare pinned Qwen3 for local structured extraction"
     )
     group.add_argument("--nli", action="store_true", help="Prepare the pinned KLUE inference model")
+    group.add_argument(
+        "--live", action="store_true", help="Prepare pinned Qwen3.5 GGUF for exam inference"
+    )
     args = parser.parse_args()
-    spec = exam_llm_model if args.llm else exam_nli_model if args.nli else exam_embeddings
+    spec = (
+        exam_live
+        if args.live
+        else exam_llm_model if args.llm else exam_nli_model if args.nli else exam_embeddings
+    )
     prepare(args.directory, spec)

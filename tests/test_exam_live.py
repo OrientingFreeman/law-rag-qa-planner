@@ -37,7 +37,7 @@ def test_pinned_runtime_rejects_substitution(tmp_path):
 
     path = tmp_path / "small.gguf"
     path.write_bytes(b"GGUF")
-    with pytest.raises(ValueError, match="digest"):
+    with pytest.raises(ValueError, match="unexpected"):
         LocalModel(path, 1)
 
 
@@ -63,3 +63,13 @@ def test_no_answer_input():
         inputs(dict(batch, key=[1]))
     with pytest.raises(ValueError):
         inputs(dict(batch, rows=[batch["rows"][0] + [1]]))
+
+
+def test_download_does_not_replace_corrupt_file(tmp_path):
+    from tools.prepare_exam_model import prepare, exam_live
+
+    path = tmp_path / exam_live.WEIGHTS
+    path.write_bytes(b"invalid")
+    with pytest.raises(ValueError):
+        prepare(tmp_path, exam_live)
+    assert path.read_bytes() == b"invalid"
