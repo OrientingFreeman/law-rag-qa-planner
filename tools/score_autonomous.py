@@ -27,25 +27,37 @@ def keys(path, checksum, subject, form, n):
 
 def totals(records, estimates, answers, exclude=()):
     answered = correct = ranked = hits = n = slots = decided = 0
+    unsupported = partial = complete = 0
     for i, (r, e, key) in enumerate(zip(records, estimates, answers, strict=True), 1):
         if i in exclude:
             continue
         n += 1
         slots += len(r["truths"])
-        decided += sum(t is not None for t in r["truths"])
+        count = sum(t is not None for t in r["truths"])
+        if not r["truths"] or any(t is not None and type(t) is not bool for t in r["truths"]):
+            raise ValueError("invalid truth vector")
+        unsupported += count == 0
+        partial += 0 < count < len(r["truths"])
+        complete += count == len(r["truths"])
+        decided += count
         choice = r["choice"]
         if choice is not None:
+            if r["conflict"] or type(choice) is not int or not 1 <= choice <= 4:
+                raise ValueError("invalid rule answer")
             answered += 1
             correct += choice == key
         if e is not None:
             if choice is not None or r["conflict"]:
                 raise ValueError("ranker overwrite")
+            if type(e["candidate"]) is not int or not 1 <= e["candidate"] <= 4:
+                raise ValueError("invalid estimate")
             ranked += 1
             hits += e["candidate"] == key
     if not n:
         raise ValueError("empty cohort")
     return dict(
         questions=n,
+        unit_coverage=dict(no_decision=unsupported, partial=partial, complete=complete),
         slots=slots,
         decided=decided,
         answered=answered,

@@ -1,4 +1,12 @@
+from types import SimpleNamespace
+
 import pytest
+
+from law_rag.reasoning.exam_auto import Engine, normal
+from law_rag.reasoning.exam_auto_spans import eligible, spans
+from law_rag.reasoning.exam_norms import NORMS
+from law_rag.reasoning.exam_ranker import Ranker
+from tools.auto_exam import solve, prepare
 from tools.exam_independent import assessed
 from tools.exam_holdout import parse_paper
 
@@ -17,9 +25,6 @@ def test_independent_boundaries():
             parse_paper(broken, 2025)
 
 
-from tools.auto_exam import solve, prepare
-
-
 def test_independent_projection():
     row = ["가장 적절하지 않은 것은?", "A", "B", "C", "D"]
     g = dict(prior=[True, False, None, True], blocked=[False] * 4, choice=None)
@@ -30,9 +35,6 @@ def test_independent_projection():
     assert solve(row, g)["choice"] is None
     with pytest.raises(ValueError):
         prepare(dict(year=2025, rows=[row], answers=[]), {}, {}, {})
-
-
-from law_rag.reasoning.exam_auto import Engine
 
 
 def test_effect_and_cutoff():
@@ -49,11 +51,6 @@ def test_effect_and_cutoff():
     assert not idx.prove("", body.replace("있다", "없다"))[0]["truth"]
     assert not idx.prove("", body.replace("검사", "피고인"))
     assert not Engine(docs, "2023-11-30").prove("", body)
-
-
-from types import SimpleNamespace
-from law_rag.reasoning.exam_norms import NORMS
-from law_rag.reasoning.exam_auto import normal
 
 
 def run_rule(name, claim, context=""):
@@ -76,9 +73,6 @@ def test_limitation():
         run_rule("prosecution_withdrawal", "검사는 제1심 판결 선고 전까지 공소를 취소할 수 있다.")
         is True
     )
-
-
-from law_rag.reasoning.exam_auto_spans import eligible, spans
 
 
 def test_date_and_change_gates():
@@ -197,9 +191,6 @@ def test_cross_examination_distinguishes_leading_questions():
     )[0]["truth"]
 
 
-from law_rag.reasoning.exam_ranker import Ranker
-
-
 def test_ranker_permutation_and_separation():
     arms = ["불확실", "언제나 금지한다", "절대로 할 수 없다", "원칙적으로 허용된다"]
     model = Ranker([(arms, [False, False, False, True])])
@@ -242,3 +233,21 @@ def test_ranking_cannot_relabel_or_inflate_totals():
     assert not totals(records, [None] * 20, [2] + [1] * 19)["passed"]
     with pytest.raises(ValueError):
         totals([q], [dict(candidate=2)], [2])
+
+
+def test_aggregate_diagnostics_and_locks(tmp_path):
+    import json
+    from tools.score_autonomous import evaluate, RESULT, totals
+
+    for k in ("replay", "dev", "test"):
+        (tmp_path / (k + ".json")).write_text("{}")
+    with pytest.raises(ValueError, match="prediction drift"):
+        evaluate(tmp_path, tmp_path, tmp_path / "no-key", tmp_path / "no-key")
+    reports = json.loads(RESULT.read_text())
+    for m in (reports["test"]["all"], reports["replay"]["all"], reports["development"]):
+        assert sum(m["unit_coverage"].values()) == m["questions"]
+        assert m["correct"] <= m["answered"] <= m["questions"] - m["estimates"]
+        assert m["passed"] == (m["correct"] / m["questions"] >= 0.95)
+    record = dict(truths=[True, None, None, False], choice=None, conflict=False)
+    with pytest.raises(ValueError):
+        totals([record], [dict(candidate=True)], [1])

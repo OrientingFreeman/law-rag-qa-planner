@@ -1,0 +1,94 @@
+{
+  "test": {
+    "training": {
+      "digest": "ae46a6d78abc8654bb904c1e57e5de0cb2711fe9eb455dbde5e68949686cb5df",
+      "examples": 214
+    },
+    "all": {
+      "questions": 25,
+      "unit_coverage": {
+        "no_decision": 20,
+        "partial": 5,
+        "complete": 0
+      },
+      "slots": 100,
+      "decided": 8,
+      "answered": 0,
+      "correct": 0,
+      "estimates": 23,
+      "additional_correct": 12,
+      "passed": false,
+      "passed_with_estimates": false
+    },
+    "distinct": {
+      "questions": 24,
+      "unit_coverage": {
+        "no_decision": 20,
+        "partial": 4,
+        "complete": 0
+      },
+      "slots": 96,
+      "decided": 7,
+      "answered": 0,
+      "correct": 0,
+      "estimates": 22,
+      "additional_correct": 12,
+      "passed": false,
+      "passed_with_estimates": false
+    }
+  },
+  "replay": {
+    "training": {
+      "digest": "c55762dc4f6d7b65f447f624a9f2ae5fa705922d818298312da27e237f533e1f",
+      "examples": 187
+    },
+    "all": {
+      "questions": 25,
+      "unit_coverage": {
+        "no_decision": 0,
+        "partial": 24,
+        "complete": 1
+      },
+      "slots": 101,
+      "decided": 54,
+      "answered": 24,
+      "correct": 24,
+      "estimates": 1,
+      "additional_correct": 1,
+      "passed": true,
+      "passed_with_estimates": true
+    },
+    "distinct": {
+      "questions": 15,
+      "unit_coverage": {
+        "no_decision": 0,
+        "partial": 14,
+        "complete": 1
+      },
+      "slots": 61,
+      "decided": 34,
+      "answered": 15,
+      "correct": 15,
+      "estimates": 0,
+      "additional_correct": 0,
+      "passed": true,
+      "passed_with_estimates": true
+    }
+  },
+  "development": {
+    "questions": 46,
+    "unit_coverage": {
+      "no_decision": 0,
+      "partial": 19,
+      "complete": 27
+    },
+    "slots": 184,
+    "decided": 161,
+    "answered": 44,
+    "correct": 44,
+    "estimates": 0,
+    "additional_correct": 0,
+    "passed": true,
+    "passed_with_estimates": true
+  }
+}
