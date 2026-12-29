@@ -129,3 +129,39 @@ def test_counter_index_both_polarities_and_no_closed_world_inference():
     assert verdict(index.search(y.replace("검사는", "법원은"))) == "UNKNOWN"
     assert verdict(fixture_index([y]).search(x)) == "FALSE"
     assert verdict(fixture_index([x]).search(y)) == "FALSE"
+
+
+from law_rag.reasoning.exam_decisions import layout_for, constrain
+
+
+def combo():
+    return [
+        "옳은 것만을 모두 고르면? ㄱ. 첫째 ㄴ. 둘째 ㄷ. 셋째 ㄹ. 넷째",
+        "ㄱ, ㄴ",
+        "ㄴ, ㄷ",
+        "ㄱ, ㄹ",
+        "ㄷ, ㄹ",
+    ]
+
+
+def checks(layout, states):
+    return [dict(label=l, state=s) for l, s in zip(layout.labels, states, strict=True)]
+
+
+def test_group_elimination_keeps_unknown_and_checks_conflict():
+    layout = layout_for(combo())
+    c = checks(layout, ["TRUE", "FALSE", "UNKNOWN", "TRUE"])
+    assert constrain(layout, c)["rule_choice"] == 3 and c[2]["state"] == "UNKNOWN"
+    c[2]["state"] = "TRUE"
+    assert constrain(layout, c)["conflict"]
+    with pytest.raises(ValueError):
+        constrain(layout, c[::-1])
+
+
+def test_negative_count_and_malformed_options():
+    row = ["틀린 것은 몇 개인가? ㄱ. 첫째 ㄴ. 둘째 ㄷ. 셋째 ㄹ. 넷째", "1개", "2개", "3개", "4개"]
+    layout = layout_for(row)
+    assert layout.patterns == (3, 2, 1, 0)
+    assert layout.feasible([False, False, None, True]) == [2, 3]
+    row[1] = "2개"
+    assert not layout_for(row).patterns
