@@ -160,3 +160,10 @@ def test_ranking_does_not_override_rules_or_resolve_conflicts():
     assert combine(x, dict(row, rule=4), 0, 1) == 4
     assert combine(x, dict(row, conflict=True), 0, 1) is None
     assert combine(x, dict(row, eligible=[False] * 4), 0, 1) is None
+
+
+def test_calibration_rejects_unseen_input_before_reading_sheet(tmp_path):
+    from tools.calibrate_live import calibrate
+
+    with pytest.raises(ValueError, match="grade-seven"):
+        calibrate({}, {}, {}, tmp_path / "missing")

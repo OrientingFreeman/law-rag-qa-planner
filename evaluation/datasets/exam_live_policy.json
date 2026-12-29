@@ -1,0 +1,55 @@
+{
+  "batch": "31331812fe0dd79b4ac7bfc9cecac4616428045d57e972e0162f1db587c86c4b",
+  "features": "75da94c9d07096964eb66d3493aacd88a9df12b90dbdc21656b060a3bdc817dd",
+  "model": {
+    "answered": 25,
+    "correct": 10,
+    "passed": false,
+    "percent": 40.0,
+    "questions": 25
+  },
+  "policy": {
+    "contrast": 1.0,
+    "history": 0.0
+  },
+  "previous": {
+    "answered": 23,
+    "correct": 12,
+    "passed": false,
+    "percent": 48.0,
+    "questions": 25
+  },
+  "run": "bfbaa54c2ac3af3ecfa4a86f9fa2ba3e65dd6085594775cb78377df1fdf110bd",
+  "scores": [
+    {
+      "contrast": 0.0,
+      "correct": 11,
+      "history": 0.0
+    },
+    {
+      "contrast": 1.0,
+      "correct": 12,
+      "history": 0.0
+    },
+    {
+      "contrast": 0.0,
+      "correct": 10,
+      "history": 0.5
+    },
+    {
+      "contrast": 1.0,
+      "correct": 11,
+      "history": 0.5
+    },
+    {
+      "contrast": 0.0,
+      "correct": 11,
+      "history": 1.0
+    },
+    {
+      "contrast": 1.0,
+      "correct": 12,
+      "history": 1.0
+    }
+  ]
+}
