@@ -169,3 +169,67 @@ def test_identity_application(prefix):
     assert r.pattern().fullmatch(mod.compact(s + "가 필요 없다"))["expected"]
     assert r.pattern().fullmatch(mod.compact(s + "를 요한다"))["opposite"]
     assert not r.pattern().fullmatch(mod.compact(s.replace("표시", "범죄사실") + "를 요한다"))
+
+
+def test_supplement_membership_and_isolation(tmp_path, monkeypatch):
+    import json
+    from law_rag.reasoning import exam_precedent_sources as sources
+    from law_rag.reasoning.exam_precedents import PrecedentIndex
+    from law_rag.reasoning.exam_authorities import AuthorityIndex
+
+    assert not sources.catalog().keys() & sources.supplement_catalog().keys()
+    row = dict(title="허가", text="임시 증명은 가능하다.")
+    row["rule"] = sources.rule(row)
+    doc = dict(
+        id="p99001",
+        day="2013-01-01",
+        docket="2012도99001",
+        rows={"1": row},
+        citations=[],
+        facts=[],
+        linked=[],
+    )
+    extra = {"p99001": sources.spec(doc)}
+    monkeypatch.setattr(sources, "supplement_catalog", lambda: extra)
+    monkeypatch.setattr(mod, "supplement_catalog", lambda: extra)
+    cache = tmp_path / "extra"
+
+    def save(data):
+        cache.write_text(json.dumps(dict(schema=sources.SCHEMA, cases=data)))
+
+    save([doc])
+    with pytest.raises(ValueError):
+        sources.load_cases(cache)
+    base = PrecedentIndex({}, 2026)
+    bank = AuthorityIndex({}, 2026)
+    engine = mod.Review(bank, base, supplement=sources.load_cases(cache, supplement=True))
+    assert engine.resolve("p99001.1", "임시 증명") and not base.docs
+    for malformed in ([], [doc, doc], [dict(doc, docket="2012도2")]):
+        save(malformed)
+        with pytest.raises(ValueError):
+            sources.load_cases(cache, supplement=True)
+    with pytest.raises(ValueError):
+        mod.Review(bank, base, supplement={})
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        (
+            "약식명령에 대한 정식재판절차에서 유죄판결이 확정된 경우 재심청구의 대상은 유죄의 확정판결이다.",
+            True,
+        ),
+        (
+            "약식명령에 대한 정식재판절차에서 유죄판결이 확정된 경우 재심청구의 대상은 약식명령이다.",
+            False,
+        ),
+        (
+            "약식명령에 대한 정식재판절차에서 무죄판결이 확정된 경우 재심청구의 대상은 약식명령이다.",
+            None,
+        ),
+    ],
+)
+def test_retrial_scope(text, expected):
+    r = next(r for r in mod.RULES if r.name == "retrial_object")
+    m = r.pattern().fullmatch(mod.compact(text))
+    assert (bool(m["expected"]) if m else None) is expected

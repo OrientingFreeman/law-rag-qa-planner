@@ -9,6 +9,7 @@ from tempfile import NamedTemporaryFile
 from law_rag.reasoning.exam_precedent_sources import (
     SCHEMA,
     catalog,
+    supplement_catalog,
     extract,
     load_cases,
     spec,
@@ -24,12 +25,16 @@ def read_html(path):
         return extract(path.stem, f.read(MAX_BYTES + 1))
 
 
-def prepare(output, directory=None, *, download=False):
+def prepare(output, directory=None, *, download=False, supplement=False):
     if download and directory is not None:
         raise ValueError("select only one source")
-    specs = catalog()
+    specs = supplement_catalog() if supplement else catalog()
+
+    def validate(path):
+        return load_cases(path, supplement=supplement)
+
     if output.exists() and directory is None:
-        return summary(load_cases(output))
+        return summary(validate(output))
     if not directory and not download:
         raise ValueError("provide --html-dir or --download for initial import")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -57,7 +62,7 @@ def prepare(output, directory=None, *, download=False):
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         cases = list(pool.map(read, sorted(specs)))
-    atomic(output, dict(schema=SCHEMA, cases=cases), validate=load_cases)
+    atomic(output, dict(schema=SCHEMA, cases=cases), validate=validate)
     if download:
         for key in specs:
             (staging / (key + ".json")).unlink(missing_ok=True)
@@ -81,6 +86,9 @@ def atomic(path, data, validate=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--supplement", action="store_true", help="Prepare reviewed supplement in a separate cache"
+    )
     parser.add_argument("path", type=Path, help="Output cache or, with --inspect, p<ID>.html")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--html-dir", type=Path)
@@ -94,7 +102,9 @@ def main():
             doc = read_html(args.path)
             result = dict(case=doc, spec=spec(doc), review_required=True)
         else:
-            result = prepare(args.path, args.html_dir, download=args.download)
+            result = prepare(
+                args.path, args.html_dir, download=args.download, supplement=args.supplement
+            )
         print(json.dumps(result, ensure_ascii=False, indent=2))
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as e:
         parser.error(str(e))

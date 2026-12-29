@@ -15,7 +15,8 @@ from .evaluate_choices import probe
 EXPECTED = BASE.with_name("exam_reviewed_baseline.json")
 
 
-def replay(cache, precedents, development, export):
+def replay(cache, precedents, development, export, supplement=None):
+    extra = load_cases(supplement, supplement=True) if supplement else None
     docs = load(cache)
     cases = load_cases(precedents)
     lc = Exclusions(export)
@@ -44,7 +45,9 @@ def replay(cache, precedents, development, export):
         ):
             raise ValueError("prior trace or model prediction drift")
         answers = []
-        r = probe(rows, year, reviewed_rules=True, on_frozen=answers.extend, **args)
+        r = probe(
+            rows, year, reviewed_rules=True, supplement=extra, on_frozen=answers.extend, **args
+        )
         fresh = []
         for a, b in zip(prior["authority_trace"], r["authority_trace"], strict=True):
             if a["unit"] != b["unit"] or a.get("truth") is not None and a != b:
@@ -81,6 +84,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("cache", "precedents", "development", "export"):
         parser.add_argument(arg, type=Path)
+    parser.add_argument("--supplement", type=Path)
     parser.add_argument("--check", action="store_true")
     args = vars(parser.parse_args())
     check = args.pop("check")

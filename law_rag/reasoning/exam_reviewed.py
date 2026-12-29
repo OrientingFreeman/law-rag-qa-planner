@@ -9,7 +9,8 @@ import re
 from .exam_entailment import YES, NO
 from .exam_authorities import compare_registry
 from .exam_evidence_frames import Proof
-from .exam_precedent_sources import catalog, verify
+from .exam_precedent_sources import catalog, verify, supplement_catalog
+from .exam_precedents import PrecedentIndex
 from .exam_requirement_alignment import bind, step, usable
 from .exam_sources import manifest, verify as verify_law, fingerprint
 
@@ -432,16 +433,134 @@ DIGITAL = (
     ),
 )
 
-RULES = TRIAL + DISCLOSURE + HEARING + ORIGINAL + DIGITAL
+# Review of prosecution, identity and admissibility. In a compound negative,
+# both consequences must be explicitly attributed to the same premise.
+INVOLVEMENT = "(?:범죄의피해자인검사가그사건의수사에관여하거나압수·수색영장의집행에참여한검사가다시수사에관여|범죄의피해자인검사가그사건의수사에관여|압수·수색영장의집행에참여한검사가다시수사에관여)"
+FORMAL_TRIAL = "약식명령에대한정식재판절차에서"
+DOCKET = "(?:서면인)?공소장"
+COACCUSED = "공동피고인중(?:의)?1인이다른공동피고인들과공동하여범행을하였다고자백한경우"
+DEFENCE_REQUIRED = "필요적변호사건(?:에해당하는사건)?에서제1심의(?:증거조사와피고인신문등)?공판절차가변호인없이이루어졌다면"
+REMAND = "피고인만의상고에의하여(?:상고심에서)?원심판결을파기하고사건을항소심에환송한경우"
+PROCEEDINGS = (
+    Rule(
+        "prosecutor_participation",
+        (
+            ("p171215.1", "이유만으로 바로 그 수사가 위법하다거나"),
+            ("p171215.1", "임의성이 없다고 볼 수는 없다"),
+        ),
+        INVOLVEMENT + "하였다면그자체로서",
+        "수사가위법하다고볼수없다",
+        "수사는위법하고그에따른참고인이나피의자의진술은임의성이인정되지않는다|수사가위법하다",
+    ),
+    Rule(
+        "retrial_object",
+        (("p168798.1", "효력을 잃은 약식명령이 아니라 유죄의 확정판결을 대상으로"),),
+        FORMAL_TRIAL
+        + "(?:유죄판결을확정받은자가재심을청구할경우|유죄판결이확정된경우)재심청구의대상은",
+        "(?:약식명령이아니라)?유죄의확정판결이다",
+        "(?:유죄의확정판결이아니라)?약식명령이다",
+    ),
+    Rule(
+        "judge_disqualification",
+        (
+            ("p100410.1", "정식재판 절차의 항소심판결에 관여함은"),
+            ("p100410.1", "제척, 기피의 원인"),
+        ),
+        "약식명령을발부한법관이그정식재판절차의항소심판결에관여한경우(?:이는)?제척사유(?:인‘법관이사건에관하여전심재판또는그기초되는조사심리에관여한때’)?에해당",
+        "한다",
+        "하지않는다",
+    ),
+    Rule(
+        "record_misprint",
+        (("p113061.1", "그 올바른 내용에 따라 증명력을 가진다"),),
+        "공판조서의기재가(?:소송기록상)?명백한오기인경우(?:에는)?공판조서는(?:그)?올바른내용에따라증명력을",
+        "가진다",
+        "가지지않는다",
+    ),
+    Rule(
+        "electronic_schedule",
+        (
+            ("p184374.1", "저장매체에 저장된 전자문서 부분을 제외하고"),
+            ("p184374.1", "검사가 특정하지 않는다면 그 부분에 대해서는 공소를 기각"),
+        ),
+        "검사가"
+        + DOCKET
+        + "에전자문서나저장매체를첨부하는방식으로공소를제기한경우"
+        + DOCKET
+        + "에기재된부분만으로는공소사실이특정되지않고검사가법원의특정요구에응하지않으면그부분에대하여",
+        "공소기각(?:의)?판결",
+        "무죄판결|면소판결",
+        "을선고해야한다",
+    ),
+    Rule(
+        "dismissal_appeal",
+        (
+            ("p85685.2", "피고인에게 상소권이 인정되지 않으므로"),
+            ("p85685.2", "법률상의 방식에 위반한 것이 명백한 때"),
+        ),
+        "피고인이공소를기각한제1심판결에대하여무죄를주장하며항소한경우(?:공소기각판결에대하여피고인에게상소권이인정되지않으므로)?이항소는법률상의방식에위반한것이명백한때에해당",
+        "한다",
+        "하지않는다",
+    ),
+    Rule(
+        "severable_confession",
+        (
+            ("p112970.1", "자백한 피고인 자신의 범행에 관한 부분만을 취신하고"),
+            ("p112970.1", "다른 공동피고인들이 범행에 관여하였다는 부분을 배척할 수 있다"),
+        ),
+        COACCUSED
+        + "(?:반드시그자백을전부믿어공동피고인들전부에대하여유죄를인정하거나그전부를배척해야하는것은아니고)?(?:자유심증주의의원칙상)?법원(?:으로서는|은)자백한피고인자신의범행에관한부분만을취신하고다른공동피고인들이범행에관여하였다는부분을배척",
+        *CAN,
+    ),
+    Rule(
+        "provisional_return",
+        (("p185886.1", "가환부를 거부할 수 있는 특별한 사정이 없는 한 가환부에 응하여야 한다"),),
+        "검사는증거에사용할압수물에대하여가환부의청구가있는경우(?:가환부를거부할수있는)?특별한사정이없는한가환부에응",
+        "해야한다",
+        "할의무가없다|하지않아도된다",
+    ),
+    Rule(
+        "defence_on_appeal",
+        (
+            ("p81959.1", "변호인 있는 상태에서 소송행위를 새로이 한 후"),
+            ("p81959.1", "심리결과에 기하여 다시 판결하여야 한다"),
+        ),
+        DEFENCE_REQUIRED
+        + "항소심으로서는변호인이?있는상태에서소송행위를새로이한후위법한제1심판결을파기하고항소심에서의(?:증거조사및진술|진술및증거조사)등심리결과에기하여다시판결",
+        *MUST,
+    ),
+    Rule(
+        "sentence_after_remand",
+        (
+            ("p124140.1", "그 파기된 항소심판결보다 중한 형을 선고할 수 없다"),
+            ("p216685.2", "환송 전 원심판결과의 관계에서도 적용"),
+        ),
+        REMAND + "(?:에는)?(?:그)?파기된항소심판결보다중한형을선고",
+        *CAN[::-1],
+    ),
+)
+
+RULES = TRIAL + DISCLOSURE + HEARING + ORIGINAL + DIGITAL + PROCEEDINGS
 
 
 class Review:
-    def __init__(self, bank, index, rules=RULES):
+    def __init__(self, bank, index, rules=RULES, *, supplement=None):
         if bank.year != index.year:
             raise ValueError("different source years")
         self.bank, self.index = bank, index
         self.rules = [(r, r.pattern()) for r in rules]
         self.specs = catalog()
+        if supplement is not None:
+            extra = supplement_catalog()
+            if extra.keys() != supplement.keys() or extra.keys() & self.specs.keys():
+                raise ValueError("invalid supplement membership")
+            for key, doc in supplement.items():
+                verify(doc, extra)
+                if key != doc["id"]:
+                    raise ValueError("wrong supplement key")
+            self.specs = {**self.specs, **extra}
+            # Only this layer sees additional holdings and change references.
+            self.index = PrecedentIndex({**index.docs, **supplement}, bank.year)
         self.laws = manifest()
         self.checked = set()
 

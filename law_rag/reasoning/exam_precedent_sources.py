@@ -262,7 +262,11 @@ def verify(doc, specs):
         raise ValueError("unregistered or changed precedent")
 
 
-def load_cases(path):
+def supplement_catalog():
+    return json.loads(CATALOG.with_name("exam_supplement.json").read_text("utf8"))
+
+
+def load_cases(path, *, supplement=False):
     if path.stat().st_size > 64_000_000:
         raise ValueError("oversized precedent cache")
     data = json.loads(path.read_text("utf8"))
@@ -272,7 +276,7 @@ def load_cases(path):
         or not isinstance(data.get("cases"), list)
     ):
         raise ValueError("invalid precedent cache")
-    specs = catalog()
+    specs = supplement_catalog() if supplement else catalog()
     out = {}
     seen = set()
     for doc in data["cases"]:

@@ -217,6 +217,7 @@ def probe(
     apply_cases=False,
     case_llm=None,
     reviewed_rules=False,
+    supplement=None,
 ):
     """Score coverage on unseen four/five-choice texts without a key or reviewer data."""
     from collections import Counter
@@ -237,6 +238,7 @@ def probe(
         if precedents.year != year:
             raise ValueError("precedent year mismatch")
         discover = True
+    reviewed_rules = reviewed_rules or supplement is not None
     apply_cases = apply_cases or case_llm is not None or reviewed_rules
     if apply_cases and precedents is None:
         raise ValueError("case application requires --precedents")
@@ -254,7 +256,7 @@ def probe(
     if align and bank is None:
         raise ValueError("alignment requires --authorities")
     trace = []
-    reviewer = Review(bank, precedents) if reviewed_rules else None
+    reviewer = Review(bank, precedents, supplement=supplement) if reviewed_rules else None
     promotions = Counter(checked=0, resolved=0, vetoed=0)
     if authority_trace and bank is None:
         raise ValueError("authority trace requires --authorities")
@@ -579,6 +581,11 @@ def main():
         )
     for command in (single, test):
         command.add_argument(
+            "--supplement",
+            type=Path,
+            help="Separate reviewed case cache. Enables --reviewed-rules",
+        )
+        command.add_argument(
             "--reviewed-rules",
             action="store_true",
             help="Check reviewed propositions after case application",
@@ -648,6 +655,10 @@ def main():
             args.discover = True
             precedents = PrecedentIndex(load_cases(args.precedents), args.year)
         case_dir = getattr(args, "case_llm_dir", None)
+        supplement = None
+        if getattr(args, "supplement", None):
+            args.reviewed_rules = True
+            supplement = load_cases(args.supplement, supplement=True)
         if getattr(args, "reviewed_rules", False):
             args.apply_cases = True
         if case_dir:
@@ -697,6 +708,7 @@ def main():
                         apply_cases=args.apply_cases,
                         case_llm=case_llm,
                         reviewed_rules=args.reviewed_rules,
+                        supplement=supplement,
                         authority_trace=args.authority_trace,
                         raw_paper=args.raw_paper,
                         exclusions=Exclusions(args.exclude_export) if args.exclude_export else None,
@@ -785,7 +797,7 @@ def main():
                     args.text, frame, hits, detail=True, passage=args.passage or ""
                 )
             if args.reviewed_rules and not hits:
-                hits = Review(bank, precedents).review(
+                hits = Review(bank, precedents, supplement=supplement).review(
                     args.text, frame, hits, passage=args.passage or "", detail=True
                 )
             if nli is not None:
