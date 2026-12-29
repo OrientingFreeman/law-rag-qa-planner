@@ -88,3 +88,20 @@ from law_rag.reasoning.exam_scope import comparison, shape
 )
 def test_full_shape_only(a, b, v):
     assert comparison(shape(a), shape(b)) is v
+
+
+from law_rag.reasoning.exam_scope import branches, apply_branches, scoped_exception
+
+
+def test_nested_exceptions_need_all_relevant_facts():
+    x = "신청인은 자료를 열람할 수 있다"
+    y = "신청인은 자료를 열람할 수 없다"
+    rule = x + ". 다만, 봉인한 경우에는 " + y
+    assert scoped_exception(branches(rule), "신청인은 항상 자료를 열람할 수 있다") is False
+    assert scoped_exception(branches(rule), "봉인한 경우에는 " + y) is True
+    nested = branches(rule + ". 다만, 해제한 경우에는 " + x)
+    assert apply_branches(nested, {"봉인한": False}, shape(x)) is True
+    assert apply_branches(nested, {"봉인한": True}, shape(x)) is None
+    assert apply_branches(nested, {"봉인한": True, "해제한": False}, shape(x)) is False
+    assert apply_branches(nested, {"봉인한": True, "해제한": True}, shape(x)) is True
+    assert not branches(rule.replace("신청인은", "법원은", 1))

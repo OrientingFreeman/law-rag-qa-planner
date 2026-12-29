@@ -62,3 +62,67 @@ def comparison(a, b):
     ):
         return None
     return {YES: True, NO: False}.get(relation(a.effect, b.effect))
+
+
+@dataclass(frozen=True)
+class Branch:
+    guard: str
+    effect: Shape
+
+
+def branches(source):
+    """Accept explicit, nested same-subject provisos only. Do not guess elliptical effects."""
+    parts = re.split(r"[.]\s*다만[,，]?\s*", source.strip().rstrip("."))
+    if not 2 <= len(parts) <= 3:
+        return ()
+    base = shape(parts[0])
+    if not base or base.effect in ("literal", "duration"):
+        return ()
+    result = [Branch("", base)]
+    for p in parts[1:]:
+        m = re.fullmatch(r"(.{2,}?)(?:경우에는|때에는)(.+)", normal(p))
+        if not m or re.search("또는|아니면|다만|제외|그밖|전항", m[1]):
+            return ()
+        effect = shape(m[2])
+        if (
+            not effect
+            or effect.root != base.root
+            or comparison(result[-1].effect, effect) is not False
+        ):
+            return ()
+        result.append(Branch(m[1], effect))
+    return tuple(result)
+
+
+def apply_branches(rules, facts, claim):
+    """Missing facts block application, including when the outer rule is known."""
+    if not rules or not claim:
+        return None
+    current = rules[0].effect
+    for branch in rules[1:]:
+        holds = facts.get(branch.guard)
+        if type(holds) is not bool:
+            return None
+        if not holds:
+            break
+        current = branch.effect
+    return comparison(current, claim)
+
+
+def scoped_exception(rules, claim):
+    if not rules:
+        return None
+    s = normal(claim)
+    prefix, *tail = re.split("경우에는|때에는", s)
+    # An explicit conditional claim may supply a guard, never its absence.
+    if len(tail) == 1 and prefix == rules[1].guard:
+        return apply_branches(rules, {prefix: True}, shape(tail[0]))
+    if len(rules) == 2 and re.search("언제나|항상|예외없이", s):
+        target = shape(re.sub("언제나|항상|예외없이", "", s))
+        if (
+            target
+            and comparison(rules[0].effect, target) is True
+            and comparison(rules[1].effect, target) is False
+        ):
+            return False
+    return None
