@@ -127,3 +127,45 @@ def test_licensed_contrast(name, base, yes, no):
     assert pattern.fullmatch(mod.compact(base + no))["opposite"]
     assert not pattern.fullmatch(mod.compact("다만 " + base + yes))
     assert not pattern.fullmatch(mod.compact(base + no + "는 예외가 있다"))
+
+
+def test_case_change_and_opinion_guards(monkeypatch, review):
+    from law_rag.reasoning.exam_precedents import PrecedentIndex
+    from law_rag.reasoning.exam_precedent_sources import rule, spec
+
+    row = dict(title="절차", text="임시 접수에는 기한이 있다.")
+    row["rule"] = rule(row)
+    doc = dict(
+        id="p99011",
+        day="2020-02-01",
+        docket="2019도99011",
+        rows={"1": row},
+        citations=[],
+        facts=[],
+        linked=[],
+    )
+    idx = PrecedentIndex({"p99011": doc}, 2024)
+    specs = {"p99011": spec(doc)}
+    monkeypatch.setattr(mod, "catalog", lambda: specs)
+    r = mod.Rule("example", (("p99011.1", "기한이 있다"),), "임시접수에는기한이", "있다", "없다")
+    engine = mod.Review(review.bank, idx, [r])
+    assert engine.review("임시 접수에는 기한이 없다.", frame(), [])[0]["truth"] is False
+    idx.changed[doc["docket"]].add("p99010")
+    assert not engine.review(row["text"], frame(), [])
+    idx.changed.clear()
+    row["rule"]["separate_opinion"] = True
+    with pytest.raises(ValueError):
+        engine.review(row["text"], frame(), [])
+    specs["p99011"] = spec(doc)
+    assert not engine.review(row["text"], frame(), [])
+
+
+@pytest.mark.parametrize(
+    "prefix", ["피고인이 타인의 성명을 모용한 경우", "피의자가 다른 사람의 성명을 모용한 경우"]
+)
+def test_identity_application(prefix):
+    r = next(r for r in mod.RULES if r.name == "identity_leave")
+    s = prefix + " 검사가 공소장의 피고인 표시를 정정함에 있어 법원의 허가"
+    assert r.pattern().fullmatch(mod.compact(s + "가 필요 없다"))["expected"]
+    assert r.pattern().fullmatch(mod.compact(s + "를 요한다"))["opposite"]
+    assert not r.pattern().fullmatch(mod.compact(s.replace("표시", "범죄사실") + "를 요한다"))

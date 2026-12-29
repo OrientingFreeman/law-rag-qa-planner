@@ -2,10 +2,31 @@
   "2023-intro": {
     "questions": 3,
     "units": 12,
-    "proposed": 2,
+    "proposed": 5,
     "answered": 0,
-    "prediction_digest": "401478031545f76f08ef85993b0a83d51b7337f9cfe5b3f866a2639c3e12b45c",
+    "prediction_digest": "66b6ec9818d8dedd6829dde0ae6a1e9ba41501543ff5164ba12f38d093307d4a",
     "fresh": [
+      [
+        "probe-1:2",
+        true,
+        [
+          "offsite_copy"
+        ]
+      ],
+      [
+        "probe-2:1",
+        false,
+        [
+          "identity_leave"
+        ]
+      ],
+      [
+        "probe-2:2",
+        true,
+        [
+          "identity_uncorrected"
+        ]
+      ],
       [
         "probe-2:3",
         true,
@@ -21,15 +42,15 @@
         ]
       ]
     ],
-    "trace": "d81db30e2e3006252225161b496af8958849e274cfd163d68c75c45c40d913a2",
+    "trace": "4be638bd1d5c0b16ad0f41411a06eaf0d78df356a2084fcf38e42f3f61e53880",
     "answers": []
   },
   "2024-intro": {
     "questions": 6,
     "units": 24,
-    "proposed": 10,
+    "proposed": 11,
     "answered": 0,
-    "prediction_digest": "c7ce69ea9286eeb19062a663c4d409642cb67ef3b46dd7705f8cf672e82ccd25",
+    "prediction_digest": "3e6f434edd5e3144434986db1260136b16f0be5d227f4ad14506ef4035cbb731",
     "fresh": [
       [
         "probe-14:1",
@@ -44,9 +65,16 @@
         [
           "direct_examination"
         ]
+      ],
+      [
+        "probe-16:2",
+        true,
+        [
+          "offsite_warrant"
+        ]
       ]
     ],
-    "trace": "a82387e1d96a45225cf2e21b4493c4f9131136b866d07a73507deb75ae4b8c5c",
+    "trace": "a26ad55a376143c3e53330137d481ebac477eb5df82aa0eae0e70ff1c424a4d7",
     "answers": []
   },
   "2025-intro": {
@@ -95,9 +123,9 @@
   "2026-military": {
     "questions": 25,
     "units": 100,
-    "proposed": 44,
+    "proposed": 49,
     "answered": 6,
-    "prediction_digest": "601c7f11394161867358f23ab3f49317199e5d10f54978f0b67b6d968659d5d7",
+    "prediction_digest": "095bf732944d3cda9ab893ac509ebf43b3a7a49ed711a29abe5aa5e03cccc5e4",
     "fresh": [
       [
         "probe-2:3",
@@ -125,6 +153,27 @@
         false,
         [
           "attendance_exception"
+        ]
+      ],
+      [
+        "probe-7:1",
+        false,
+        [
+          "unamended_prejudice"
+        ]
+      ],
+      [
+        "probe-8:2",
+        true,
+        [
+          "unrelated_discovery"
+        ]
+      ],
+      [
+        "probe-8:3",
+        false,
+        [
+          "third_party_scope"
         ]
       ],
       [
@@ -203,9 +252,23 @@
         [
           "jurisdiction_inquiry"
         ]
+      ],
+      [
+        "probe-18:4",
+        false,
+        [
+          "panel_retains"
+        ]
+      ],
+      [
+        "probe-21:1",
+        true,
+        [
+          "impeachment_use"
+        ]
       ]
     ],
-    "trace": "4a2b89d6eb583e7c520fbbfcfa2b417bde8a4ca0ca2731f4de58ebf03bc64743",
+    "trace": "c7e7516d06d4d0085ea7a8f20965c8575534b136fbd4464506a634e94df586be",
     "answers": [
       [
         1,
