@@ -37,3 +37,33 @@ def test_frames_keep_roles_and_guards_separate():
     assert len(components("검사는 신청한다. 그리고 법원은 판단한다.")) == 2
     assert len(components("검사는 신청한다. 그리고 법원은 그 경우 판단한다.")) == 1
     assert "신청한" not in str(a.trace())
+
+
+from law_rag.reasoning.exam_independent import verdict, independent
+
+
+def test_open_world_and_conflict():
+    yes, no = dict(truth=True), dict(truth=False)
+    assert [verdict(x) for x in ([yes], [no], [], [no, yes])] == [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN",
+        "CONFLICT",
+    ]
+    assert verdict([], True) == "CONDITIONAL"
+    with pytest.raises(ValueError):
+        independent(None, "질문", "할 수 있다", dict(candidate="other"), [])
+
+
+def test_independent_never_uses_other_options(monkeypatch):
+    import law_rag.reasoning.exam_independent as m
+
+    def verify(e, s, t, hits):
+        assert hits == []
+        return {"proofs": []}
+
+    monkeypatch.setattr(m, "verify_claim", verify)
+    r = independent(
+        None, "절차", "검사는 신청한다.", dict(candidate=None, label="x"), [{"id": "other"}]
+    )
+    assert r["state"] == "UNKNOWN" and not r["counter"]
