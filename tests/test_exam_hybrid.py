@@ -81,3 +81,21 @@ def test_case_import_deduplicates_and_respects_changed_dockets(tmp_path):
     e.changed.add(row["사건번호"])
     extend_cases(e, docs)
     assert not e.sources
+
+
+def test_edition_selection_stops_at_cutoff_without_resurrecting_deleted_rules():
+    from law_rag.reasoning.exam_editions import supplements
+
+    def edition(key, day, text):
+        return dict(id=key, day=day, rows={"2-1.1": text}, law="005988", titles={"2-1": "예시"})
+
+    docs = {
+        "l1": edition("l1", "2020-01-01", "당시 규칙"),
+        "l2": edition("l2", "2020-09-27", "개정 규칙"),
+        "l3": edition("l3", "2021-05-01", "삭제"),
+    }
+    assert not list(supplements(docs, "2019-12-31"))
+    (u,) = supplements(docs, "2020-09-26")
+    assert u.text == "당시 규칙" and u.ref == "형사소송규칙 제2조의1 제1항"
+    assert next(supplements(docs, "2020-09-27")).previous == ("l1",)
+    assert not list(supplements(docs, "2021-05-01"))

@@ -16,6 +16,8 @@ from law_rag.reasoning.exam_library import (
     fingerprint,
 )
 from tools.run_transfer import save
+from law_rag.reasoning.exam_editions import EDITIONS, LAW_PIN, read_editions
+from law_rag.reasoning.exam_sources import source_url
 
 
 def fetch(url, path):
@@ -49,11 +51,30 @@ def prepare(folder, output, download):
     return data
 
 
+def prepare_laws(folder, output, download):
+    if output.exists():
+        return load_cache(output, LAW_PIN)
+    if download:
+        for versions in EDITIONS.values():
+            for key, day in versions.items():
+                fetch(source_url(key, day, True), folder / (key + ".html"))
+    data = read_editions(folder)
+    if fingerprint(data) != LAW_PIN:
+        raise ValueError("extracted edition set changed")
+    save(output, data)
+    return data
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--download", action="store_true")
+    p.add_argument("--laws", action="store_true")
     a = p.parse_args()
+    if a.laws:
+        versions = prepare_laws(a.folder, a.output, a.download)
+        print(len(versions), "editions")
+        raise SystemExit(0)
     data = prepare(a.folder, a.output, a.download)
     print(len(data), "cases", sum(len(v["rows"]) for v in data.values()), "pairs")
