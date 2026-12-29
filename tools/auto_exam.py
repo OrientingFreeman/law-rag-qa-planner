@@ -84,11 +84,28 @@ def predict(batch, baseline, engine=None):
     return dict(batch=digest(batch), baseline=digest(baseline), records=records)
 
 
+def rank_remaining(batch, run, archive):
+    from tools.train_exam_ranker import train
+
+    if digest(batch) != run["batch"]:
+        raise ValueError("ranker cohort mismatch")
+    model = train(archive, batch["year"], batch["rows"])
+    return dict(
+        run,
+        training=dict(examples=model.n, digest=model.corpus),
+        estimates=[
+            model.estimate(row, record)
+            for row, record in zip(batch["rows"], run["records"], strict=True)
+        ],
+    )
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for k in ("batch", "bank", "cases", "supplement", "output"):
         p.add_argument(k, type=Path)
     p.add_argument("--date", required=True)
+    p.add_argument("--historical-db", type=Path)
     a = p.parse_args()
     batch = json.loads(a.batch.read_text())
     docs = load(a.bank)
@@ -97,7 +114,10 @@ def main():
     baseline = prepare(batch, docs, cases, extra)
     if int(a.date[:4]) != batch["year"]:
         raise ValueError("wrong year")
-    save(a.output, predict(batch, baseline, Engine(docs | cases | extra, a.date)))
+    run = predict(batch, baseline, Engine(docs | cases | extra, a.date))
+    if a.historical_db:
+        run = rank_remaining(batch, run, a.historical_db)
+    save(a.output, run)
 
 
 if __name__ == "__main__":

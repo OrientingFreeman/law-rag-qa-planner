@@ -195,3 +195,19 @@ def test_cross_examination_distinguishes_leading_questions():
     assert not idx.prove(
         "", "반대신문에서 유도신문과 새로운 사항에 대한 신문은 모두 허가없이 허용된다."
     )[0]["truth"]
+
+
+from law_rag.reasoning.exam_ranker import Ranker
+
+
+def test_ranker_permutation_and_separation():
+    arms = ["불확실", "언제나 금지한다", "절대로 할 수 없다", "원칙적으로 허용된다"]
+    model = Ranker([(arms, [False, False, False, True])])
+    row = ["옳은 것은?", *arms]
+    r = dict(truths=[None] * 4, choice=None, conflict=False)
+    assert model.estimate(row, r)["candidate"] == 4
+    assert model.estimate([row[0], *arms[::-1]], r)["candidate"] == 1
+    assert model.estimate([row[0]] + ["동일"] * 4, r) is None
+    assert model.estimate(row, dict(r, choice=3)) is None
+    assert model.estimate(row, dict(r, conflict=True)) is None
+    assert not any(r["truths"])

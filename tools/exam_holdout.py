@@ -76,6 +76,15 @@ def shingles(body):
 class Exclusions:
     """Flag a whole question if even one unit has Jaccard >= .85 with development."""
 
+    @classmethod
+    def from_claims(cls, claims):
+        result = cls.__new__(cls)
+        result.postings = defaultdict(list)
+        result.sizes = []
+        for text in claims:
+            result.add(text)
+        return result
+
     def __init__(self, path: Path):
         self.postings = defaultdict(list)
         self.sizes = []
