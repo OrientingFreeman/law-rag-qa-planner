@@ -1,0 +1,19 @@
+{
+  "audit": "27c0cdafd1f19c7a705fe5b409ef9eed63f8d0fca81be73ecc1e9c912b31c846",
+  "batch": "70f91becac8dca12400fbea8bd1a23c5ad4ae694c6e6ece9fddc949bbbde2282",
+  "calibration": "89a1e050b8cd6a07e0579df01df5945283df1af58367758ca4ad77c08c57237d",
+  "control": {
+    "runtime": "0.3.38",
+    "threads": 8,
+    "weights": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+  },
+  "day": "2019-08-17",
+  "predictions": {
+    "base": "8668e6d2680f69a7200bb73304223c47f650e208bb47d2e05323e401a12d2bcb",
+    "baseline_model": "8668e6d2680f69a7200bb73304223c47f650e208bb47d2e05323e401a12d2bcb",
+    "choice": "8a7e9b76f88d88e0cf787a21dd9ad7005553449606692ebdc536da4c10e7e276"
+  },
+  "questions": 20,
+  "raw": "728d3e0d92f1e9405f445668077c4d880aa8bcf80af33efe0e4de84ef1b1214e",
+  "result": "a3a3e8624f02f7b0e8ace903d506c81bed2d54a79bef1bbcf7af0bd7af0b492c"
+}

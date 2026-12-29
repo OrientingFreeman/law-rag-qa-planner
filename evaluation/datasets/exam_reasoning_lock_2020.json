@@ -1,0 +1,19 @@
+{
+  "audit": "8f11ec0c5ca01b6b0bc27f072866845d9cfe052b429d126c3d8de03bbdc29c09",
+  "batch": "37e34661e8253221b1a583087b804111670f768365afbd3649b293b382069cb8",
+  "calibration": "89a1e050b8cd6a07e0579df01df5945283df1af58367758ca4ad77c08c57237d",
+  "control": {
+    "runtime": "0.3.38",
+    "threads": 8,
+    "weights": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+  },
+  "day": "2020-09-26",
+  "predictions": {
+    "base": "fbaad1d29646ce279607587b5ed7ae9fe22e7ae6b4be44d0a3f0b86871212cf6",
+    "baseline_model": "fbaad1d29646ce279607587b5ed7ae9fe22e7ae6b4be44d0a3f0b86871212cf6",
+    "choice": "59763ea1984169042539e4b15beb1f9d5e45228dfdbe1d84fe8b6a565093702b"
+  },
+  "questions": 20,
+  "raw": "5b73ad4f9214454fa22be7caf19f30520689475d60c09933035dcd4853ce0a32",
+  "result": "3465980ebb75a9d2060fa49b128b7af3ef1ed9db3d4c48912fb65d7f04f046de"
+}

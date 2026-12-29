@@ -1,0 +1,10 @@
+{
+  "fit": {
+    "balanced_loss": 0.466059,
+    "bias": 0,
+    "temperature": 1
+  },
+  "n": 16,
+  "responses": "6731da664933e561ad99f7a632819e5e94066fe399e4d49dcc2c83ec0ff05d5f",
+  "sample": "611245a54735ce0966070dc1d534439e72deebe2921959c64ee39a5a6a2f6d40"
+}
