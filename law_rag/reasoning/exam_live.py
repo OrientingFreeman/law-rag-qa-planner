@@ -33,10 +33,19 @@ def probabilities(logits):
 
 
 class LocalModel:
-    def __init__(self, path, threads):
+    def __init__(self, path, threads, *, variant=None):
         if not 1 <= threads <= 128:
             raise ValueError("invalid thread count")
-        verify(path, WEIGHTS, files=FILES, model=MODEL, revision=REVISION)
+        if variant is None:
+            verify(path, WEIGHTS, files=FILES, model=MODEL, revision=REVISION)
+        else:
+            verify(
+                path,
+                variant.WEIGHTS,
+                files=variant.FILES,
+                model=variant.MODEL,
+                revision=variant.REVISION,
+            )
         import llama_cpp
 
         if llama_cpp.__version__ != RUNTIME:

@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from urllib.request import urlopen, Request
 from http.client import IncompleteRead
 
+from law_rag.reasoning.exam_variants import MODELS, Variant
 from law_rag.reasoning import exam_embeddings, exam_nli_model, exam_llm_model, exam_live
 
 
@@ -50,7 +51,9 @@ def prepare(directory, spec=exam_embeddings):
                 continue
             tmp = Path(work) / dest.name
             url = f"https://huggingface.co/{spec.MODEL}/resolve/{spec.REVISION}/{name}"
-            if spec is exam_live:
+            if isinstance(spec, Variant):
+                download_gguf(url, tmp, spec.size)
+            elif spec is exam_live:
                 download_gguf(url, tmp)
             else:
                 with urlopen(url, timeout=120) as src, tmp.open("xb") as out:
@@ -70,10 +73,11 @@ if __name__ == "__main__":
     group.add_argument(
         "--live", action="store_true", help="Prepare pinned Qwen3.5 GGUF for exam inference"
     )
+    group.add_argument("--compare", choices=MODELS, help="Download a pinned comparison model")
     args = parser.parse_args()
     spec = (
         exam_live
         if args.live
         else exam_llm_model if args.llm else exam_nli_model if args.nli else exam_embeddings
     )
-    prepare(args.directory, spec)
+    prepare(args.directory, MODELS[args.compare] if args.compare else spec)
