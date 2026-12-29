@@ -101,7 +101,7 @@ class Ranker:
         top = nearest[0][0] if nearest else 0
         return round(dot(v, self.weights) + 3 * vote * top, 8)
 
-    def estimate(self, row, record):
+    def estimate(self, row, record, signals=None):
         positive = polarity(row[0])
         if (
             record["choice"] is not None
@@ -112,7 +112,11 @@ class Ranker:
         ):
             return None
         available = [
-            (self.score(text) * (1 if positive else -1), i)
+            (
+                (self.score(text) + (signals.score(text) if signals else 0))
+                * (1 if positive else -1),
+                i,
+            )
             for i, (text, t) in enumerate(zip(row[1:], record["truths"], strict=True), 1)
             if t is None
         ]
@@ -123,3 +127,59 @@ class Ranker:
         if gap <= 1e-6:
             return None
         return dict(candidate=available[0][1], margin=round(gap, 8))
+
+
+class AuthoritySignals:
+    """Soft features for the ranker only. Near matches must never become proof."""
+
+    def __init__(self, engine):
+        self.text = {}
+        self.postings = defaultdict(list)
+        for k, u in engine.sources.items():
+            if k.startswith("x."):
+                continue
+            text = normal(u.text)
+            self.text[k] = text
+            for term in set(text[i : i + 4] for i in range(len(text) - 3)):
+                self.postings[term].append(k)
+
+    @staticmethod
+    def opposite(s):
+        for a, b in (
+            ("할수있다", "할수없다"),
+            ("이된다", "이되지않는다"),
+            ("이있다", "이없다"),
+            ("된다", "되지않는다"),
+            ("한다", "하지않는다"),
+            ("인정된다", "인정되지않는다"),
+        ):
+            for pos, neg in [(b, a), (a, b)]:
+                if s.endswith(pos):
+                    return s[: -len(pos)] + neg
+        return None
+
+    def score(self, claim):
+        from difflib import SequenceMatcher
+
+        text = normal(claim)
+        if len(text) < 18:
+            return 0
+        terms = sorted(set(text[i : i + 4] for i in range(len(text) - 3)))
+        candidates = Counter(k for t in terms for k in self.postings.get(t, ()))
+        other = self.opposite(text)
+        best = bad = 0
+        for k, count in candidates.most_common(5):
+            if count < max(4, len(terms) * 0.3):
+                continue
+            sample = self.text[k]
+            aligned = SequenceMatcher(None, text, sample, autojunk=False)
+            size = sum(block.size for block in aligned.get_matching_blocks())
+            # Require support for the proposition's tail in the same passage.
+            if text[-7:] in sample:
+                best = max(best, size / len(text))
+            if other and other[-7:] in sample:
+                inverse = SequenceMatcher(None, other, sample, autojunk=False)
+                bad = max(
+                    bad, sum(block.size for block in inverse.get_matching_blocks()) / len(other)
+                )
+        return 5 * (max(best - 0.65, 0) - max(bad - 0.65, 0))

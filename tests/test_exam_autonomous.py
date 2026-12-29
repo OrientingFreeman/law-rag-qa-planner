@@ -211,3 +211,12 @@ def test_ranker_permutation_and_separation():
     assert model.estimate(row, dict(r, choice=3)) is None
     assert model.estimate(row, dict(r, conflict=True)) is None
     assert not any(r["truths"])
+
+
+def test_similarity_influences_only_estimates():
+    from law_rag.reasoning.exam_ranker import AuthoritySignals
+
+    s = "재판장은 의견을 들은 이후에 신청을 기각할 수 있다."
+    signals = AuthoritySignals(SimpleNamespace(sources={"u": SimpleNamespace(text=s)}))
+    assert signals.score(s) > 0 and signals.score(s.replace("있다", "없다")) < 0
+    assert signals.score("의견") == 0

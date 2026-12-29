@@ -10,10 +10,16 @@ from tools.freeze_transfer import project
 from tools.run_transfer import save, load, load_cases, AuthorityIndex, PrecedentIndex, probe
 
 
-def prepare(batch, docs, cases, extra):
+def prepare(batch, docs, cases, extra, day=None):
     if set(batch) - {"rows", "year", "overlaps"} or type(batch["year"]) != int:
         raise ValueError("answer-free input required")
     year = batch["year"]
+    if day:
+        # Year-based applicability alone would allow later decisions in the same year.
+        docs = {k: d for k, d in docs.items() if "docket" not in d or d["day"] <= day}
+        cases = {k: d for k, d in cases.items() if d["day"] <= day}
+        if any(d["day"] > day for d in extra.values()):
+            extra = None
     answers = []
     result = probe(
         batch["rows"],
@@ -84,7 +90,10 @@ def predict(batch, baseline, engine=None):
     return dict(batch=digest(batch), baseline=digest(baseline), records=records)
 
 
-def rank_remaining(batch, run, archive):
+def rank_remaining(batch, run, archive, engine):
+    from law_rag.reasoning.exam_ranker import AuthoritySignals
+
+    signals = AuthoritySignals(engine)
     from tools.train_exam_ranker import train
 
     if digest(batch) != run["batch"]:
@@ -94,7 +103,7 @@ def rank_remaining(batch, run, archive):
         run,
         training=dict(examples=model.n, digest=model.corpus),
         estimates=[
-            model.estimate(row, record)
+            model.estimate(row, record, signals)
             for row, record in zip(batch["rows"], run["records"], strict=True)
         ],
     )
@@ -111,12 +120,13 @@ def main():
     docs = load(a.bank)
     cases = load_cases(a.cases)
     extra = load_cases(a.supplement, supplement=True)
-    baseline = prepare(batch, docs, cases, extra)
+    baseline = prepare(batch, docs, cases, extra, a.date)
     if int(a.date[:4]) != batch["year"]:
         raise ValueError("wrong year")
-    run = predict(batch, baseline, Engine(docs | cases | extra, a.date))
+    engine = Engine(docs | cases | extra, a.date)
+    run = predict(batch, baseline, engine)
     if a.historical_db:
-        run = rank_remaining(batch, run, a.historical_db)
+        run = rank_remaining(batch, run, a.historical_db, engine)
     save(a.output, run)
 
 
