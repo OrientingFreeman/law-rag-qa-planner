@@ -64,7 +64,13 @@ def solve(row, group, engine=None):
     if conflict:
         choice = None
     elif not choice and supported:
-        choice = project(row, truths)
+        # A category in the positive stem supplies the predicate for each document.
+        projected = row
+        if context.strip() and stem.replace(" ", "").endswith(
+            "당연히증거능력이있는서류만을모두고른것은"
+        ):
+            projected = ["옳은 것만을 모두 고른 것은?" + context, *row[1:]]
+        choice = project(projected, truths)
     return dict(choice=choice, truths=truths, proofs=audit, conflict=conflict)
 
 

@@ -155,3 +155,28 @@ def test_scope_changes():
     )
     assert run_rule("investigation", "친고죄에서 고소는 수사의 조건이다.") is False
     assert run_rule("investigation", "친고죄에서 고소는 소추의 조건이다.") is None
+
+
+def test_category_elimination():
+    row = [
+        "당연히 증거능력이 있는 서류만을 모두 고른 것은? ㄱ. 가 ㄴ. 나 ㄷ. 다 ㄹ. 라",
+        "ㄱ, ㄴ",
+        "ㄴ, ㄷ",
+        "ㄴ, ㄹ",
+        "ㄱ, ㄹ",
+    ]
+    g = dict(prior=[False, True, True, None], blocked=[False] * 4, choice=None)
+    assert solve(row, g)["choice"] == 2
+    assert solve(row, g)["truths"][-1] is None
+
+
+def test_custodian_and_warrant():
+    s = "구치소에 구속된 자에 대한 송달은 구치소장에게 송달하면 구속된 자에게 전달된 여부와 관계없이 효력이 생긴다."
+    assert run_rule("service", s) is True
+    assert run_rule("service", s.replace("구치소장", "교도소장")) is None
+    assert (
+        run_rule(
+            "unsigned_copy", "검사가 판사의 서명만 있고 날인이 없는 압수영장에 의하여 압수한 경우"
+        )
+        is None
+    )
