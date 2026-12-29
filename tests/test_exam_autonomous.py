@@ -118,3 +118,28 @@ def test_separate_evidence():
         is True
     )
     assert run_rule("juvenile", "형사사건에서 소년의 자백만으로 비행사실을 인정할 수 있다.") is None
+
+
+def test_hearing_and_time():
+    assert (
+        run_rule(
+            "summary_request", "정식재판의 청구는 약식명령의 고지를 받은 날로부터 14일 이내에 한다."
+        )
+        is False
+    )
+    assert (
+        run_rule(
+            "bail_limit",
+            "사형, 무기 또는 장기 10년이 넘는 징역에 해당하는 죄를 범한 때",
+            "필요적보석제외",
+        )
+        is True
+    )
+    assert (
+        run_rule(
+            "bail_limit",
+            "사형, 무기 또는 단기 10년이 넘는 징역에 해당하는 죄를 범한 때",
+            "필요적보석제외",
+        )
+        is None
+    )
