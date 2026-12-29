@@ -318,3 +318,16 @@ def test_common_case_and_classification_do_not_leak_neighbor_answers():
     ]
     assert layout_for(row).patterns[1] == (True, False)
     assert "검토 대상이 되는" in binary_subject(row[0], "증거")
+
+
+def test_matrix_column_heading_is_not_part_of_final_statement():
+    row = [
+        "옳은 것(○)과 옳지 않은 것(×)을 연결한 것은? ㄱ. 첫 문장이다. ㄴ. 끝 문장이다. ㄱ ㄴ",
+        "○ / ○",
+        "○ / ×",
+        "× / ○",
+        "× / ×",
+    ]
+    assert layout_for(row).claims[-1] == "끝 문장이다."
+    row[0] = row[0].replace("ㄱ ㄴ", "ㄴ ㄱ")
+    assert layout_for(row).claims[-1].endswith("ㄴ ㄱ")

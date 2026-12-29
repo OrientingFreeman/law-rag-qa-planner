@@ -36,6 +36,12 @@ def binary_subject(stem, body):
 
 def layout_for(row):
     layout = split(row)
+    # Some published matrices append a complete column heading to the last
+    # sentence. Strip only the entire ordered heading after terminal punctuation.
+    if layout.labels != tuple("ABCD") and all(re.fullmatch(r"[○× /,]+", x) for x in row[1:]):
+        columns = r"\s+".join(re.escape(k) for k in layout.labels)
+        clean = re.sub(r"(?<=[.。])\s+" + columns + r"\s*$", "", layout.claims[-1])
+        layout = Split(layout.kind, layout.labels, (*layout.claims[:-1], clean), layout.patterns)
     if layout.patterns or layout.kind == "unparsed":
         return layout
     # Admit alternate count/group wordings only after every label has been parsed.
