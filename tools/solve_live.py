@@ -8,6 +8,7 @@ from tools.live_exam import inputs, run, save, LocalModel
 from tools.live_features import build
 from tools.live_route import group, ROUTE
 from tools.refine_live import generate
+from tools.review_live import review, index
 
 
 def decisions(report, features):
@@ -17,7 +18,7 @@ def decisions(report, features):
         zip(
             features["records"],
             report["routed"],
-            report["revised"],
+            report.get("grounded", report["revised"]),
             report["alignments"],
             strict=True,
         ),
@@ -27,6 +28,8 @@ def decisions(report, features):
             source = "abstained"
         elif rec["rule"]:
             source = "rule"
+        elif report["revised"][i - 1] != choice:
+            source = "grounded_estimate"
         elif old != choice and any(votes):
             source = "parallel_estimate"
         elif groups[group(rec)]["use_previous"] and report["previous"][i - 1] == choice:
@@ -57,9 +60,12 @@ def main():
     a.output.mkdir(mode=0o700, parents=True, exist_ok=False)
     features = build(batch, a.bank, a.cases, a.supplement, a.archive, a.date)
     save(a.output / "features.json", features)
-    inference = run(batch, LocalModel(a.weights, a.threads), a.threads)
+    model = LocalModel(a.weights, a.threads)
+    inference = run(batch, model, a.threads)
     save(a.output / "inference.json", inference)
     report = generate(batch, inference, features, a.archive)
+    ground = index(a.bank, a.cases, a.supplement, a.date)
+    report = review(batch, inference, features, report, ground, model)
     save(a.output / "report.json", report)
     save(a.output / "decisions.json", decisions(report, features))
 

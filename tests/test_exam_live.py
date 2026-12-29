@@ -258,3 +258,13 @@ def test_whole_grounding_rejects_future_truncated_or_changed_text():
     assert body in g.render(row, refs)
     with pytest.raises(ValueError):
         g.render(row, [dict(refs[0], hash="other")])
+
+
+def test_grounded_review_requires_margin_and_preserves_elimination():
+    from tools.review_live import choose
+
+    assert choose(1, 2, 1, [True] * 4, [0, 1.3, 0, 0]) == 2
+    assert choose(1, 2, 1, [True] * 4, [0, 0, 1.3, 0]) == 1
+    assert choose(1, 2, 1, [True] * 4, [0, 0, 5, 0]) == 3
+    assert choose(1, 2, 1, [True, True, False, True], [0, 0, 5, 0]) == 1
+    assert choose(1, 2, 1, [True] * 4, [0, 0, 0, 0]) == 1
