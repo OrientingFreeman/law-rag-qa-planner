@@ -8,7 +8,13 @@ from urllib.request import urlopen, Request
 from http.client import IncompleteRead
 
 from law_rag.reasoning.exam_variants import MODELS, Variant
-from law_rag.reasoning import exam_embeddings, exam_nli_model, exam_llm_model, exam_live
+from law_rag.reasoning import (
+    exam_pair_rank,
+    exam_embeddings,
+    exam_nli_model,
+    exam_llm_model,
+    exam_live,
+)
 
 
 def download_gguf(url, target, size=5680522464, chunk=32 * 1024**2):
@@ -74,7 +80,13 @@ if __name__ == "__main__":
         "--live", action="store_true", help="Prepare pinned Qwen3.5 GGUF for exam inference"
     )
     group.add_argument("--compare", choices=MODELS, help="Download a pinned comparison model")
+    group.add_argument(
+        "--reranker", action="store_true", help="Prepare the pinned multilingual pair model"
+    )
     args = parser.parse_args()
+    if args.reranker:
+        prepare(args.directory, exam_pair_rank)
+        raise SystemExit(0)
     spec = (
         exam_live
         if args.live

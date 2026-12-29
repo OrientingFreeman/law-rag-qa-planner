@@ -22,6 +22,12 @@ def safe(u, cutoff):
     )
 
 
+def weighted_vector(raw, idf):
+    v = {t: w * idf.get(t, 2.5) for t, w in raw.items()}
+    norm = sqrt(sum(w * w for w in v.values())) or 1
+    return {t: w / norm for t, w in v.items()}
+
+
 class ConceptGrounding(Grounding):
     """Shortlist by IDF-weighted concept vectors, rerank with issue and scope overlap."""
 
@@ -49,9 +55,7 @@ class ConceptGrounding(Grounding):
                 self.inverted[term].append((key, w))
 
     def vector(self, raw):
-        v = {t: w * self.idf.get(t, 2.5) for t, w in raw.items()}
-        norm = sqrt(sum(w * w for w in v.values())) or 1
-        return {t: w / norm for t, w in v.items()}
+        return weighted_vector(raw, self.idf)
 
     def ranked(self, stem, claim, *, trace=None):
         query = self.vector(features(claim))
@@ -115,10 +119,12 @@ class ConceptGrounding(Grounding):
             if key:
                 scores[key] = max(scores.get(key, 0), ranked[0][0])
         chosen = {}
+        excluded = {}
         budget = 540
         for key in sorted(scores, key=lambda k: (-scores[k], k)):
             u = self.sources[key]
             if len(u.text) > budget or len(chosen) >= 4:
+                excluded[key] = "unit_cap" if len(chosen) >= 4 else "character_budget"
                 continue
             chosen[key] = dict(id=key, day=u.day, ref=u.ref, hash=digest(u.text), score=scores[key])
             budget -= len(u.text)
@@ -126,5 +132,5 @@ class ConceptGrounding(Grounding):
             key = item["candidate"]
             item["status"] = "hit" if key in chosen else "budget" if key else "miss"
             if item["status"] == "budget":
-                item["rejected"] = ["unit_cap" if len(chosen) >= 4 else "character_budget"]
+                item["rejected"] = [excluded[key]]
         return dict(hits=[chosen[k] for k in sorted(chosen)], options=attempts)

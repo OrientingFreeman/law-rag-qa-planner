@@ -6,7 +6,7 @@ from hashlib import sha256
 
 from .exam_live import digest
 from .exam_queries import expand
-from .exam_retrieval import ConceptGrounding
+from .exam_retrieval import ConceptGrounding, weighted_vector
 from .exam_search import features, normalize
 
 
@@ -48,7 +48,8 @@ def matrix(texts, encoder, cache=None):
     from .exam_embeddings import FILES
 
     signature = digest([FILES, texts])
-    if cache and cache.exists():
+    cached = cache and cache.exists()
+    if cached:
         with np.load(cache, allow_pickle=False) as archive:
             vectors = archive["matrix"]
             if (
@@ -58,26 +59,31 @@ def matrix(texts, encoder, cache=None):
                 raise ValueError("embedding cache mismatch")
     else:
         vectors = np.asarray(list(encoder.encode(texts)), dtype=np.float32)
-        if cache:
-            with cache.open("xb") as f:
-                np.savez(
-                    f,
-                    inputs=signature,
-                    matrix=vectors,
-                    checksum=sha256(vectors.tobytes()).hexdigest(),
-                )
     if vectors.shape != (len(texts), 384) or not np.isfinite(vectors).all():
         raise ValueError("invalid embedding matrix")
     norms = np.linalg.norm(vectors, axis=1, keepdims=True)
     if np.any(norms == 0):
         raise ValueError("zero embedding")
+    if cache and not cached:
+        with cache.open("xb") as f:
+            np.savez(
+                f,
+                inputs=signature,
+                matrix=vectors,
+                checksum=sha256(vectors.tobytes()).hexdigest(),
+            )
     return vectors / norms
 
 
 class HybridIndex:
     def __init__(self, engine, encoder, cache=None):
-        self.concepts = ConceptGrounding(engine)
-        self.keys = sorted(self.concepts.vectors)
+        concepts = ConceptGrounding(engine)
+        self.keys = sorted(concepts.vectors)
+        # Retain just the normalized postings and IDF. The full legacy lookup
+        # would compete with the encoder and 9B model for CPU memory.
+        self.inverted = concepts.inverted
+        self.idf = concepts.idf
+        del concepts
         texts = {k: engine.sources[k].title[:50] + " " + engine.sources[k].text for k in self.keys}
         self.sparse = BM25(texts)
         self.encoder = encoder
@@ -93,10 +99,10 @@ class HybridIndex:
             for alt in (*q.alternatives, q.contextual):
                 for k, score in self.sparse.rank(alt).items():
                     sparse[k] = max(sparse.get(k, 0), score * 0.85)
-            v = self.concepts.vector(features(q.original))
+            v = weighted_vector(features(q.original), self.idf)
             cv = Counter()
             for t, w in v.items():
-                for k, x in self.concepts.inverted.get(t, ()):
+                for k, x in self.inverted.get(t, ()):
                     cv[k] += x * w
             channels = [cv, sparse, dense]
             fusion = Counter()

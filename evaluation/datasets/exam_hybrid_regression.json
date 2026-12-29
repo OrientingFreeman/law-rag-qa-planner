@@ -1,0 +1,44 @@
+{
+  "audit": "63fe7d002c5eb5be4ac69a65e588f598dc91046bb9fd9b55a6d6b9f6640ecc34",
+  "batch": "20dbe13b4c012bf0f763a68cd599d8c779b2e5feeb737d15fae07c2151f1a87e",
+  "date": "2025-07-05",
+  "miss_reasons": {
+    "relevance": 2
+  },
+  "missing": [],
+  "option_status": {
+    "hit": 99,
+    "miss": 2
+  },
+  "questions": 25,
+  "retrieval_only": true,
+  "retrieved": 25,
+  "shared_only": 0,
+  "summary": {
+    "act": "l265773",
+    "candidates": 808,
+    "cases": 3080,
+    "distinct_sources": {
+      "discovery": 43,
+      "duplicate": 1,
+      "edition_review": 11,
+      "new": 19,
+      "precedent_review": 13
+    },
+    "indexed": 6853,
+    "maximum": 1128,
+    "query_expansions": 36,
+    "reranked": 23,
+    "tokens": 17143
+  },
+  "uncovered": [
+    [
+      10,
+      "C"
+    ],
+    [
+      20,
+      "B"
+    ]
+  ]
+}

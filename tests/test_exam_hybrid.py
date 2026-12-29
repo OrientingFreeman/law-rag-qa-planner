@@ -137,3 +137,178 @@ def test_hybrid_cache_checks_order_and_bytes(tmp_path):
         np.savez(f, **saved)
     with pytest.raises(ValueError, match="mismatch"):
         matrix(["a", "b"], None, cache)
+
+
+def test_cross_encoder_breaks_ties_without_assigning_truth():
+    from law_rag.reasoning.exam_pair_rank import rerank
+    from law_rag.reasoning.exam_queries import expand
+
+    e = engine(
+        [unit("a", "기록의 열람을 신청할 수 있다."), unit("b", "기록의 열람을 신청할 수 없다.")]
+    )
+    q = expand("질문?", "기록의 열람을 신청할 수 있다.")
+    candidates = [dict(id=k, concept=0.5, bm25=0.5, dense=0.8, fusion=0.8) for k in e.sources]
+    r = rerank(q, candidates, e.sources, SimpleNamespace(score=lambda _: [-4, 4]))
+    assert r[0]["id"] == "b" and r[0]["accepted"] and "truth" not in r[0]
+    with pytest.raises(ValueError):
+        rerank(q, candidates, e.sources, SimpleNamespace(score=lambda _: [float("nan"), 0]))
+
+
+def test_hybrid_plan_is_reproducible_and_does_not_expose_claims():
+    np = pytest.importorskip("numpy")
+    from law_rag.reasoning.exam_pair_rank import HybridGrounding
+    from law_rag.reasoning.exam_hybrid import HybridIndex
+    from tools.compare_exam import plan
+    from tools.hybrid_exam import diagnostics
+
+    txt = "기록의 열람을 신청할 수 있다."
+    e = engine([unit("k", txt), unit("q", "다른 근거")])
+    e.bank = SimpleNamespace(edition=None)
+    encoder = SimpleNamespace(encode=lambda xs: np.ones((len(xs), 384)))
+    b = dict(rows=[["옳은 것은?", txt, "X", "Y", "Z"]], year=2020, overlaps=[])
+    g = HybridGrounding(
+        e, HybridIndex(e, encoder), SimpleNamespace(score=lambda pairs: [-5] * len(pairs)), len
+    )
+    report = diagnostics(b, g)
+    assert txt not in json.dumps(report, ensure_ascii=False)
+    assert report["option_status"] == {"hit": 1, "miss": 3}
+    hits = report["records"][0]["hits"]
+    assert plan(b, g)[0][2] == hits
+    hits[0]["id"] = "altered"
+    with pytest.raises(ValueError):
+        g.render(b["rows"][0], hits)
+    e.sources["k"] = unit("k", "변경")
+    with pytest.raises(ValueError):
+        plan(b, g)
+
+
+def test_paired_counts_new_errors_and_omits_overlaps():
+    from tools.score_hybrid import paired
+
+    before, after, keys = [1, 2, 3, 1], [2, None, 4, 1], [2, 2, 1, 1]
+    assert paired(before, after, keys) == dict(fixed=[1], lost=[2], changed_wrong=[3])
+    assert not paired(before, after, keys, [1])["fixed"]
+    with pytest.raises(ValueError):
+        paired(before, after, keys[:-1])
+
+
+def test_audit_binds_options_to_actual_selected_sources():
+    from tools.score_hybrid import check_audit
+
+    hit = dict(id="a")
+    option = dict(label="A", status="hit", ranked=[dict(id="a", accepted=True)], candidate="a")
+    row = dict(kind="single", hits=[hit], options=[option], base_tokens=10, used_tokens=20)
+    report = dict(batch="b", date="d", records=[row], retrieved=1, option_status={"hit": 1})
+    record = dict(
+        evidence=[hit],
+        review=dict(kind="single", checks=[dict(label="A")]),
+        inference=dict(tokens=20),
+    )
+    run = dict(batch="b", date="d", records=[record])
+    assert check_audit(report, run) == {"hit": 1}
+    option["ranked"][0]["accepted"] = False
+    with pytest.raises(ValueError, match="unranked"):
+        check_audit(report, run)
+    option["ranked"][0]["accepted"] = True
+    row["used_tokens"] = 861
+    with pytest.raises(ValueError, match="budget"):
+        check_audit(report, run)
+
+
+def test_discovery_partial_response_never_becomes_cache(tmp_path, monkeypatch):
+    from io import BytesIO
+    from hashlib import sha256
+    from tools import prepare_discovery as prep
+
+    monkeypatch.setattr(prep, "urlopen", lambda url, timeout: BytesIO(url.encode()))
+    path = tmp_path / "source"
+    expected = sha256(b"complete").hexdigest()
+    with pytest.raises(ValueError, match="could not verify"):
+        prep.fetch(["truncated"], path, checksum=expected)
+    assert not list(tmp_path.iterdir())
+    prep.fetch(["bad", "complete"], path, checksum=expected)
+    assert path.read_bytes() == b"complete"
+
+
+def test_invalid_embeddings_are_not_persisted(tmp_path):
+    np = pytest.importorskip("numpy")
+    from law_rag.reasoning.exam_hybrid import matrix
+
+    path = tmp_path / "cache.npz"
+    for vectors in (np.zeros((1, 384)), np.ones((2, 384)), np.full((1, 384), np.nan)):
+        with pytest.raises(ValueError):
+            matrix(["a"], SimpleNamespace(encode=lambda xs: vectors), path)
+        assert not path.exists()
+
+
+def test_retrieval_changes_do_not_count_a_budget_recovery_as_unchanged():
+    from tools.score_hybrid import retrieval_changes
+
+    old = dict(label="A", status="budget", candidate="key")
+    new = dict(old, status="hit", ranked=[{"id": "key"}])
+    base = dict(batch="paper", date="day", miss_reasons={})
+    original = dict(base, records=[dict(hits=[], options=[old])])
+    report = dict(base, records=[dict(hits=[{"id": "key"}], options=[new])])
+    run = dict(records=[dict(evidence=[])])
+    change = retrieval_changes(run, original, report)
+    assert change["same_source"] == 0 and change["first_rank"] == 1
+    assert change["recovered_budget"] == [[1, "A"]]
+    run["records"][0]["evidence"] = [{"id": "key"}]
+    with pytest.raises(ValueError, match="baseline evidence"):
+        retrieval_changes(run, original, report)
+
+
+def test_checkpoints_are_prompt_and_control_specific(tmp_path):
+    from tools.hybrid_exam import Checkpoints, digest
+
+    seen = []
+
+    def infer(text):
+        seen.append(text)
+        return dict(prompt=digest(text), tokens=3, logits=[1, 2, 3, 4])
+
+    backend = SimpleNamespace(infer=infer)
+    first = Checkpoints(backend, tmp_path, {"threads": 8})
+    out = first.infer("a")
+    assert Checkpoints(backend, tmp_path, {"threads": 8}).infer("a") == out
+    first.infer("b")
+    Checkpoints(backend, tmp_path, {"threads": 4}).infer("a")
+    assert seen == ["a", "b", "a"]
+    path = first.root / (digest("a") + ".json")
+    entry = json.loads(path.read_text())
+    entry["raw"]["tokens"] += 1
+    path.write_text(json.dumps(entry))
+    with pytest.raises(ValueError, match="checkpoint"):
+        first.infer("a")
+
+
+def test_saved_audit_rebuilds_identical_prompt_and_rejects_changes():
+    from tools.hybrid_exam import AuditInputs, digest
+    from law_rag.reasoning.exam_budget import render
+
+    u = unit("k", "근거 본문")
+    e = engine([u])
+    row = ["질문?", "A", "B", "C", "D"]
+    b = dict(rows=[row])
+    hit = dict(id=u.key, ref=u.ref, day=u.day, hash=digest(u.text))
+    report = dict(batch=digest(b), date=e.day, records=[dict(hits=[hit])])
+    g = AuditInputs(b, e, report)
+    assert g.render(row, g.search(row)) == render(row, [hit], e.sources, e.day)
+    with pytest.raises(ValueError, match="different audit"):
+        AuditInputs(dict(rows=[]), e, report)
+    hit["day"] = "2030-01-01"
+    with pytest.raises(ValueError, match="invalid saved evidence"):
+        AuditInputs(b, e, report)
+
+
+def test_regression_is_retrieval_only_and_covers_same_claims():
+    from tools.score_hybrid import DATA
+
+    old = json.loads((DATA / "exam_retrieval_regression.json").read_text())["composite"]
+    new = json.loads((DATA / "exam_hybrid_regression.json").read_text())
+    assert new["retrieval_only"] and "scores" not in new
+    for k in ("date", "batch", "questions"):
+        assert new[k] == old[k]
+    assert sum(new["option_status"].values()) == sum(old["option_status"].values())
+    assert new["option_status"]["miss"] == len(new["uncovered"])
+    assert new["retrieved"] + len(new["missing"]) == new["questions"]
