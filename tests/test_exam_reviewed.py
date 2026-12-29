@@ -1,0 +1,96 @@
+"""Artificial authorities test evidence gates without needing a downloaded cache."""
+
+from dataclasses import replace
+from types import SimpleNamespace
+
+import pytest
+from law_rag.reasoning import exam_reviewed as mod
+from law_rag.reasoning.exam_authorities import Unit
+from law_rag.reasoning.exam_sources import fingerprint
+
+CLAIM = "변호인은 소송계속 중의 관계 서류 또는 증거물을 열람하거나 복사할 수 있다."
+
+
+def frame():
+    return dict(
+        hold="no_rule",
+        authority=dict(reason="retrieval_only"),
+        alignment=dict(reason="partial"),
+        application=dict(reason="no_scope"),
+        diagnosis={},
+    )
+
+
+@pytest.fixture
+def review(monkeypatch):
+    key = "cpa.35.1"
+    text = mod.TRIAL[0].sources[0][1] + "."
+    row = dict(text=text)
+    doc = dict(id="l242053", day="2022-09-10", rows={key: row})
+    later = dict(doc, id="l265773", day="2025-01-17")
+    specs = {d["id"]: dict(digest=fingerprint(d)) for d in (doc, later)}
+    monkeypatch.setattr(mod, "manifest", lambda: specs)
+    u = Unit(key, "35", "기록", text, doc["id"], doc["day"], "edition_review")
+    bank = SimpleNamespace(
+        year=2024, units={key: u}, edition=doc, next_edition=later, corroborated=set()
+    )
+    return mod.Review(bank, SimpleNamespace(year=2024))
+
+
+@pytest.mark.parametrize(
+    "claim,truth",
+    [
+        (CLAIM, True),
+        (CLAIM.replace("있다", "없다"), False),
+        ("피고인은 소송계속 중의 관계 증거물을 열람할 수 있다.", True),
+    ],
+)
+def test_scoped_right(review, claim, truth):
+    f = frame()
+    assert review.review(claim, f, [])[0]["truth"] is truth
+    assert f["reviewed"]["proofs"][0]["anchors"][0]["id"] == "cpa.35.1"
+    assert "관계서류" not in str(f["reviewed"])
+
+
+@pytest.mark.parametrize(
+    "claim",
+    [
+        CLAIM.replace("변호인", "검사"),
+        CLAIM.replace("소송계속 중의", "종결 후의"),
+        CLAIM + " 예외가 있다.",
+        CLAIM.replace("열람", "삭제"),
+        CLAIM.replace("할 수 있다", "해야 한다"),
+    ],
+)
+def test_scope_mutation(review, claim):
+    assert not review.review(claim, frame(), [])
+
+
+def test_incomplete_and_changed_edition(review):
+    later = review.bank.next_edition
+    review.bank.next_edition = None
+    assert not review.review(CLAIM, frame(), [])
+    review.bank.next_edition = dict(later, rows={})
+    assert not review.review(CLAIM, frame(), [])
+    review.bank.next_edition = dict(later, day="2025-02-01")
+    with pytest.raises(ValueError):
+        review.review(CLAIM, frame(), [])
+
+
+def test_context_conflict_and_veto(review):
+    assert not review.review(CLAIM, frame(), [], passage="별도 지문")
+    assert not review.review(CLAIM, dict(frame(), hold="fragment"), [])
+    assert not review.review(CLAIM, dict(frame(), llm={"reason": "force_conflict"}), [])
+    prior = [dict(truth=False)]
+    assert review.review(CLAIM, frame(), prior) is prior
+    opposite = replace(mod.TRIAL[0], expected=mod.CAN[1], opposite=mod.CAN[0])
+    review.rules.append((opposite, opposite.pattern()))
+    f = frame()
+    assert not review.review(CLAIM, f, []) and f["reviewed"]["reason"] == "conflict"
+
+
+def test_combination_needs_every_source(review):
+    rule = replace(mod.TRIAL[0], sources=mod.TRIAL[0].sources + (("cpa.35.2", "별도근거"),))
+    review.rules = [(rule, rule.pattern())]
+    f = frame()
+    assert not review.review(CLAIM, f, []) and f["reviewed"]["blocked"] == "cpa.35.2"

@@ -29,6 +29,7 @@ from law_rag.reasoning.exam_authorities import authority_index
 from law_rag.reasoning.exam_precedents import PrecedentIndex
 from law_rag.reasoning.exam_case_application import CaseApplication
 from law_rag.reasoning.exam_case_llm import CaseGeneralizer
+from law_rag.reasoning.exam_reviewed import Review
 from law_rag.reasoning.exam_precedent_sources import load_cases
 from law_rag.reasoning import exam_requirement_alignment as requirements, exam_coverage as coverage
 from law_rag.reasoning import exam_issue_inference as issues
@@ -215,6 +216,7 @@ def probe(
     precedents=None,
     apply_cases=False,
     case_llm=None,
+    reviewed_rules=False,
 ):
     """Score coverage on unseen four/five-choice texts without a key or reviewer data."""
     from collections import Counter
@@ -235,7 +237,7 @@ def probe(
         if precedents.year != year:
             raise ValueError("precedent year mismatch")
         discover = True
-    apply_cases = apply_cases or case_llm is not None
+    apply_cases = apply_cases or case_llm is not None or reviewed_rules
     if apply_cases and precedents is None:
         raise ValueError("case application requires --precedents")
     application = CaseApplication(precedents) if apply_cases else None
@@ -252,6 +254,8 @@ def probe(
     if align and bank is None:
         raise ValueError("alignment requires --authorities")
     trace = []
+    reviewer = Review(bank, precedents) if reviewed_rules else None
+    promotions = Counter(checked=0, resolved=0, vetoed=0)
     if authority_trace and bank is None:
         raise ValueError("authority trace requires --authorities")
     if bank is not None and bank.year != year:
@@ -405,6 +409,10 @@ def probe(
                         hits = generalizer.review(
                             body, frame, hits, passage=passage if narrative else ""
                         )
+                    if reviewer is not None and not hits:
+                        hits = reviewer.review(
+                            body, frame, hits, passage=passage if narrative else ""
+                        )
                     aligned[frame["alignment"]["reason"]] += 1
                     if authority_trace:
                         trace[-1]["alignment"] = requirements.trace(frame["alignment"])
@@ -421,12 +429,19 @@ def probe(
             status, truth = conclusion(hits, frame["hold"] == "fragment")
             if diagnose:
                 audits.add(coverage.finish(frame, truth), trace[-1] if authority_trace else None)
+            promoted = frame.get("reviewed")
+            if promoted:
+                promotions["checked"] += 1
+                promotions["resolved"] += truth is not None
+                promotions["vetoed"] += bool(promoted["proofs"]) and truth is None
+                if authority_trace:
+                    trace[-1]["reviewed"] = promoted
             proposal = frame.get("case_llm")
             if proposal:
                 generalized["eligible"] += 1
                 generalized["called"] += proposal["called"]
                 generalized["selected"] += "id" in proposal
-                generalized["resolved"] += truth is not None
+                generalized["resolved"] += truth is not None and promoted is None
                 generalized["vetoed"] += "relation" in proposal and truth is None
                 general_reasons[proposal["reason"]] += 1
                 if authority_trace:
@@ -435,7 +450,7 @@ def probe(
             if mapping:
                 applied["protected"] += mapping["reason"] == "protected_hold"
                 applied["checked"] += mapping["reason"] != "protected_hold"
-                applied["resolved"] += truth is not None and proposal is None
+                applied["resolved"] += truth is not None and proposal is None and promoted is None
                 applied["vetoed"] += bool(mapping["proofs"]) and truth is None
                 if authority_trace:
                     trace[-1]["application"] = mapping
@@ -487,6 +502,7 @@ def probe(
             if case_llm is not None
             else {}
         ),
+        **({"reviewed": dict(promotions)} if reviewed_rules else {}),
         **({"application": dict(applied)} if apply_cases else {}),
         **({"precedents": dict(cases)} if precedents is not None else {}),
         **({"discovery": dict(discovery)} if discover else {}),
@@ -563,6 +579,11 @@ def main():
         )
     for command in (single, test):
         command.add_argument(
+            "--reviewed-rules",
+            action="store_true",
+            help="Check reviewed propositions after case application",
+        )
+        command.add_argument(
             "--case-llm-dir",
             type=Path,
             help="Use a pinned local model to align precedent frames after --apply-cases",
@@ -627,6 +648,8 @@ def main():
             args.discover = True
             precedents = PrecedentIndex(load_cases(args.precedents), args.year)
         case_dir = getattr(args, "case_llm_dir", None)
+        if getattr(args, "reviewed_rules", False):
+            args.apply_cases = True
         if case_dir:
             if precedents is None:
                 parser.error("--case-llm-dir requires --precedents")
@@ -673,6 +696,7 @@ def main():
                         precedents=precedents,
                         apply_cases=args.apply_cases,
                         case_llm=case_llm,
+                        reviewed_rules=args.reviewed_rules,
                         authority_trace=args.authority_trace,
                         raw_paper=args.raw_paper,
                         exclusions=Exclusions(args.exclude_export) if args.exclude_export else None,
@@ -760,6 +784,10 @@ def main():
                 hits = CaseGeneralizer(precedents, case_llm).review(
                     args.text, frame, hits, detail=True, passage=args.passage or ""
                 )
+            if args.reviewed_rules and not hits:
+                hits = Review(bank, precedents).review(
+                    args.text, frame, hits, passage=args.passage or "", detail=True
+                )
             if nli is not None:
                 check, hits = entailment.review(args.text, args.year, frame, hits, nli)
                 frame["nli_review"] = check
@@ -780,10 +808,16 @@ def main():
                     )
                 if "application" in frame:
                     frame["application"]["outcome"] = (
-                        "held" if truth is None or "case_llm" in frame else "resolved"
+                        "held"
+                        if truth is None or "case_llm" in frame or "reviewed" in frame
+                        else "resolved"
                     )
                 if "case_llm" in frame:
-                    frame["case_llm"]["outcome"] = "held" if truth is None else "resolved"
+                    frame["case_llm"]["outcome"] = (
+                        "held" if truth is None or "reviewed" in frame else "resolved"
+                    )
+                if "reviewed" in frame:
+                    frame["reviewed"]["outcome"] = "held" if truth is None else "resolved"
             result = dict(
                 backend="hybrid" if args.model_dir else "concept_tfidf",
                 proposition=frame,

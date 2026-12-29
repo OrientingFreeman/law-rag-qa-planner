@@ -1,0 +1,130 @@
+{
+  "2023-intro": {
+    "questions": 3,
+    "units": 12,
+    "proposed": 2,
+    "answered": 0,
+    "prediction_digest": "401478031545f76f08ef85993b0a83d51b7337f9cfe5b3f866a2639c3e12b45c",
+    "fresh": [
+      [
+        "probe-2:3",
+        true,
+        [
+          "charge_identity"
+        ]
+      ],
+      [
+        "probe-4:3",
+        false,
+        [
+          "leap_appeal"
+        ]
+      ]
+    ],
+    "trace": "d81db30e2e3006252225161b496af8958849e274cfd163d68c75c45c40d913a2",
+    "answers": []
+  },
+  "2024-intro": {
+    "questions": 6,
+    "units": 24,
+    "proposed": 10,
+    "answered": 0,
+    "prediction_digest": "c7ce69ea9286eeb19062a663c4d409642cb67ef3b46dd7705f8cf672e82ccd25",
+    "fresh": [
+      [
+        "probe-14:1",
+        true,
+        [
+          "record_access"
+        ]
+      ],
+      [
+        "probe-14:2",
+        false,
+        [
+          "direct_examination"
+        ]
+      ]
+    ],
+    "trace": "a82387e1d96a45225cf2e21b4493c4f9131136b866d07a73507deb75ae4b8c5c",
+    "answers": []
+  },
+  "2025-intro": {
+    "questions": 6,
+    "units": 24,
+    "proposed": 7,
+    "answered": 0,
+    "prediction_digest": "cf70217e43ae2b0153567ea0834b209954c30ef583460a59bd0f379dfc5b0d77",
+    "fresh": [
+      [
+        "probe-16:1",
+        false,
+        [
+          "simplified_revocation"
+        ]
+      ]
+    ],
+    "trace": "c0d9b3ddb6229c38077d39ddb4b3726022a0e36bc6f429659410ab7c448f7520",
+    "answers": []
+  },
+  "2026-intro": {
+    "questions": 6,
+    "units": 24,
+    "proposed": 5,
+    "answered": 0,
+    "prediction_digest": "187447c5da9ba82ba57bb21ed3353abb38bc92b580350f58ab93cf4630160e22",
+    "fresh": [
+      [
+        "probe-15:2",
+        false,
+        [
+          "pretrial_issues"
+        ]
+      ],
+      [
+        "probe-17:3",
+        true,
+        [
+          "preserve_methods"
+        ]
+      ]
+    ],
+    "trace": "eac50c104497e1a23c99046e1c0d403eb479ef0b0de5e540dc78330d5ed504a0",
+    "answers": []
+  },
+  "2026-military": {
+    "questions": 25,
+    "units": 100,
+    "proposed": 30,
+    "answered": 4,
+    "prediction_digest": "4d4cc2e45fc4541ac4b463b51d7960086bee98339901d4e0ea5b1c9c491d4e56",
+    "fresh": [
+      [
+        "probe-5:2",
+        true,
+        [
+          "preserve_testimony"
+        ]
+      ]
+    ],
+    "trace": "9cdfafbbe0ea2586a16933c6290ddd2ed31aa540fc1d0dc84fa9bbc8e4aae8f7",
+    "answers": [
+      [
+        1,
+        3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        24,
+        2
+      ]
+    ]
+  }
+}
