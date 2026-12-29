@@ -307,3 +307,26 @@ def test_seal_rejects_model_or_second_pass_rewrites():
     for method in ("grounded", "model"):
         with pytest.raises(ValueError):
             seal(dict(data, report=dict(r, **{method: [2]})), spec)
+
+
+def test_audit_rejects_altered_prompt_or_missing_review(monkeypatch):
+    from tools import audit_live as a
+
+    monkeypatch.setattr(a, "candidates", lambda *args: iter([(0, [{"id": "a"}], "검증")]))
+    f = dict(records=[dict(eligible=[True] * 4)])
+    before = dict(model=[1], previous=[2], revised=[1])
+    review = dict(
+        question=1,
+        evidence=[{"id": "a"}],
+        result=dict(prompt=a.digest("검증"), logits=[0.0, 5.0, 0.0, 0.0]),
+    )
+    report = dict(before, grounded=[2], reviews=[review])
+    a.verify_reviews({}, {}, f, before, report, None)
+    for change in (
+        dict(grounded=[1]),
+        dict(reviews=[]),
+        dict(reviews=[dict(review, evidence=[])]),
+        dict(reviews=[dict(review, result=dict(review["result"], prompt=a.digest("기타")))]),
+    ):
+        with pytest.raises(ValueError):
+            a.verify_reviews({}, {}, f, before, dict(report, **change), None)
