@@ -1,0 +1,85 @@
+{
+  "controls": {
+    "2016": "95e3334dde08661b7d184695aece0414b013f911ddc3be91b4349e506435e2fd",
+    "2017": "c34533c4375ebe78d9c8a4772a1569e99048521872f5ff98e07868b5bf2732d4",
+    "2018": "5f4d193d99bf85441d7fc41c1e981d873636667a014f3d2a5f3661b1a211cc28",
+    "2019": "ac2fc4803a74913a5a37ceea746cacf836c697458d67583b33d0b424fe638d33",
+    "2020": "79429de9e79a85e50866ecaa48d83455dd6e4e4e3968b208d85cb07a990eb5f2",
+    "2021": "182c9d2d147565eef175e8ebb9c7574d9d3d51bb4b5e8c7a5c5c9a526129d55f",
+    "2022": "be4e233a097395734c9e56e15ac1a1c5aebbf742b82218514056bfb534171dc3",
+    "2023": "a6b733c65f15acc026672b528438020c85ed8f0de713c740c9602c0dc521ac13",
+    "2024": "a43501ffed4dad06dd26102c3fe76c4570cb9023be08ebe4efb30390b3bdfdec",
+    "2025": "cde85f45eac8777df21e46f5057c14eadb8e9d59eda593a0ce16b1056b2ad2a8",
+    "2026": "1e749cf0c048592fb052f85b359723075ad131b27dca50228dd92363af873dbb",
+    "n20140": "a63bea9fb8647c441b11edd7560c1bf76359c8d1d40cd03683f15ebef5a68beb",
+    "n20150": "a7098f4c91e2917cc48f3382f15f6003f41681f28baec501d237e171fbc0832c",
+    "n20160": "0b1dcc5370a1e01014dd2ccf9997d169c5638a61ee4dcbc7962873994ce194e7",
+    "n20170": "0d663700b78da29fdf9b640c4f8f62bf94676094f91597ccf340694e059b2695",
+    "n20180": "9220f45b76ec792b2fcccdfb0cf7d178bef9ca32e9b161400819c04f56e2f4ba",
+    "n20190": "96732c392d968cb5dc7059df36fdf99f6cfc7b1895a991b0e02a069445833073",
+    "n20200": "e001ba8262465c96ed8f96bc0eb00ab1efd906e85b31c2388b77e1cdec2498d9",
+    "n20210": "6c9984f4be2c07a80a823d4225196aeae917e385556de719f633a29d94b50682",
+    "n20220": "e03858b9e3dc36b69f826fedf07bd53893ed8191b90c32b1cb2a462367f01dc2",
+    "n20230": "b2539cfd4a473344bfad3d1d38b4b3e94f9fe20aee95084906463a1dd4af4a51",
+    "n20231": "6a804d07f247ac2980cf3770d98c594c2f014013a61087f4f52bfcec1661342b",
+    "n20240": "ceaa729885ebcb8cbe8277e2ea7066fb7cec8193ecf9b439520aff59814bce84",
+    "n20241": "bc93479404c228cdca6297b36c626a65ae0777e99a7e99de386ca742df0f1474",
+    "n20250": "17968f588159f8882ee40f81e66d5d9d6e8719bfaa661bda9b5d122ef5e3fb1a",
+    "n20251": "49b26d193fbaf349fb9c5658550700077c41920bb16d684af4d67a480454c46b",
+    "n20260": "91ffe504bbcac11c7d07f7fc510d0ee51515ac7ea4520484243f998650d93e1a",
+    "n20261": "59848b6bf1938b20fcbb8a53271c3147c50cb79745a9295523e0a441d243e81c"
+  },
+  "papers": {
+    "2016": {
+      "batch": "b8c83cd3409efd4a96b7e70200d9b88d7c95a1eeca820ba0b94c705d937252ca",
+      "day": null,
+      "overlaps": [
+        5,
+        8,
+        9
+      ],
+      "questions": 20,
+      "role": "calibration"
+    },
+    "2017": {
+      "batch": "abb3abbffb6e366c492cc59ba9bf3541b50e8a3992767f721b74b551724a9ec8",
+      "day": "2017-08-26",
+      "overlaps": [
+        1,
+        9
+      ],
+      "questions": 20,
+      "role": "reserved"
+    },
+    "2018": {
+      "batch": "03c9094a017c63c6fd56d85ba4ae0f2f339602238f8b8c8245deddeaadf9ba77",
+      "day": "2018-08-18",
+      "overlaps": [
+        20
+      ],
+      "questions": 20,
+      "role": "reserved"
+    },
+    "2019": {
+      "batch": "70f91becac8dca12400fbea8bd1a23c5ad4ae694c6e6ece9fddc949bbbde2282",
+      "day": "2019-08-17",
+      "overlaps": [
+        5,
+        18
+      ],
+      "questions": 20,
+      "role": "transfer"
+    },
+    "2020": {
+      "batch": "37e34661e8253221b1a583087b804111670f768365afbd3649b293b382069cb8",
+      "day": "2020-09-26",
+      "overlaps": [
+        7,
+        8,
+        14
+      ],
+      "questions": 20,
+      "role": "regression"
+    }
+  }
+}
