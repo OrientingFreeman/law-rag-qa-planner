@@ -61,3 +61,30 @@ def test_blind_retrieval():
     assert a == b and a["context"] == "증거"
     assert [u["day"] for u in a["evidence"]] == ["2024-01-01"]
     assert topic("다음 중 사유가 아닌 것은?") == "사유"
+
+
+from law_rag.reasoning.exam_transfer_model import infer, parse, validate
+from law_rag.reasoning.exam_evaluation import digest
+import sys
+
+
+def test_model_boundary():
+    r = dict(
+        as_of="2024-02-01",
+        subject="형사소송법",
+        context="쟁점",
+        claim="주장",
+        evidence=[dict(id="a")],
+    )
+    r["id"] = digest(r)
+    line = r["id"][:8] + " C 1 본문 규정의 예외에 해당하여 효과가 반대이다"
+    assert parse([r], [line])[r["id"]]["reference"] == "a"
+    for lines in ([], [line, line], [line.replace(" 1 ", " 2 ")], [line + "!" * 550]):
+        with pytest.raises(ValueError):
+            parse([r], lines)
+    with pytest.raises(ValueError):
+        validate([dict(r, answer="no")])
+    with pytest.raises(ValueError):
+        validate([dict(r, claim="edited")])
+    result = list(infer([r], [sys.executable, "-c", "print('bad')"]))
+    assert parse([r], result)[r["id"]]["truth"] is None
