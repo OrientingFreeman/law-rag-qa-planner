@@ -30,6 +30,7 @@ from law_rag.reasoning.exam_precedents import PrecedentIndex
 from law_rag.reasoning.exam_case_application import CaseApplication
 from law_rag.reasoning.exam_case_llm import CaseGeneralizer
 from law_rag.reasoning.exam_reviewed import Review
+from law_rag.reasoning.exam_evaluation import decide_reviewed
 from law_rag.reasoning.exam_precedent_sources import load_cases
 from law_rag.reasoning import exam_requirement_alignment as requirements, exam_coverage as coverage
 from law_rag.reasoning import exam_issue_inference as issues
@@ -487,7 +488,7 @@ def probe(
             else:
                 methods[frame["method"] or "other"] += 1
             reviewed.append(dict(status=status, origin=origin, truth=truth, proposition=frame))
-        prediction, status = decide(q, reviewed)
+        prediction, status = (decide_reviewed if reviewed_rules else decide)(q, reviewed)
         report["questions"] += 1
         report["answered"] += prediction is not None
         statuses[status] += 1

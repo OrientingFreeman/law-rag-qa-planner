@@ -261,3 +261,79 @@ def summarize(rows, keys):
         accuracy=counts["correct"] / answered if answered else None,
         correct_over_total=counts["correct"] / n if n else None,
     )
+
+
+def decide_reviewed(q, units):
+    """Second pass for a single-key exam. Never infer or overwrite an option truth."""
+    initial = decide(q, units)
+    if initial[0] is not None or initial[1] not in {
+        "incomplete_projection",
+        "incomplete_comparison",
+        "incomplete_combination",
+        "insufficient_evidence",
+    }:
+        return initial
+    if q["extra"].strip() or task(q["stem"]) or is_order_stem(q["stem"]):
+        return initial
+    known = {}
+    if len(q["units"]) != len(units):
+        return initial
+    for i, u in enumerate(units):
+        frame = u.get("proposition", {})
+        if u["truth"] is None:
+            if (
+                u["status"] != "unknown"
+                or frame.get("hold") != "no_rule"
+                or frame.get("reviewed", {}).get("reason") != "no_scope"
+            ):
+                return initial
+        elif (
+            u["status"] == "proposed"
+            and type(u["truth"]) is bool
+            and frame.get("method")
+            and not frame.get("hold")
+        ):
+            known[i] = u["truth"]
+        else:
+            return initial
+    if len(known) < 2 or len(known) == len(units):
+        return initial
+    stem = re.sub(r"\s+", "", q["stem"])
+    opts = q["options"]
+    if m := re.search(r"(옳은|옳지않은|가장적절한|가장적절하지않은)것은\?$", stem):
+        if (
+            q["passage"].strip()
+            or len(opts) != len(units)
+            or any(
+                a["kind"] != "option" or a["label"] != str(o["position"]) or a["body"] != o["body"]
+                for a, o in zip(q["units"], opts, strict=True)
+            )
+        ):
+            return initial
+        positive = m[1] in {"옳은", "가장적절한"}
+        matches = [i for i, v in known.items() if v is positive]
+        unknown = set(range(len(opts))) - known.keys()
+        if len(matches) == 1 and not m[1].startswith("가장"):
+            return matches[0] + 1, "single_key_witness"
+        if not matches and len(unknown) == 1:
+            return unknown.pop() + 1, "single_key_elimination"
+        return initial
+    m = re.search(r"(옳은|옳지않은)것만을모두고(?:르면|른것은)\?$", stem)
+    if not m or any(a["kind"] != "statement" for a in q["units"]):
+        return initial
+    labels = [a["label"] for a in q["units"]]
+    if len(set(labels)) != len(labels) or not all(re.fullmatch("[ㄱ-ㅎ]", k) for k in labels):
+        return initial
+    seen = set()
+    feasible = []
+    for o in opts:
+        if not re.fullmatch(r"\s*[ㄱ-ㅎ](?:\s*,\s*[ㄱ-ㅎ])*\s*", o["body"]):
+            return initial
+        marks = re.findall("[ㄱ-ㅎ]", o["body"])
+        group = frozenset(marks)
+        if group in seen or len(group) != len(marks) or not group.issubset(labels):
+            return initial
+        seen.add(group)
+        if all((labels[i] in group) == (value == (m[1] == "옳은")) for i, value in known.items()):
+            feasible.append(o["position"])
+    return (feasible[0], "combination_elimination") if len(feasible) == 1 else initial

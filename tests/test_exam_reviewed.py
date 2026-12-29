@@ -286,3 +286,62 @@ def test_reviewed_frozen_predictions(tmp_path):
 
     with pytest.raises(ValueError, match="unfrozen"):
         verify_answers(tmp_path, tmp_path, {})
+
+
+def single_choice(values, stem="옳은 것은?"):
+    opts = [dict(position=i, body=str(i)) for i in range(1, 5)]
+    q = dict(
+        stem=stem,
+        options=opts,
+        passage="",
+        extra="",
+        units=[dict(kind="option", label=o["body"], body=o["body"]) for o in opts],
+    )
+    us = [
+        dict(
+            status="proposed" if v is not None else "unknown",
+            truth=v,
+            proposition=dict(
+                method="requirement_alignment" if v is not None else None,
+                hold="no_rule" if v is None else None,
+                reviewed=dict(reason="no_scope"),
+            ),
+        )
+        for v in values
+    ]
+    return q, us
+
+
+@pytest.mark.parametrize(
+    "values,stem,expected",
+    [
+        ([True, None, False, None], "옳은 것은?", 1),
+        ([True, None, False, None], "옳지 않은 것은?", 3),
+        ([True, None, False, None], "가장 적절한 것은?", None),
+        ([True, None, True, True], "가장 적절하지 않은 것은?", 2),
+        ([False, False, False, None], "옳은 것은?", 4),
+        ([True, None, True, False], "옳은 것은?", None),
+        ([True, None, None, None], "옳은 것은?", None),
+    ],
+)
+def test_question_reasoning_never_fills_units(values, stem, expected):
+    from law_rag.reasoning.exam_evaluation import decide_reviewed
+
+    q, us = single_choice(values, stem)
+    assert decide_reviewed(q, us)[0] == expected
+    assert [u["truth"] for u in us] == values
+    us[1]["status"] = "conflict"
+    assert decide_reviewed(q, us)[0] is None
+
+
+def test_statement_constraints():
+    from law_rag.reasoning.exam_evaluation import decide_reviewed
+
+    q, us = single_choice([True, False, True, None], "설명으로 옳은 것만을 모두 고르면?")
+    q["units"] = [dict(label=k, kind="statement", body=k) for k in "ㄱㄴㄷㄹ"]
+    for o, s in zip(q["options"], ["ㄱ, ㄷ", "ㄴ, ㄷ", "ㄷ, ㄹ", "ㄱ, ㄹ"]):
+        o["body"] = s
+    assert decide_reviewed(q, us) == (1, "combination_elimination")
+    for s in ["ㄱ, ㄷ, ㄹ", "ㄱ, ㄷ", "ㄱ, ㄱ", "ㄱ, ㅁ"]:
+        q["options"][3]["body"] = s
+        assert decide_reviewed(q, us)[0] is None

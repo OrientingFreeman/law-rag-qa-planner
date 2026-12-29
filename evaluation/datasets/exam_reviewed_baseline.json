@@ -3,8 +3,8 @@
     "questions": 3,
     "units": 12,
     "proposed": 8,
-    "answered": 0,
-    "prediction_digest": "5d9aaba60f913424b3a9ec62be7e197f7beb80006000dfbf5d75d8454d03b097",
+    "answered": 3,
+    "prediction_digest": "bf00a9e8ef00cfc1657e17d549152361763bff883b0636e56723c509e573b61e",
     "fresh": [
       [
         "probe-1:2",
@@ -64,14 +64,27 @@
       ]
     ],
     "trace": "4031fe7471d64f3fa65502a5b2ea60228f2b3ee88b06c29be56ade88ca5d3a62",
-    "answers": []
+    "answers": [
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        4,
+        2
+      ]
+    ]
   },
   "2024-intro": {
     "questions": 6,
     "units": 24,
     "proposed": 15,
-    "answered": 0,
-    "prediction_digest": "31f6ac57fbabb5a293f9766e7c56271196c673e2b549133139afbad4e32fa583",
+    "answered": 4,
+    "prediction_digest": "84e0232c00dfacaa0b87641fe5d84eb14107751d41f4f3f97d0683efba8e338e",
     "fresh": [
       [
         "probe-14:1",
@@ -124,14 +137,31 @@
       ]
     ],
     "trace": "2aeb514e8a6717d5d90d6f32a7d7b79767b3e2e32cd86cd6d2ee40ca9ec6f1a0",
-    "answers": []
+    "answers": [
+      [
+        14,
+        2
+      ],
+      [
+        16,
+        3
+      ],
+      [
+        18,
+        3
+      ],
+      [
+        19,
+        2
+      ]
+    ]
   },
   "2025-intro": {
     "questions": 6,
     "units": 24,
     "proposed": 9,
-    "answered": 0,
-    "prediction_digest": "bd1001d96a88101cc927b8c28eb429fd0b392342768296d72c17cd2a17382d60",
+    "answered": 1,
+    "prediction_digest": "b5248c698c27a63eacf67cc3d49b20941abf03ffcf14605debbf621828bd0a68",
     "fresh": [
       [
         "probe-16:1",
@@ -156,14 +186,19 @@
       ]
     ],
     "trace": "32c32172b743c252ea4302b42b23def9b5de2820f5cd9809c84323d34d4ff3d5",
-    "answers": []
+    "answers": [
+      [
+        16,
+        3
+      ]
+    ]
   },
   "2026-intro": {
     "questions": 6,
     "units": 24,
     "proposed": 10,
-    "answered": 0,
-    "prediction_digest": "4c5ef792b09cf10f21f1b953459c6cfeb33d6fd65550f84f269668460c89affe",
+    "answered": 1,
+    "prediction_digest": "66994bbac155099cbf72a69a0feba576b091c70b2fc3e8e73b5ce27c62febbb2",
     "fresh": [
       [
         "probe-15:2",
@@ -216,14 +251,19 @@
       ]
     ],
     "trace": "ee468e3c055f05b755662fd06bddfe430cf4d579a8cb706dff1da85a9e354aca",
-    "answers": []
+    "answers": [
+      [
+        15,
+        2
+      ]
+    ]
   },
   "2026-military": {
     "questions": 25,
     "units": 100,
     "proposed": 51,
-    "answered": 6,
-    "prediction_digest": "c1069ee1830818aa64ed1ac6b4930ca01b4dae1c60cd8c20cd6a5d83c3a51c9a",
+    "answered": 7,
+    "prediction_digest": "886bf9e386eca7c2b795b99394ab04939feb33ae5d73e39a4790c57f7b1af093",
     "fresh": [
       [
         "probe-2:3",
@@ -405,6 +445,10 @@
       [
         24,
         2
+      ],
+      [
+        25,
+        1
       ]
     ]
   }
