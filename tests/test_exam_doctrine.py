@@ -106,3 +106,42 @@ def test_citations_never_make_future_or_unknown_law_valid():
     assert {e.relation for e in g.edges} == {"statute_lookup"}
     with pytest.raises(ValueError):
         Lineage(g.index, {"p1": dict(doc, day="2022-02-02")})
+
+
+from law_rag.reasoning.exam_commentary import Commentary, requested, assess
+
+
+def book(text):
+    return dict(
+        schema_version="0.1.0",
+        manifest=dict(
+            document_id="local",
+            title="예시",
+            edition="1",
+            source_type="authored_fixture",
+            rights_status="authored",
+            page_start=1,
+            page_end=1,
+        ),
+        pages=[dict(text=text, page_number=1, printed_page_label="1")],
+    )
+
+
+def test_commentary_never_mixes_academic_and_court_opinions():
+    u = case("법원은 신청기록을 제출할 수 있다.")
+    idx = Doctrines(context(u))
+    h = Commentary(idx)
+    h.ingest(
+        book(
+            "소수설은 제출을 부정한다. 대법원 17도13 판례는 “법원은 신청기록을 제출할 수 있다”라고 한다."
+        ),
+        "2019-01-01",
+    )
+    assert h.lookup("소수설에 의할 때", "제출")[0]["position"] == ["소수설"]
+    hit = h.lookup("판례에 의할 때", "제출")[0]
+    assert hit["targets"] == [u.key] and "truth" not in hit
+    assert assess("“법원은 신청기록을 제출할 수 없다”", {u.key}, idx) == "conflict_review"
+    assert assess("“법원은 신청기록을 제출할 수 있다”", {u.key}, idx) == "quote_aligned"
+    assert requested("필자와 통설의 견해") == ["author", "통설"]
+    with pytest.raises(ValueError):
+        h.ingest(book("후대 해설"), "2022-11-21")
