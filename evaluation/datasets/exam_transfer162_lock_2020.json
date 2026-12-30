@@ -1,0 +1,49 @@
+{
+  "baseline": "6e4ce83fe0512473024c4694125b0aafa02b35ca9430d98df3157884790ab088",
+  "batch": "37e34661e8253221b1a583087b804111670f768365afbd3649b293b382069cb8",
+  "calibration": "89a1e050b8cd6a07e0579df01df5945283df1af58367758ca4ad77c08c57237d",
+  "code": "48db646508076ca0d03d14b6f9e5810fb35bddd813a87bea285b280cbd03c383",
+  "control": {
+    "runtime": "0.3.38",
+    "threads": 8,
+    "weights": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+  },
+  "day": "2020-09-26",
+  "predictions": {
+    "direct": "ad5007505035219f54e1d07e49abbd5a2e6fc39304074d2c7081fe6b2e6a6e6b",
+    "generic": "59763ea1984169042539e4b15beb1f9d5e45228dfdbe1d84fe8b6a565093702b",
+    "generic154": "59763ea1984169042539e4b15beb1f9d5e45228dfdbe1d84fe8b6a565093702b",
+    "generic_rules": "4f926ee68b74267c2276383220ad4f058f475392b080f2dee09c150dffb29da8",
+    "graph": "ebd6db6c1c734180dd0c9726b1eb6e40bb400e2dac1d03eb20beafa237d4b686",
+    "integrated": "ebd6db6c1c734180dd0c9726b1eb6e40bb400e2dac1d03eb20beafa237d4b686",
+    "rag": "fbaad1d29646ce279607587b5ed7ae9fe22e7ae6b4be44d0a3f0b86871212cf6",
+    "reread": "ebd6db6c1c734180dd0c9726b1eb6e40bb400e2dac1d03eb20beafa237d4b686",
+    "rules": "757abf693a593ab8380bd91dc26a039fa17db8a7060ebbafd1491906fdb0732a",
+    "stage154": "ebd6db6c1c734180dd0c9726b1eb6e40bb400e2dac1d03eb20beafa237d4b686"
+  },
+  "questions": 20,
+  "readings": {
+    "accepted": 1,
+    "current_insufficient": 1,
+    "current_supports": 4,
+    "prior_conditional": 5,
+    "tokens": 1387
+  },
+  "requests": 5,
+  "result": "a90b2a31e836b4fea7d8b80a4c261ffcd5e578c30fe60754b95fc49bb5f7d2f4",
+  "reviewed": "282941d1b2fa2ee07f4542f3d8448cfdf7ce3b36ffd9c64ae94ecf5eea5b0aba",
+  "selection": {
+    "fit": {
+      "brier": 0.42995,
+      "correct": 6,
+      "n": 8,
+      "nll": 0.83038
+    },
+    "mode": "few",
+    "temperature": 1
+  },
+  "stress": "7f41f0cf3755d2969a8f0732688352f09d98d43d6f345753358c110a19d380b9",
+  "trials": "e2d9bee7b89790506f39654a491db764377def47832a8fcaf90651540ad4ac0d",
+  "version": "transfer.162",
+  "year": 2020
+}

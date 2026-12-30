@@ -1,0 +1,51 @@
+{
+  "baseline": "c19738058862a2fbcecaf3615b7ee10fc81b0784b2bc3315dc29f6d7865a33fe",
+  "batch": "70f91becac8dca12400fbea8bd1a23c5ad4ae694c6e6ece9fddc949bbbde2282",
+  "calibration": "89a1e050b8cd6a07e0579df01df5945283df1af58367758ca4ad77c08c57237d",
+  "code": "48db646508076ca0d03d14b6f9e5810fb35bddd813a87bea285b280cbd03c383",
+  "control": {
+    "runtime": "0.3.38",
+    "threads": 8,
+    "weights": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+  },
+  "day": "2019-08-17",
+  "predictions": {
+    "direct": "9d40591636c8e847ede31909efb734ba57bfc83e17a839f50a5e64cfb9514213",
+    "generic": "8a7e9b76f88d88e0cf787a21dd9ad7005553449606692ebdc536da4c10e7e276",
+    "generic154": "8a7e9b76f88d88e0cf787a21dd9ad7005553449606692ebdc536da4c10e7e276",
+    "generic_rules": "4f926ee68b74267c2276383220ad4f058f475392b080f2dee09c150dffb29da8",
+    "graph": "3a4d726e186d35d4ad4b279772a7dcd8434742c6cb9e9a62863c67d2033d3ca6",
+    "integrated": "3a4d726e186d35d4ad4b279772a7dcd8434742c6cb9e9a62863c67d2033d3ca6",
+    "rag": "8668e6d2680f69a7200bb73304223c47f650e208bb47d2e05323e401a12d2bcb",
+    "reread": "3a4d726e186d35d4ad4b279772a7dcd8434742c6cb9e9a62863c67d2033d3ca6",
+    "rules": "dd24ca54eb6118eb1fb686639a3c299fb64eb5d0c85ce4078f1c5977d933f8dd",
+    "stage154": "3a4d726e186d35d4ad4b279772a7dcd8434742c6cb9e9a62863c67d2033d3ca6"
+  },
+  "questions": 20,
+  "readings": {
+    "accepted": 2,
+    "current_insufficient": 1,
+    "current_refutes": 2,
+    "current_supports": 4,
+    "prior_conditional": 6,
+    "prior_refutes": 1,
+    "tokens": 1719
+  },
+  "requests": 7,
+  "result": "da2fe5fed581fd4b73b24d017a882d444f6413234b2f60fcd217794dbcc82291",
+  "reviewed": "ce102dda1232f36713c91355525aea81ed7939b9ec21be54abd42ec8bdafb515",
+  "selection": {
+    "fit": {
+      "brier": 0.42995,
+      "correct": 6,
+      "n": 8,
+      "nll": 0.83038
+    },
+    "mode": "few",
+    "temperature": 1
+  },
+  "stress": "7f41f0cf3755d2969a8f0732688352f09d98d43d6f345753358c110a19d380b9",
+  "trials": "e2d9bee7b89790506f39654a491db764377def47832a8fcaf90651540ad4ac0d",
+  "version": "transfer.162",
+  "year": 2019
+}
