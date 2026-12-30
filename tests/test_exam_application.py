@@ -33,3 +33,38 @@ def test_require_every_fact_and_match_effect():
 )
 def test_disputed_or_missing_facts_never_complete_a_guard(text):
     assert extract(text).test("신청이있다") is not True
+
+
+from law_rag.reasoning.exam_clock import stamps, compare_clock, calendar_rules
+
+
+def test_time_order_and_cross_midnight_boundary():
+    passage = (
+        "甲은 2020년 2월 28일 23시 10분에 체포되었다. 甲은 2020년 3월 1일 23시 10분에 석방되었다."
+    )
+    e = stamps(passage)
+    assert compare_clock(e, "甲의 체포는 甲의 석방보다 앞선다.")["truth"]
+    assert compare_clock(e, "甲의 체포부터 甲의 석방까지 48시간 이내이다.")["truth"]
+    assert not compare_clock(e, "甲의 체포부터 甲의 석방까지 48시간을 초과한다.")["truth"]
+    assert not compare_clock(e, "乙의 체포는 甲의 석방보다 앞선다.")
+    assert not compare_clock(stamps(passage + " " + passage), "甲의 체포는 甲의 석방보다 앞선다.")
+    assert not compare_clock(
+        stamps(passage.replace("28일", "31일")), "甲의 체포는 甲의 석방보다 앞선다."
+    )
+    assert not compare_clock(e, "甲의 구속기간은 적법하다.")
+
+
+def test_calendar_requires_both_anchors():
+    first = law(
+        "기간의 계산. 단, 시효와 구속기간의 초일은 시간을 계산함이 없이 1일로 산정한다.", "cpa.66.1"
+    )
+    last = law(
+        "기간의 말일이 공휴일 또는 토요일에 해당하는 날은 기간에 산입하지 아니한다. 단, 시효와 구속의 기간에 관하여서는 예외로 한다.",
+        "cpa.66.3",
+    )
+    claim = "구속기간을 계산할 때에는 초일은 시간을 계산함이 없이 1일로 산정하며 구속기간의 말일이 공휴일 또는 토요일에 해당하는 날인 경우에도 기간에 산입한다."
+    assert not calendar_rules({first.key: first}, claim)
+    units = {u.key: u for u in (first, last)}
+    assert calendar_rules(units, claim)[0]["truth"]
+    assert not calendar_rules(units, claim.replace("구속", "항소"))
+    assert not calendar_rules(units, claim.replace("구속", "시효", 1))
