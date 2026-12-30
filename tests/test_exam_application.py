@@ -68,3 +68,31 @@ def test_calendar_requires_both_anchors():
     assert calendar_rules(units, claim)[0]["truth"]
     assert not calendar_rules(units, claim.replace("구속", "항소"))
     assert not calendar_rules(units, claim.replace("구속", "시효", 1))
+
+
+from law_rag.reasoning.exam_roles import instantiate
+
+
+def test_bind_actor_before_comparing_predicates():
+    assert (
+        instantiate("甲은 검사이다.", "甲은 결정을 통지해야 한다.")[0]
+        == "검사는 결정을 통지해야 한다."
+    )
+    assert (
+        instantiate("변호인 乙이 출석했다.", "乙이 출석해야 한다.")[0] == "변호인이 출석해야 한다."
+    )
+
+
+@pytest.mark.parametrize(
+    "facts,claim",
+    [
+        ("", "피고인 甲은 출석해야 한다."),
+        ("甲은 검사이다.", "피고인 甲은 출석해야 한다."),
+        ("甲은 검사이다. 甲은 피고인이다.", "甲은 출석해야 한다."),
+        ("甲은 피고인이다. 乙은 피고인이다.", "甲은 출석해야 한다."),
+        ("甲은 검사이다.", "甲은 乙에게 통지해야 한다."),
+        ("甲은 검사라고 주장한다.", "甲은 출석해야 한다."),
+    ],
+)
+def test_no_party_guess(facts, claim):
+    assert instantiate(facts, claim) is None
