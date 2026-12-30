@@ -106,3 +106,56 @@ def test_reversal_preserves_qualifiers():
     root, end, rev = terminal("검사는 신청이 있는 경우에는 기록을 제출할 수 없다.")
     assert root == "검사는신청이있는경우에는기록을제출" and rev == "할수있다"
     assert terminal("증거능력이 인정되지 않는다.")[2] == "증거능력이인정된다"
+
+
+@pytest.mark.parametrize(
+    "axis,src,q",
+    [
+        ("actor", "검사는 기록을 제출한다.", "법원은 기록을 제출한다."),
+        ("object", "검사는 피고인에게 고지한다.", "검사는 피의자에게 고지한다."),
+        ("effect", "그 처분은 무효이다.", "그 처분은 유효하다."),
+        ("modality", "검사는 서류를 제출할 수 있다.", "검사는 서류를 제출하여야 한다."),
+        ("period", "청구기간은 7일이다.", "청구기간은 14일이다."),
+        ("time", "공소제기 전에 한다.", "공소제기 후에 한다."),
+        ("condition", "신청이 있는 경우에만 가능하다.", "신청이 있는 경우에는 가능하다."),
+        ("exception", "금지한다. 다만 긴급하면 허용한다.", "금지한다."),
+        ("scope", "항상 제출한다.", "제출한다."),
+        ("causation", "무효이므로 취소한다.", "취소하므로 무효이다."),
+    ],
+)
+def test_error_axes(axis, src, q):
+    from law_rag.reasoning.rebuttal_alignment import differences
+
+    assert axis in differences(src, q)
+    assert differences(src, src) == []
+
+
+def test_only_complete_same_scope_incompatible_conclusions_support_refutation():
+    from law_rag.reasoning.rebuttal_alignment import compare
+
+    a = "검사는 증거를 제출할 수 있다."
+    for q in (
+        "판사는 증거를 제출할 수 있다.",
+        "검사는 증거를 제출해야 한다.",
+        "검사는 언제나 증거를 제출할 수 있다.",
+        "검사는 기록을 제출할 수 없다.",
+        "검사는 신청이 있는 경우에는 증거를 제출할 수 없다.",
+    ):
+        assert compare(a, q) is None
+    assert compare(a, "검사는 증거를 제출할 수 없다.")[1] is False
+    assert compare("기록의 보관기간은 7일이다.", "기록의 보관기간은 8일이다.")[1] is False
+    assert compare("기록의 보관기간은 7일이다.", "기록의 보관기간은 1주일이다.") is None
+
+
+def test_event_scope_contrast_cannot_change_trigger_or_party():
+    from law_rag.reasoning.rebuttal_alignment import compare
+
+    a = "절차가 종료된 경우에는 등록은 즉시 효력을 상실한다."
+    b = "절차가 종료되는 경우에도 등록이 즉시 효력을 상실하는 것은 아니다."
+    assert compare(a, b) == ("immediate_effect", False)
+    for changed in (
+        b.replace("등록", "허가"),
+        b.replace("종료", "개시"),
+        b.replace("즉시", "나중에"),
+    ):
+        assert compare(a, changed) is None
