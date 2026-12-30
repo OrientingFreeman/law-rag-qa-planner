@@ -204,3 +204,59 @@ def test_both_locks_must_pass_before_keys_are_opened(monkeypatch, tmp_path):
     with pytest.raises(ValueError, match="second lock"):
         score.grade(tmp_path, tmp_path, tmp_path, tmp_path)
     assert visited == [2019, 2020]
+
+
+def test_published_transfer_controls():
+    from tools.run_transfer162 import ARMS, DATA, read
+
+    comparison = read(DATA / "exam_transfer162_models.json")
+    stress = read(DATA / "exam_transfer162_probe.json")
+    assert stress["prior"] == read(DATA / "exam_readiness_probe.json")["variants"]
+    assert set(comparison["models"]) == set(MODELS)
+    for k, r in comparison["models"].items():
+        assert r["config"]["weights"] == MODELS[k].SHA256
+        assert r["test"]["selected"]["n"] == comparison["test_pairs"]
+    for year in (2019, 2020):
+        old = read(DATA / f"exam_readiness_lock_{year}.json")
+        lock = read(DATA / f"exam_transfer162_lock_{year}.json")
+        result = read(DATA / f"exam_transfer162_metrics_{year}.json")
+        assert result["year"] == lock["year"] == year and result["role"] == "development_regression"
+        assert result["lock"] == digest(lock)
+        assert (
+            lock["stress"] == digest(stress) and lock["trials"] == comparison["models"]["9b"]["run"]
+        )
+        assert old["result"] == lock["baseline"]
+        assert old["predictions"]["integrated"] == lock["predictions"]["stage154"]
+        assert old["predictions"]["generic"] == lock["predictions"]["generic154"]
+        assert set(lock["predictions"]) == set(ARMS)
+        for k in ("all", "distinct"):
+            scores = result[k]["scores"]
+            assert set(scores) == set(ARMS)
+            for change, counts in result[k]["changes"].items():
+                a, b = change.split("_to_")
+                assert (
+                    scores[a]["correct"] + len(counts["fixed"]) - len(counts["lost"])
+                    == scores[b]["correct"]
+                )
+
+
+def test_bound_participant_and_chain_link_to_exact_facts():
+    from law_rag.reasoning.exam_case_transfer import apply
+    from law_rag.reasoning.exam_composite import Split
+    from types import SimpleNamespace
+
+    t = "甲은 현재 기록을 제출할 수 있다."
+    row = ["甲은 피고인이다. 옳은 것은?", t]
+    layout = Split("single", ("A",), (t,), ((True,),))
+    u = Unit("cpa.1.1", "1", "제출", "피고인은 기록을 제출할 수 있다.", "l", "2020-01-01", "new")
+    search = SimpleNamespace(
+        index=SimpleNamespace(
+            units={u.key: u}, asof=SimpleNamespace(provenance=lambda p: p["ids"])
+        ),
+        resolve=lambda h: u.text,
+    )
+    hit = dict(id=u.key, complete=True, tier="new")
+    j = dict(search=dict(claim=digest([row[0], "A", t]), ranking=[hit], selected={}))
+    paths, trace = apply(row, layout, [dict(label="A")], [j], search)
+    assert trace["claims"][0]["role"]
+    assert paths[0][0]["method"] == "bound_role" and paths[0][0]["facts"]

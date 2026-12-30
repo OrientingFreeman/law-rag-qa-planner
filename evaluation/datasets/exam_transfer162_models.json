@@ -1,0 +1,233 @@
+{
+  "calibration_pairs": 8,
+  "models": {
+    "2b": {
+      "common_seconds": 29.986,
+      "common_tokens": 3719,
+      "config": {
+        "budget": 16,
+        "name": "2b",
+        "runtime": "0.3.38",
+        "threads": 8,
+        "weights": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"
+      },
+      "diagnostic": null,
+      "load_seconds": 3.546,
+      "peak_kib": 1993928,
+      "requests": 32,
+      "run": "3f9394d777cd5ee62afa414eda8aabec024703c7264434b8793fa5054241dcba",
+      "selection": {
+        "fit": {
+          "brier": 0.752967,
+          "correct": 1,
+          "n": 8,
+          "nll": 1.391704
+        },
+        "mode": "plain",
+        "temperature": 4
+      },
+      "test": {
+        "few": {
+          "brier": 0.80025,
+          "correct": 3,
+          "n": 8,
+          "nll": 1.595955
+        },
+        "plain": {
+          "brier": 0.738057,
+          "correct": 3,
+          "n": 8,
+          "nll": 1.409904
+        },
+        "selected": {
+          "brier": 0.743083,
+          "correct": 3,
+          "n": 8,
+          "nll": 1.375444
+        }
+      }
+    },
+    "9b": {
+      "common_seconds": 112.348,
+      "common_tokens": 3719,
+      "config": {
+        "budget": 16,
+        "name": "9b",
+        "runtime": "0.3.38",
+        "threads": 8,
+        "weights": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+      },
+      "diagnostic": {
+        "positions": {
+          "A": 2,
+          "B": 5,
+          "C": 5,
+          "D": 4
+        },
+        "results": {
+          "long": {
+            "conditional": 1,
+            "correct": 4,
+            "n": 4,
+            "no_verdict": 0
+          },
+          "natural": {
+            "conditional": 2,
+            "correct": 3,
+            "n": 4,
+            "no_verdict": 0
+          },
+          "plain": {
+            "conditional": 2,
+            "correct": 1,
+            "n": 4,
+            "no_verdict": 0
+          },
+          "rotations": {
+            "conditional": 2,
+            "correct": 3,
+            "n": 16,
+            "no_verdict": 0
+          },
+          "think": {
+            "conditional": 2,
+            "correct": 0,
+            "limit": 4,
+            "n": 4,
+            "no_verdict": 0
+          }
+        },
+        "stable": 0
+      },
+      "load_seconds": 17.358,
+      "peak_kib": 7821476,
+      "requests": 56,
+      "run": "e2d9bee7b89790506f39654a491db764377def47832a8fcaf90651540ad4ac0d",
+      "selection": {
+        "fit": {
+          "brier": 0.42995,
+          "correct": 6,
+          "n": 8,
+          "nll": 0.83038
+        },
+        "mode": "few",
+        "temperature": 1
+      },
+      "test": {
+        "few": {
+          "brier": 0.40179,
+          "correct": 6,
+          "n": 8,
+          "nll": 0.75423
+        },
+        "plain": {
+          "brier": 0.68412,
+          "correct": 3,
+          "n": 8,
+          "nll": 1.238706
+        },
+        "selected": {
+          "brier": 0.40179,
+          "correct": 6,
+          "n": 8,
+          "nll": 0.75423
+        }
+      }
+    },
+    "gemma3-4b": {
+      "common_seconds": 51.321,
+      "common_tokens": 3617,
+      "config": {
+        "budget": 16,
+        "name": "gemma3-4b",
+        "runtime": "0.3.38",
+        "threads": 8,
+        "weights": "882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863"
+      },
+      "diagnostic": null,
+      "load_seconds": 5.33,
+      "peak_kib": 4483932,
+      "requests": 32,
+      "run": "bb37179af99ea5f13645514965dbbbf0ecef13f5aa57b9f1a04e50c358618243",
+      "selection": {
+        "fit": {
+          "brier": 0.962492,
+          "correct": 3,
+          "n": 8,
+          "nll": 1.872537
+        },
+        "mode": "few",
+        "temperature": 4
+      },
+      "test": {
+        "few": {
+          "brier": 1.412633,
+          "correct": 2,
+          "n": 8,
+          "nll": 6.200544
+        },
+        "plain": {
+          "brier": 1.44756,
+          "correct": 2,
+          "n": 8,
+          "nll": 8.696805
+        },
+        "selected": {
+          "brier": 1.057522,
+          "correct": 2,
+          "n": 8,
+          "nll": 1.992488
+        }
+      }
+    },
+    "q5": {
+      "common_seconds": 88.89,
+      "common_tokens": 3719,
+      "config": {
+        "budget": 16,
+        "name": "q5",
+        "runtime": "0.3.38",
+        "threads": 8,
+        "weights": "dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c"
+      },
+      "diagnostic": null,
+      "load_seconds": 7.341,
+      "peak_kib": 6775896,
+      "requests": 32,
+      "run": "716d6752cf1257c02136ea34e4f615b853100f931aa508c920eec3ecb338e907",
+      "selection": {
+        "fit": {
+          "brier": 0.446729,
+          "correct": 6,
+          "n": 8,
+          "nll": 0.812863
+        },
+        "mode": "few",
+        "temperature": 1
+      },
+      "test": {
+        "few": {
+          "brier": 0.441731,
+          "correct": 7,
+          "n": 8,
+          "nll": 0.824376
+        },
+        "plain": {
+          "brier": 0.721712,
+          "correct": 3,
+          "n": 8,
+          "nll": 1.293084
+        },
+        "selected": {
+          "brier": 0.441731,
+          "correct": 7,
+          "n": 8,
+          "nll": 0.824376
+        }
+      }
+    }
+  },
+  "role": "synthetic_comparison",
+  "sample": "61f575048889c3d59e83931fd91289ff94eb21b4753f1b1ec581143bea795773",
+  "test_pairs": 8
+}

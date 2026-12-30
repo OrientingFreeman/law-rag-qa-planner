@@ -110,6 +110,8 @@ python3 -m tools.review_integrated_evidence audit questions.jsonl concepts.jsonl
 
 ## 서버에서 작업 브랜치 검증
 
+[155~162단계](EXAM_TRANSFER162.md)의 모델 실험·법리 연결·사례 적용과 예측 기록 검사도 포함한다. 모델 실행은 별도 절차를 따른다.
+
 [149~154단계](EXAM_READINESS.md)의 검색·근거 판단·채점 분리 검사도 포함한다. 실제 모델 재측정은 별도 절차를 따른다.
 
 [141~148단계](EXAM_SYNTHESIS.md)의 근거 연결과 추출·고정 기록 검사도 포함한다. 별도 원자료와 Qwen 실행은 기출 재현 절차를 따른다.

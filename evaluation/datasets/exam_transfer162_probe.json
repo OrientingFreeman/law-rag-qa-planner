@@ -1,0 +1,165 @@
+{
+  "contrast": {
+    "current": {
+      "answered": 31,
+      "exact": 52,
+      "n": 57,
+      "unsupported": 0,
+      "wrong_sign": 0
+    },
+    "prior": {
+      "answered": 22,
+      "exact": 43,
+      "n": 57,
+      "unsupported": 0,
+      "wrong_sign": 0
+    }
+  },
+  "current": {
+    "absolute": {
+      "abstained": 300,
+      "expectation": "review",
+      "retained": 0,
+      "reversed": 0
+    },
+    "actor": {
+      "abstained": 26,
+      "expectation": "review",
+      "retained": 0,
+      "reversed": 0
+    },
+    "add_condition": {
+      "abstained": 300,
+      "expectation": "review",
+      "retained": 0,
+      "reversed": 0
+    },
+    "line_break": {
+      "abstained": 0,
+      "expectation": "same",
+      "retained": 300,
+      "reversed": 0
+    },
+    "negation": {
+      "abstained": 35,
+      "expectation": "opposite",
+      "retained": 0,
+      "reversed": 68
+    },
+    "order": {
+      "abstained": 2,
+      "expectation": "review",
+      "retained": 0,
+      "reversed": 0
+    },
+    "paraphrase": {
+      "abstained": 3,
+      "expectation": "same",
+      "retained": 67,
+      "reversed": 0
+    },
+    "particle": {
+      "abstained": 11,
+      "expectation": "same",
+      "retained": 18,
+      "reversed": 0
+    },
+    "procedure": {
+      "abstained": 55,
+      "expectation": "review",
+      "retained": 0,
+      "reversed": 0
+    },
+    "quantity": {
+      "abstained": 27,
+      "expectation": "review",
+      "retained": 0,
+      "reversed": 0
+    },
+    "spacing": {
+      "abstained": 0,
+      "expectation": "same",
+      "retained": 300,
+      "reversed": 0
+    }
+  },
+  "independent_labels": 0,
+  "n": 300,
+  "prior": {
+    "absolute": {
+      "abstained": 300,
+      "expectation": "review",
+      "retained": 0,
+      "reversed": 0
+    },
+    "actor": {
+      "abstained": 26,
+      "expectation": "review",
+      "retained": 0,
+      "reversed": 0
+    },
+    "add_condition": {
+      "abstained": 300,
+      "expectation": "review",
+      "retained": 0,
+      "reversed": 0
+    },
+    "line_break": {
+      "abstained": 0,
+      "expectation": "same",
+      "retained": 300,
+      "reversed": 0
+    },
+    "negation": {
+      "abstained": 43,
+      "expectation": "opposite",
+      "retained": 0,
+      "reversed": 60
+    },
+    "order": {
+      "abstained": 2,
+      "expectation": "review",
+      "retained": 0,
+      "reversed": 0
+    },
+    "paraphrase": {
+      "abstained": 20,
+      "expectation": "same",
+      "retained": 50,
+      "reversed": 0
+    },
+    "particle": {
+      "abstained": 12,
+      "expectation": "same",
+      "retained": 17,
+      "reversed": 0
+    },
+    "procedure": {
+      "abstained": 55,
+      "expectation": "review",
+      "retained": 0,
+      "reversed": 0
+    },
+    "quantity": {
+      "abstained": 27,
+      "expectation": "review",
+      "retained": 0,
+      "reversed": 0
+    },
+    "spacing": {
+      "abstained": 0,
+      "expectation": "same",
+      "retained": 300,
+      "reversed": 0
+    }
+  },
+  "role": "source_derived_development",
+  "sample": "5fd0240560ff908e9ee01510e5faadc3fc88604523c7affec85f218a31e96253",
+  "transitions": {
+    "negation:False->None": 6,
+    "negation:None->False": 14,
+    "paraphrase:None->True": 17,
+    "particle:None->True": 5,
+    "particle:True->None": 4
+  }
+}
