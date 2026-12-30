@@ -124,3 +124,27 @@ def test_201_derivation_requires_all_links_and_no_cycles():
     assert not Inference(
         rules + [statute("신청이 있는 경우에는 허가가 없다.", "cpa.3.0")], "2019-01-01"
     ).chain(q, "신청이 있다.")
+
+
+def test_202_exception_can_be_overridden_only_by_an_explicit_exception():
+    q = "법원은 기록을 송부할 수 있다."
+    s = (
+        q
+        + " 다만, 이의가 있는 경우에는 법원은 기록을 송부할 수 없다. 다만, 승인이 있는 경우에는 "
+        + q
+    )
+    e = Inference([statute(s)], "2019-01-01")
+    assert not e.direct(q) and not e.qualified(q)
+    assert e.qualified(q, "이의가 없다.")[0]["truth"] is True
+    assert not e.qualified(q, "이의가 있다.")
+    assert e.qualified(q, "이의가 있다. 승인이 있다.")[0]["truth"] is True
+    assert e.qualified(q, "이의가 있다. 승인이 없다.")[0]["truth"] is False
+    assert e.qualified(s)[0]["truth"] is True
+
+
+def test_202_no_converse_or_closed_world_assumption():
+    q = "법원은 기록을 송부할 수 있다."
+    e = Inference([statute("신청이 있는 경우에만 " + q)], "2019-01-01")
+    assert not e.qualified(q, "신청이 있다.") and not e.qualified(q)
+    assert not e.qualified(q, "신청이 있다. 신청이 없다.")
+    assert not e.qualified(q, "신청이 없다.")[0]["truth"]

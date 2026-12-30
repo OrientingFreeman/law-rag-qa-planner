@@ -143,3 +143,63 @@ class Inference:
         if not all(digest([raw, asdict(p)]) in step.assumptions for p in claim.premises):
             return []
         return [self.packet(raw, context, value == goal, step, "multi_step")]
+
+    def qualified(self, raw, context=""):
+        """A proviso is evaluated only after its parent. Unknown overrides block."""
+        facts = Facts(context)
+        resolved = facts.resolve(raw)
+        if not resolved or not (q := parse(resolved)):
+            return []
+        result = []
+        claim = q[0]
+        goal = claim.effect
+        known = dict(facts.facts)
+        for p in claim.premises:
+            known[p] = (digest([raw, asdict(p)]),)
+        for rule in self.rules.values():
+            base, *rest = rule.branches
+            if base.effect.compare(goal) is None:
+                continue
+            if not rest and base.direction != "necessary":
+                continue
+            if q == rule.branches:
+                used = ()
+                value = True
+                applied = list(q)
+            else:
+                if len(q) != 1 or claim.direction == "necessary":
+                    continue
+                applied = [base]
+                if base.direction == "necessary":
+                    # Only a failed explicit prerequisite licenses this inference.
+                    if (
+                        rest
+                        or base.effect.kind != "permission"
+                        or not base.effect.positive
+                        or guard(base.premises, known) is not False
+                    ):
+                        continue
+                    conclusion = base.effect.opposite()
+                else:
+                    if guard(base.premises, known) is not True:
+                        continue
+                    conclusion = base.effect
+                    for sub in rest:
+                        state = guard(sub.premises, known)
+                        applied.append(sub)
+                        if state is None:
+                            conclusion = None
+                            break
+                        if not state:
+                            break
+                        conclusion = sub.effect
+                    if conclusion is None:
+                        continue
+                inputs = {p for b in applied for p in b.premises}
+                if any(p not in inputs and p.opposite() not in inputs for p in claim.premises):
+                    continue
+                used = tuple(h for p in inputs for f in (p, p.opposite()) for h in known.get(f, ()))
+                value = conclusion.compare(goal)
+            step = Step((rule.key,), used, tuple(b.signature() for b in applied), 1)
+            result.append(self.packet(raw, context, value, step, "guarded_exception"))
+        return result
