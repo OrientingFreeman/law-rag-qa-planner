@@ -127,3 +127,32 @@ def test_two_clause_law_never_loses_proviso_or_time():
     assert not a["exception"] and b["exception"]
     assert statutory_scope(unit("전항을 준용한다."), BANK)["review_only"]
     assert statutory_scope(unit("법원은 통지해야 한다.", status="discovery"), BANK)["review_only"]
+
+
+from law_rag.reasoning.exam_equivalence import ScopeIndex, canonical
+
+
+def sandbox(*units):
+    return SimpleNamespace(
+        sources={u.key: u for u in units}, changed=set(), day="2020-01-01", bank=BANK
+    )
+
+
+def test_full_equivalence_preserves_scope():
+    law = unit("법원은 신청이 있는 때에는 증인ㆍ감정인의 출석을 요구할 수 있다.")
+    index = ScopeIndex(sandbox(law))
+    assert index.search("법원이 신청이 있는 때에는 증인․감정인의 출석을 요구할 수 있다.")[0][
+        "truth"
+    ]
+    assert not index.search("법원이 증인․감정인의 출석을 요구할 수 있다.")
+    assert not index.search(law.text.replace("법원", "검사"))
+    assert not index.search(law.text.replace("신청", "동의"))
+    assert not ScopeIndex(sandbox(unit(law.text, status="discovery"))).search(law.text)
+
+
+def test_contrast_keeps_both_predicates():
+    u = unit("신청은 정지하는 효력이 없다. 단 검사는 정지할 수 있다.")
+    idx = ScopeIndex(sandbox(u))
+    assert idx.search("신청은 정지하는 효력이 없지만 검사는 정지할 수 있다.")
+    assert not idx.search("신청은 정지하는 효력이 없다.")
+    assert not idx.search("신청은 정지하는 효력이 없지만 법원은 정지할 수 있다.")
