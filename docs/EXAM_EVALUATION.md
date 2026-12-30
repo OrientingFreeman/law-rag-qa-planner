@@ -1,5 +1,7 @@
 # 형사소송법 기출 정답 평가
 
+[132~140단계 근거 연결·표현 변형 검사와 기출 재측정](EXAM_GENERALIZATION.md)
+
 [124~131단계 사례 적용·판례 범위 검증과 기출 재측정](EXAM_APPLICATION.md)
 
 [116~123단계 근거 적합성·구성별 기여도와 독립 명제 평가](EXAM_CONTRIBUTION.md)

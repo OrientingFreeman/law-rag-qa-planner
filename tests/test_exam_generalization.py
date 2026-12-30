@@ -347,3 +347,31 @@ def test_express_override_depends_on_named_article():
     assert graph(a, b).prove(a.text, {a.key})[0]["method"] == "express_override"
     assert not graph(a).prove(a.text, {a.key})
     assert not graph(a, b).prove(a.text.replace("신청이 있는 경우에는", ""), {a.key})
+
+
+@pytest.mark.parametrize("year", (2019, 2020))
+def test_published_generalization_links_to_frozen_predictions(year):
+    lock = prior.read(prior.DATA / f"exam_generalization_lock_{year}.json")
+    metrics = prior.read(prior.DATA / f"exam_generalization_metrics_{year}.json")
+    control = prior.read(prior.DATA / f"exam_application_lock_{year}.json")
+    assert lock["year"] == year == metrics["year"]
+    assert metrics["role"] == "development_regression"
+    assert digest(lock) == metrics["lock"]
+    assert digest(metrics["mutations"]) == lock["mutations"]
+    assert set(lock["predictions"]) == set(ARMS + EXTRA)
+    assert lock["scope_registry"] == digest(registry())
+    assert lock["identical131"] and lock["baseline131"] == control["result"]
+    assert lock["predictions"]["stage131"] == control["predictions"]["integrated"]
+    assert metrics["all"]["scores"]["integrated"]["questions"] == lock["questions"]
+    for subset in ("all", "distinct"):
+        section = metrics[subset]
+        scores = section["scores"]
+        for source in ("stage131", "without_review", "without_chains"):
+            delta = section["changes"][source + "_to_integrated"]
+            assert scores["integrated"]["correct"] - scores[source]["correct"] == len(
+                delta["fixed"]
+            ) - len(delta["lost"])
+        counts = section["proof_transitions"]
+        assert section["confirmed"] == sum(
+            counts.get(k, 0) for k in ("retained", "reversed", "new")
+        )

@@ -1,0 +1,834 @@
+{
+  "all": {
+    "assignments": {
+      "attached": 75,
+      "blocked_original": 1,
+      "reassigned": 1
+    },
+    "changes": {
+      "direct_to_rag": {
+        "changed_wrong": [
+          8,
+          9
+        ],
+        "fixed": [
+          2,
+          3,
+          11,
+          13,
+          15
+        ],
+        "lost": [
+          17
+        ]
+      },
+      "rag_to_integrated": {
+        "changed_wrong": [
+          8
+        ],
+        "fixed": [
+          4,
+          9,
+          12,
+          17
+        ],
+        "lost": []
+      },
+      "rag_to_screened_rag": {
+        "changed_wrong": [
+          4
+        ],
+        "fixed": [],
+        "lost": []
+      },
+      "rules131_to_rules": {
+        "changed_wrong": [],
+        "fixed": [
+          3,
+          4,
+          5,
+          12,
+          17
+        ],
+        "lost": []
+      },
+      "screened_115_to_integrated": {
+        "changed_wrong": [
+          8
+        ],
+        "fixed": [
+          3,
+          4,
+          17
+        ],
+        "lost": []
+      },
+      "screened_rag_to_integrated": {
+        "changed_wrong": [
+          8
+        ],
+        "fixed": [
+          4,
+          9,
+          12,
+          17
+        ],
+        "lost": []
+      },
+      "stage115_to_integrated": {
+        "changed_wrong": [
+          8
+        ],
+        "fixed": [
+          3,
+          4,
+          17
+        ],
+        "lost": []
+      },
+      "stage115_to_screened_115": {
+        "changed_wrong": [],
+        "fixed": [],
+        "lost": []
+      },
+      "stage131_to_integrated": {
+        "changed_wrong": [],
+        "fixed": [
+          3,
+          4,
+          17
+        ],
+        "lost": []
+      },
+      "without_chains_to_integrated": {
+        "changed_wrong": [],
+        "fixed": [
+          4
+        ],
+        "lost": []
+      },
+      "without_review_to_integrated": {
+        "changed_wrong": [],
+        "fixed": [
+          3,
+          4,
+          17
+        ],
+        "lost": []
+      }
+    },
+    "claims": 79,
+    "confirmed": 27,
+    "confirmed_without_chains": 26,
+    "confirmed_without_review": 15,
+    "coverage": 34.18,
+    "implied": {
+      "abstained": 48,
+      "accuracy": 100.0,
+      "compared": 27,
+      "correct": 27,
+      "correct_over_labelled": 36.0,
+      "coverage": 36.0,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 75
+    },
+    "methods": {
+      "aligned_scope": 1,
+      "appeal_window": 1,
+      "calendar_exceptions": 1,
+      "closed_immediate_effect": 1,
+      "closed_mode": 1,
+      "corroborated_order": 1,
+      "counterexample_to_exclusion": 1,
+      "full_scope": 1,
+      "later_instance_cutoff": 1,
+      "projection": 1,
+      "recording_copy_requirement": 1,
+      "reviewed_appeal": 1,
+      "reviewed_because": 1,
+      "reviewed_confiscation": 1,
+      "reviewed_omission": 1,
+      "reviewed_passage": 6,
+      "reviewed_proof_standard": 1,
+      "reviewed_reason": 1,
+      "reviewed_scope": 1,
+      "reviewed_standalone": 2,
+      "reviewed_territory": 1,
+      "reviewed_witness": 1,
+      "whole_predicate": 2,
+      "whole_provision": 2
+    },
+    "model_estimates": {
+      "abstained": 0,
+      "accuracy": 100.0,
+      "compared": 7,
+      "correct": 7,
+      "correct_over_labelled": 100.0,
+      "coverage": 100.0,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 7
+    },
+    "proof_transitions": {
+      "new": 13,
+      "retained": 14
+    },
+    "query_coverage": {
+      "direct": 1,
+      "effect": 79,
+      "elements": 41,
+      "exception": 79,
+      "guard": 17,
+      "normalized": 79,
+      "opposite": 79,
+      "raw": 79,
+      "reference": 22,
+      "reference_path": 79,
+      "reviewed": 78
+    },
+    "routes": {
+      "combination": 3,
+      "context": 1,
+      "deduction": 7,
+      "elimination": 1,
+      "grounded": 8
+    },
+    "sample": {
+      "abstained": 0,
+      "accuracy": 100.0,
+      "compared": 3,
+      "correct": 3,
+      "correct_over_labelled": 100.0,
+      "coverage": 100.0,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 3
+    },
+    "scores": {
+      "direct": {
+        "abstained": 0,
+        "accuracy_answered": 45.0,
+        "answered": 20,
+        "correct": 9,
+        "percent": 45.0,
+        "questions": 20,
+        "target_80": false
+      },
+      "integrated": {
+        "abstained": 0,
+        "accuracy_answered": 85.0,
+        "answered": 20,
+        "correct": 17,
+        "percent": 85.0,
+        "questions": 20,
+        "target_80": true
+      },
+      "rag": {
+        "abstained": 0,
+        "accuracy_answered": 65.0,
+        "answered": 20,
+        "correct": 13,
+        "percent": 65.0,
+        "questions": 20,
+        "target_80": false
+      },
+      "rules": {
+        "abstained": 13,
+        "accuracy_answered": 100.0,
+        "answered": 7,
+        "correct": 7,
+        "percent": 35.0,
+        "questions": 20,
+        "target_80": false
+      },
+      "rules131": {
+        "abstained": 18,
+        "accuracy_answered": 100.0,
+        "answered": 2,
+        "correct": 2,
+        "percent": 10.0,
+        "questions": 20,
+        "target_80": false
+      },
+      "screened_115": {
+        "abstained": 0,
+        "accuracy_answered": 70.0,
+        "answered": 20,
+        "correct": 14,
+        "percent": 70.0,
+        "questions": 20,
+        "target_80": false
+      },
+      "screened_rag": {
+        "abstained": 0,
+        "accuracy_answered": 65.0,
+        "answered": 20,
+        "correct": 13,
+        "percent": 65.0,
+        "questions": 20,
+        "target_80": false
+      },
+      "stage115": {
+        "abstained": 0,
+        "accuracy_answered": 70.0,
+        "answered": 20,
+        "correct": 14,
+        "percent": 70.0,
+        "questions": 20,
+        "target_80": false
+      },
+      "stage123": {
+        "abstained": 0,
+        "accuracy_answered": 70.0,
+        "answered": 20,
+        "correct": 14,
+        "percent": 70.0,
+        "questions": 20,
+        "target_80": false
+      },
+      "stage131": {
+        "abstained": 0,
+        "accuracy_answered": 70.0,
+        "answered": 20,
+        "correct": 14,
+        "percent": 70.0,
+        "questions": 20,
+        "target_80": false
+      },
+      "without_chains": {
+        "abstained": 0,
+        "accuracy_answered": 80.0,
+        "answered": 20,
+        "correct": 16,
+        "percent": 80.0,
+        "questions": 20,
+        "target_80": true
+      },
+      "without_chains_rules": {
+        "abstained": 14,
+        "accuracy_answered": 100.0,
+        "answered": 6,
+        "correct": 6,
+        "percent": 30.0,
+        "questions": 20,
+        "target_80": false
+      },
+      "without_review": {
+        "abstained": 0,
+        "accuracy_answered": 70.0,
+        "answered": 20,
+        "correct": 14,
+        "percent": 70.0,
+        "questions": 20,
+        "target_80": false
+      },
+      "without_review_rules": {
+        "abstained": 18,
+        "accuracy_answered": 100.0,
+        "answered": 2,
+        "correct": 2,
+        "percent": 10.0,
+        "questions": 20,
+        "target_80": false
+      }
+    },
+    "signals": {
+      "10": [
+        "fact_application_review",
+        "fact_scope_review",
+        "missing_assignment",
+        "unresolved_law"
+      ],
+      "20": [
+        "fact_scope_review",
+        "legal_effect_review",
+        "unresolved_law"
+      ],
+      "8": [
+        "fact_scope_review",
+        "unresolved_law"
+      ]
+    },
+    "states": {
+      "CONDITIONAL": 44,
+      "FALSE": 7,
+      "TRUE": 20,
+      "UNKNOWN": 8
+    }
+  },
+  "distinct": {
+    "assignments": {
+      "attached": 67,
+      "blocked_original": 1,
+      "reassigned": 1
+    },
+    "changes": {
+      "direct_to_rag": {
+        "changed_wrong": [
+          8,
+          9
+        ],
+        "fixed": [
+          2,
+          3,
+          11,
+          13,
+          15
+        ],
+        "lost": [
+          17
+        ]
+      },
+      "rag_to_integrated": {
+        "changed_wrong": [
+          8
+        ],
+        "fixed": [
+          4,
+          9,
+          12,
+          17
+        ],
+        "lost": []
+      },
+      "rag_to_screened_rag": {
+        "changed_wrong": [
+          4
+        ],
+        "fixed": [],
+        "lost": []
+      },
+      "rules131_to_rules": {
+        "changed_wrong": [],
+        "fixed": [
+          3,
+          4,
+          12,
+          17
+        ],
+        "lost": []
+      },
+      "screened_115_to_integrated": {
+        "changed_wrong": [
+          8
+        ],
+        "fixed": [
+          3,
+          4,
+          17
+        ],
+        "lost": []
+      },
+      "screened_rag_to_integrated": {
+        "changed_wrong": [
+          8
+        ],
+        "fixed": [
+          4,
+          9,
+          12,
+          17
+        ],
+        "lost": []
+      },
+      "stage115_to_integrated": {
+        "changed_wrong": [
+          8
+        ],
+        "fixed": [
+          3,
+          4,
+          17
+        ],
+        "lost": []
+      },
+      "stage115_to_screened_115": {
+        "changed_wrong": [],
+        "fixed": [],
+        "lost": []
+      },
+      "stage131_to_integrated": {
+        "changed_wrong": [],
+        "fixed": [
+          3,
+          4,
+          17
+        ],
+        "lost": []
+      },
+      "without_chains_to_integrated": {
+        "changed_wrong": [],
+        "fixed": [
+          4
+        ],
+        "lost": []
+      },
+      "without_review_to_integrated": {
+        "changed_wrong": [],
+        "fixed": [
+          3,
+          4,
+          17
+        ],
+        "lost": []
+      }
+    },
+    "claims": 71,
+    "confirmed": 25,
+    "confirmed_without_chains": 24,
+    "confirmed_without_review": 15,
+    "coverage": 35.21,
+    "implied": {
+      "abstained": 42,
+      "accuracy": 100.0,
+      "compared": 25,
+      "correct": 25,
+      "correct_over_labelled": 37.31,
+      "coverage": 37.31,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 67
+    },
+    "methods": {
+      "aligned_scope": 1,
+      "appeal_window": 1,
+      "calendar_exceptions": 1,
+      "closed_immediate_effect": 1,
+      "closed_mode": 1,
+      "corroborated_order": 1,
+      "counterexample_to_exclusion": 1,
+      "full_scope": 1,
+      "later_instance_cutoff": 1,
+      "projection": 1,
+      "recording_copy_requirement": 1,
+      "reviewed_appeal": 1,
+      "reviewed_because": 1,
+      "reviewed_confiscation": 1,
+      "reviewed_omission": 1,
+      "reviewed_passage": 6,
+      "reviewed_proof_standard": 1,
+      "reviewed_scope": 1,
+      "reviewed_standalone": 1,
+      "reviewed_territory": 1,
+      "reviewed_witness": 1,
+      "whole_predicate": 2,
+      "whole_provision": 2
+    },
+    "model_estimates": {
+      "abstained": 0,
+      "accuracy": 100.0,
+      "compared": 7,
+      "correct": 7,
+      "correct_over_labelled": 100.0,
+      "coverage": 100.0,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 7
+    },
+    "proof_transitions": {
+      "new": 11,
+      "retained": 14
+    },
+    "query_coverage": {
+      "direct": 1,
+      "effect": 71,
+      "elements": 33,
+      "exception": 71,
+      "guard": 15,
+      "normalized": 71,
+      "opposite": 71,
+      "raw": 71,
+      "reference": 21,
+      "reference_path": 71,
+      "reviewed": 70
+    },
+    "routes": {
+      "combination": 3,
+      "context": 1,
+      "deduction": 6,
+      "elimination": 1,
+      "grounded": 7
+    },
+    "sample": {
+      "abstained": 0,
+      "accuracy": 100.0,
+      "compared": 3,
+      "correct": 3,
+      "correct_over_labelled": 100.0,
+      "coverage": 100.0,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 3
+    },
+    "scores": {
+      "direct": {
+        "abstained": 0,
+        "accuracy_answered": 38.89,
+        "answered": 18,
+        "correct": 7,
+        "percent": 38.89,
+        "questions": 18,
+        "target_80": false
+      },
+      "integrated": {
+        "abstained": 0,
+        "accuracy_answered": 83.33,
+        "answered": 18,
+        "correct": 15,
+        "percent": 83.33,
+        "questions": 18,
+        "target_80": true
+      },
+      "rag": {
+        "abstained": 0,
+        "accuracy_answered": 61.11,
+        "answered": 18,
+        "correct": 11,
+        "percent": 61.11,
+        "questions": 18,
+        "target_80": false
+      },
+      "rules": {
+        "abstained": 12,
+        "accuracy_answered": 100.0,
+        "answered": 6,
+        "correct": 6,
+        "percent": 33.33,
+        "questions": 18,
+        "target_80": false
+      },
+      "rules131": {
+        "abstained": 16,
+        "accuracy_answered": 100.0,
+        "answered": 2,
+        "correct": 2,
+        "percent": 11.11,
+        "questions": 18,
+        "target_80": false
+      },
+      "screened_115": {
+        "abstained": 0,
+        "accuracy_answered": 66.67,
+        "answered": 18,
+        "correct": 12,
+        "percent": 66.67,
+        "questions": 18,
+        "target_80": false
+      },
+      "screened_rag": {
+        "abstained": 0,
+        "accuracy_answered": 61.11,
+        "answered": 18,
+        "correct": 11,
+        "percent": 61.11,
+        "questions": 18,
+        "target_80": false
+      },
+      "stage115": {
+        "abstained": 0,
+        "accuracy_answered": 66.67,
+        "answered": 18,
+        "correct": 12,
+        "percent": 66.67,
+        "questions": 18,
+        "target_80": false
+      },
+      "stage123": {
+        "abstained": 0,
+        "accuracy_answered": 66.67,
+        "answered": 18,
+        "correct": 12,
+        "percent": 66.67,
+        "questions": 18,
+        "target_80": false
+      },
+      "stage131": {
+        "abstained": 0,
+        "accuracy_answered": 66.67,
+        "answered": 18,
+        "correct": 12,
+        "percent": 66.67,
+        "questions": 18,
+        "target_80": false
+      },
+      "without_chains": {
+        "abstained": 0,
+        "accuracy_answered": 77.78,
+        "answered": 18,
+        "correct": 14,
+        "percent": 77.78,
+        "questions": 18,
+        "target_80": false
+      },
+      "without_chains_rules": {
+        "abstained": 13,
+        "accuracy_answered": 100.0,
+        "answered": 5,
+        "correct": 5,
+        "percent": 27.78,
+        "questions": 18,
+        "target_80": false
+      },
+      "without_review": {
+        "abstained": 0,
+        "accuracy_answered": 66.67,
+        "answered": 18,
+        "correct": 12,
+        "percent": 66.67,
+        "questions": 18,
+        "target_80": false
+      },
+      "without_review_rules": {
+        "abstained": 16,
+        "accuracy_answered": 100.0,
+        "answered": 2,
+        "correct": 2,
+        "percent": 11.11,
+        "questions": 18,
+        "target_80": false
+      }
+    },
+    "signals": {
+      "10": [
+        "fact_application_review",
+        "fact_scope_review",
+        "missing_assignment",
+        "unresolved_law"
+      ],
+      "20": [
+        "fact_scope_review",
+        "legal_effect_review",
+        "unresolved_law"
+      ],
+      "8": [
+        "fact_scope_review",
+        "unresolved_law"
+      ]
+    },
+    "states": {
+      "CONDITIONAL": 39,
+      "FALSE": 6,
+      "TRUE": 19,
+      "UNKNOWN": 7
+    }
+  },
+  "lock": "98e021f6608e9b710df51d71faf510398da5be98e8ec939e1a7253f719a60813",
+  "mutations": {
+    "added": {
+      "absolute": {
+        "abstained": 13,
+        "expectation": "review",
+        "retained": 0,
+        "reversed": 0
+      },
+      "actor": {
+        "abstained": 2,
+        "expectation": "review",
+        "retained": 0,
+        "reversed": 0
+      },
+      "add_condition": {
+        "abstained": 13,
+        "expectation": "review",
+        "retained": 0,
+        "reversed": 0
+      },
+      "negation": {
+        "abstained": 3,
+        "expectation": "opposite",
+        "retained": 0,
+        "reversed": 6
+      },
+      "paraphrase": {
+        "abstained": 0,
+        "expectation": "same",
+        "retained": 6,
+        "reversed": 0
+      },
+      "particle": {
+        "abstained": 1,
+        "expectation": "same",
+        "retained": 1,
+        "reversed": 0
+      },
+      "procedure": {
+        "abstained": 5,
+        "expectation": "review",
+        "retained": 0,
+        "reversed": 0
+      },
+      "spacing": {
+        "abstained": 0,
+        "expectation": "same",
+        "retained": 13,
+        "reversed": 0
+      }
+    },
+    "prior": {
+      "absolute": {
+        "abstained": 14,
+        "expectation": "review",
+        "retained": 0,
+        "reversed": 0
+      },
+      "actor": {
+        "abstained": 2,
+        "expectation": "review",
+        "retained": 0,
+        "reversed": 0
+      },
+      "add_condition": {
+        "abstained": 14,
+        "expectation": "review",
+        "retained": 0,
+        "reversed": 0
+      },
+      "negation": {
+        "abstained": 3,
+        "expectation": "opposite",
+        "retained": 0,
+        "reversed": 3
+      },
+      "order": {
+        "abstained": 1,
+        "expectation": "review",
+        "retained": 0,
+        "reversed": 0
+      },
+      "paraphrase": {
+        "abstained": 0,
+        "expectation": "same",
+        "retained": 5,
+        "reversed": 0
+      },
+      "particle": {
+        "abstained": 0,
+        "expectation": "same",
+        "retained": 3,
+        "reversed": 0
+      },
+      "procedure": {
+        "abstained": 3,
+        "expectation": "review",
+        "retained": 0,
+        "reversed": 0
+      },
+      "quantity": {
+        "abstained": 2,
+        "expectation": "review",
+        "retained": 0,
+        "reversed": 0
+      },
+      "spacing": {
+        "abstained": 0,
+        "expectation": "same",
+        "retained": 14,
+        "reversed": 0
+      }
+    }
+  },
+  "review": "ae49d6b60757a4bb63d82204a0623999ca80a4a4e2b462a7e5effe0ba625f9ba",
+  "role": "development_regression",
+  "year": 2019
+}
