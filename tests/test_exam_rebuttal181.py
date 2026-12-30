@@ -45,3 +45,64 @@ def test_tampered_pool_is_rejected_before_inference(tmp_path):
     (tmp_path / "pool").write_text("{}")
     with pytest.raises(ValueError):
         load_pool(tmp_path)
+
+
+def unit(key, text, day="2020-01-01", kind="statute"):
+    from law_rag.reasoning.rebuttal_search import Passage
+
+    return Passage(key, text, "edition", "article", day, kind, "checked")
+
+
+def test_three_independent_channels_also_keep_below_cutoff_and_review():
+    from law_rag.reasoning.rebuttal_search import CounterSearch
+
+    p = "검사는 기록을 송부할 수 있다."
+    n = "검사는 기록을 송부할 수 없다."
+    xs = [
+        unit("yes", p),
+        unit("no", n),
+        unit("copy", p, kind="review"),
+        unit("ex", p + " 다만 신청이 있는 경우에는 " + n),
+    ]
+    idx = CounterSearch(xs, "2020-01-01")
+    hits = idx.search(p, 1)
+    assert hits["opposition"] == ["no"]
+    assert hits["exceptions"] == ["ex"]
+    assert {"yes", "no", "copy"} <= set(hits["exact"])
+    assert not idx.units["copy"].eligible
+    assert hits == CounterSearch(reversed(xs), "2020-01-01").search(p, 1)
+    with pytest.raises(ValueError):
+        CounterSearch(xs, "2019-12-31")
+    with pytest.raises(ValueError):
+        CounterSearch(xs + xs, "2020-01-01")
+
+
+def test_latest_provision_and_change_warnings_are_as_of_exam_date():
+    from law_rag.reasoning.rebuttal_search import dated
+
+    laws = {
+        y: dict(
+            id=y,
+            law="001671",
+            day=y + "-01-01",
+            rows={"cpa.1.0": dict(text=y, caution=False, items=False)},
+        )
+        for y in ("2018", "2019", "2021")
+    }
+    cases = {
+        "p1.1": dict(day="2018-01-01", ref="old", certificate=None, body="holding", source="p1")
+    }
+    xs = list(dated(cases, {"old": "2020-01-01"}, laws, "2019-05-01"))
+    assert xs[0].text == "2019" and xs[0].eligible and not xs[1].eligible
+    assert len(list(dated(cases, {"old": "2020-01-01"}, laws, "2020-01-01"))) == 1
+    cases["p1.1"]["certificate"] = dict(kind="partial")
+    with pytest.raises(ValueError):
+        list(dated(cases, {}, laws, "2020-01-01"))
+
+
+def test_reversal_preserves_qualifiers():
+    from law_rag.reasoning.rebuttal_search import terminal
+
+    root, end, rev = terminal("검사는 신청이 있는 경우에는 기록을 제출할 수 없다.")
+    assert root == "검사는신청이있는경우에는기록을제출" and rev == "할수있다"
+    assert terminal("증거능력이 인정되지 않는다.")[2] == "증거능력이인정된다"
