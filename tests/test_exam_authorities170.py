@@ -71,3 +71,31 @@ def test_retries_are_bounded_and_repeatable():
 def test_complete_match_stops_before_retry():
     u = Unit("a", "1", "", "법원은 기록을 보관하여야 한다.", "l1", "2018-01-01", "new")
     assert not IssueSearch({"a": u}, u.day).search(u.text)["retries"]
+
+
+def test_pilot_topics_never_imply_book_provenance():
+    from law_rag.reasoning.exam_commentary_audit import audit
+    from law_rag.reasoning.exam_commentary import Commentary
+
+    c = dict(analysis=dict(existing=dict(topics=dict(hearsay=dict(date_review=True)))))
+    info = audit(Commentary(None), [], dict(records=[dict(checks=[c])]))
+    assert info["review_links"]["hearsay"] == 1
+    assert info["source_coverage"] == "unmeasured" and info["textbook_files"] == 0
+
+
+def test_chapter_audit_does_not_export_private_data():
+    from law_rag.reasoning.exam_commentary_audit import audit
+    from law_rag.reasoning.exam_commentary import Commentary
+
+    books = Commentary(None)
+    books.sources["doc"] = "hash"
+    books.rows.append(
+        dict(source="hash", page=4, targets=["a"], position=["author"], status="unresolved")
+    )
+    data = dict(
+        manifest=dict(document_id="doc", edition="private edition", expected_chapters=["A1", "B2"]),
+        pages=[dict(page_number=4, chapter="A1", text="private book")],
+    )
+    r = audit(books, [(data, "2018-01-01", "textbook")], dict(records=[]))
+    assert r["editions"][0]["linked_chapters"] == 1
+    assert "private book" not in str(r) and "private edition" not in str(r)
