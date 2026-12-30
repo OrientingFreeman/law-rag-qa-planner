@@ -82,3 +82,32 @@ def test_repack_replaces_mismatch_without_suppressing_same_source_elsewhere():
     units["a"] = unit("보석", "a", day="2022-01-01")
     with pytest.raises(ValueError):
         screen(row, rec, engine, len)
+
+
+from law_rag.reasoning.exam_authority_scope import case_scope, case_statements
+from law_rag.reasoning.exam_live import digest
+
+
+def test_case_locators_and_no_unreviewed_title_proof():
+    u = unit(
+        "피고인이 출석한 경우에는 심리한다.",
+        title="심리할 수 있는지(적극)",
+        status="discovery",
+        source="p001",
+    )
+    scope = case_scope(u, set())
+    clause = scope["holdings"][0]
+    assert scope["review_only"] and scope["stance"] == "적극"
+    for slot in ("condition", "effect"):
+        ref = clause[slot]
+        assert ref["hash"] == digest(u.text[ref["start"] : ref["end"]])
+    assert not case_statements(u, set())
+
+
+def test_case_scope_rejects_divided_or_changed_sources():
+    u = unit("심리한다.", status="precedent_review", source="p001")
+    assert not case_scope(u, set())["review_only"]
+    assert case_scope(u, {u.ref})["review_only"]
+    assert case_scope(
+        unit("[반대의견] 심리한다.", source="p001", status="precedent_review"), set()
+    )["review_only"]
