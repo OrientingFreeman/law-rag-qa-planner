@@ -124,3 +124,41 @@ def test_edition_shift_and_changed_precedent():
     assert k not in Authorities("2021-04-01", laws, cases, {"1도1": "2021-01-01"}, inv).units
     with pytest.raises(ValueError):
         Authorities("2020-04-01", laws, cases, {}, dict(anchors={}))
+
+
+from law_rag.reasoning.rule_logic import Term, guard, parse
+
+
+def test_kleene_logic_and_opaque_scope():
+    both = guard("허가가 있고 동의가 없는")
+    either = guard("신청이 있거나 동의가 있는")
+    assert both.evaluate({"허가": False}) is False
+    assert both.evaluate({"허가": True}) is None
+    assert both.evaluate({"허가": True, "동의": False}) is True
+    assert either.evaluate({"동의": True}) is True
+    assert either.evaluate({"동의": False}) is None
+    assert Term("and", (both, either)).evaluate({"동의": False, "허가": True, "신청": True})
+    assert guard("법원이 허가한").evaluate({"허가": True}) is None
+    with pytest.raises(ValueError):
+        guard("신청이 있고 허가가 있거나 동의가 있는")
+    with pytest.raises(ValueError):
+        both.evaluate({"동의": "false"})
+
+
+def test_necessary_never_implies_permission():
+    necessary = parse("동의가 있는 경우에만 검사는 서류를 제출할 수 있다.")
+    sufficient = parse("동의가 있는 경우에는 검사는 서류를 제출할 수 있다.")
+    assert [necessary.apply({"동의": v}) for v in (True, False, None)] == [None, "금지", None]
+    assert [sufficient.apply({"동의": v}) for v in (True, False, None)] == ["허용", None, None]
+
+
+def test_proviso_and_reexception():
+    text = "검사는 서류를 제출해야 한다. 다만, 동의가 없는 경우에는 그러하지 아니하다."
+    rule = parse(text + " 다만, 명령이 있는 경우에는 검사는 서류를 제출해야 한다.")
+    assert rule.apply({}) is None
+    assert rule.apply({"동의": True}) == "의무"
+    assert rule.apply({"동의": False}) is None
+    assert rule.apply({"동의": False, "명령": False}) == "의무없음"
+    assert rule.apply({"동의": False, "명령": True}) == "의무"
+    with pytest.raises(ValueError):
+        parse(text + " 다만, 명령이 있는 경우에는 법원은 서류를 제출해야 한다.")
