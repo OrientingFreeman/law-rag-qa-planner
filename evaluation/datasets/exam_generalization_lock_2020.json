@@ -1,0 +1,48 @@
+{
+  "audit": "8f11ec0c5ca01b6b0bc27f072866845d9cfe052b429d126c3d8de03bbdc29c09",
+  "baseline131": "0cf91ed3d2c3ce5d4e3e3c45edc016978771a8e4616dd3f7b4163a3fbc782be7",
+  "batch": "37e34661e8253221b1a583087b804111670f768365afbd3649b293b382069cb8",
+  "calibration": "89a1e050b8cd6a07e0579df01df5945283df1af58367758ca4ad77c08c57237d",
+  "control": {
+    "runtime": "0.3.38",
+    "threads": 8,
+    "weights": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+  },
+  "day": "2020-09-26",
+  "direct": "3b82843e02aa1c15efb16c1b0303193ceed3ad5a2fdfc4a51c5bbf88d6b3d7bc",
+  "identical123": true,
+  "identical131": true,
+  "inference": {
+    "requests": 80,
+    "tokens": 22778,
+    "unique": 46
+  },
+  "mutations": "a19bb77ef7789cf3230a4b4877c10ebd816f28656dc18b8b9e409106a7983923",
+  "policy": "generalization.140",
+  "predictions": {
+    "direct": "ad5007505035219f54e1d07e49abbd5a2e6fc39304074d2c7081fe6b2e6a6e6b",
+    "integrated": "b2429ee78bbb5e729fcc4aba87bd4c497bb4fc123341246e9ad3ed4c5cfda602",
+    "rag": "fbaad1d29646ce279607587b5ed7ae9fe22e7ae6b4be44d0a3f0b86871212cf6",
+    "rules": "cd556737c5b2f8f28921253036516a903e7774cac4eafd6b2145e14db3c91fae",
+    "rules131": "1fb44ba7406e108aa288d54bf7e178003e904c4d982e114c6c86dfed8b197cee",
+    "screened_115": "3a390e31a8f1d317bf99aaa9c5b4d382aba9ad4cafa1d811be2016899a4e4623",
+    "screened_rag": "25b0b35393c38f3e45d92c9090643a5bc84cde07a82ae1884cd0a977352568db",
+    "stage115": "59763ea1984169042539e4b15beb1f9d5e45228dfdbe1d84fe8b6a565093702b",
+    "stage123": "af6af8121169d69b28573905792623fccd4f3cff429d8aec992b85e1ac906dec",
+    "stage131": "b2429ee78bbb5e729fcc4aba87bd4c497bb4fc123341246e9ad3ed4c5cfda602",
+    "without_chains": "b2429ee78bbb5e729fcc4aba87bd4c497bb4fc123341246e9ad3ed4c5cfda602",
+    "without_chains_rules": "268b70f089c492e62c09add638e8962cea66168e8e56083b6615bc2e4d424cf4",
+    "without_review": "b2429ee78bbb5e729fcc4aba87bd4c497bb4fc123341246e9ad3ed4c5cfda602",
+    "without_review_rules": "b3a08d072a3aecd4e5edba1efb7e13c3c057aefdaa53093badbb7545dc850722"
+  },
+  "proofs": "db9ba05cd7b424da8b8f3cd1ed451bac7f6c701d608b3c61bef4ddeed0e682c6",
+  "questions": 20,
+  "raw": "5b73ad4f9214454fa22be7caf19f30520689475d60c09933035dcd4853ce0a32",
+  "registry": "455b58cd7d3eb871c71bc733c36060634eafd81582ac129be7a6b2fcdb9f496a",
+  "replay123": "6f35d79cce4049a51eefe8e57aa3ede0a59acea4ff93f6c767c7ad78bf1284c1",
+  "result": "d6cb1662816012ffb7f134e1e53eabb8d4620cd82e1e4eac2d59b25b1bf77eee",
+  "scope_registry": "93b307f7ae49b2e0ede2dc970f2f5bf2fd792b6612ae0f3163356e99caa12b30",
+  "screened": "f44c9ddebf612e798ebc2fc72b649a63ca3ef5286feb32b897052525bd5abd6d",
+  "updated": "90e282cf0767a111765fd3df619415ece3e4ffe0424c685b232b06d779210a8a",
+  "year": 2020
+}
