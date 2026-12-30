@@ -1,0 +1,17 @@
+{
+  "batch": "70f91becac8dca12400fbea8bd1a23c5ad4ae694c6e6ece9fddc949bbbde2282",
+  "certificates": "f1a9fa547660b68282bbe95af1ccf9c7f2f4ff44cb0a5a680d05d0aab9bcc1ed",
+  "code": "4bd231d3d39bf76ea523ba43a046981706a58bfb6e9ce6fdad3ea74fa28a97f7",
+  "day": "2019-08-17",
+  "packet": "79125d770fa3563c932b8254938ea16882fc1f8cba2580ef65e21a3b7732c9f9",
+  "predictions": {
+    "complete170": "de39705d5fb0b58956a8bac5432075983bbe60edb46bd4c031cd361d5dc56717",
+    "complete175": "de39705d5fb0b58956a8bac5432075983bbe60edb46bd4c031cd361d5dc56717",
+    "pairs174": "de39705d5fb0b58956a8bac5432075983bbe60edb46bd4c031cd361d5dc56717"
+  },
+  "questions": 20,
+  "reference": "a604bc0dae64474e5f030a7a26960858effc6be4792ac2146bccaa90bdd0ae08",
+  "result": "3bad2eccdf646dda1421981a17fc145ed23c8c835234a8891d546cdbe057adb1",
+  "version": 175,
+  "year": 2019
+}

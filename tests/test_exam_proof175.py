@@ -203,3 +203,16 @@ def test_both_reserved_papers_rejected_before_loading_files():
     for year in (2017, 2018):
         with pytest.raises(ValueError, match="development batches only"):
             restore(None, year)
+
+
+def test_vectors_cannot_use_the_issue_heading_or_the_answer():
+    from tools.compare_grounded_search import LegalVectors, rerank
+
+    x = replace(U, key="a", text="법원은 기록을 심사한다.")
+    y = replace(U, key="b", text="피고인이 서류의 열람을 신청하였다.")
+    q = "서류의 열람을 신청"
+    first = LegalVectors({"a": x, "b": y}).rank(q)
+    assert first[0] == "b"
+    assert first == LegalVectors({"a": replace(x, title=q), "b": replace(y, title="")}).rank(q)
+    row = dict(logits={"a": 1, "b": 2}, dense=["a", "b"], lexical=["b", "a"], expected="a")
+    assert rerank(row, first) == rerank(dict(row, expected="b"), first)
