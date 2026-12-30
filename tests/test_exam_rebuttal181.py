@@ -159,3 +159,143 @@ def test_event_scope_contrast_cannot_change_trigger_or_party():
         b.replace("즉시", "나중에"),
     ):
         assert compare(a, changed) is None
+
+
+def test_universal_needs_an_explicit_verified_exception_with_original_location():
+    from law_rag.reasoning.rebuttal import challenge, witness, verify_witness
+
+    q = "검사는 항상 기록을 제출할 수 있다."
+    base = "검사는 기록을 제출할 수 있다."
+    rule = base + " 다만 신청이 있는 경우에는 검사는 기록을 제출할 수 없다."
+    u = unit("a", rule)
+    assert challenge(q)["kind"] == "hypothesis"
+    w = witness(q, u)
+    assert w["guard"] == "신청이있는" and verify_witness(q, u, w)
+    assert rule[slice(*w["span"])].startswith("신청이")
+    assert not verify_witness(q, u, dict(w, guard="변경"))
+    assert not verify_witness(q, unit("b", rule), w)
+    assert not verify_witness(q, u, challenge(q))
+    assert witness(q, unit("a", rule, kind="review")) is None
+    assert witness(q, unit("a", rule, kind="holding"))["kind"] == "holding_exception"
+    assert witness(q, unit("a", rule + " 다만 철회된 경우에는 " + base)) is None
+    assert witness(q, unit("a", rule.replace("신청이 있는", "신청 또는 동의가 있는"))) is None
+    assert witness(q.replace("검사", "판사"), u) is None
+    assert witness(base, u) is None
+
+
+def test_false_requires_positive_rebuttal_and_conflicts_remain_unresolved():
+    from law_rag.reasoning.rebuttal_search import CounterSearch
+    from law_rag.reasoning.rebuttal import examine, resolve
+
+    q = "검사는 기록을 송부할 수 있다."
+    opposite = "검사는 기록을 송부할 수 없다."
+
+    def result(passages, blocked=False, base=None):
+        idx = CounterSearch(passages, "2020-01-01")
+        return resolve("A", "claim", examine(idx, q, blocked), base)
+
+    assert result([unit("x", "법원은 심문한다.")])["state"] == "UNKNOWN"
+    n = unit("n", opposite)
+    assert result([n])["state"] == "FALSE"
+    assert result([n], True)["state"] == "UNKNOWN"
+    assert result([n, unit("p", q), unit("p2", q)])["state"] == "CONFLICT"
+    c = result([unit("p", q)])
+    assert result([n], base=c)["review"]
+    assert result([n], base=dict(c, review=True))["state"] == "TRUE"
+    with pytest.raises(ValueError):
+        result([n], base=dict(c, claim="other"))
+
+
+def test_duty_exception_does_not_imply_prohibition():
+    from law_rag.reasoning.rebuttal import witness
+
+    rule = unit("a", "검사는 기록을 송부하여야 한다. 다만 신청이 있는 경우에는 그러하지 아니하다.")
+    assert witness("검사는 항상 기록을 송부하여야 한다.", rule)
+    assert witness("검사는 항상 기록을 송부할 수 있다.", rule) is None
+
+
+def test_cutoff_needs_same_action_trigger_and_later_instance():
+    from law_rag.reasoning.rebuttal_alignment import compare
+
+    a = "신청은 제1심 판결의 선고 전까지 철회할 수 있다."
+    b = a.replace("제1심", "제2심")
+    assert compare(a, b) == ("later_cutoff", False)
+    assert compare(b, a) is None
+    for alt in (
+        b.replace("판결", "결정"),
+        b.replace("선고", "고지"),
+        b.replace("철회", "변경"),
+        b.replace("신청", "청구"),
+    ):
+        assert compare(a, alt) is None
+
+
+def test_direct_conditional_proof_needs_exact_action_and_no_other_guard():
+    from law_rag.reasoning.rebuttal import witness
+
+    q = "법원은 항상 기록을 송부할 수 있다."
+    src = "이의가 있는 경우에는 법원은 기록을 송부할 수 없다."
+    assert witness(q, unit("x", src))["span"] == [0, len(src)]
+    assert not witness(q, unit("x", src.replace("법원", "검사")))
+    assert not witness(q, unit("x", src.replace("없다", "있다")))
+    assert not witness(q, unit("x", "제1항의 " + src))
+    assert not witness(q, unit("x", "중단된 경우에는 " + src))
+
+
+def test_holdouts_cannot_be_opened_by_download_or_overlay(monkeypatch, tmp_path):
+    from tools import prepare_rebuttal, prepare_discovery, run_rebuttal181
+
+    urls = []
+    monkeypatch.setattr(prepare_discovery, "fetch", lambda items, *a, **kw: urls.append(items[0]))
+    monkeypatch.setattr(prepare_rebuttal, "batch", lambda *a: None)
+    monkeypatch.setattr(prepare_discovery, "prepare", lambda *a: None)
+    monkeypatch.setattr(prepare_discovery, "prepare_laws", lambda *a: None)
+    prepare_rebuttal.acquire(tmp_path)
+    assert len(urls) == 2 and all(str(y) in url for y, url in zip((2019, 2020), urls))
+    with pytest.raises(ValueError):
+        run_rebuttal181.baseline(None, 2018)
+
+
+def test_partial_and_conflicting_vectors_remain_unanswered():
+    from tools.run_rebuttal181 import complete
+    from types import SimpleNamespace
+    from law_rag.reasoning.rebuttal import examine, resolve
+    from law_rag.reasoning.rebuttal_search import CounterSearch
+
+    q = "검사는 기록을 제출할 수 있다."
+    idx = CounterSearch([unit("x", q)], "2020-01-01")
+    claims = [q, q, q, "검사는 기록을 제출할 수 없다."]
+    layout = SimpleNamespace(
+        labels=tuple("ABCD"),
+        claims=claims,
+        kind="single",
+        patterns=tuple(tuple(i != j for i in range(4)) for j in range(4)),
+    )
+    reports = [examine(idx, t, claim_id=str(i)) for i, t in enumerate(claims)]
+    checks = [resolve(label, str(i), reports[i]) for i, label in enumerate(layout.labels)]
+    assert complete(layout, checks) == 4
+    with pytest.raises(ValueError):
+        resolve("B", "1", reports[0])
+    checks[3] = resolve("D", "3", examine(idx, claims[3], True))
+    assert complete(layout, checks) is None
+
+
+def test_controls_retrieve_without_ids_and_never_refute_matching_effect():
+    from law_rag.reasoning.rebuttal import stress
+    from law_rag.reasoning.rebuttal_search import CounterSearch
+
+    x = unit("x", "신청이 있는 경우에는 검사는 기록을 제출할 수 있다.")
+    y = unit("y", "신청이 있는 경우에는 기록을 조사할 수 없다.")
+    stats = stress(CounterSearch([x, y], "2020-01-01"))["counts"]
+    assert stats["queries"] == stats["located"] == 1
+    assert not stats["without_quantifier"] and not stats["same_effect"]
+
+
+def test_no_scoring_access_before_joint_lock(monkeypatch):
+    from tools import score_rebuttal181 as sc
+
+    monkeypatch.setattr(sc, "replay", lambda *args: ({"version": 181}, [], {}))
+    monkeypatch.setattr(sc, "read", lambda *args: {})
+    monkeypatch.setattr(sc, "labels", lambda *args: pytest.fail("early grading"))
+    with pytest.raises(ValueError, match="manifest"):
+        sc.grade(None, None, None)

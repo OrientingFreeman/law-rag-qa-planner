@@ -25,6 +25,20 @@ from law_rag.reasoning.exam_reason_binding import attest
 from law_rag.reasoning.exam_hybrid import BM25
 
 
+def acquire(folder):
+    """Acquire only the two development papers and pinned authority sets."""
+    from urllib.parse import quote
+    from .prepare_discovery import fetch, prepare, prepare_laws
+
+    for y in prior.YEARS:
+        prior.registered(y)
+        url = "https://alltests.ai.kr/gong7/" + quote(f"{y}-국가직-7급-형사소송법/")
+        fetch([url] * 3, folder / f"{y}.html", checksum=read(SPLIT)["controls"][str(y)])
+        batch(folder, y)
+    prepare(folder / "parquet", folder / "new", True)
+    prepare_laws(folder / "editions", folder / "laws", True)
+
+
 def batch(folder, y):
     prior.registered(y)
     split = read(SPLIT)
@@ -131,7 +145,10 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
     p.add_argument("out", type=Path)
+    p.add_argument("--download", action="store_true")
     a = p.parse_args()
+    if a.download:
+        acquire(a.folder)
     a.out.mkdir(exist_ok=True, parents=True)
     for y in prior.YEARS:
         persist(a.out / str(y), batch(a.folder, y))

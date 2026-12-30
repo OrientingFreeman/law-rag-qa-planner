@@ -66,6 +66,25 @@ def immediate(text):
         return m.groups()[:-1], m[5] == "한다"
 
 
+# A deadline by procedural instance is ordered. An earlier deadline does not
+# by itself exclude exercising the right before that earlier date.
+CUTOFF = re.compile(
+    r"([가-힣]{2,18}[은는])(?:사실심의마지막단계인)?제([1-3])심(판결|결정)의?(선고|고지)전까지([가-힣]{2,16})할수있다"
+)
+
+
+def deadline(source, claim):
+    left, right = CUTOFF.fullmatch(source), CUTOFF.fullmatch(claim)
+    if not left or not right or left[1] != right[1] or left.groups()[2:] != right.groups()[2:]:
+        return
+    if "단계인" in source or any(
+        v in left[1] + left[5] for v in ("예외", "아니", "다만", "경우", "이후", "제외", "한하여")
+    ):
+        return
+    if int(right[2]) > int(left[2]):
+        return "later_cutoff", False
+
+
 def compare(source, claim):
     """Accept only a complete matched relation. Silence and mere differences defer."""
     a, b = standard(source), standard(claim)
@@ -80,6 +99,8 @@ def compare(source, claim):
         for v in (a, b)
     ):
         return
+    if cutoff := deadline(a, b):
+        return cutoff
     x, y = immediate(a), immediate(b)
     if x and y and x[0] == y[0]:
         return "immediate_effect", x[1] == y[1]

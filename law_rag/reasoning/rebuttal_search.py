@@ -8,6 +8,7 @@ import re
 from .exam_adversarial import EXCEPTION
 from .exam_hybrid import BM25
 from .exam_live import digest
+from .exam_claims import ROLES
 from .exam_modality import standard, predicate, OUTPUT, OPPOSE
 from .exam_refutation import SCALES
 from .exam_scope import branches
@@ -111,6 +112,23 @@ def dated(cases, warnings, laws, day):
         )
 
 
+# The actor must be explicit in the consequent. Do not lift an elliptical
+# result out of multiple guards or a list of alternative procedures.
+CONDITIONAL = re.compile(
+    rf"([^.!?]{{2,52}}?)(?:경우에는|때에는)((?:{ROLES})[은는][가-힣0-9·]{{2,100}})"
+)
+DEPENDENT = re.compile(
+    r"전\d*항|전조|제\d+[조항]|다음각|각호|준용|다만|제외|한하여|경우|때에는|또는|거나|아니면|및|할수있고|해야하고|그경우|이를|그사유|할때까지"
+)
+
+
+def conditional_parts(text):
+    match = CONDITIONAL.fullmatch(standard(text))
+    if not match or DEPENDENT.search(match[1] + match[2]) or not predicate(match[2]).mode:
+        return
+    return match.groups()
+
+
 class CounterSearch:
     def __init__(self, passages, day):
         self.day = date.fromisoformat(day)
@@ -125,10 +143,12 @@ class CounterSearch:
             body, tail, _ = terminal(u.text)
             if len(body) >= 5:
                 self.direct[body].append(u.key)
+            if parts := conditional_parts(u.text):
+                self.direct[terminal(parts[1])[0]].append(u.key)
             if tail:
                 self.reversals[tail].add(u.key)
             if EXCEPTION.search(standard(u.text)) or re.search(
-                "적용되지|적용할여지|배제", standard(u.text)
+                r"적용되지|적용할여지|배제|[.]단", standard(u.text)
             ):
                 self.limits.add(u.key)
                 if rules := branches(u.text):
