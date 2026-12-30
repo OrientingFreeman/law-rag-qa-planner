@@ -46,3 +46,25 @@ def test_preserve_scope_in_normalization():
         "검사는 통지한 경우에는 허용된다."
     )
     assert predicate("법원은 허가할 수 있다.").reverse() == predicate("법원은 허가할 수 없다.").key
+
+
+from law_rag.reasoning.exam_elements import elements
+
+
+def test_requirements_have_distinct_witnesses_and_missing_slots():
+    a = elements(
+        "검사가 신청한 경우에는 동의가 없는 때에는 법원은 피고인에게 7일 이내에 자료를 송달해야 한다. 다만, 이의가 있는 경우에는 예외로 한다."
+    )
+    b = elements("법원은 5일 이내에 자료를 송달해야 한다.")
+    assert a.negative and a.positive and a.exceptions
+    assert "피고인" in a.objects and "피고인" not in a.actors
+    assert a.differences(b)["negative"] == "missing"
+    assert a.differences(b)["quantities"] == "changed"
+    assert b.differences(a)["exceptions"] == "added"
+    assert a.fingerprint() != b.fingerprint()
+
+
+def test_article_and_procedure_do_not_disappear():
+    a = elements("법원은 제10조의2 제3항에 따라 항소심에서 즉시 결정해야 한다.")
+    assert a.references == ("제10조의2제3항",) and a.mode == "의무"
+    assert "항소심" in a.procedure and "즉시" in a.timing
