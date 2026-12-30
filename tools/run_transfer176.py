@@ -19,7 +19,15 @@ from .run_proof175 import (
     fingerprint,
 )
 from .run_readiness import GENERIC
-from law_rag.reasoning.transfer_audit import signature, support, filtered, controls, contrast
+from law_rag.reasoning.transfer_audit import (
+    signature,
+    support,
+    filtered,
+    controls,
+    contrast,
+    new_reading,
+    guard_controls,
+)
 from law_rag.reasoning.exam_modality import standard
 
 STRICT = GENERIC | {"statutory_relation", "whole_relation", "scope_pair", "explicit_proviso"}
@@ -136,13 +144,20 @@ def compare(batch, r, packets, cert, folds):
         layout = layout_for(row)
         arms = {k: [] for k in ARMS}
         notes = []
+        fresh = []
         for c, log in zip(record["checks"], record["audit"], strict=True):
             fold = next(folds)
             notes.append(fold)
             for name in ARMS:
                 arms[name].append(filtered(c, lambda p: keep(name, p, fold["methods"], log)))
             order = log["retrieved"]["channels"]["bm25"]
+            view = new_reading(packets[log["id"]], order, cert)
+            fresh.append(view["verdict"])
+            for signal in ("located", "modal", "conflict"):
+                stats["fresh_" + signal] += bool(view[signal])
+            stats["fresh_decided"] += view["verdict"] is not None
             if truth(c) is None:
+                stats["fresh_open_decided"] += view["verdict"] is not None
                 stats["unresolved"] += 1
                 stats["signal_" + log["before"]] += 1
                 stats["with_located_candidate"] += any(k in cert["verified"] for k in order)
@@ -162,6 +177,7 @@ def compare(batch, r, packets, cert, folds):
             dict(
                 answers=picks,
                 folds=notes,
+                fresh=fresh,
                 claims={k: [truth(c) for c in cs] for k, cs in arms.items()},
             )
         )
@@ -181,6 +197,7 @@ def experiment(folder, reference_dir):
         version=176,
         years=reports,
         synthetic=contrast(controls()),
+        guards=guard_controls(),
         located=contrast(extra),
         controls=digest(extra),
         purged_cases=len(excluded),

@@ -105,3 +105,81 @@ def contrast(rows):
         bucket["unsupported"] += guess is not None and guess is not value
         bucket["deferred"] += guess is None
     return result
+
+
+def new_reading(data, order, cert):
+    """Fresh case-only diagnostic. No stored decisions or case-specific projections."""
+    from .exam_modality import predicate
+    from .exam_guard_proof import conditional
+
+    votes = set()
+    eligible = modal = 0
+    for k in dict.fromkeys(order):
+        unit = data["sources"][k]
+        if unit["ref"] in cert["warnings"]:
+            continue
+        for p in cert["verified"].get(k, ()):
+            if p["kind"] != "whole":
+                continue
+            if (
+                p["unit"] != k
+                or p["source"] != digest(unit["body"])
+                or standard(p["fragment"]) != standard(unit["body"])
+                or p["day"] != unit["day"]
+                or p["ref"] != unit["ref"]
+                or not p["day"]
+                or p["day"] > data["asof"]
+            ):
+                raise ValueError("detached case")
+            eligible += 1
+            source = p["fragment"]
+            modal += bool(predicate(source).mode)
+            v = predicate_pair(source, data["claim"])
+            if v is not None:
+                votes.add(v)
+            if branch := conditional(source, data["claim"]):
+                votes.add(branch[1])
+    return dict(
+        located=eligible,
+        modal=modal,
+        conflict=len(votes) > 1,
+        verdict=next(iter(votes)) if len(votes) == 1 and not data["context"] else None,
+    )
+
+
+def guard_controls():
+    """Check extraction and application separately against explicit synthetic tables."""
+    from .exam_scope import branches, apply_branches, shape
+    from .exam_guard_proof import Conditions
+
+    totals = Counter()
+    for role in ("재판장은", "검사는", "법원은"):
+        for action in ("기록을 검토", "서류를 송부", "증거를 조사"):
+            base = role + " " + action
+            claim = base + "할 수 있다"
+            s = (
+                claim
+                + ". 다만 신청이 있는 경우에는 "
+                + base
+                + "할 수 없다. 다만 철회된 경우에는 "
+                + claim
+            )
+            rules = branches(s)
+            totals["sources"] += 1
+            totals["parsed"] += len(rules) == 3
+            rule = Conditions(
+                exception=Conditions(("신청이있는",), exception=Conditions(("철회된",)))
+            )
+            for facts, expected in (
+                ({}, None),
+                ({"신청이있는": False}, True),
+                ({"신청이있는": True}, None),
+                ({"신청이있는": True, "철회된": False}, False),
+                ({"신청이있는": True, "철회된": True}, True),
+            ):
+                totals["cases"] += 1
+                totals["structured"] += rule.holds(facts) is expected
+                pred = apply_branches(rules, facts, shape(claim))
+                totals["from_text"] += pred is expected
+                totals["overclaim"] += pred is not None and pred is not expected
+    return totals

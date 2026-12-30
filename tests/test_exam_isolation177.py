@@ -71,3 +71,35 @@ def test_located_controls_keep_dockets_disjoint_and_whole():
     )
     assert len(list(source_controls(cert, set()))) == 2
     assert not list(source_controls(cert, {"case"}))
+
+
+def test_fresh_comparison_requires_located_whole_and_no_unresolved_context():
+    from law_rag.reasoning.transfer_audit import new_reading, digest
+
+    text = "검사는 기록을 검토할 수 있다."
+    u = dict(body=text, ref="ref", day="2019")
+    d = dict(claim=text, context="", asof="2020", sources={"a": u})
+    segment = dict(
+        kind="whole", unit="a", ref="ref", day="2019", fragment=text, source=digest(text)
+    )
+    cert = dict(verified={"a": [segment]}, warnings=[])
+    assert new_reading(d, ["a"], cert)["verdict"] is True
+    assert new_reading(dict(d, context="사안"), ["a"], cert)["verdict"] is None
+    assert new_reading(d, ["a"], dict(cert, warnings=["ref"]))["verdict"] is None
+    with pytest.raises(ValueError):
+        new_reading(dict(d, asof="2018"), ["a"], cert)
+    assert (
+        new_reading(d, ["a"], dict(verified={"a": [dict(segment, kind="fragment")]}, warnings=[]))[
+            "located"
+        ]
+        == 0
+    )
+
+
+def test_unreported_exception_is_not_assumed_false():
+    from law_rag.reasoning.transfer_audit import guard_controls
+
+    r = guard_controls()
+    assert r["sources"] == r["parsed"] == 9
+    assert r["cases"] == r["structured"] == r["from_text"] == 45
+    assert r["overclaim"] == 0
