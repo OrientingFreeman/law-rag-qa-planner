@@ -154,3 +154,48 @@ def test_operative_order_only_and_its_counterstatement():
     assert not linked_claims({a.key: a, b.key: b}, t)[0]["truth"]
     assert not linked_claims({a.key: a, b.key: b}, t.replace("법원", "검사"))
     assert not linked_claims({a.key: a, b.key: replace(b, text="신청을 기각한다.")}, t)
+
+
+from law_rag.reasoning.exam_analogies import (
+    permitted,
+    Passage,
+    inverse,
+    surface,
+    SOURCE_FILE,
+    SOURCE_PIN,
+    PASSAGES,
+)
+from law_rag.reasoning.exam_live import digest
+import json
+
+
+def test_passage_registry_has_only_source_metadata():
+    cases = json.loads(SOURCE_FILE.read_text())
+    assert digest(cases) == SOURCE_PIN
+    assert {p.key for p in PASSAGES} | {"p604753.1", "p199857.2"} == set(cases)
+    assert all(set(x) == {"source_hash", "day", "docket"} for x in cases.values())
+
+
+def test_pinned_scope_blocks_change_review_or_future():
+    u = law("법원은 통지할 수 있다.", "p001.1", source="p001", status="precedent_review")
+    m = dict(source_hash=digest([u.title, u.text]), day=u.day, docket=u.ref)
+    engine = SimpleNamespace(day="2019-01-01", changed=set())
+    assert permitted(u, m, engine)
+    assert not permitted(replace(u, text="다른 내용"), m, engine)
+    assert not permitted(replace(u, status="discovery"), m, engine)
+    engine.changed.add(u.ref)
+    assert not permitted(u, m, engine)
+    engine.changed.clear()
+    engine.day = "2017-12-31"
+    assert not permitted(u, m, engine)
+
+
+def test_only_local_edits_keep_prerequisites_and_subject():
+    u = law("검사가 동의한 경우에만 법원은 통지할 수 있다.")
+    p = Passage(u.key, "검사가", edits=(("통지", "고지"),))
+    forms, _ = p.variants(u)
+    assert surface("법원은 고지할 수 있다.") not in forms
+    assert surface("검사가 동의한 경우에만 법원은 고지할 수 있다.") in forms
+    assert inverse(surface(u.text)) == "검사가동의한경우에만법원은통지할수없다"
+    with pytest.raises(ValueError):
+        p.variants(replace(u, text=u.text * 2))

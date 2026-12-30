@@ -1,0 +1,102 @@
+{
+  "p103496.1": {
+    "day": "1987-08-18",
+    "docket": "87도1269",
+    "source_hash": "0356ddfff89773f095ccd52464175066de62be839cc569e458814b83251516b9"
+  },
+  "p104611.3": {
+    "day": "1988-11-08",
+    "docket": "86도1646",
+    "source_hash": "28f0d0411ba9ba0c131b98950a675b2e138b8eb0f96d7c28bff74ebca073e340"
+  },
+  "p112970.1": {
+    "day": "1995-12-08",
+    "docket": "95도2043",
+    "source_hash": "67d760e6c41b6b80dfb284384e2cdf2a0a70b1e6f748803f2e5e32abfc001330"
+  },
+  "p117317.5": {
+    "day": "1998-12-22",
+    "docket": "98도2890",
+    "source_hash": "ead210f59486cc81667b453081004e11fa977a1487eae7eeeb47fcbc9593778d"
+  },
+  "p124140.1": {
+    "day": "1992-12-08",
+    "docket": "92도2020",
+    "source_hash": "f7597298545e5f2350b3d7de1bb9dc650e6a7f79e134daa2c2a2c20d82334236"
+  },
+  "p173765.1": {
+    "day": "2014-05-30",
+    "docket": "2014모739",
+    "source_hash": "11d847fd13489caf2e1993810ad5bdcc8a6d877ab7561d196d94aeaeda4291b7"
+  },
+  "p178136.2": {
+    "day": "2015-05-21",
+    "docket": "2011도1932",
+    "source_hash": "5c34ca436557137684201061ef76582267e591563851d83913fe468e17b4ae39"
+  },
+  "p179196.1": {
+    "day": "2015-09-10",
+    "docket": "2015도7821",
+    "source_hash": "bae69f9cf1f8b31732c87770605bf2623e7fe770a2bc59eb2f3fe7166082806d"
+  },
+  "p183967.1": {
+    "day": "2016-12-29",
+    "docket": "2016도11138",
+    "source_hash": "292132d7ffec401a79b062f1e5a7c30f8d87195e8753ca0c0b14cdf8c0e31890"
+  },
+  "p184374.1": {
+    "day": "2017-02-15",
+    "docket": "2016도19027",
+    "source_hash": "54f5903cfb92a5a679e4798522092f345adc6fba3fec03f05d874a285afa987b"
+  },
+  "p184398.1": {
+    "day": "2016-02-18",
+    "docket": "2015도13726",
+    "source_hash": "79796c5a00f75f4406af448f3323bf47911c5ce2c49888cabb917b87db6eaa60"
+  },
+  "p194167.1": {
+    "day": "2018-02-08",
+    "docket": "2017도13263",
+    "source_hash": "fd6da9304c824bdf46a35a7a315573c674eb6d85c96eec13b0a8d2804ba77c58"
+  },
+  "p199857.2": {
+    "day": "2018-07-12",
+    "docket": "2018도6219",
+    "source_hash": "4cd00b82ef16e3a75f2f6724bc478e918aabf95c2ee061023278f9be41170164"
+  },
+  "p209243.8": {
+    "day": "1986-09-23",
+    "docket": "86도1547",
+    "source_hash": "5993c11fa9d123ccaf3b5235a8342db320a332dafb480268218f0ba95b880739"
+  },
+  "p211121.2": {
+    "day": "1999-01-26",
+    "docket": "98도3029",
+    "source_hash": "28798c421556cdd90dd7ce77fb8b0f23ca41bec775731e311eab7c3fb5df7dfd"
+  },
+  "p604753.1": {
+    "day": "1993-03-04",
+    "docket": "92모21",
+    "source_hash": "333ec8ade413f25fb3d58ed8c7e010bb8697406243d104d372664c4fbc92796d"
+  },
+  "p79940.2": {
+    "day": "2000-09-26",
+    "docket": "2000도2365",
+    "source_hash": "57a152e5c9fd3f141a8475d3ec3202465df0890b103cc8d8900a1efb05b6b160"
+  },
+  "p84007.1": {
+    "day": "2005-08-19",
+    "docket": "2005도2617",
+    "source_hash": "b3359c087864f07f8460339ff4b35dc2b043bb5094e75400f3c8aaf8e59b7647"
+  },
+  "p85556.2": {
+    "day": "2008-02-14",
+    "docket": "2007도10937",
+    "source_hash": "fee361c12e6fcb1851bf80a297b15575d9259b934060b4702f2f0b494b0a4bb3"
+  },
+  "p95899.1": {
+    "day": "1981-07-07",
+    "docket": "81도1314",
+    "source_hash": "81492b58e73dc843741f661eddd6d6bf1a84b798c42eb6a75ed08e86ba981b9c"
+  }
+}
