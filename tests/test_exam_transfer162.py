@@ -47,3 +47,31 @@ def test_constant_token_bias_and_tamper():
     rows[-1]["raw"]["logits"][1] = 100
     with pytest.raises(ValueError):
         summary(report)
+
+
+def test_stages_bind_whole_source_and_require_matching_scope():
+    from law_rag.reasoning.exam_staged_review import select, review, measure
+
+    text = "검사는 자료를 제출할 수 있다."
+    h = dict(
+        complete=True,
+        mismatch=[],
+        tier="new",
+        score=0.5,
+        id="unit",
+        kind="law",
+        excerpt=digest(text),
+        contrary=False,
+    )
+
+    def chosen(hit):
+        return select(dict(votes=[dict(hit=hit)]))
+
+    assert chosen(h) == h
+    for change in (dict(tier="discovery"), dict(complete=False), dict(mismatch=["actors"])):
+        assert chosen(dict(h, **change)) is None
+    assert review(text, text, h, "2020-01-01")["comparison"]["result"] is True
+    with pytest.raises(ValueError):
+        review(text, text + "X", h, "2020-01-01")
+    raw = dict(logits=[1, 2, 3, 4], tokens=50, prompt=digest("p"))
+    assert measure(raw, "p", dict(temperature=1))["outcome"] == "insufficient"
