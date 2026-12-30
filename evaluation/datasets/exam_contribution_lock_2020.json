@@ -1,0 +1,28 @@
+{
+  "audit": "8f11ec0c5ca01b6b0bc27f072866845d9cfe052b429d126c3d8de03bbdc29c09",
+  "batch": "37e34661e8253221b1a583087b804111670f768365afbd3649b293b382069cb8",
+  "calibration": "89a1e050b8cd6a07e0579df01df5945283df1af58367758ca4ad77c08c57237d",
+  "control": {
+    "runtime": "0.3.38",
+    "threads": 8,
+    "weights": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+  },
+  "day": "2020-09-26",
+  "direct": "3b82843e02aa1c15efb16c1b0303193ceed3ad5a2fdfc4a51c5bbf88d6b3d7bc",
+  "predictions": {
+    "direct": "ad5007505035219f54e1d07e49abbd5a2e6fc39304074d2c7081fe6b2e6a6e6b",
+    "integrated": "af6af8121169d69b28573905792623fccd4f3cff429d8aec992b85e1ac906dec",
+    "rag": "fbaad1d29646ce279607587b5ed7ae9fe22e7ae6b4be44d0a3f0b86871212cf6",
+    "rules": "4f926ee68b74267c2276383220ad4f058f475392b080f2dee09c150dffb29da8",
+    "screened_115": "3a390e31a8f1d317bf99aaa9c5b4d382aba9ad4cafa1d811be2016899a4e4623",
+    "screened_rag": "25b0b35393c38f3e45d92c9090643a5bc84cde07a82ae1884cd0a977352568db",
+    "stage115": "59763ea1984169042539e4b15beb1f9d5e45228dfdbe1d84fe8b6a565093702b"
+  },
+  "proofs": "db9ba05cd7b424da8b8f3cd1ed451bac7f6c701d608b3c61bef4ddeed0e682c6",
+  "questions": 20,
+  "raw": "5b73ad4f9214454fa22be7caf19f30520689475d60c09933035dcd4853ce0a32",
+  "result": "6f35d79cce4049a51eefe8e57aa3ede0a59acea4ff93f6c767c7ad78bf1284c1",
+  "screened": "f44c9ddebf612e798ebc2fc72b649a63ca3ef5286feb32b897052525bd5abd6d",
+  "updated": "90e282cf0767a111765fd3df619415ece3e4ffe0424c685b232b06d779210a8a",
+  "year": 2020
+}
