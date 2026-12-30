@@ -332,3 +332,31 @@ def test_fallback_cannot_replace_one_mismatch_with_an_unrelated_source():
     for other in (replace(b, day="2025-05-01"), replace(b, status="discovery")):
         assert replacement(*args, sandbox(a, other)) == ([], [])
     assert replacement(*args, sandbox(a, b, replace(b, key="c"))) == ([], [])
+
+
+@pytest.mark.parametrize("year", [2019, 2020])
+def test_published_reports_are_bound_to_predictions_and_denominators(year):
+    frozen = read(DATA / f"exam_contribution_lock_{year}.json")
+    old = read(DATA / f"exam_reasoning_lock_{year}.json")
+    result = read(DATA / f"exam_contribution_metrics_{year}.json")
+    assert result["lock"] == digest(frozen) and result["review"] == REVIEW_PIN
+    assert frozen["raw"] == old["raw"] and frozen["audit"] == old["audit"]
+    assert frozen["predictions"]["stage115"] == old["predictions"]["choice"]
+    assert set(frozen["predictions"]) == set(ARMS)
+    for group in ("all", "distinct"):
+        m = result[group]
+        assert sum(m["states"].values()) == m["claims"]
+        assert m["confirmed"] == sum(m["states"].get(k, 0) for k in ("TRUE", "FALSE"))
+        for k, s in m["scores"].items():
+            assert 0 <= s["correct"] <= s["answered"] <= s["questions"]
+            assert s["answered"] + s["abstained"] == s["questions"]
+            assert s["target_80"] == (s["correct"] * 5 >= 4 * s["questions"])
+        for pair, diff in m["changes"].items():
+            a, b = pair.split("_to_")
+            assert m["scores"][b]["correct"] - m["scores"][a]["correct"] == len(
+                diff["fixed"]
+            ) - len(diff["lost"])
+        for k in ("sample", "implied", "model_estimates"):
+            stat = m[k]
+            assert stat["correct"] + stat["incorrect"] == stat["compared"]
+            assert stat["compared"] + stat["abstained"] == stat["labelled"]
