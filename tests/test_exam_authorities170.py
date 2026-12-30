@@ -8,7 +8,11 @@ def c(name, v):
     return dict(
         label=name,
         state={True: "TRUE", False: "FALSE", None: "UNKNOWN"}[v],
-        proofs=[dict(ids=["ref"], hashes=["hash"], truth=v)] if v is not None else [],
+        proofs=(
+            [dict(ids=["ref"], trace=[{"id": "ref"}], hashes=["hash"], truth=v)]
+            if v is not None
+            else []
+        ),
     )
 
 
@@ -141,3 +145,54 @@ def test_only_reviewed_whole_and_compatible_for_follow_up():
         dict(length=240),
     ):
         assert candidate(dict(ranking=[dict(h, **change)])) is None
+
+
+def test_recheck_original_and_competing_proofs():
+    from law_rag.reasoning.exam_authority_review import decide, screen
+    from law_rag.reasoning.exam_live import digest
+
+    u = Unit("a", "12도2", "", "진술", "p1", "2018-01-01", "precedent_review")
+    p = dict(
+        truth=True,
+        method="scope_pair",
+        ids=["a"],
+        hashes=[digest(u.text)],
+        trace=[dict(id="a", source=u.source, day=u.day)],
+    )
+    g = SimpleNamespace(
+        day=u.day,
+        units={"a": u},
+        tiers={"a": "reviewed"},
+        index=SimpleNamespace(asof=SimpleNamespace(engine=SimpleNamespace(sources={"a": u}))),
+    )
+    claim = dict(c("A", True), proofs=[p])
+    report = dict(requested=["precedent"])
+    assert len(decide(claim, report, [p], g)["proofs"]) == 1
+    r = decide(claim, report, [dict(p, truth=False)], g)
+    assert r["state"] == "CONFLICT" and r["review"]
+    assert decide(claim, dict(requested=["다수설"]), [], g)["state"] == "UNKNOWN"
+    for tier in ("opinion_review", "change_review", "discovery"):
+        g.tiers["a"] = tier
+        assert decide(claim, report, [], g)["state"] == "UNKNOWN"
+    with pytest.raises(ValueError):
+        screen(dict(p, hashes=["other"]), g)
+    g.day = "2017-01-01"
+    assert screen(p, g) == "date"
+
+
+def test_development_keys_wait_for_both_locks(monkeypatch, tmp_path):
+    from tools import score_authorities as sc
+
+    years = []
+    monkeypatch.setattr(sc.prior, "paper", lambda folder, y: (dict(year=y), None))
+    monkeypatch.setattr(sc, "read", lambda path: {})
+
+    def verify(b, *args):
+        years.append(b["year"])
+        if len(years) == 2:
+            raise ValueError("second lock changed")
+
+    monkeypatch.setattr(sc, "verify", verify)
+    with pytest.raises(ValueError, match="second lock changed"):
+        sc.grade(*([tmp_path] * 5))
+    assert years == [2019, 2020]

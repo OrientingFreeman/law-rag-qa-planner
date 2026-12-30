@@ -19,7 +19,12 @@ def complete(layout, checks, relative=False):
         for p in c["proofs"]:
             if (
                 p["truth"] is not v
-                or not (p.get("ids") or p.get("facts"))
+                or not (
+                    p.get("ids")
+                    or (p.get("method") == "explicit_clock" and len(set(p.get("facts", []))) == 2)
+                )
+                or [t["id"] for t in p.get("trace", [])] != p.get("ids")
+                or not all(p.get("hashes", []))
                 or len(p.get("ids", [])) != len(p.get("hashes", []))
             ):
                 return None

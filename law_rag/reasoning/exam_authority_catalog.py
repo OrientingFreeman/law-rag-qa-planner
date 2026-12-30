@@ -11,6 +11,7 @@ from .exam_modality import standard
 from .exam_elements import elements
 from .exam_effect_graph import EffectGraph
 from .exam_history import History
+from .exam_scope_review import ScopeReview
 from .exam_case_transfer import allegations
 from .exam_independent import truth
 
@@ -31,6 +32,7 @@ class AuthorityGraph:
     def __init__(self, search, catalog, books=()):
         idx = search.index
         self.index = idx
+        self.scope = ScopeReview(idx.asof)
         self.day = idx.day
         self.books = Commentary(idx)
         for data, issued, kind in books:
