@@ -145,3 +145,30 @@ def test_commentary_never_mixes_academic_and_court_opinions():
     assert requested("필자와 통설의 견해") == ["author", "통설"]
     with pytest.raises(ValueError):
         h.ingest(book("후대 해설"), "2022-11-21")
+
+
+from law_rag.reasoning.exam_readings import reading
+
+
+@pytest.mark.parametrize(
+    "other",
+    ["기록은 검사에 의하여 제출되었다.", "기록을 검사가 제출하였다.", "검사가 기록을 제출했다."],
+)
+def test_unambiguous_voice_and_order(other):
+    assert reading("검사는 기록을 제출하였다.") == reading(other)
+    assert reading(other) != reading("법원은 기록을 제출하였다.")
+    assert reading(other) != reading("검사는 기록을 제출한다.")
+
+
+def test_double_negative_duty_is_not_permission():
+    a = reading("검사는 기록을 제출해야 한다.")
+    assert a == reading("검사는 기록을 제출하지 않으면 안 된다.")
+    assert a != reading("검사는 기록을 제출할 수 없는 것은 아니다.")
+    assert a != reading("검사는 기록을 제출하지 않을 수 있다.")
+
+
+def test_bound_ellipsis_in_reordered_assertions():
+    q = "검사는 문서를 작성하였고 이를 제출하였다."
+    assert reading(q) == reading("검사는 문서를 제출하였다. 그리고 검사는 문서를 작성하였다.")
+    assert reading(q) != reading(q.replace("이를", "그 기록을"))
+    assert reading(q) != reading("검사는 문서를 작성하거나 이를 제출하였다.")
