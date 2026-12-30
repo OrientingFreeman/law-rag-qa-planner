@@ -1,0 +1,35 @@
+{
+  "bindings": "dc7f04c639745c150467184e307fbb7f4f30f0b23d169f28fca98add385c4224",
+  "code": "fb64ea2e37c4f82622cecc13eb51379dee0bab561165a97e5f1222cbef51c0f2",
+  "models": {
+    "2b": {
+      "count": 48,
+      "labels": "b07fff5ef1ebe6b25b9a4ab9e6adf3d239e9671a8448428ce9b4cedc2d4e4517",
+      "predictions": "54aa9ae3a687260ab31baf93ca2123422ed885b3c2d685b397233654dc3ca86e",
+      "weights": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"
+    },
+    "9b": {
+      "count": 192,
+      "labels": "dd6b4d75a587a57609b4f703ce0e64b5b017586dd51d4fa1b180a77ad8ec806f",
+      "predictions": "fafe9f0edd10062538e36263d3895b41fcb29f00969741c35fff85ebc17e9563",
+      "weights": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+    },
+    "gemma3-4b": {
+      "count": 48,
+      "labels": "3648c962d875cc95fae0c93d4d8a5fa1b38301db33edab4a6e0e6ba5098976d3",
+      "predictions": "f82b3c7721ac3c0ae930fce62428463baacabbb446c2008088e3b439869b37d4",
+      "weights": "882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863"
+    }
+  },
+  "open_plan": "151da37b4b76d7856936c30fc12306780c1fdc8624d36b3a581273346025ad53",
+  "panel_plan": "9b2c886fd8dd2b6bc86837a29ade7ddcfbfa605d2cf3d92b242ef5e67d1f9c6e",
+  "references": {
+    "2019": "3bad2eccdf646dda1421981a17fc145ed23c8c835234a8891d546cdbe057adb1",
+    "2020": "0138f86c6e42ae83e914fe912d6692aef5e97ea6747cda61e053fe416f44d9dc"
+  },
+  "role": "development_diagnostics",
+  "runtime": "0.3.38",
+  "threads": 8,
+  "transfer": "ba179696ef953858eb9955e3bed379d0989abac011cf6d4c680aa882964aa1e0",
+  "version": 177
+}
