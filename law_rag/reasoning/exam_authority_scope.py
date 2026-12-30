@@ -51,3 +51,56 @@ def case_statements(u, changed):
         return ()
     pair = forms(u.title)
     return tuple((t, (i == 0) == (info["stance"] == "적극")) for i, t in enumerate(pair))
+
+
+from .exam_auto import normal
+from .exam_requirement_alignment import fields, usable
+from .exam_claims import frame
+import re
+
+# Keep the complete source fingerprint even if a clause cannot be parsed.
+GUARD = re.compile(r"(?:경우|때)(?:에는|에만|에도|라면)|(?:인|한|하는)경우(?=,|$)")
+PROVISO = re.compile(r"(?<=\.)\s*(?:다만|단)(?:\s*[,，]|\s+)")
+DEPENDENT = re.compile(
+    r"제\d+(?:조|항|호)|전(?:\d+)?(?:조|항)|다음각|각호|준용|위의|이경우|동조|본항|[①-⑳]"
+)
+
+
+def statutory_scope(u, bank):
+    if u.case:
+        raise ValueError("statute required")
+    parts = PROVISO.split(u.text)
+    clauses = []
+    for i, text in enumerate(parts):
+        body = normal(text)
+        f = frame("", text)
+        cuts = list(GUARD.finditer(body))
+        cut = cuts[-1].end() if cuts else 0
+        clauses.append(
+            dict(
+                exception=bool(i) or f.exception,
+                actors=f.actors,
+                periods=f.numbers,
+                timing=f.timing,
+                condition=digest(body[:cut]) if cut else None,
+                effect=digest(body[cut:]),
+                force=fields(text)["force"],
+                dependent=bool(DEPENDENT.search(body)),
+            )
+        )
+    return dict(
+        kind="statute",
+        id=u.key,
+        source_hash=digest(u.text),
+        clauses=clauses,
+        review_only=u.items or not usable(bank, u) or any(c["dependent"] for c in clauses),
+    )
+
+
+def describe(engine, key):
+    if key is None:
+        return None
+    u = engine.sources[key]
+    if u.day > engine.day:
+        raise ValueError("future authority")
+    return case_scope(u, engine.changed) if u.case else statutory_scope(u, engine.bank)

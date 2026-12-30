@@ -111,3 +111,19 @@ def test_case_scope_rejects_divided_or_changed_sources():
     assert case_scope(
         unit("[반대의견] 심리한다.", source="p001", status="precedent_review"), set()
     )["review_only"]
+
+
+from law_rag.reasoning.exam_authority_scope import statutory_scope
+
+BANK = SimpleNamespace(year=2019)
+
+
+def test_two_clause_law_never_loses_proviso_or_time():
+    u = unit(
+        "법원은 청구가 있는 때에는 7일 이내에 통지해야 한다. 다만, 신청이 없는 경우에는 그러하지 아니하다."
+    )
+    a, b = statutory_scope(u, BANK)["clauses"]
+    assert a["condition"] and a["periods"] == ("7일이내",) and a["force"] == "의무"
+    assert not a["exception"] and b["exception"]
+    assert statutory_scope(unit("전항을 준용한다."), BANK)["review_only"]
+    assert statutory_scope(unit("법원은 통지해야 한다.", status="discovery"), BANK)["review_only"]
