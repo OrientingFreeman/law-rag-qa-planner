@@ -164,3 +164,24 @@ def test_blind_review_cannot_count_disagreement_as_correct():
     c = reviewed(rows, [a, b])["counts"]
     assert c["disagreement"] == 1 and not c["correct"]
     assert reviewed(rows, [a, dict(a, reviewer="c")])["counts"]["correct"] == 1
+
+
+def test_audit_does_not_equate_correctness_with_proof():
+    from law_rag.reasoning.exam_readiness_audit import trace
+
+    r = dict(
+        arms=dict(rules=None, integrated=2, stage148=1, direct=2, rag=1),
+        limits=dict(known=0),
+        chronology=dict(ambiguous=1),
+        checks=[dict(state="UNKNOWN", withheld=1)],
+    )
+    flags = trace(r, [dict(search=dict(ranking=[]), votes=[])], 2, [None])
+    assert {
+        "correct_without_any_proof",
+        "panel_helped",
+        "retrieval_hurt",
+        "ambiguous_timeline",
+        "no_ranked_source",
+        "withheld_evidence",
+    } <= set(flags)
+    assert "soft_vote_mismatch" not in flags
