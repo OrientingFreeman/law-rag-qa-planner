@@ -1,0 +1,52 @@
+{
+  "baseline": "d656a9db17cdc9b089a9afd5f3e16ea5c7eea566ba09751824dc7177a0ef5f35",
+  "batch": "70f91becac8dca12400fbea8bd1a23c5ad4ae694c6e6ece9fddc949bbbde2282",
+  "calibration": "89a1e050b8cd6a07e0579df01df5945283df1af58367758ca4ad77c08c57237d",
+  "code": "4344abc13c8a50879fc5468766733c8cc5abfee584dd9c96b263bbb0aea82074",
+  "control": {
+    "runtime": "0.3.38",
+    "threads": 8,
+    "weights": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+  },
+  "day": "2019-08-17",
+  "jury": "7f53d237254a5cd3b59124c850d27dd4701548c3497d28d9cdf65b85aba2bfa1",
+  "policy": {
+    "case_weight": 0.82,
+    "direct": 0.12,
+    "discovery_weight": 0.55,
+    "fragment": 0.6,
+    "min_confidence": 0.58,
+    "min_lead": 0.22,
+    "min_search": 0.22,
+    "swap": 0.32
+  },
+  "predictions": {
+    "case": "3a4d726e186d35d4ad4b279772a7dcd8434742c6cb9e9a62863c67d2033d3ca6",
+    "direct": "9d40591636c8e847ede31909efb734ba57bfc83e17a839f50a5e64cfb9514213",
+    "generic": "8a7e9b76f88d88e0cf787a21dd9ad7005553449606692ebdc536da4c10e7e276",
+    "generic_rules": "4f926ee68b74267c2276383220ad4f058f475392b080f2dee09c150dffb29da8",
+    "integrated": "3a4d726e186d35d4ad4b279772a7dcd8434742c6cb9e9a62863c67d2033d3ca6",
+    "law": "3a4d726e186d35d4ad4b279772a7dcd8434742c6cb9e9a62863c67d2033d3ca6",
+    "no_direct": "3a4d726e186d35d4ad4b279772a7dcd8434742c6cb9e9a62863c67d2033d3ca6",
+    "rag": "8668e6d2680f69a7200bb73304223c47f650e208bb47d2e05323e401a12d2bcb",
+    "rules": "dd24ca54eb6118eb1fb686639a3c299fb64eb5d0c85ce4078f1c5977d933f8dd",
+    "screened_rag": "3ff424f16af7a37d5d5417af5eed759cbdcf55b22884b53b0f0d4d331e8bb000",
+    "stage148": "3a4d726e186d35d4ad4b279772a7dcd8434742c6cb9e9a62863c67d2033d3ca6"
+  },
+  "questions": 20,
+  "requests": 42,
+  "result": "c19738058862a2fbcecaf3615b7ee10fc81b0784b2bc3315dc29f6d7865a33fe",
+  "search": {
+    "adverse": 65,
+    "case": 77,
+    "claims": 79,
+    "law": 61,
+    "ranked": 77,
+    "read": 34
+  },
+  "stress": "cd78111e6097f0b9651894253064a357422030171fbb529d288d928a39b0a022",
+  "tokens": 10700,
+  "unique": 42,
+  "version": "readiness.154",
+  "year": 2019
+}
