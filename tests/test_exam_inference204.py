@@ -53,6 +53,7 @@ def test_197_voice_polarity_and_scope():
 
 
 from dataclasses import replace
+from itertools import product
 from law_rag.reasoning.inference_rules import compile_rule, parse
 
 
@@ -264,3 +265,43 @@ def test_204_multi_atom_cannot_hide_one_missing_fact():
     g.units[b.key] = b
     result = Reasoner(g, t, []).evaluate(q, "", [])[0][202]
     assert len(result) == 1 and not result[0]["truth"] and len(result[0]["atoms"]) == 2
+
+
+def test_204_generated_scope_contrasts():
+    """Pure grammar fixtures, not statements of law."""
+    roles = ["법원", "검사", "피고인", "피의자", "변호인"]
+    objects = ["기록", "서류", "문서", "자료"]
+    actions = ["제출", "교부", "송부", "보관"]
+
+    def suffix(word, p):
+        return word + p[0 if (ord(word[-1]) - 44032) % 28 else 1]
+
+    def event(role, obj, act):
+        return f"{suffix(role,'은는')} {suffix(obj,'을를')} {act}"
+
+    modes = [
+        ("할 수 있다", "될 수 있다", "할 수 없다"),
+        ("할 수 없다", "될 수 없다", "할 수 있다"),
+        ("해야 한다", "되어야 한다", "할 의무가 없다"),
+    ]
+    tested = 0
+    for i, (r, o, a, (active, passive, opposite)) in enumerate(
+        product(roles, objects, actions, modes)
+    ):
+
+        def make(q):
+            return Passage(f"cpa.{i}.0", q, "fixture", str(i), "2018-01-01", "statute", "bound")
+
+        q = event(r, o, a) + active + "."
+        e = Inference([make(q)], "2019-01-01")
+        for kind, test, expected in [
+            ("voice", f"{suffix(o,'은는')} {r}에 의하여 {a}{passive}.", True),
+            ("opposite", event(r, o, a) + opposite + ".", False),
+            ("role", event(roles[roles.index(r) - 1], o, a) + active + ".", None),
+            ("object", event(r, objects[objects.index(o) - 1], a) + active + ".", None),
+            ("guard", "신청이 있는 경우에만 " + q, None),
+        ]:
+            p = e.direct(test)
+            assert (p[0]["truth"] if p else None) is expected, (kind, q, test)
+            tested += 1
+    assert tested == 1200
