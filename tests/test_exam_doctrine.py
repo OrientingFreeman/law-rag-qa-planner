@@ -172,3 +172,41 @@ def test_bound_ellipsis_in_reordered_assertions():
     assert reading(q) == reading("검사는 문서를 제출하였다. 그리고 검사는 문서를 작성하였다.")
     assert reading(q) != reading(q.replace("이를", "그 기록을"))
     assert reading(q) != reading("검사는 문서를 작성하거나 이를 제출하였다.")
+
+
+from law_rag.reasoning.exam_refutation import assess as refute
+
+
+@pytest.mark.parametrize(
+    "a,b",
+    [
+        ("그 거래계약의 효력이 있다.", "그 거래계약의 효력이 없다."),
+        ("이 전문서류는 엄격한 증명을 요한다.", "이 전문서류는 엄격한 증명을 요하지 않는다."),
+        ("기록은 검사에 의하여 제출되었다.", "검사는 기록을 제출하지 않았다."),
+        ("법원은 신청자료를 제출해야 한다.", "법원은 신청자료를 제출할 의무가 없다."),
+        ("기록보관기간은 7일이다.", "기록보관기간은 8일이다."),
+    ],
+)
+def test_counterexample_is_specific(a, b):
+    assert refute(a, b).value is False
+    assert refute(a, a).value is True
+
+
+@pytest.mark.parametrize(
+    "claim",
+    [
+        "검사는 기록을 제출할 수 있다.",
+        "법원은 기록을 제출할 수 있다.",
+        "신청이 있는 때에는 검사는 판결문을 제출할 수 있다.",
+        "신청이 있는 때에는 검사는 기록을 제출해야 한다.",
+        "신청이 있는 때에는 피고인은 기록을 제출할 수 있다.",
+    ],
+)
+def test_missing_slots_and_reverse_implication_are_not_refutations(claim):
+    a = refute("신청이 있는 때에는 검사는 기록을 제출할 수 있다.", claim)
+    assert a.value is None and a.differences
+
+
+def test_explicit_exception_against_universal():
+    a = "법원은 사건기록을 교부해야 한다. 다만 신청이 없는 경우에는 법원은 사건기록을 교부할 의무가 없다."
+    assert refute(a, "법원은 언제나 사건기록을 교부해야 한다.").value is False
