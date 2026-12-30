@@ -81,3 +81,31 @@ def test_188_scoped_equivalence(a, b):
 )
 def test_188_no_role_object_or_force_loss(b):
     assert normalize("검사는 서류를 제출해야 한다.") != normalize(b)
+
+
+from law_rag.reasoning.joint_atoms import split, compose
+
+
+def test_189_all_atoms_even_after_dispositive_result():
+    s = "법원은 신청을 기각할 수 있으며, 검사는 서류를 제출해야 하고, 피고인은 기록을 열람할 수 없다."
+    g = split(s)
+    assert [a.text for a in g.parts] == [
+        "법원은 신청을 기각할 수 있다",
+        "검사는 서류를 제출해야 한다",
+        "피고인은 기록을 열람할 수 없다.",
+    ]
+    yes, no = check(True)["proofs"], check(False)["proofs"]
+    assert compose(s, g, [no, yes, []]) is None
+    assert compose(s, g, [no, yes, yes + no]) is None
+    assert compose(s, g, [no, yes, yes])["truth"] is False
+    with pytest.raises(ValueError):
+        compose(s, g, [no, yes])
+
+
+def test_189_or_requires_each_side_and_proviso_stays_bound():
+    s = "검사는 신청을 할 수 있다. 또는 법원은 신청을 기각할 수 있다."
+    g = split(s)
+    assert g.op == "or" and g.evaluate([True, None]) is None and g.evaluate([True, False])
+    assert split(s.replace("또는", "다만,")).paired
+    assert not split(s.replace("검사는", "동의가 있는 경우에는 검사는"))
+    assert not split(s.replace("법원은", "그 경우에는"))
