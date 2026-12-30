@@ -1,6 +1,13 @@
 from dataclasses import replace
 import pytest
 from law_rag.reasoning.doctrine_frames import extract, verify, common_principles
+from law_rag.reasoning.doctrine_lineage import Timeline
+from law_rag.reasoning.doctrine_topics import Topics
+from types import SimpleNamespace
+from law_rag.reasoning.doctrine_expansion import Expansion, control, flip
+from law_rag.reasoning.doctrine_lineage import revision_notes
+from law_rag.reasoning.doctrine_projection import SPLIT_CLAIM, identity_split
+from law_rag.reasoning.rebuttal_search import Passage
 
 TEXT = "신청이 있는 경우에는 법원은 지체 없이 신청인에게 결정문을 교부해야 한다."
 
@@ -47,9 +54,6 @@ def test_191_recurring_dockets_and_exceptions():
     assert len(x) == 2 and not any(p.standalone for p in x) and x[1].exceptions
 
 
-from law_rag.reasoning.doctrine_lineage import Timeline
-
-
 def edition(day, text):
     return dict(id=day, day=day, rows={"cpa.1.1": dict(text=text)})
 
@@ -76,10 +80,6 @@ def test_192_no_future_veto_or_link_and_no_majority_vote():
     )
     assert not Timeline(docs, "2019-01-01", versions[1:], {}).bridge("a", "cpa.1.1")
     assert not Timeline({**docs, "dup": doc()}, "2019-01-01", versions, {}).bridge("a", "cpa.1.1")
-
-
-from law_rag.reasoning.doctrine_topics import Topics
-from types import SimpleNamespace
 
 
 def test_193_page_bound_positions_and_no_future_book():
@@ -121,3 +121,106 @@ def test_193_page_bound_positions_and_no_future_book():
     assert "agreement.counsel" in rows[0]["nodes"] and all(
         "truth" not in r and "text" not in r for r in rows
     )
+
+
+def engine(d, key, text):
+    row = edition("2014-03-02", text)
+    row["rows"][key] = row["rows"].pop("cpa.1.1")
+    t = Timeline({"p1": d}, "2019-01-01", [row], {})
+    law = Passage(key, text, row["id"], key.split(".")[1], row["day"], "statute", "binding")
+    return Expansion(t, SimpleNamespace(day=t.day, units={key: law}, authorized=lambda k: True))
+
+
+def test_192_revision_bridge_requires_a_dated_matching_paragraph():
+    d = edition("2018-01-01", TEXT)
+    d["rows"]["cpa.1.1"]["title"] = "테스트"
+    raw = f"제1조(테스트)①{TEXT}&lt;개정 2001. 6. 7.&gt;"
+    notes = revision_notes(raw, d)
+    assert not revision_notes(raw.replace("신청인", "대리인"), d)
+    t = Timeline({"p": doc()}, "2019-01-01", [d], {}, notes)
+    assert t.bridge("p", "cpa.1.1")["revision"]["day"] == "2001-06-07"
+    notes["cpa.1.1"]["hash"] = "changed"
+    assert t.bridge("p", "cpa.1.1") is None
+
+
+def test_194_registration_from_scratch_order_and_replay():
+    source = "피고인이 공소사실에 대하여 검사가 신문을 할 때에는 공소사실을 전부 사실과 다름없다고 진술하였으나 재판장이 신문을 할 때에는 범의를 부인하였다면 그 공소사실은 간이공판절차에 의하여 심판할 대상이 아니다."
+    candidate = source.replace("대상이 아니다", "대상에 해당한다")
+    e = engine(
+        doc(source, articles="형사소송법 제286조의2"),
+        "cpa.286-2.0",
+        "공소사실에 대한 자백을 검토한다.",
+    )
+    stages, report = e.propose(candidate, [])
+    assert not any(stages[:3]) and len(stages[-1]) == 1
+    p = stages[-1][0]
+    assert p["truth"] is False and report["registered"] == list(e.registry)
+    assert e.propose(source, [])[0][-1][0]["truth"] is True
+    assert len(e.registry) == 1
+    for wrong in ("재판장이", "변호인이"):
+        assert not e.propose(candidate.replace("검사가", wrong), [])[0][-1]
+    with pytest.raises(ValueError):
+        e.verify(source, p)
+    with pytest.raises(ValueError):
+        e.verify(candidate, dict(p, truth=True))
+    e.time.docs["p1"]["body"] += " "
+    with pytest.raises(ValueError):
+        e.verify(candidate, p)
+
+
+def test_194_binding_rejects_changed_roles_and_incomplete_sources():
+    s = "포괄일죄인상습범으로공소제기된X범죄사실과동일성이인정되는Y범죄사실이추가로발견되었고XY범죄사이에이들과동일성이인정되는Z범죄사실에대한유죄의확정판결이있는경우검사는공소장변경절차에의하여Y범죄사실을공소사실로추가할수없다"
+    assert SPLIT_CLAIM.fullmatch(s) and SPLIT_CLAIM.fullmatch(flip(s))
+    for wrong in (
+        s.replace("XY", "YX"),
+        s.replace("유죄", "무죄"),
+        s.replace("하여Y", "하여Z"),
+        s.replace("검사", "피고인"),
+    ):
+        assert not SPLIT_CLAIM.fullmatch(wrong)
+    assert not identity_split([], s)
+    assert not identity_split([None] * 3, s.replace("Z", "Y"))
+    assert not control(s, lambda x: (True, {}))
+
+
+def test_194_shared_subject_and_both_atomic_spans():
+    premise = "신청인은 서류를 제출할 수 있다."
+    claim = "관련 서류는 기초 자료가 될 수 있고 다시 제출할 필요가 없다."
+    prefix = premise[:-2] + "는 것이므로 "
+    cited = "형사소송법 제1조 제1항"
+    d = doc(prefix + claim, articles=cited, body="【이유】" + prefix + "(" + cited + ")" + claim)
+    e = engine(d, "cpa.1.1", premise)
+    path = e.propose(claim, [])[0][-1][0]
+    a, b = path["trace"][0]["atoms"]
+    assert a["subject"] == b["subject"] and a["reasons"][1] == b["reasons"][0]
+    for wrong in (
+        claim.split("있고")[0] + "있다.",
+        claim.replace("없다", "있다"),
+        claim.replace("관련", "모든"),
+    ):
+        assert not e.propose(wrong, [])[0][-1]
+    assert not engine(d, "cpa.1.1", premise.replace("있다", "없다")).propose(claim, [])[0][-1]
+
+
+def test_194_grading_rejects_unregistered_predictions_before_loading_keys(tmp_path, monkeypatch):
+    from tools import score_doctrine194 as scorer
+
+    lock = tmp_path / "pinned"
+    lock.write_text("{}", encoding="utf8")
+    (tmp_path / "lock194").write_text('{"wrong":1}', encoding="utf8")
+    monkeypatch.setattr(scorer, "LOCK", lock)
+    monkeypatch.setattr(scorer, "batch", lambda *_: pytest.fail("grading started"))
+    with pytest.raises(ValueError, match="unregistered"):
+        scorer.score(tmp_path, tmp_path)
+
+
+def test_194_whole_principle_requires_complete_scope_and_statute():
+    source = "형사소송법 제1조 제1항에 따라 신청이 있는 경우 법원은 지체 없이 서류를 제출해야 한다."
+    e = engine(doc(source), "cpa.1.1", "법원은 신청에 따라 서류를 제출한다.")
+    assert e.propose(source, [])[0][-1][0]["truth"] is True
+    for wrong in ("신청이 없는 경우", "신청이 있는 경우에만", ""):
+        assert not e.propose(source.replace("신청이 있는 경우", wrong), [])[0][-1]
+    assert not engine(doc(source), "cpa.2.1", TEXT).propose(source, [])[0][-1]
+    assert not engine(doc(source, kind="전원합의체 판결"), "cpa.1.1", TEXT).propose(source, [])[0][
+        -1
+    ]

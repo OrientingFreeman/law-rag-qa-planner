@@ -21,13 +21,18 @@ def relation(text):
 
 
 def bench(d):
-    return "plenary" if "전원합의체" in d["kind"] + d["body"][:120] else "unspecified"
+    if "전원합의체" in d["kind"] + d["body"][:120]:
+        return "plenary"
+    if re.search(r"대법원\s*제[123]부", d["body"][:120]):
+        return "panel"
+    return "unspecified"
 
 
 class Timeline:
-    def __init__(self, docs, day, editions, warnings):
+    def __init__(self, docs, day, editions, warnings, notes=None):
         cutoff = date.fromisoformat(day)
         self.day = day
+        self.notes = notes or {}
         self.docs = {k: d for k, d in docs.items() if date.fromisoformat(d["day"]) <= cutoff}
         self.history = sorted(
             (d for d in editions if date.fromisoformat(d["day"]) <= cutoff), key=lambda d: d["day"]
@@ -62,13 +67,28 @@ class Timeline:
         if d["ref"] in self.held or not self.history:
             return None
         start = max((i for i, v in enumerate(self.history) if v["day"] <= d["day"]), default=None)
+        note = None
         if start is None:
-            return None
+            note = self.notes.get(key)
+            if (
+                not note
+                or note["day"] >= d["day"]
+                or not any(v["id"] == note["edition"] for v in self.history)
+            ):
+                return None
+            start = 0
         chain = self.history[start:]
         row = chain[0]["rows"].get(key)
         if not all(equivalent(row, v["rows"].get(key)) for v in chain):
             return None
-        return dict(id=key, hash=digest(row["text"]), editions=[(v["id"], v["day"]) for v in chain])
+        if note and note["hash"] != digest(row["text"]):
+            return None
+        return dict(
+            revision=note,
+            id=key,
+            hash=digest(row["text"]),
+            editions=[(v["id"], v["day"]) for v in chain],
+        )
 
     def stats(self):
         return dict(
@@ -78,3 +98,41 @@ class Timeline:
             benches=Counter(bench(d) for d in self.docs.values()),
             graph=digest(sorted(self.edges)),
         )
+
+
+def revision_notes(html, edition):
+    """Parse only single, dated amendment notes adjoining the full paragraph."""
+    from html import unescape
+
+    raw = "".join(unescape(re.sub("<[^>]*>", "", html)).split())
+    notes = {}
+    for k, row in edition["rows"].items():
+        if not k.startswith("cpa.") or row.get("caution"):
+            continue
+        _, ref, p = k.split(".")
+        if not p.isdigit() or int(p) > 20:
+            continue
+        head = (
+            "제"
+            + ref.replace("-", "조의")
+            + ("" if "-" in ref else "조")
+            + "("
+            + "".join(row["title"].split())
+            + ")"
+        )
+        if raw.count(head) != 1:
+            continue
+        section = re.split(r"제[0-9]+조(?:의[0-9]+)?\(", raw.split(head)[1], 1)[0]
+        prefix = chr(0x245F + int(p)) if int(p) else "^"
+        body = "".join(row["text"].split())
+        hit = re.search(
+            prefix + re.escape(body) + r"<(개정|신설)(\d{4})\.(\d{1,2})\.(\d{1,2})\.>", section
+        )
+        if hit and hit[2] < edition["day"][:4]:
+            notes[k] = dict(
+                day=date(*map(int, hit.groups()[1:])).isoformat(),
+                edition=edition["id"],
+                hash=digest(row["text"]),
+                binding=digest(hit[0]),
+            )
+    return notes
