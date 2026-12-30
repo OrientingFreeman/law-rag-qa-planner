@@ -238,3 +238,26 @@ def test_190_duplicate_invariance():
     b = r.prove(MAY, ["0", "missing", "0"])[0]
     assert a == b and len(a) == 1
     assert r.prove(MAY, exact=True)[0] == []
+
+
+def test_190_attach_only_explicit_participant_and_listed_hearing():
+    grant = "법원은 참여인을 지정하여 심문기일 및 준비기일 등 소송절차에 참여하게 할 수 있다."
+    limit = "참여인은 기일에 의견을 진술할 수 있다. 다만, 기록을 복사할 수 없다."
+    t = "참여인은 소송절차에 참여하여 준비기일에 의견을 진술할 수 있지만 기록을 복사할 수 없다."
+
+    def run(grant, claim=t, edition="src"):
+        units = {
+            k: Passage(k, v, ed, "1", "2020-01-01", "statute", "verified")
+            for k, v, ed in [("cpa.1.1", grant, edition), ("cpa.1.2", limit, "src")]
+        }
+        r = Relations(SimpleNamespace(units=units, authorized=lambda k: True))
+        assert not r.prove(claim, exact=True)[0]
+        return r.prove(claim)[0]
+
+    p = run(grant)[0]
+    assert len(p["atoms"]) == 2 and p["atoms"][0]["paths"][0]["ids"] == ["cpa.1.2", "cpa.1.1"]
+    assert p["atoms"][1]["paths"][0]["ids"] == ["cpa.1.2"]
+    assert not run(grant.replace("참여인", "다른사람"))
+    assert not run(grant, t.replace("준비기일", "판결선고기일"))
+    assert not run(grant, t.replace("없다", "있다"))
+    assert not run(grant, edition="stale")

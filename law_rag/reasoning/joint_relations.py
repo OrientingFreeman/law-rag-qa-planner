@@ -98,6 +98,36 @@ class Relations:
                 results.append(dict(p, relation=rel, reading=digest(asdict(reading))))
         return results, dict(counts)
 
+    def participation(self, u, source, claim):
+        """Narrow a generic hearing to an expressly listed hearing for the same participant.
+        Keep the grant as an extra premise. Never infer that appointment actually occurred.
+        """
+        if u.kind != "statute" or not re.fullmatch(r"cpa[.]\d+(?:-\d+)?[.]\d+", u.key):
+            return
+        article, n = u.key.rsplit(".", 1)
+        prev = self.units.get(f"{article}.{int(n)-1}")
+        if not prev or prev.kind != "statute" or (prev.source, prev.day) != (u.source, u.day):
+            return
+        actor = re.match(r"([가-힣]{2,12})[은는]\s", source)
+        main = standard(source)
+        if not actor or main.count("기일에") != 1 or not main.endswith("할수있다"):
+            return
+        scope = re.search(
+            r"(?:^|\s)"
+            + actor[1]
+            + r"[을를]\s*지정하여\s+([가-힣 및·,]+기일)\s*등\s*소송절차에\s*참여하게\s*할\s*수\s*있다[.]?$",
+            prev.text,
+        )
+        if not scope or re.search("제외|불구하고|다만|아니한", prev.text):
+            return
+        topic = main[: len(actor[1]) + 1]
+        scoped = topic + "소송절차에참여하여" + main[len(topic) :]
+        for hearing in re.split(r"\s+및\s+|[,·]\s*", scope[1]):
+            if re.fullmatch("[가-힣]{2,10}기일", hearing) and scoped.replace(
+                "기일에", hearing + "에"
+            ) == standard(claim):
+                return prev, dict(span=list(scope.span()), quote=digest(scope[0]))
+
     def prove(self, text, hints=(), *, exact=False):
         group = split(text)
         if not group:
@@ -114,15 +144,28 @@ class Relations:
             relations = [
                 compare(a.text, b.text) for a, b in zip(ref.parts, group.parts, strict=True)
             ]
+            grant = None
+            if group.paired and relations[0] not in VERDICTS:
+                grant = self.participation(u, ref.parts[0].text, group.parts[0].text)
+                if grant:
+                    relations[0] = "entails"
             if not all(r in VERDICTS for r in relations):
                 continue
             # Never lift a proviso out of context or assume that it inverts the main rule.
-            if (group.paired or exact) and not all(
-                r in ("identical", "equivalent") for r in relations
+            if exact and any(r not in ("identical", "equivalent") for r in relations):
+                continue
+            if group.paired and any(
+                r not in ("identical", "equivalent") for r in relations[int(bool(grant)) :]
             ):
                 continue
             for i, (atom, rel) in enumerate(zip(ref.parts, relations, strict=True)):
                 p = path(u, "bound_atom189", VERDICTS[rel])
+                if grant and i == 0:
+                    prev, location = grant
+                    p.update(method="scoped_atom190", grant=location)
+                    p["ids"].append(prev.key)
+                    p["hashes"].append(digest(prev.text))
+                    p["trace"].append(prev.trace())
                 bundles[i].append(dict(p, relation=rel, location=atom.trace(u.text)))
         if group.op == "or":
             bundles = [self.single(a.text, hints, exact=exact)[0] for a in group.parts]
