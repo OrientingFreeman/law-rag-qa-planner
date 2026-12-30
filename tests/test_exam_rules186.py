@@ -66,3 +66,61 @@ def test_tampered_holding_span():
     cert["reason"][0] = 1
     with pytest.raises(ValueError):
         locate(row, doc, cert)
+
+
+from law_rag.reasoning.rule_graph import Authorities
+
+
+def editions(*texts):
+    return {
+        str(i): dict(
+            law="001671",
+            day=f"202{i}-01-01",
+            id=str(i),
+            rows={"cpa.1.1": dict(text=t, items=[], caution=False)},
+        )
+        for i, t in enumerate(texts)
+    }
+
+
+def test_annotation_is_auditable_and_never_votes():
+    graph = Authorities("2021-12-01", editions("가", "나", "다"), {}, {}, {})
+    key = "cpa.1.1"
+    row = dict(
+        source="book",
+        page=42,
+        passage="hash",
+        kind="textbook",
+        position=["통설", "소수설", "precedent"],
+        status="conflict_review",
+        targets=[key],
+    )
+    graph.annotate([row], "2020-02-01")
+    edge = graph.annotations[key][0]
+    assert edge["status"] == "changed" and not edge["binding"] and len(edge["positions"]) == 3
+    assert graph.units[key].text == "나" and graph.authorized(key)
+    assert len(graph.history[key]) == 2 and graph.fingerprint()
+    with pytest.raises(ValueError):
+        graph.annotate([row], "2022-01-01")
+
+
+def test_edition_shift_and_changed_precedent():
+    text = "형사소송법 제1조 제1항에 따라 검사는 신청할 수 있다."
+    k = "p1.1"
+    cert = dict(
+        kind="whole",
+        unit=k,
+        ref="1도1",
+        day="2020-03-01",
+        source=digest(text),
+        fragment=standard(text),
+        located="hash",
+    )
+    cases = {k: dict(day=cert["day"], ref=cert["ref"], body=text, source="p1", certificate=cert)}
+    inv = dict(anchors={k: dict(binding=digest(cert))})
+    laws = editions("가", "나")
+    assert Authorities("2020-04-01", laws, cases, {}, inv).authorized(k)
+    assert not Authorities("2021-04-01", laws, cases, {}, inv).authorized(k)
+    assert k not in Authorities("2021-04-01", laws, cases, {"1도1": "2021-01-01"}, inv).units
+    with pytest.raises(ValueError):
+        Authorities("2020-04-01", laws, cases, {}, dict(anchors={}))
