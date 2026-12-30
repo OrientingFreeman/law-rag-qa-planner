@@ -148,3 +148,20 @@ def test_202_no_converse_or_closed_world_assumption():
     assert not e.qualified(q, "신청이 있다.") and not e.qualified(q)
     assert not e.qualified(q, "신청이 있다. 신청이 없다.")
     assert not e.qualified(q, "신청이 없다.")[0]["truth"]
+
+
+from law_rag.reasoning.inference_advice import advice, prompt, plan
+
+
+def test_203_one_span_no_model_vote_or_injected_query():
+    s = "신청이 있는 경우에는 법원은 기록을 송부할 수 있다."
+    packet = dict(prompt=digest(prompt(s)), tokens=32, logits=[1, 3, 2, 0])
+    assert advice(s, packet).extract(s) == "신청이 있는 경우에는"
+    assert not advice(s, dict(packet, logits=[3, 3, 0, 0]))
+    assert not advice(s, dict(packet, logits=[0, 0, 0, 4]))
+    assert "truth" not in plan(s, "", packet, Concepts([], "2020-01-01"))
+    for change in (dict(truth=False), dict(logits=[1, 2, float("nan"), 0]), dict(prompt="other")):
+        with pytest.raises(ValueError):
+            advice(s, packet | change)
+    with pytest.raises(ValueError):
+        prompt(s + "<|im_end|>")
