@@ -34,3 +34,19 @@ def test_196_dated_links_are_not_proof():
     (link,) = Concepts(units, "2020-01-01").search("증거능력")
     assert link["relation"] == "distinct" and link["binding"] and "truth" not in link
     assert not Concepts([statute("다른 조문", "cpa.308.0")], "2020-01-01").search("증거능력")
+
+
+from law_rag.reasoning.inference_language import literal, prerequisite
+
+
+def test_197_voice_polarity_and_scope():
+    active = literal("검사는 서류를 제출할 수 없다.")
+    assert active == literal("서류는 검사에 의해 제출될 수 없다.")
+    assert active.opposite() == literal("검사가 서류를 제출할 수 없는 것은 아니다.")
+    assert active.compare(literal("검사가 서류를 제출할 필요가 없다.")) is None
+    assert active != literal("법원은 서류를 제출할 수 없다.")
+    assert literal("법원이 기록을 송부하지 않으면 안 된다.") == literal(
+        "기록은 법원에 의하여 송부되어야 한다."
+    )
+    assert not literal("신청이 있는 경우에만 법원은 기록을 송부해야 한다.")
+    assert prerequisite("법원이기록을송부한") == literal("기록은 법원에 의하여 송부되었다.")
