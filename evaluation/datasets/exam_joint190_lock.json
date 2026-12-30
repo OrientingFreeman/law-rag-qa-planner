@@ -1,0 +1,23 @@
+{
+  "code": "1d21a80b7d0771dc5538522347ee5e2296b2448ec78a11e6476b87af40f71fc5",
+  "controls": {
+    "controls": {
+      "alias": 115,
+      "both_located": 8,
+      "opposite": 115,
+      "pairs": 8,
+      "partial_leak": 0,
+      "role_leak": 0,
+      "sources": 115
+    },
+    "day": "2020-09-26",
+    "laws": "5bd1d7870826a3850f99ebad34859d5648bc479d15b0762b2584589674c022e0",
+    "trace": "d419aa98f5333faf3b6561b27b021c487c2ed27d7f3e1e2ac0e846ca0623a37d"
+  },
+  "predictions": {
+    "2019": "6c73aea618bbab26bc39fe582635e27f99b47c4d7e3e742bff78e0a9ddf2a316",
+    "2020": "527608b8fdd2f3f10cd9f6863b71e42db3ab7f0466d2467cfb3e7954018846bc"
+  },
+  "role": "development",
+  "version": 190
+}

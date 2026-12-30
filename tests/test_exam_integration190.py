@@ -221,3 +221,20 @@ def test_190_review_and_unbound_model_input():
     assert all(truth(c) is None for c in checks)
     with pytest.raises(ValueError):
         search(DUTY).suggested(DUTY, dict(claim=digest(DUTY), ids="model verdict"))
+
+
+def test_190_private_snapshot_replacement_detected(tmp_path):
+    from tools.restore_proofs187 import checked, digest
+
+    p = tmp_path / "snapshot"
+    p.write_text('{"proposition":"other"}')
+    with pytest.raises(ValueError, match="changed evidence"):
+        checked(p, digest({"proposition": "initial"}))
+
+
+def test_190_duplicate_invariance():
+    r = search(DUTY)
+    a = r.prove(MAY)[0]
+    b = r.prove(MAY, ["0", "missing", "0"])[0]
+    assert a == b and len(a) == 1
+    assert r.prove(MAY, exact=True)[0] == []
