@@ -68,3 +68,22 @@ def test_198_conditions_are_directional_and_qualified():
         a.verify(replace(u, text=r + " 다만, 예외가 있다."), "2019-01-01")
     assert not parse(r + " 다만 특별한 사정이 있으면 그러하지 아니하다.")
     assert not parse(r.replace("동의가 있는", "신청이 없는"))
+
+
+from law_rag.reasoning.inference_facts import Facts
+
+
+def test_199_entities_and_event_boundaries():
+    f = Facts("甲은 검사이다. 그 사람은 서류를 제출하였다. 甲은 그 서류를 송부했다.")
+    assert f.resolve("甲은 기록을 송부할 수 있다.") == "검사는 기록을 송부할 수 있다."
+    assert literal("검사가 서류를 송부하였다.") in f.facts
+    assert not Facts("甲은 검사이다. 乙은 피고인이다. 그 사람은 서류를 제출했다.").facts
+    assert Facts("甲은 검사이다. 乙은 검사이다.").ambiguous
+    timed = Facts("甲은 2019년 2월 1일 공판단계에서 乙에게 기록을 교부했다.")
+    (event,) = timed.observations
+    assert (event.day, event.phase, event.recipient) == (
+        "2019-02-01",
+        "공판",
+        "乙",
+    ) and not timed.facts
+    assert Facts("甲은 2019년 2월 30일 기록을 제출했다.").ambiguous
