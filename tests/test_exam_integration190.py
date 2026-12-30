@@ -44,3 +44,40 @@ def test_187_rejects_claim_substitution_or_incomplete_trace():
     c["proofs"][0]["trace"] = []
     with pytest.raises(ValueError):
         integrate(check(), c)
+
+
+from law_rag.reasoning.joint_meaning import normalize
+
+
+@pytest.mark.parametrize(
+    "a,b",
+    [
+        ("검사는 서류를 제출하였다.", "서류가 검사에 의해 제출되었다."),
+        ("검사는 서류를 제출할 수 있다.", "서류를 검사가 제출하는 것이 허용된다."),
+        ("검사는 서류를 제출할 수 없다.", "검사는 서류의 제출이 금지된다."),
+        ("검사는 서류를 제출하여야 한다.", "검사는 서류를 제출할 의무가 없는 것은 아니다."),
+        ("법원은 검사로 하여금 서류를 제출하게 한다.", "법원은 검사에게 서류를 제출하도록 한다."),
+        (
+            "법원은 신청이 있는 경우에는 서류를 교부해야 한다.",
+            "신청이 있는 경우에는 법원은 서류를 교부해야 한다.",
+        ),
+        ("재심의 청구는 효력이 없다.", "재심청구는 효력이 인정되지 않는다."),
+    ],
+)
+def test_188_scoped_equivalence(a, b):
+    assert normalize(a) and normalize(a) == normalize(b)
+
+
+@pytest.mark.parametrize(
+    "b",
+    [
+        "법원은 서류를 제출해야 한다.",
+        "검사는 자료를 제출해야 한다.",
+        "검사는 서류를 제출할 수 있다.",
+        "검사는 즉시 서류를 제출해야 한다.",
+        "검사는 서류를 제출하지 않을 수 있다.",
+        "신청이 있는 경우에만 검사는 서류를 제출해야 한다.",
+    ],
+)
+def test_188_no_role_object_or_force_loss(b):
+    assert normalize("검사는 서류를 제출해야 한다.") != normalize(b)
