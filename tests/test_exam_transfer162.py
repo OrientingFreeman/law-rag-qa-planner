@@ -107,3 +107,44 @@ from law_rag.reasoning.exam_scoped_semantics import relation
 )
 def test_scoped_semantics(a, b, expected):
     assert relation(a, b) is expected
+
+
+from law_rag.reasoning.exam_history import History
+from law_rag.reasoning.exam_effect_graph import EffectGraph
+from law_rag.reasoning.exam_authorities import Unit
+from types import SimpleNamespace
+
+
+def graph(*texts):
+    units = [
+        Unit(f"cpa.{n}.1", str(n), "법리", text, "l1", "2020-01-01", "new")
+        for n, text in enumerate(texts)
+    ]
+    return EffectGraph(units, SimpleNamespace(provenance=lambda p: p["ids"]))
+
+
+def test_chain_requires_a_case_witness_and_direction():
+    g = graph(
+        "신청이 있는 경우에는 대리권한이 있다.",
+        "대리권한이 있는 경우에는 검사는 서류를 제출할 수 있다.",
+    )
+    claim = "검사는 서류를 제출할 수 있다."
+    paths = list(g.prove(claim, History("신청이 있다.")))
+    assert len(paths) == 1 and paths[0]["truth"] and len(paths[0]["ids"]) == 2
+    assert len(paths[0]["facts"]) == 1
+    for text in ("", "신청이 없다.", "신청이 있다. 신청이 없다.", "신청이 있다는 주장이다."):
+        assert not list(g.prove(claim, History(text)))
+    assert not list(g.prove("신청이 있다.", History(claim)))
+
+
+def test_cycles_opposed_conclusions_and_exceptions():
+    g = graph(
+        "신청권한이 있는 경우에는 대리권한이 있다.", "대리권한이 있는 경우에는 신청권한이 있다."
+    )
+    assert not g.resolve("신청권한이있다", History(""))
+    g = graph("신청이 있는 경우에는 대리권한이 있다.", "신청이 있는 경우에는 대리권한이 없다.")
+    assert not g.resolve("대리권한이있다", History("신청이 있다."))
+    g = graph("법원은 결과를 통지해야 한다. 다만, 동의가 있는 경우에는 그러하지 아니하다.")
+    claim = "법원은 결과를 통지해야 한다."
+    assert not list(g.prove(claim, History("")))
+    assert [p["truth"] for p in g.prove(claim, History("동의가 있다."))] == [False]
