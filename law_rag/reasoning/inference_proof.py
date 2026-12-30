@@ -87,3 +87,59 @@ class Inference:
                 step = Step((rule.key,), cited, (branch.signature(),), 1)
                 paths.append(self.packet(raw, context, value == goal, step, "scoped_application"))
         return paths
+
+    def chain(self, raw, context="", *, limit=4):
+        """Search both signs of every prerequisite. No cyclic or conflicting support."""
+        facts = Facts(context)
+        query = facts.resolve(raw)
+        if not query or not (target := parse(query)) or len(target) != 1:
+            return []
+        claim = target[0]
+        if claim.direction == "necessary" or not 1 <= limit <= 6:
+            return []
+        assumed = {p: Step((), tuple(refs)) for p, refs in facts.facts.items()}
+        for predicate in claim.premises:
+            assumed[predicate] = Step((), (digest([raw, asdict(predicate)]),))
+        goal = claim.effect
+
+        def search(atom, seen):
+            if atom in seen or atom.opposite() in seen or len(seen) >= limit:
+                return {}
+            found = {}
+            for val in (atom, atom.opposite()):
+                if val in assumed:
+                    found[val] = assumed[val]
+                for rule in self.by_effect.get(val, ()):
+                    if len(rule.branches) != 1:
+                        continue
+                    branch = rule.branches[0]
+                    if branch.direction == "necessary":
+                        continue
+                    links = []
+                    for p in branch.premises:
+                        answers = search(p, seen | {atom})
+                        if set(answers) != {p}:
+                            break
+                        links.append(answers[p])
+                    else:
+                        depth = 1 + max((l.depth for l in links), default=0)
+                        step = Step(
+                            tuple(k for l in links for k in l.sources) + (rule.key,),
+                            tuple(h for l in links for h in l.assumptions),
+                            tuple(h for l in links for h in l.derivation) + (branch.signature(),),
+                            depth,
+                        )
+                        if val not in found or step.depth < found[val].depth:
+                            found[val] = step
+            return found
+
+        outcomes = search(goal, set())
+        if len(outcomes) != 1:
+            return []
+        value, step = next(iter(outcomes.items()))
+        if step.depth < 2:
+            return []
+        # No weakening to unrelated conditionals.
+        if not all(digest([raw, asdict(p)]) in step.assumptions for p in claim.premises):
+            return []
+        return [self.packet(raw, context, value == goal, step, "multi_step")]

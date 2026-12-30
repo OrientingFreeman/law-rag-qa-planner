@@ -103,3 +103,24 @@ def test_200_scope_subsumption_and_missing_negatives():
     assert not e.direct(q, "검사가 서류를 제출하였다. 검사가 서류를 제출하지 않았다.")
     assert e.direct(x)[0]["truth"]
     assert not e.direct(x.replace("경우에는", "경우에만"))
+
+
+def test_201_derivation_requires_all_links_and_no_cycles():
+    rules = [
+        statute("신청이 있는 경우에는 허가가 있다."),
+        statute("허가가 있는 경우에는 법원은 서류를 송부해야 한다.", "cpa.2.0"),
+    ]
+    e = Inference(rules, "2019-01-01")
+    q = "법원은 서류를 송부해야 한다."
+    assert not e.chain(q)
+    (p,) = e.chain(q, "신청이 있다.")
+    assert p["truth"] and len(p["ids"]) == p["depth"] == 2
+    assert e.chain("신청이 있는 경우에는 " + q)
+    assert not e.chain(q, "신청이 있다. 신청이 없다.")
+    assert not e.chain(q, "신청이 있다.", limit=1)
+    assert not Inference(
+        rules + [statute("허가가 있는 경우에는 신청이 있다.", "cpa.3.0")], "2019-01-01"
+    ).chain(q)
+    assert not Inference(
+        rules + [statute("신청이 있는 경우에는 허가가 없다.", "cpa.3.0")], "2019-01-01"
+    ).chain(q, "신청이 있다.")
