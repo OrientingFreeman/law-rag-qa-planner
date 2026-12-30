@@ -68,3 +68,30 @@ def test_article_and_procedure_do_not_disappear():
     a = elements("법원은 제10조의2 제3항에 따라 항소심에서 즉시 결정해야 한다.")
     assert a.references == ("제10조의2제3항",) and a.mode == "의무"
     assert "항소심" in a.procedure and "즉시" in a.timing
+
+
+from law_rag.reasoning.exam_implications import Literal, Rule, implications, follows
+
+
+def test_necessity_does_not_license_the_converse():
+    s = "신청이 있는 경우에만 법원은 통지할 수 있다."
+    t = s.replace("에만", "에는")
+    assert follows(s, s) and not follows(s, t) and not follows(t, s)
+    a, b, c = map(Literal, "abc")
+    law = Rule(frozenset([a, b]), frozenset([c]))
+    assert law.entails(law.contrapositive())
+    assert law.apply({a}) is None and law.apply({a, b}) == c
+    assert law.contrapositive().apply({c.opposite()}) is None
+    assert law.contrapositive().apply({c.opposite(), a}) == b.opposite()
+    assert law.apply({a, a.opposite(), b}) is None
+
+
+def test_guard_connectives_and_unresolved_scope():
+    s = "신청이 있는 경우 또는 동의가 있는 경우에는 법원은 통지할 수 있다."
+    t = "동의가 있는 경우에는 법원은 통지할 수 있다."
+    assert follows(s, t) and not follows(t, s)
+    assert not follows(s.replace("또는", "그리고"), t)
+    assert follows(t, s.replace("또는", "그리고"))
+    assert not implications(s.replace("동의가 ", ""))
+    assert not implications(s + " 다만, 예외로 한다.")
+    assert not implications(t.replace("있는 경우", "있는 경우 또는 동의가 없는 경우"))
