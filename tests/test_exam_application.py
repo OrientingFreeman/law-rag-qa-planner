@@ -199,3 +199,45 @@ def test_only_local_edits_keep_prerequisites_and_subject():
     assert inverse(surface(u.text)) == "검사가동의한경우에만법원은통지할수없다"
     with pytest.raises(ValueError):
         p.variants(replace(u, text=u.text * 2))
+
+
+from law_rag.reasoning.exam_asof import AsOf, temporal_claims
+from law_rag.reasoning.exam_independent import proof
+
+
+def snapshot(unit):
+    return dict(
+        day=unit.day, id=unit.source, rows={unit.key: dict(text=unit.text, title=unit.title)}
+    )
+
+
+def test_only_immediately_preceding_compatible_snapshot():
+    u = law("재판의 집행은 정지된다.", key="cpa.999.1", status="edition_review")
+    e = SimpleNamespace(
+        day="2018-02-01", bank=SimpleNamespace(edition=snapshot(u)), sources={u.key: u}
+    )
+    old = snapshot(replace(u, text="재판의 집행은정지된다.", source="l0", day="2016-01-01"))
+    now = snapshot(u)
+    future = snapshot(replace(u, source="l2", day="2018-02-02"))
+    changed = snapshot(
+        replace(u, source="lc", day="2017-01-01", text="재판의 집행은 정지되지 않는다.")
+    )
+    p = proof("strict", True, [u])
+    assert AsOf(e, [old, now, future]).provenance(p)[0]["prior"]["source"] == "l0"
+    assert AsOf(e, [old, now]).provenance(dict(p, hashes=["bad"])) is None
+    for docs in ([now, future], [old, changed, now], [dict(old, rows={}), now]):
+        assert AsOf(e, docs).provenance(p) is None
+    for docs in ([], [old], [old, now, now]):
+        with pytest.raises(ValueError):
+            AsOf(e, docs)
+    old["rows"][u.key]["caution"] = True
+    assert not AsOf(e, [old, now]).units
+
+
+def test_appeal_requires_both_windows():
+    u = law(
+        "즉시항고의 제기기간 내와 그 제기가 있는 때에는 재판의 집행은 정지된다.", key="cpa.410.0"
+    )
+    assert temporal_claims({u.key: u}, u.text)[0]["truth"]
+    assert not temporal_claims({u.key: u}, u.text.replace("제기기간 내와 ", ""))
+    assert not temporal_claims({}, u.text)
