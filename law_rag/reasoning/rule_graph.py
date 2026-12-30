@@ -31,13 +31,16 @@ class Authorities:
                 if not anchor or anchor["binding"] != u.binding:
                     raise ValueError("missing court linkage")
                 self.anchors[k] = anchor
-        for k, anchor in self.anchors.items():
+        for k in self.anchors:
             u = self.units[k]
             for ref, p in article_refs(u.text):
+                n = len(self.links[k])
                 for target in by_article[ref]:
                     if p and target.split(".")[2] != p:
                         continue
                     self.links[k].append(self.reference(target, u.day))
+                if len(self.links[k]) == n:
+                    self.links[k].append(dict(target=[ref, p], status="unverified"))
 
     def reference(self, k, issued):
         history = self.history.get(k, [])
@@ -60,6 +63,9 @@ class Authorities:
         """Accept exam_commentary.Commentary.rows for ONE dated edition."""
         if date.fromisoformat(issued) > date.fromisoformat(self.day):
             raise ValueError("future commentary")
+        rows = list(rows)
+        if len({r["source"] for r in rows}) > 1:
+            raise ValueError("mixed commentary editions")
         for r in rows:
             for k in r["targets"]:
                 if k not in self.units:

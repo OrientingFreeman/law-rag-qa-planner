@@ -51,7 +51,7 @@ def guard(text):
         if not m or CONNECT.search(m[1]):
             if len(parts) > 1:
                 raise ValueError("ambiguous condition")
-            return Term("fact", (s,))
+            return Term("fact", ("clause:" + s,))
         atom = Term("fact", (m[1],))
         nodes.append(Term("not", (atom,)) if m[2].startswith("없") else atom)
         if i < len(parts) - 1:
