@@ -87,3 +87,19 @@ def test_199_entities_and_event_boundaries():
         "乙",
     ) and not timed.facts
     assert Facts("甲은 2019년 2월 30일 기록을 제출했다.").ambiguous
+
+
+from law_rag.reasoning.inference_proof import Inference
+
+
+def test_200_scope_subsumption_and_missing_negatives():
+    x = "검사가 서류를 제출한 경우에는 법원은 기록을 송부해야 한다."
+    q = "법원은 기록을 송부할 의무가 없다."
+    e = Inference([statute(x)], "2019-01-01")
+    assert not e.direct(q)
+    assert not e.direct(q, "피고인이 서류를 제출하였다.")
+    (p,) = e.direct(q, "甲은 검사이다. 甲은 서류를 제출하였다.")
+    assert not p["truth"] and p["premises"] and p["ids"] == ["cpa.1.0"]
+    assert not e.direct(q, "검사가 서류를 제출하였다. 검사가 서류를 제출하지 않았다.")
+    assert e.direct(x)[0]["truth"]
+    assert not e.direct(x.replace("경우에는", "경우에만"))

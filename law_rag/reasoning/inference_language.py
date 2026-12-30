@@ -68,6 +68,9 @@ def literal(text):
                 return
             s = base + b
             break
+    m = normalize(s)
+    if m and m.mode in KINDS:
+        return Literal(m.core, *KINDS[m.mode])
     if m := re.fullmatch(r"(.{2,}(?:이|가|은|는))(있|없)다", s):
         return Literal(m[1], "exists", m[2] == "있")
     if m := re.fullmatch(r"(.{2,}에)(해당한다|해당하지않는다)", s):
