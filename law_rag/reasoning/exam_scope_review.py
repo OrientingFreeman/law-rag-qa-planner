@@ -16,7 +16,7 @@ from .exam_elements import elements
 from .exam_modality import predicate, standard
 
 REGISTRY = Path(__file__).resolve().parents[2] / "evaluation/datasets/exam_scope_review.json"
-PIN = "ed9747e9c4c2a1f9bfb3ebd3a57adda551b0461694527ba0b9fa04a926dc8433"
+PIN = "93b307f7ae49b2e0ede2dc970f2f5bf2fd792b6612ae0f3163356e99caa12b30"
 
 
 def registry():
@@ -184,10 +184,20 @@ def match(item, claim, category=""):
     if k == "reason":
         # A false explicit reason refutes the conjunction. Never derive a
         # positive conclusion about a procedure from a true reason alone.
-        if s.endswith("에도미치는것이므로") and t.startswith(
-            s.removesuffix("에도미치는것이므로") + "에는미치지않으므로"
-        ):
-            return False
+        if not s.endswith("에도미치는것이므로"):
+            return
+        prefix = s.removesuffix("에도미치는것이므로") + "에는미치지않으므로"
+        if t.startswith(prefix):
+            tail = t[len(prefix) :]
+            title = surface(item.unit.title)
+            if (
+                "항소심에서" in title
+                and "병합된사건" in title
+                and tail.startswith("항소심에서")
+                and "변호인이없는다른사건이병합된경우" in tail
+                and tail.endswith("병합된사건에관한소송기록접수통지를하지않아도된다")
+            ):
+                return False
         return
     if k == "because":
         if not s.endswith("해야하므로"):

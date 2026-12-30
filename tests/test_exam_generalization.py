@@ -1,5 +1,23 @@
 import pytest
 from law_rag.reasoning.exam_mutations import variants, probe, summarize
+from law_rag.reasoning.exam_modality import predicate, topical
+from law_rag.reasoning.exam_elements import elements
+from law_rag.reasoning.exam_implications import Literal, Rule, implications, follows
+from law_rag.reasoning.exam_contradictions import compare_rule, closed_actor
+from types import SimpleNamespace
+from dataclasses import replace
+from law_rag.reasoning.exam_authorities import Unit
+from law_rag.reasoning.exam_multisearch import MultiSearch, merge
+from law_rag.reasoning.exam_adversarial import Adversarial, reverse_query
+from law_rag.reasoning.exam_independent import verdict
+from law_rag.reasoning.exam_scope_review import verify_span, registry, same_scope, match, Reviewed
+from law_rag.reasoning.exam_analogies import surface
+from law_rag.reasoning.exam_live import digest
+from law_rag.reasoning.exam_authority_graph import AuthorityGraph, role_bindings, order_reference
+from law_rag.reasoning.exam_modality import readings
+from law_rag.reasoning.exam_generalization import remove_heading
+from tools.run_generalization import freeze, ARMS, EXTRA, prior
+from tools.score_generalization import validate_run
 
 
 def test_mutations_do_not_label_actor_or_quantity_swaps_as_false():
@@ -14,9 +32,6 @@ def test_mutations_do_not_label_actor_or_quantity_swaps_as_false():
     assert out["absolute"]["abstained"] == 1
     with pytest.raises(ValueError):
         probe(text, 1, lambda s: False)
-
-
-from law_rag.reasoning.exam_modality import predicate, topical
 
 
 @pytest.mark.parametrize(
@@ -48,9 +63,6 @@ def test_preserve_scope_in_normalization():
     assert predicate("법원은 허가할 수 있다.").reverse() == predicate("법원은 허가할 수 없다.").key
 
 
-from law_rag.reasoning.exam_elements import elements
-
-
 def test_requirements_have_distinct_witnesses_and_missing_slots():
     a = elements(
         "검사가 신청한 경우에는 동의가 없는 때에는 법원은 피고인에게 7일 이내에 자료를 송달해야 한다. 다만, 이의가 있는 경우에는 예외로 한다."
@@ -68,9 +80,6 @@ def test_article_and_procedure_do_not_disappear():
     a = elements("법원은 제10조의2 제3항에 따라 항소심에서 즉시 결정해야 한다.")
     assert a.references == ("제10조의2제3항",) and a.mode == "의무"
     assert "항소심" in a.procedure and "즉시" in a.timing
-
-
-from law_rag.reasoning.exam_implications import Literal, Rule, implications, follows
 
 
 def test_necessity_does_not_license_the_converse():
@@ -97,9 +106,6 @@ def test_guard_connectives_and_unresolved_scope():
     assert not implications(t.replace("있는 경우", "있는 경우 또는 동의가 없는 경우"))
 
 
-from law_rag.reasoning.exam_contradictions import compare_rule, closed_actor
-
-
 def test_unsupported_substitutions_never_refute_a_claim():
     s = "검사는 7일 이내에 서류를 제출해야 한다."
     for t in (
@@ -122,12 +128,6 @@ def test_fixed_quantities_and_closed_capacity():
     assert closed_actor(a.replace("에 한하여", "가"), b) is None
 
 
-from types import SimpleNamespace
-from dataclasses import replace
-from law_rag.reasoning.exam_authorities import Unit
-from law_rag.reasoning.exam_multisearch import MultiSearch, merge
-
-
 def unit(text, key="cpa.888.1", ref="888", title=""):
     return Unit(key, ref, title, text, "l1", "2018-01-01", "new")
 
@@ -145,10 +145,6 @@ def test_query_views_filter_before_ranking():
     assert "reference" in paths and "guard" in paths and "effect" in paths
     assert [r["id"] for r in idx.search(a.text)] == [a.key]
     assert merge(dict(x=["a", "a", "b"], y=["b"]), 1) == [dict(id="b", channels=["x", "y"])]
-
-
-from law_rag.reasoning.exam_adversarial import Adversarial, reverse_query
-from law_rag.reasoning.exam_independent import verdict
 
 
 def test_direct_conflict_survives_top_k_and_discovery_stays_untrusted():
@@ -172,11 +168,6 @@ def test_proviso_requires_explicit_relevant_guard():
     assert "exception" in hits[0]["channels"]
     assert verdict(runner.prove(t, hits)) == "FALSE"
     assert not runner.prove("법원은 결정을 통지해야 한다.", hits)
-
-
-from law_rag.reasoning.exam_scope_review import verify_span, registry, same_scope, match, Reviewed
-from law_rag.reasoning.exam_analogies import surface
-from law_rag.reasoning.exam_live import digest
 
 
 def test_individual_excerpts_cannot_promote_discovery_or_ignore_a_law_change():
@@ -235,3 +226,124 @@ def test_quoted_statute_must_be_the_bound_text():
     item = replace(item, unit=replace(item.unit, title="형사소송법 제888조의 적용범위"))
     assert match(item, claim)
     assert match(item, claim.replace("검토해야", "송달해야")) is None
+
+
+def graph(*units):
+    e = bank(*units)
+    return AuthorityGraph(SimpleNamespace(engine=e, units=e.sources), SimpleNamespace(items={}))
+
+
+def test_previous_article_and_incorporation_graph_is_bounded():
+    a = unit("법원은 허가할 수 있다.", "cpa.8.1", "8")
+    b = unit("전항의 규정을 적용한다.", "cpa.8.2", "8")
+    c = unit("제8조제2항을 준용한다.", "cpa.9.1", "9")
+    d = unit("형법 제8조제1항에 따른다.", "cpa.10.0", "10")
+    g = graph(a, b, c, d)
+    assert [e.kind for e in g.expand([c.key])] == ["incorporation", "previous"]
+    assert not g.expand([d.key])
+    assert len(g.expand([c.key], depth=1)) == 1
+    assert not graph(a, b, replace(c, source="other")).expand([c.key])
+    with pytest.raises(ValueError):
+        g.expand([a.key], depth=20)
+
+
+def test_graph_does_not_invert_a_definition_or_synthesize_a_new_member():
+    a = unit("본법에서 구속이라 함은 구인과 구금을 포함한다.", "cpa.69.0", "69")
+    b = unit(
+        "피고인을 소환함에는 소환장을, 구인 또는 구금함에는 구속영장을 발부하여야 한다.",
+        "cpa.73.0",
+        "73",
+    )
+    g = graph(a, b)
+    assert g.prove("구속은 구인을 포함한다.", {a.key})[0]["truth"]
+    assert not g.prove("구속은 체포를 포함한다.", {a.key})
+    assert not g.prove("구인은 구속을 포함한다.", {a.key})
+    t = "피고인을 구금하는 경우에는 구속영장을 발부해야 한다."
+    assert len(g.prove(t, {a.key})[0]["ids"]) == 2
+    assert not graph(b).prove(t, {b.key})
+    assert not g.prove(t.replace("구금", "소환"), {a.key})
+
+
+def test_two_independent_citations_are_required_for_order_name():
+    u = unit(
+        "검사는 제262조제2항제2호의 결정에 따라 공소를 제기한 때에는 이를 취소할 수 없다.",
+        "cpa.264-2.0",
+        "264-2",
+    )
+    a = unit("a", "p1.1", "2010도123", "재정신청")
+    b = unit("b", "p2.1", "2011도123", "재정신청")
+
+    def cert(u2):
+        return Reviewed(u2, (u,), "법제262조제2항제2호의공소제기결정", "citation", ())
+
+    rev = SimpleNamespace(asof=SimpleNamespace(units={u.key: u}), items={a.key: cert(a)})
+    t = "재정신청에서 법원의 공소제기결정에 따라 공소가 제기된 경우 검사는 공소취소를 할 수 없다."
+    assert not order_reference(rev, t, {a.key})
+    rev.items[b.key] = cert(replace(b, ref=a.ref))
+    assert not order_reference(rev, t, {a.key})
+    rev.items[b.key] = cert(b)
+    assert order_reference(rev, t, {a.key})["truth"]
+    assert not order_reference(rev, t, set())
+    assert not order_reference(rev, t.replace("법원의", "검사의"), {a.key})
+
+
+def test_named_firm_and_client_must_stay_distinct():
+    text = "이해가 상반되는 공동피고인 丙과 丁 중 丙이 F 법무법인을 변호인으로 선임하고 F 법무법인이 담당변호사로 G를 지정하였는데 법원이 G를 丁의 국선변호인으로 선정하였다면 이는 丁의 국선변호인의 조력을 받을 권리를 침해하는 것이다."
+    assert role_bindings(text)[1]
+    for wrong in ("F 법무법인이", "법원이 G", "이는 丁"):
+        assert not role_bindings(
+            text.replace(wrong, wrong.replace("F", "J").replace("G", "H").replace("丁", "丙"))
+        )
+
+
+def test_rewrites_must_not_delete_the_only_condition():
+    variants = list(readings("법원이 신청이 있는 경우에만 허가하는 것이 허용된다."))
+    assert variants and all("경우에만" in v for v in variants)
+    assert not list(readings("피고인이 아닌 자가 자료를 제출한다."))
+
+
+def test_matrix_header_requires_a_full_column_sequence():
+    layout = SimpleNamespace(kind="matrix", labels=("ㄱ", "ㄴ", "ㄷ"))
+    assert remove_heading("자료 ㄱ ㄴ ㄷ", layout) == "자료"
+    assert remove_heading("자료 ㄱ ㄷ", layout) == "자료 ㄱ ㄷ"
+
+
+def test_ablation_and_probe_outputs_are_part_of_the_precommit():
+    for year in (2017, 2018):
+        with pytest.raises(ValueError):
+            prior.registered(year)
+    votes = {a: 1 for a in ARMS + EXTRA}
+    r = dict(records=[dict(arms=votes)], mutations={})
+    lock = freeze(r)
+    votes["without_chains_rules"] = None
+    assert freeze(r)["predictions"] != lock["predictions"]
+    votes["without_chains_rules"] = 1
+    r["mutations"]["added"] = {}
+    assert freeze(r)["result"] != lock["result"]
+    with pytest.raises(ValueError):
+        validate_run(dict(year=2019), "", r, lock)
+
+
+def test_express_substitution_requires_complete_target_and_quoted_replacements():
+    a = unit(
+        "제82조, 제83조제2항의 규정은 검사 또는 사법경찰관이 피의자를 체포하는 경우에 이를 준용한다. 이 경우 “구속”은 이를 “체포”로, “구속영장”은 이를 “체포영장”으로 본다.",
+        "cpa.200-6.0",
+        "200-6",
+    )
+    b = unit("구속영장은 수통을 작성하여 사법경찰관리 수인에게 교부할 수 있다.", "cpa.82.1", "82")
+    c = replace(b, key="cpa.83.1", ref="83")
+    t = "검사 또는 사법경찰관이 피의자를 체포하는 경우에는 체포영장은 수통을 작성하여 사법경찰관리 수인에게 교부할 수 있다."
+    assert graph(a, b).prove(t, {a.key})[0]["ids"] == [a.key, b.key]
+    assert not graph(a, c).prove(t, {a.key})
+    assert not graph(a, b).prove(t.partition("에는 ")[2], {a.key})
+    assert not graph(replace(a, text=a.text + " 별도 절차를 거친다."), b).prove(t, {a.key})
+
+
+def test_express_override_depends_on_named_article():
+    a = unit(
+        "제87조에도 불구하고 신청이 있는 경우에는 법원은 계약서를 송달해야 한다.", "cpa.88.1", "88"
+    )
+    b = unit("법원은 계약서를 송달할 의무가 없다.", "cpa.87.0", "87")
+    assert graph(a, b).prove(a.text, {a.key})[0]["method"] == "express_override"
+    assert not graph(a).prove(a.text, {a.key})
+    assert not graph(a, b).prove(a.text.replace("신청이 있는 경우에는", ""), {a.key})

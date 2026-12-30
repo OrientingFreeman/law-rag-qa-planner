@@ -76,3 +76,28 @@ def topical(text):
     if not PARTICLE.match(text) or re.search(r"경우|때에|이라면|한하여|거나|아니면", s):
         return s
     return standard(PARTICLE.sub(r"\1:", text))
+
+
+def readings(text):
+    """Retry only canonical word endings and unambiguous subject particles.
+    Never replace a conditional, an object, a role name or an embedded quotation.
+    """
+    body = text.strip().rstrip(".")
+    modal = re.sub(r"하는\s*것(?:이|은)\s*허용되지\s*(?:아니한다|않는다)$", "할 수 없다", body)
+    modal = re.sub(r"하는\s*것(?:이|은)\s*허용된다$", "할 수 있다", modal)
+    if modal != body and predicate(body) != predicate(modal):
+        return
+    initial = PARTICLE.match(modal)
+    if modal != body:
+        yield modal + "."
+    if not initial:
+        return
+    actor = initial[1]
+    rest = modal[initial.end() :]
+    # In a negative relative clause the particle is not a replaceable subject.
+    if re.match(r"\s*(?:아닌|아니라|아닐|바로|아니고|아니면)", rest):
+        return
+    final = (ord(actor[-1]) - 0xAC00) % 28
+    particle = initial[0][-1]
+    alt = ("이" if final else "가") if particle in "은는" else ("은" if final else "는")
+    yield actor + alt + rest + "."

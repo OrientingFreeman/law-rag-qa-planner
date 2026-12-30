@@ -19,6 +19,26 @@
     "span": "426b6aa877e38a27cac094d2896c53131a5ce89be431dd625acd5e3cf51e1159",
     "status": "discovery"
   },
+  "p113826.1": {
+    "anchors": [
+      "cpa.34.0"
+    ],
+    "day": "1996-06-03",
+    "docket": "96모18",
+    "kind": "same_right",
+    "laws": {
+      "cpa.34.0": "9408de7ea8699332530cd490afa520effb6e6cb4740276bcb000b4991f8454c3"
+    },
+    "ranges": [
+      [
+        0,
+        134
+      ]
+    ],
+    "source": "5a43be154f18f0b0d9aa395f928f2092c443801de9b65c6cf2fa72566b3cdfa6",
+    "span": "f059cc349399d6dd023204c21c14b70c09569b3bce050824a92cb30f246ae0c9",
+    "status": "precedent_review"
+  },
   "p114720.1": {
     "anchors": [
       "cpa.215.1"
@@ -201,6 +221,26 @@
     ],
     "source": "fa5058dd18e6dfbd721fd4c0ae6d3413bcb5ea37f1d83a96c2cac53f7e56c726",
     "span": "b20d95b9b375d646297898cd6dc007e6b945283d1078b7ddfb5d9266d1867ed9",
+    "status": "discovery"
+  },
+  "p179734.2": {
+    "anchors": [
+      "cpa.33.1"
+    ],
+    "day": "2015-12-23",
+    "docket": "2015도9951",
+    "kind": "joint_counsel",
+    "laws": {
+      "cpa.33.1": "c23dd865e2c653260c43eee8c8be64114942b2b6961641856814434dcf018c86"
+    },
+    "ranges": [
+      [
+        0,
+        254
+      ]
+    ],
+    "source": "d10d95a1102042057d70711d6c9abfab85655bd49418305ef93a2d291d15d47b",
+    "span": "0afc10ed0901ef5798e1801f9b971176f60550bbf95705569a15997d9be43583",
     "status": "discovery"
   },
   "p184482.1": {
