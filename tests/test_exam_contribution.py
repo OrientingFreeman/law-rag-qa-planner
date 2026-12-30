@@ -52,3 +52,33 @@ def test_error_signals_distinguish_proof_and_selection():
         "combination_review",
     }
     assert not diagnose(r, [False, True], 1)
+
+
+from types import SimpleNamespace
+from law_rag.reasoning.exam_authorities import Unit
+from law_rag.reasoning.exam_relevance import mismatch, screen
+
+
+def unit(text, key="u", title="", status="new", source="act", day="2019-01-01"):
+    return Unit(key, key, title, text, source, day, status)
+
+
+def test_scope_comparison_is_local_and_never_proof():
+    assert mismatch("구속의 취소", unit("보석의 청구")) == ["custody"]
+    assert not mismatch("구속의 취소", unit("구속을 취소하거나 보석을 허가"))
+    assert not mismatch("국선변호인", unit("변호인"))
+    assert mismatch("증명력", unit("증거능력")) == ["evidence"]
+
+
+def test_repack_replaces_mismatch_without_suppressing_same_source_elsewhere():
+    row = ["옳은 것은?", "구속취소", "보석", "기타", "기타2"]
+    units = {"a": unit("보석", "a"), "b": unit("구속 취소", "b")}
+    engine = SimpleNamespace(day="2020-02-01", sources=units)
+    ranked = [dict(id=k, score=1.0, accepted=True) for k in units]
+    rec = dict(options=[dict(label=l, ranked=ranked, candidate="a") for l in "ABCD"])
+    out = screen(row, rec, engine, len)
+    assert [o["candidate"] for o in out["options"][:2]] == ["b", "a"]
+    assert rec["options"][0]["candidate"] == "a"
+    units["a"] = unit("보석", "a", day="2022-01-01")
+    with pytest.raises(ValueError):
+        screen(row, rec, engine, len)
