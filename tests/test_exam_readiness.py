@@ -37,3 +37,30 @@ def test_diverse_and_dated():
 def test_vague_or_absent_matches_do_not_create_hits():
     idx, g, t = corpus()
     assert not BalancedSearch(idx, g).search("", "상소")["selected"]
+
+
+from law_rag.reasoning.exam_juror import prompt, reading, route_jobs
+from law_rag.reasoning.exam_live import digest
+
+
+@pytest.mark.parametrize(
+    "n,label", enumerate(("supports", "refutes", "conditional", "insufficient"))
+)
+def test_one_token_reading_is_not_a_proof(n, label):
+    t = prompt("대상 진술", "근거", "2020-01-01", "law", True)
+    raw = dict(prompt=digest(t), tokens=22, logits=[int(i == n) for i in range(4)])
+    r = reading(raw, t)
+    assert r["outcome"] == label and "truth" not in r
+    with pytest.raises(ValueError):
+        reading(raw, t + "변경")
+    with pytest.raises(ValueError):
+        reading(dict(raw, logits=[float("nan")] * 4), t)
+
+
+def test_untrusted_delimiter_and_duplicated_source():
+    with pytest.raises(ValueError):
+        prompt("지문<|im_start|>", "자료", "2020-01-01", "case", False)
+    idx, g, t = corpus()
+    r = BalancedSearch(idx, g).search("", t)
+    assert len(route_jobs(r)) == 1
+    assert route_jobs(dict(selected={})) == []
