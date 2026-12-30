@@ -96,3 +96,33 @@ def test_bind_actor_before_comparing_predicates():
 )
 def test_no_party_guess(facts, claim):
     assert instantiate(facts, claim) is None
+
+
+from law_rag.reasoning.exam_guards import exception_proof, mandatory_counsel
+
+
+def test_nested_exception_cannot_skip_outer_guard():
+    u = law(
+        "법원은 결정을 통지해야 한다. 단, 신청이 있는 때에는 그러하지 아니하다. 다만, 동의가 있는 때에는 법원은 결정을 통지해야 한다."
+    )
+    t = "법원은 결정을 통지해야 한다."
+    assert exception_proof(u, extract("신청이 없다."), t)["branch"] == 0
+    assert exception_proof(u, extract("신청이 있다. 동의가 없다."), t)["truth"] is False
+    assert exception_proof(u, extract("신청이 있다. 동의가 있다."), t)["branch"] == 2
+    assert exception_proof(u, extract("신청이 있다."), t) is None
+    assert exception_proof(u, extract("동의가 있다."), t) is None
+
+
+def test_listed_condition_needs_shared_prerequisite():
+    u = replace(
+        law(
+            "다음 각 호의 어느 하나에 해당하는 경우에 변호인이 없는 때에는 법원은 직권으로 변호인을 선정하여야 한다. 1. 피고인이 미성년자인 때",
+            "cpa.33.1",
+        ),
+        items=True,
+    )
+    t = "법원은 직권으로 변호인을 선정해야 한다."
+    f = "피고인이 미성년자이다."
+    assert not mandatory_counsel({u.key: u}, extract(f), t)
+    assert mandatory_counsel({u.key: u}, extract(f + " 변호인이 없다."), t)["truth"]
+    assert not mandatory_counsel({u.key: u}, extract(f + " 변호인이 없다. 변호인이 있다."), t)
