@@ -110,6 +110,8 @@ python3 -m tools.review_integrated_evidence audit questions.jsonl concepts.jsonl
 
 ## 서버에서 작업 브랜치 검증
 
+[191~194단계](EXAM_DOCTRINE194.md)의 판결문 대조, 판례 변경과 법령 연혁, 학설 구분, 반례와 전체 명제 입증, 채점 전 예측 고정도 검사한다.
+
 [187~190단계](EXAM_JOINT190.md)의 근거 중복·충돌 처리, 의미 정규화, 복합문 전체 입증, 적용 범위와 예측 고정도 검사한다.
 
 [182~186단계](EXAM_RULES186.md)의 명제 구조, 판결문 위치, 판본 연결, 조건·예외, 규칙 등록과 예측 기록도 검사한다.

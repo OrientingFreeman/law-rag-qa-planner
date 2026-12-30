@@ -224,3 +224,24 @@ def test_194_whole_principle_requires_complete_scope_and_statute():
     assert not engine(doc(source, kind="전원합의체 판결"), "cpa.1.1", TEXT).propose(source, [])[0][
         -1
     ]
+
+
+def test_194_published_replay_and_strict_coverage():
+    from tools.run_doctrine194 import LOCK, DATA, STAGES, read, code, digest, base, PIN, NOTES_PIN
+
+    lock = read(LOCK)
+    report = read(DATA / "exam_doctrine194_scores.json")
+    assert lock["code"] == code() and digest(lock) == report["lock"]
+    assert lock["previous"] == digest(read(base.LOCK))
+    assert lock["court"] == PIN and lock["revisions"] == NOTES_PIN
+    assert set(lock["predictions"]) == set(report["years"]) == {"2019", "2020"}
+    assert report["overall"]["190"] == read(DATA / "exam_joint190_scores.json")["overall"]["190"]
+    for stage in STAGES:
+        row = report["overall"][str(stage)]
+        assert (row["questions"], row["claims"]) == (40, 159)
+        assert row["answered"] <= row["unresolved_per_question"]["0"]
+        assert row["confirmed"] == 159 - sum(
+            int(k) * v for k, v in row["unresolved_per_question"].items()
+        )
+    assert report["transitions"]["190-194"] == dict(shared=79, added=3, reversed=0, lost=0)
+    assert report["overall"]["194"]["agreement"]["correct"] == 82
