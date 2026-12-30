@@ -109,3 +109,97 @@ def test_definition_requires_operative_law_and_cannot_swap_term():
     assert definition(s, t.replace(" ", "").rstrip("."), units)
     assert definition(s, t.replace(" ", "").rstrip("."), {}) is None
     assert definition(s, t.replace(" ", "").rstrip(".").replace("받은", "보낸"), units) is None
+
+
+def test_nested_exceptions_and_cumulative_requirements():
+    from law_rag.reasoning.exam_guard_proof import Conditions
+
+    guard = Conditions(
+        ("applied", "timely"),
+        ("written", "oral"),
+        ("withdrawn",),
+        Conditions(("bar",), exception=Conditions(("renewal",))),
+    )
+    facts = dict(
+        applied=True, timely=True, written=False, oral=True, withdrawn=False, bar=True, renewal=True
+    )
+    assert guard.holds(facts)
+    assert guard.holds(dict(facts, renewal=False)) is False
+    assert guard.holds(dict(facts, withdrawn=None)) is None
+    assert guard.holds(dict(facts, written=False, oral=False)) is False
+    assert guard.holds(dict(facts, bar=False, renewal=None)) is True
+    with pytest.raises(ValueError):
+        guard.holds(dict(facts, timely=1))
+
+
+def test_decisions_are_not_overridden_by_frequency():
+    from law_rag.reasoning.exam_guard_proof import merge
+
+    c = dict(state="TRUE", proofs=[dict(truth=True)])
+    r = merge(c, [dict(truth=False), dict(truth=True)])
+    assert r["state"] == "CONFLICT" and len(r["proofs"]) == 2 and r["review"]
+    assert merge(r, [dict(truth=True)]) == r
+    assert merge(dict(c, review=True), [dict(truth=False)])["review"]
+
+
+def test_do_not_infer_opposite_from_missing_guard():
+    from law_rag.reasoning.exam_guard_proof import conditional
+
+    text = "법원은 기록을 보존해야 한다. 다만, 신청이 있는 경우에는 그러하지 아니하다."
+    assert conditional(text, "신청이 있는 경우에는 법원은 기록을 보존할 의무가 없다.")[1] is True
+    assert conditional(text, "법원은 기록을 보존할 의무가 없다.") is None
+    assert conditional(text, "신청이 있는 경우에는 법원은 기록을 보존할 수 없다.") is None
+
+
+def test_exclusion_needs_complete_object_law_and_effect():
+    from law_rag.reasoning.exam_scope_pairs import project
+
+    item = dict(
+        kind="nonapplication",
+        fragment="의사결정과정에서참고자료로법원에증거로제출되는문서는그서류의존재그자체가문제되므로이에대하여는형사소송법제10조의2에서정한일반법칙이적용될여지가없다",
+    )
+    claim = "의사결정과정에서참고자료로법원에증거로제출되는문서에대하여는형사소송법제10조의2에따른일반법칙이적용된다"
+    table = {"cpa.10-2.0": U}
+    assert project(item, claim, table)[1] is False
+    assert project(item, claim, {}) is None
+    assert project(item, claim.replace("문서", "사진"), table) is None
+
+
+def test_missing_companion_prevents_duty_finding():
+    from law_rag.reasoning.exam_guard_proof import statutory
+
+    k = "cpa.279-2.1"
+    laws = {
+        k: "법원은확인을위하여필요한경우에는직권으로또는피고인의신청에의하여결정으로위원을지정하여공판준비및공판기일등소송절차에참여하게할수있다"
+    }
+    claim = "법원은피고인의신청이있는경우에는위원을지정하여소송절차에참여하게해야한다"
+    assert statutory(k, claim, laws) is None
+    laws["cpa.279-4.1"] = "제279조의2제1항에따라참여시키는경우위원을지정한다"
+    assert statutory(k, claim, laws)[1] is False
+    assert statutory(k, claim.replace("피고인", "검사"), laws) is None
+
+
+def test_locks_checked_before_grading(tmp_path, monkeypatch):
+    from tools import score_proof175 as sc
+
+    years = []
+    monkeypatch.setattr(sc.prior, "paper", lambda folder, y: (dict(year=y), None))
+    monkeypatch.setattr(sc, "read", lambda path: {})
+
+    def verify(b, *args):
+        years.append(b["year"])
+        if len(years) == 2:
+            raise ValueError("second lock changed")
+
+    monkeypatch.setattr(sc, "verify", verify)
+    with pytest.raises(ValueError, match="second lock changed"):
+        sc.grade(*([tmp_path] * 4))
+    assert years == [2019, 2020]
+
+
+def test_both_reserved_papers_rejected_before_loading_files():
+    from tools.run_proof175 import restore
+
+    for year in (2017, 2018):
+        with pytest.raises(ValueError, match="development batches only"):
+            restore(None, year)

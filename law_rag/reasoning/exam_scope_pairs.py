@@ -110,7 +110,7 @@ def project(p, claim, units):
                 return pair("required_element", v)
     if kind == "nonapplication":
         m = re.fullmatch(
-            r"(.{20,160}제출되는[가-힣]{2,10})[은는].{8,240}이에대하여는형사소송법제(\d+)조의(\d+)에서정한(.{2,18})이적용될여지가없다",
+            r"(.{8,160}제출되는[가-힣]{2,10})[은는]그서류의.{8,240}이에대하여는형사소송법제(\d+)조의(\d+)에서정한(.{2,18})이적용될여지가없다",
             s,
         )
         if not m:
