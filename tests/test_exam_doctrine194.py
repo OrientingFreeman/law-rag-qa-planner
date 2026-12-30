@@ -45,3 +45,34 @@ def test_191_recurring_dockets_and_exceptions():
         )
     )
     assert len(x) == 2 and not any(p.standalone for p in x) and x[1].exceptions
+
+
+from law_rag.reasoning.doctrine_lineage import Timeline
+
+
+def edition(day, text):
+    return dict(id=day, day=day, rows={"cpa.1.1": dict(text=text)})
+
+
+def test_192_no_future_veto_or_link_and_no_majority_vote():
+    docs = {
+        "a": doc(),
+        "b": doc(
+            ref="2018도2", day="2018-11-22", body="2015도1 판결은 사안이 달라 적용되지 않는다."
+        ),
+        "c": doc(
+            ref="2021도2", day="2021-01-01", kind="전원합의체 판결", body="2015도1 판결을 변경한다."
+        ),
+    }
+    versions = [edition("2015-01-01", "x"), edition("2017-11-10", "x")]
+    old = Timeline(docs, "2019-01-01", versions, {"2015도1": "2021-01-01"})
+    assert old.neighbors["a"] == {"b"} and old.edges[0][4] == "distinguished"
+    assert old.bridge("a", "cpa.1.1")
+    new = Timeline(docs, "2021-01-01", versions, {})
+    assert new.edges[-1][4:6] == ("change_review", "plenary")
+    assert not new.bridge("a", "cpa.1.1")
+    assert not Timeline(docs, "2019-01-01", versions + [edition("2017-01-01", "y")], {}).bridge(
+        "a", "cpa.1.1"
+    )
+    assert not Timeline(docs, "2019-01-01", versions[1:], {}).bridge("a", "cpa.1.1")
+    assert not Timeline({**docs, "dup": doc()}, "2019-01-01", versions, {}).bridge("a", "cpa.1.1")
