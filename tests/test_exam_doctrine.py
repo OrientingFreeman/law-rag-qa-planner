@@ -48,3 +48,33 @@ def test_reasons_locators_only():
     assert "text" not in row and row["source"] == "pin"
     d["facts"][0]["end"] = 9
     assert not list(reasons(d))
+
+
+import sqlite3
+from law_rag.reasoning.exam_doctrine_index import Doctrines
+
+
+def test_index_asof_and_verified_lookup():
+    u = case("검사는 사건기록을 보관해야 한다.")
+    a = context(
+        u, law("법원은 기록을 송부해야 한다."), case("기록을 제출할 수 있다.", "p2.1", "2021-01-01")
+    )
+    idx = Doctrines(a)
+    assert idx.stats()["units"] == 2
+    db = sqlite3.connect(":memory:")
+    idx.persist(db)
+    assert db.execute("select count(*) from doctrines where predicate='의무'").fetchone() == (2,)
+    assert db.execute("select day,fingerprint from snapshot").fetchone() == (
+        a.engine.day,
+        idx.snapshot,
+    )
+    db.close()
+    a.engine.changed.add(u.ref)
+    with pytest.raises(ValueError):
+        idx.verify(u.key, idx.entries[u.key][1])
+
+
+def test_not_every_candidate_is_a_checked_authority():
+    u = replace(case("검사는 사건기록을 보관해야 한다."), status="discovery")
+    assert Doctrines(context(u)).stats()["tiers"]["candidate"] == 1
+    assert not Doctrines(context(replace(u, status="date_review"))).units
