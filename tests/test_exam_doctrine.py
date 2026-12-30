@@ -78,3 +78,31 @@ def test_not_every_candidate_is_a_checked_authority():
     u = replace(case("검사는 사건기록을 보관해야 한다."), status="discovery")
     assert Doctrines(context(u)).stats()["tiers"]["candidate"] == 1
     assert not Doctrines(context(replace(u, status="date_review"))).units
+
+
+from law_rag.reasoning.exam_lineage import Lineage
+
+
+def test_opposing_dockets_block_both_sides():
+    a = case("검사는 사건기록 원본을 법원에 송부할 수 있다.")
+    b = replace(case(a.text.replace("있다", "없다"), "p2.1"), ref="18도9")
+    g = Lineage(Doctrines(context(a, b)), {})
+    assert g.hold == {a.key, b.key}
+    g = Lineage(Doctrines(context(a, replace(b, text=a.text))), {})
+    assert not g.hold and g.stats()["relations"]["repeated"] == 1
+
+
+def test_citations_never_make_future_or_unknown_law_valid():
+    u = case("법원은 형사소송법 제1조에 따라 기록을 교부해야 한다.")
+    other = replace(case("검사는 보관할 수 있다.", "p2.1", "2019-01-01"), ref="19도3")
+    doc = dict(
+        day=u.day,
+        docket=u.ref,
+        court="전원합의체",
+        citations=[dict(docket=other.ref, change_review=False)],
+    )
+    g = Lineage(Doctrines(context(u, other, law("법원은 확인한다."))), {"p1": doc})
+    assert g.plenary == {u.ref} and g.missing["citation"] == 1
+    assert {e.relation for e in g.edges} == {"statute_lookup"}
+    with pytest.raises(ValueError):
+        Lineage(g.index, {"p1": dict(doc, day="2022-02-02")})
