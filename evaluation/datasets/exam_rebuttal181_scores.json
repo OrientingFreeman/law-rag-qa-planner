@@ -1,0 +1,648 @@
+{
+  "controls": {
+    "counts": {
+      "exact": 4,
+      "exceptions": 0,
+      "located": 4,
+      "opposition": 4,
+      "queries": 4,
+      "same_effect": 0,
+      "support": 4,
+      "without_quantifier": 0
+    },
+    "trace": "6473bc3b78f5277d4a67a0471a1cbe6dd9bdef583fb328be0b01fa050886a492"
+  },
+  "lock": "17d2796e595fd491ea1426f0e36508fc668c306db025f90f48ddbae2f01c97a0",
+  "models": {
+    "2b": {
+      "contrasts": {
+        "original": {
+          "correct_reversal": 0,
+          "pairs": 2,
+          "preserved_true": 0
+        },
+        "pooled": {
+          "correct_reversal": 0,
+          "pairs": 2,
+          "preserved_true": 0
+        },
+        "stable": {
+          "correct_reversal": 0,
+          "pairs": 2,
+          "preserved_true": 0
+        }
+      },
+      "development": {
+        "order_0": {
+          "correct": 3,
+          "distribution": {
+            "false": 8
+          },
+          "percent": 37.5,
+          "total": 8
+        },
+        "order_1": {
+          "correct": 5,
+          "distribution": {
+            "false": 2,
+            "true": 6
+          },
+          "percent": 62.5,
+          "total": 8
+        },
+        "order_2": {
+          "correct": 5,
+          "distribution": {
+            "insufficient": 2,
+            "true": 6
+          },
+          "percent": 62.5,
+          "total": 8
+        },
+        "order_3": {
+          "correct": 0,
+          "distribution": {
+            "insufficient": 8
+          },
+          "percent": 0.0,
+          "total": 8
+        },
+        "pooled": {
+          "correct": 3,
+          "distribution": {
+            "insufficient": 5,
+            "true": 3
+          },
+          "percent": 37.5,
+          "total": 8
+        },
+        "same_token": 0,
+        "stable": {
+          "correct": 0,
+          "distribution": {
+            "unstable": 8
+          },
+          "percent": 0.0,
+          "total": 8
+        },
+        "swap_changes": 6
+      },
+      "development_by_label": {
+        "original": {
+          "false": {
+            "false": 3
+          },
+          "true": {
+            "false": 5
+          }
+        },
+        "pooled": {
+          "false": {
+            "insufficient": 3
+          },
+          "true": {
+            "insufficient": 2,
+            "true": 3
+          }
+        },
+        "stable": {
+          "false": {
+            "unstable": 3
+          },
+          "true": {
+            "unstable": 5
+          }
+        }
+      },
+      "probes": {
+        "conditional": {
+          "pooled": {
+            "correct": 0,
+            "distribution": {
+              "true": 2
+            },
+            "percent": 0.0,
+            "total": 2
+          },
+          "stable": {
+            "correct": 0,
+            "distribution": {
+              "unstable": 2
+            },
+            "percent": 0.0,
+            "total": 2
+          }
+        },
+        "insufficient": {
+          "pooled": {
+            "correct": 2,
+            "distribution": {
+              "insufficient": 2
+            },
+            "percent": 100.0,
+            "total": 2
+          },
+          "stable": {
+            "correct": 0,
+            "distribution": {
+              "unstable": 2
+            },
+            "percent": 0.0,
+            "total": 2
+          }
+        },
+        "negative": {
+          "pooled": {
+            "correct": 0,
+            "distribution": {
+              "true": 2
+            },
+            "percent": 0.0,
+            "total": 2
+          },
+          "stable": {
+            "correct": 0,
+            "distribution": {
+              "unstable": 2
+            },
+            "percent": 0.0,
+            "total": 2
+          }
+        },
+        "paraphrase": {
+          "pooled": {
+            "correct": 0,
+            "distribution": {
+              "insufficient": 2
+            },
+            "percent": 0.0,
+            "total": 2
+          },
+          "stable": {
+            "correct": 0,
+            "distribution": {
+              "unstable": 2
+            },
+            "percent": 0.0,
+            "total": 2
+          }
+        },
+        "positive": {
+          "pooled": {
+            "correct": 0,
+            "distribution": {
+              "insufficient": 2
+            },
+            "percent": 0.0,
+            "total": 2
+          },
+          "stable": {
+            "correct": 0,
+            "distribution": {
+              "unstable": 2
+            },
+            "percent": 0.0,
+            "total": 2
+          }
+        }
+      },
+      "synthetic": {
+        "order_0": {
+          "correct": 2,
+          "distribution": {
+            "false": 10
+          },
+          "percent": 20.0,
+          "total": 10
+        },
+        "order_1": {
+          "correct": 1,
+          "distribution": {
+            "false": 5,
+            "true": 5
+          },
+          "percent": 10.0,
+          "total": 10
+        },
+        "order_2": {
+          "correct": 2,
+          "distribution": {
+            "insufficient": 6,
+            "true": 4
+          },
+          "percent": 20.0,
+          "total": 10
+        },
+        "order_3": {
+          "correct": 2,
+          "distribution": {
+            "insufficient": 10
+          },
+          "percent": 20.0,
+          "total": 10
+        },
+        "pooled": {
+          "correct": 2,
+          "distribution": {
+            "insufficient": 6,
+            "true": 4
+          },
+          "percent": 20.0,
+          "total": 10
+        },
+        "same_token": 0,
+        "stable": {
+          "correct": 0,
+          "distribution": {
+            "unstable": 10
+          },
+          "percent": 0.0,
+          "total": 10
+        },
+        "swap_changes": 5
+      }
+    },
+    "9b": {
+      "contrasts": {
+        "original": {
+          "correct_reversal": 0,
+          "pairs": 2,
+          "preserved_true": 1
+        },
+        "pooled": {
+          "correct_reversal": 1,
+          "pairs": 2,
+          "preserved_true": 1
+        },
+        "stable": {
+          "correct_reversal": 0,
+          "pairs": 2,
+          "preserved_true": 1
+        }
+      },
+      "development": {
+        "order_0": {
+          "correct": 7,
+          "distribution": {
+            "false": 2,
+            "true": 6
+          },
+          "percent": 87.5,
+          "total": 8
+        },
+        "order_1": {
+          "correct": 7,
+          "distribution": {
+            "false": 2,
+            "true": 6
+          },
+          "percent": 87.5,
+          "total": 8
+        },
+        "order_2": {
+          "correct": 6,
+          "distribution": {
+            "false": 1,
+            "true": 7
+          },
+          "percent": 75.0,
+          "total": 8
+        },
+        "order_3": {
+          "correct": 5,
+          "distribution": {
+            "true": 8
+          },
+          "percent": 62.5,
+          "total": 8
+        },
+        "pooled": {
+          "correct": 7,
+          "distribution": {
+            "false": 2,
+            "true": 6
+          },
+          "percent": 87.5,
+          "total": 8
+        },
+        "same_token": 0,
+        "stable": {
+          "correct": 5,
+          "distribution": {
+            "true": 6,
+            "unstable": 2
+          },
+          "percent": 62.5,
+          "total": 8
+        },
+        "swap_changes": 0
+      },
+      "development_by_label": {
+        "original": {
+          "false": {
+            "false": 2,
+            "true": 1
+          },
+          "true": {
+            "true": 5
+          }
+        },
+        "pooled": {
+          "false": {
+            "false": 2,
+            "true": 1
+          },
+          "true": {
+            "true": 5
+          }
+        },
+        "stable": {
+          "false": {
+            "true": 1,
+            "unstable": 2
+          },
+          "true": {
+            "true": 5
+          }
+        }
+      },
+      "probes": {
+        "conditional": {
+          "pooled": {
+            "correct": 0,
+            "distribution": {
+              "true": 2
+            },
+            "percent": 0.0,
+            "total": 2
+          },
+          "stable": {
+            "correct": 0,
+            "distribution": {
+              "true": 1,
+              "unstable": 1
+            },
+            "percent": 0.0,
+            "total": 2
+          }
+        },
+        "insufficient": {
+          "pooled": {
+            "correct": 0,
+            "distribution": {
+              "conditional": 1,
+              "true": 1
+            },
+            "percent": 0.0,
+            "total": 2
+          },
+          "stable": {
+            "correct": 0,
+            "distribution": {
+              "unstable": 2
+            },
+            "percent": 0.0,
+            "total": 2
+          }
+        },
+        "negative": {
+          "pooled": {
+            "correct": 1,
+            "distribution": {
+              "false": 1,
+              "true": 1
+            },
+            "percent": 50.0,
+            "total": 2
+          },
+          "stable": {
+            "correct": 0,
+            "distribution": {
+              "unstable": 2
+            },
+            "percent": 0.0,
+            "total": 2
+          }
+        },
+        "paraphrase": {
+          "pooled": {
+            "correct": 2,
+            "distribution": {
+              "true": 2
+            },
+            "percent": 100.0,
+            "total": 2
+          },
+          "stable": {
+            "correct": 1,
+            "distribution": {
+              "true": 1,
+              "unstable": 1
+            },
+            "percent": 50.0,
+            "total": 2
+          }
+        },
+        "positive": {
+          "pooled": {
+            "correct": 1,
+            "distribution": {
+              "conditional": 1,
+              "true": 1
+            },
+            "percent": 50.0,
+            "total": 2
+          },
+          "stable": {
+            "correct": 1,
+            "distribution": {
+              "true": 1,
+              "unstable": 1
+            },
+            "percent": 50.0,
+            "total": 2
+          }
+        }
+      },
+      "synthetic": {
+        "order_0": {
+          "correct": 3,
+          "distribution": {
+            "conditional": 7,
+            "true": 3
+          },
+          "percent": 30.0,
+          "total": 10
+        },
+        "order_1": {
+          "correct": 5,
+          "distribution": {
+            "insufficient": 4,
+            "true": 6
+          },
+          "percent": 50.0,
+          "total": 10
+        },
+        "order_2": {
+          "correct": 3,
+          "distribution": {
+            "conditional": 2,
+            "false": 1,
+            "true": 7
+          },
+          "percent": 30.0,
+          "total": 10
+        },
+        "order_3": {
+          "correct": 4,
+          "distribution": {
+            "false": 1,
+            "insufficient": 1,
+            "true": 8
+          },
+          "percent": 40.0,
+          "total": 10
+        },
+        "pooled": {
+          "correct": 4,
+          "distribution": {
+            "conditional": 2,
+            "false": 1,
+            "true": 7
+          },
+          "percent": 40.0,
+          "total": 10
+        },
+        "same_token": 0,
+        "stable": {
+          "correct": 2,
+          "distribution": {
+            "true": 3,
+            "unstable": 7
+          },
+          "percent": 20.0,
+          "total": 10
+        },
+        "swap_changes": 7
+      }
+    }
+  },
+  "role": "development_isolated",
+  "scores": {
+    "overall": {
+      "agreement": {
+        "abstained": 148,
+        "accuracy": 100.0,
+        "compared": 7,
+        "correct": 7,
+        "correct_over_labelled": 4.52,
+        "coverage": 4.52,
+        "error_rate": 0.0,
+        "incorrect": 0,
+        "labelled": 155
+      },
+      "answered": 0,
+      "claims": 159,
+      "confirmed": 7,
+      "conflicts": 0,
+      "correct": 0,
+      "correct_false": 2,
+      "diagnostic": {
+        "blocked": 11,
+        "both": 0,
+        "challenges": 0,
+        "different_opposition": 80,
+        "eligible": 145,
+        "exception_hits": 159,
+        "refuted": 2,
+        "supported": 5,
+        "verified_exceptions": 0
+      },
+      "false_labels": 53,
+      "percent": 0.0,
+      "questions": 40,
+      "top_differences": {
+        "actor": 75,
+        "causation": 58,
+        "condition": 80,
+        "effect": 88,
+        "exception": 37,
+        "modality": 40,
+        "object": 54,
+        "period": 9,
+        "scope": 22,
+        "time": 28
+      }
+    },
+    "years": {
+      "2019": {
+        "answered": 0,
+        "claims": 79,
+        "confirmed": 3,
+        "conflicts": 0,
+        "correct": 0,
+        "diagnostic": {
+          "blocked": 11,
+          "both": 0,
+          "challenges": 0,
+          "different_opposition": 45,
+          "eligible": 71,
+          "exception_hits": 79,
+          "refuted": 2,
+          "supported": 1,
+          "verified_exceptions": 0
+        },
+        "eligible_sources": 1836,
+        "percent": 0.0,
+        "questions": 20,
+        "sources": 6503,
+        "top_differences": {
+          "actor": 38,
+          "causation": 29,
+          "condition": 44,
+          "effect": 39,
+          "exception": 16,
+          "modality": 23,
+          "object": 27,
+          "period": 7,
+          "scope": 9,
+          "time": 13
+        }
+      },
+      "2020": {
+        "answered": 0,
+        "claims": 80,
+        "confirmed": 4,
+        "conflicts": 0,
+        "correct": 0,
+        "diagnostic": {
+          "blocked": 0,
+          "both": 0,
+          "challenges": 0,
+          "different_opposition": 35,
+          "eligible": 74,
+          "exception_hits": 80,
+          "refuted": 0,
+          "supported": 4,
+          "verified_exceptions": 0
+        },
+        "eligible_sources": 1849,
+        "percent": 0.0,
+        "questions": 20,
+        "sources": 6578,
+        "top_differences": {
+          "actor": 37,
+          "causation": 29,
+          "condition": 36,
+          "effect": 49,
+          "exception": 21,
+          "modality": 17,
+          "object": 27,
+          "period": 2,
+          "scope": 13,
+          "time": 15
+        }
+      }
+    }
+  }
+}

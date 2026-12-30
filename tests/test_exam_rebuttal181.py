@@ -314,3 +314,51 @@ def test_breakdown_distinguishes_constant_token_and_constant_prediction():
     assert scores["synthetic"]["same_token"] == 0
     assert scores["development_by_label"]["stable"]["false"] == {"unstable": 1}
     assert scores["contrasts"]["pooled"] == dict(pairs=2, preserved_true=2, correct_reversal=0)
+
+
+def test_published_metrics_match_both_papers_and_keep_model_diagnostics_separate():
+    from tools.run_rebuttal181 import DATA, digest, read, POOL, LAW_PIN
+
+    lock = read(DATA / "exam_rebuttal181_lock.json")
+    scores = read(DATA / "exam_rebuttal181_scores.json")
+    assert lock["version"] == 181 and lock["pool"] == POOL and lock["laws"] == LAW_PIN
+    assert digest(lock) == scores["lock"] and scores["role"] == "development_isolated"
+    assert set(lock["predictions"]) == {"2019", "2020"}
+    assert set(lock["model_runs"]) == set(scores["models"]) == {"2b", "9b"}
+    all_scores = scores["scores"]["overall"]
+    assert (all_scores["claims"], all_scores["confirmed"], all_scores["correct_false"]) == (
+        159,
+        7,
+        2,
+    )
+    assert (all_scores["answered"], all_scores["questions"]) == (0, 40)
+    assert (
+        sum(s["confirmed"] for s in scores["scores"]["years"].values()) == all_scores["confirmed"]
+    )
+    for report in scores["models"].values():
+        for key, n in (("development", 8), ("synthetic", 10)):
+            for i in range(4):
+                case = report[key][f"order_{i}"]
+                assert sum(case["distribution"].values()) == case["total"] == n
+
+    def visit(obj):
+        if isinstance(obj, dict):
+            assert not {
+                "claim",
+                "body",
+                "logits",
+                "raw",
+                "prompt",
+                "records",
+                "trace_text",
+                "key",
+                "candidates",
+                "units",
+            } & set(obj)
+            for value in obj.values():
+                visit(value)
+        elif isinstance(obj, list):
+            for value in obj:
+                visit(value)
+
+    visit(scores)
