@@ -210,3 +210,34 @@ def test_missing_slots_and_reverse_implication_are_not_refutations(claim):
 def test_explicit_exception_against_universal():
     a = "법원은 사건기록을 교부해야 한다. 다만 신청이 없는 경우에는 법원은 사건기록을 교부할 의무가 없다."
     assert refute(a, "법원은 언제나 사건기록을 교부해야 한다.").value is False
+
+
+from law_rag.reasoning.exam_history import History
+
+
+def test_dated_transitions_and_unknown_role():
+    h = History("甲은 2020년 3월 2일 9시에 피고인이 되었다. 甲은 2020년 2월 2일 13시에 피의자이다.")
+    assert h.view("甲", "role", "2020-03-01")[-1].action == "피의자"
+    assert h.bind("甲은 현재 기록을 제출할 수 있다.")[0].startswith("피고인은")
+    assert h.bind("甲은 당시 기록을 제출할 수 있다.") is None
+    assert not History("甲은 피고인이다. 甲은 피의자이다.").view("甲", "role")
+    assert not History("甲은 피고인이다. 甲은 피의자라고 주장하였다.").view("甲", "role")
+
+
+def test_evidence_trail_and_consent_are_party_specific():
+    h = History(
+        "甲은 2019년 2월 1일 9시에 수사단계에서 A문서를 수집했다. 甲은 2019년 2월 1일 13시에 공판단계에서 A문서를 제출하였다. 乙은 A문서에 대하여 동의했다."
+    )
+    assert [e.action for e in h.view("甲", "object:A문서")] == ["수집", "제출"]
+    assert h.view("甲", "object:A문서", phase="수사")[0].action == "수집"
+    assert h.fact("乙은A문서에대하여동의하였다")[0] is True
+    assert h.fact("甲은A문서에대하여동의하였다")[0] is None
+
+
+def test_withdrawal_is_not_an_automatic_finding_of_ineffectiveness():
+    h = History(
+        "甲은 2020년 3월 2일 9시에 문서에 대하여 동의했다. 甲은 2020년 3월 2일 11시에 문서에 대한 증거동의를 철회하였다."
+    )
+    assert len(h.view("甲", "consent:문서")) == 2
+    assert h.fact("甲은문서에대하여동의하였다")[0] is None
+    assert not History("乙은 2020년 2월 31일 1시에 피의자이다.").view("乙", "role")
