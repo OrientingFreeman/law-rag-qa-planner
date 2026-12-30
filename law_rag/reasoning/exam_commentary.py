@@ -128,3 +128,21 @@ class Commentary:
             references=sum(bool(r["targets"]) for r in self.rows),
             fingerprint=digest([sorted(self.sources.values()), self.rows]),
         )
+
+
+def existing_reviews(index, stem, text):
+    """Use existing issue maps for follow-up review only. Never assume textbook provenance."""
+    from .integrated_choices import suggest
+
+    result = suggest(text, stem, None, index.day)
+    keep = {"search", "hearsay", "confession", "agreement", "exclusion"}
+    topics = {
+        k: dict(issues=v["issues"], date_review=v["date_review"])
+        for k, v in result["modules"].items()
+        if k in keep
+    }
+    links = set()
+    for ref, names in result["reference_modules"].items():
+        if keep.intersection(names):
+            links.update(index.by_ref.get(ref, ()))
+    return dict(topics=topics, targets=sorted(links))

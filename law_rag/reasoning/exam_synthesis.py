@@ -5,7 +5,7 @@ from copy import deepcopy
 import re
 from .exam_doctrine_index import Doctrines
 from .exam_opinion_links import OpinionLinks
-from .exam_commentary import Commentary
+from .exam_commentary import Commentary, existing_reviews
 from .exam_lineage import Lineage
 from .exam_cascade import checked, expand, grounded, statutory_links
 from .exam_refutation import assess, trace
@@ -190,6 +190,7 @@ class Synthesis:
             claim = remove_heading(t, layout)
             keys = [r["id"] for r in c["retrieval"]["hits"] if r["id"] in self.index.units]
             c["analysis"] = dict(
+                existing=existing_reviews(self.index, row[0], claim),
                 reading=reading(claim).signature(),
                 commentary=self.books.lookup(row[0], claim, keys),
                 comparisons=[

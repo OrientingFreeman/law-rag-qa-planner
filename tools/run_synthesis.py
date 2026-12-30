@@ -152,6 +152,9 @@ def replay(folder, out, year, books=()):
         baseline140=digest(control),
         identical140=prev.freeze(control) == old_lock,
         inventory=system.describe(),
+        review_links=Counter(
+            k for r in records for c in r["checks"] for k in c["analysis"]["existing"]["topics"]
+        ),
         original_sources=PIN,
         spans=compare_spans(system.index),
         probe=independent_probe(system.index, exclude),

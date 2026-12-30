@@ -391,3 +391,13 @@ def test_private_commentary_has_no_power_to_change_a_vote(tmp_path):
 def test_dimension_and_quotation_scope_of_terms():
     assert refute("기록보관기간은 7개월이다.", "기록보관기간은 7일이다.").value is None
     assert not expand({}, "cpa.1.1")
+
+
+def test_known_evidence_topics_remain_review_only():
+    from law_rag.reasoning.exam_commentary import existing_reviews
+
+    idx = Doctrines(context(law("법원은 신청자료를 검토한다.", "cpa.314.0")))
+    refs = existing_reviews(idx, "", "진술불능과 제314조의 전문증거")
+    assert refs["topics"]["hearsay"]["date_review"]
+    assert refs["targets"] == ["cpa.314.0"]
+    assert "truth" not in refs
