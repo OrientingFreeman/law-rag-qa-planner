@@ -38,3 +38,27 @@ def test_audit_distinguishes_condition_and_missing_sources():
     assert inventory([row])["missing"] == {"1": 1}
     with pytest.raises(ValueError):
         inventory([row, row])
+
+
+def test_dual_binding_needs_reason_summary_and_issue():
+    from law_rag.reasoning.exam_reason_binding import attest
+    from law_rag.reasoning.exam_reason_catalog import extract
+
+    u = replace(
+        U, text="사건을 담당한 법원은 당사자의 서면 신청이 있는 경우에 기록을 보존하여야 한다."
+    )
+    row = dict(전문="【이 유】" + u.text, 판결요지=u.text, 판시사항="제목")
+
+    def run(row):
+        return attest(u, dict(extract(row), ref=u.ref, day=u.day), row)
+
+    assert run(row)[0]["kind"] == "whole"
+    for alt in (
+        dict(전문="【이 유】판단이 다르다."),
+        dict(전문=row["전문"] + " 반대의견"),
+        dict(판시사항="누락"),
+        dict(판결요지="다른 문장"),
+    ):
+        assert not run(dict(row, **alt))
+    with pytest.raises(ValueError):
+        attest(u, dict(extract(row), ref=u.ref, day=u.day), dict(row, 전문="changed"))
