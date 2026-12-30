@@ -243,3 +243,56 @@ def test_unreported_exception_is_not_assumed_false():
     assert r["sources"] == r["parsed"] == 9
     assert r["cases"] == r["structured"] == r["from_text"] == 45
     assert r["overclaim"] == 0
+
+
+def test_public_comparison_keeps_diagnostics_separate_and_aggregate():
+    from tools.run_transfer176 import DATA, read, digest
+    from tools.run_isolation177 import OPEN, PANEL, BINDINGS
+
+    lock = read(DATA / "exam_isolation177_lock.json")
+    s = read(DATA / "exam_isolation177_scores.json")
+    assert digest(lock) == s["lock"]
+    assert set(lock["references"]) == {"2019", "2020"}
+    assert (lock["open_plan"], lock["panel_plan"], lock["bindings"]) == (OPEN, PANEL, BINDINGS)
+    assert sum(m["count"] for m in lock["models"].values()) == 288
+    full = s["transfer"]["scores"]["all"]["full"]
+    assert (full["confirmed"], full["claims"], full["correct"], full["abstained"]) == (
+        79,
+        159,
+        4,
+        36,
+    )
+    assert s["transfer"]["scores"]["all"]["strict"]["confirmed"] == 9
+    assert s["open"]["paired"]["A_B"]["net"] == 7
+    assert s["open"]["arms"]["B"]["labelled"] == 76
+    assert s["same_B_C"]["count"] == 7
+    for name, panel in s["panel"].items():
+        assert set(panel["arms"]) == set("ABCDEF")
+        for arm in panel["arms"].values():
+            assert arm["correct"] + arm["incorrect"] + arm["abstained"] == 8
+
+    def check(value):
+        if isinstance(value, dict):
+            assert not (
+                {
+                    "raw",
+                    "id",
+                    "claim",
+                    "records",
+                    "body",
+                    "prompt",
+                    "logits",
+                    "key",
+                    "trace",
+                    "citations",
+                    "text",
+                }
+                & value.keys()
+            )
+            for v in value.values():
+                check(v)
+        elif isinstance(value, list):
+            for v in value:
+                check(v)
+
+    check(s)

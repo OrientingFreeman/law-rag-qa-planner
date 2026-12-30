@@ -1,0 +1,3003 @@
+{
+  "lock": "7b1930146b11e55f54306ab6b116c3018f5f311c8a272cffa999b5c9b14ab7a8",
+  "open": {
+    "arms": {
+      "A": {
+        "abstained": 29,
+        "accuracy": 65.96,
+        "compared": 47,
+        "correct": 31,
+        "correct_false": 3,
+        "correct_over_labelled": 40.79,
+        "correct_true": 28,
+        "count": 80,
+        "coverage": 61.84,
+        "distribution": {
+          "conditional": 31,
+          "false": 5,
+          "insufficient": 2,
+          "true": 42
+        },
+        "error_rate": 34.04,
+        "external": {
+          "abstained": 0,
+          "accuracy": null,
+          "compared": 0,
+          "correct": 0,
+          "correct_over_labelled": null,
+          "coverage": null,
+          "error_rate": null,
+          "incorrect": 0,
+          "labelled": 0
+        },
+        "false_labels": 30,
+        "incorrect": 16,
+        "labelled": 76,
+        "median_seconds": 3.2969999999999997,
+        "predicted_false_on_true": 2,
+        "predicted_true_on_false": 14,
+        "seconds": 365.37,
+        "tokens": 9575,
+        "true_labels": 46,
+        "unlabelled": 4
+      },
+      "B": {
+        "abstained": 25,
+        "accuracy": 74.51,
+        "compared": 51,
+        "correct": 38,
+        "correct_false": 5,
+        "correct_over_labelled": 50.0,
+        "correct_true": 33,
+        "count": 80,
+        "coverage": 67.11,
+        "distribution": {
+          "conditional": 27,
+          "false": 8,
+          "insufficient": 2,
+          "true": 43
+        },
+        "error_rate": 25.49,
+        "external": {
+          "abstained": 0,
+          "accuracy": null,
+          "compared": 0,
+          "correct": 0,
+          "correct_over_labelled": null,
+          "coverage": null,
+          "error_rate": null,
+          "incorrect": 0,
+          "labelled": 0
+        },
+        "false_labels": 30,
+        "incorrect": 13,
+        "labelled": 76,
+        "median_seconds": 6.439,
+        "predicted_false_on_true": 3,
+        "predicted_true_on_false": 10,
+        "seconds": 623.196,
+        "tokens": 18681,
+        "true_labels": 46,
+        "unlabelled": 4
+      }
+    },
+    "paired": {
+      "A_B": {
+        "changed": 43,
+        "gained": 17,
+        "lost": 10,
+        "net": 7
+      }
+    }
+  },
+  "panel": {
+    "2b": {
+      "arms": {
+        "A": {
+          "abstained": 0,
+          "accuracy": 37.5,
+          "compared": 8,
+          "correct": 3,
+          "correct_false": 3,
+          "correct_over_labelled": 37.5,
+          "correct_true": 0,
+          "count": 8,
+          "coverage": 100.0,
+          "distribution": {
+            "false": 8
+          },
+          "error_rate": 62.5,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 3,
+          "incorrect": 5,
+          "labelled": 8,
+          "median_seconds": 0.635,
+          "predicted_false_on_true": 5,
+          "predicted_true_on_false": 0,
+          "seconds": 5.024,
+          "tokens": 906,
+          "true_labels": 5,
+          "unlabelled": 0
+        },
+        "B": {
+          "abstained": 0,
+          "accuracy": 37.5,
+          "compared": 8,
+          "correct": 3,
+          "correct_false": 3,
+          "correct_over_labelled": 37.5,
+          "correct_true": 0,
+          "count": 8,
+          "coverage": 100.0,
+          "distribution": {
+            "false": 8
+          },
+          "error_rate": 62.5,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 3,
+          "incorrect": 5,
+          "labelled": 8,
+          "median_seconds": 1.237,
+          "predicted_false_on_true": 5,
+          "predicted_true_on_false": 0,
+          "seconds": 10.002,
+          "tokens": 1869,
+          "true_labels": 5,
+          "unlabelled": 0
+        },
+        "C": {
+          "abstained": 0,
+          "accuracy": 37.5,
+          "compared": 8,
+          "correct": 3,
+          "correct_false": 3,
+          "correct_over_labelled": 37.5,
+          "correct_true": 0,
+          "count": 8,
+          "coverage": 100.0,
+          "distribution": {
+            "false": 8
+          },
+          "error_rate": 62.5,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 3,
+          "incorrect": 5,
+          "labelled": 8,
+          "median_seconds": 1.2465000000000002,
+          "predicted_false_on_true": 5,
+          "predicted_true_on_false": 0,
+          "seconds": 9.982,
+          "tokens": 1871,
+          "true_labels": 5,
+          "unlabelled": 0
+        },
+        "D": {
+          "abstained": 0,
+          "accuracy": 37.5,
+          "compared": 8,
+          "correct": 3,
+          "correct_false": 3,
+          "correct_over_labelled": 37.5,
+          "correct_true": 0,
+          "count": 8,
+          "coverage": 100.0,
+          "distribution": {
+            "false": 8
+          },
+          "error_rate": 62.5,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 3,
+          "incorrect": 5,
+          "labelled": 8,
+          "median_seconds": 1.4304999999999999,
+          "predicted_false_on_true": 5,
+          "predicted_true_on_false": 0,
+          "seconds": 11.312,
+          "tokens": 2161,
+          "true_labels": 5,
+          "unlabelled": 0
+        },
+        "E": {
+          "abstained": 0,
+          "accuracy": 37.5,
+          "compared": 8,
+          "correct": 3,
+          "correct_false": 3,
+          "correct_over_labelled": 37.5,
+          "correct_true": 0,
+          "count": 8,
+          "coverage": 100.0,
+          "distribution": {
+            "false": 8
+          },
+          "error_rate": 62.5,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 3,
+          "incorrect": 5,
+          "labelled": 8,
+          "median_seconds": 1.5299999999999998,
+          "predicted_false_on_true": 5,
+          "predicted_true_on_false": 0,
+          "seconds": 12.137,
+          "tokens": 2302,
+          "true_labels": 5,
+          "unlabelled": 0
+        },
+        "F": {
+          "abstained": 0,
+          "accuracy": 37.5,
+          "compared": 8,
+          "correct": 3,
+          "correct_false": 3,
+          "correct_over_labelled": 37.5,
+          "correct_true": 0,
+          "count": 8,
+          "coverage": 100.0,
+          "distribution": {
+            "false": 8
+          },
+          "error_rate": 62.5,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 3,
+          "incorrect": 5,
+          "labelled": 8,
+          "median_seconds": 1.65,
+          "predicted_false_on_true": 5,
+          "predicted_true_on_false": 0,
+          "seconds": 13.034,
+          "tokens": 2502,
+          "true_labels": 5,
+          "unlabelled": 0
+        }
+      },
+      "paired": {
+        "A_B": {
+          "changed": 0,
+          "gained": 0,
+          "lost": 0,
+          "net": 0
+        },
+        "B_C": {
+          "changed": 0,
+          "gained": 0,
+          "lost": 0,
+          "net": 0
+        },
+        "C_D": {
+          "changed": 0,
+          "gained": 0,
+          "lost": 0,
+          "net": 0
+        },
+        "D_E": {
+          "changed": 0,
+          "gained": 0,
+          "lost": 0,
+          "net": 0
+        },
+        "E_F": {
+          "changed": 0,
+          "gained": 0,
+          "lost": 0,
+          "net": 0
+        }
+      }
+    },
+    "9b": {
+      "arms": {
+        "A": {
+          "abstained": 4,
+          "accuracy": 50.0,
+          "compared": 4,
+          "correct": 2,
+          "correct_false": 0,
+          "correct_over_labelled": 25.0,
+          "correct_true": 2,
+          "count": 8,
+          "coverage": 50.0,
+          "distribution": {
+            "conditional": 4,
+            "true": 4
+          },
+          "error_rate": 50.0,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 3,
+          "incorrect": 2,
+          "labelled": 8,
+          "median_seconds": 3.16,
+          "predicted_false_on_true": 0,
+          "predicted_true_on_false": 2,
+          "seconds": 33.433,
+          "tokens": 906,
+          "true_labels": 5,
+          "unlabelled": 0
+        },
+        "B": {
+          "abstained": 0,
+          "accuracy": 100.0,
+          "compared": 8,
+          "correct": 8,
+          "correct_false": 3,
+          "correct_over_labelled": 100.0,
+          "correct_true": 5,
+          "count": 8,
+          "coverage": 100.0,
+          "distribution": {
+            "false": 3,
+            "true": 5
+          },
+          "error_rate": 0.0,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 3,
+          "incorrect": 0,
+          "labelled": 8,
+          "median_seconds": 6.338,
+          "predicted_false_on_true": 0,
+          "predicted_true_on_false": 0,
+          "seconds": 61.206,
+          "tokens": 1869,
+          "true_labels": 5,
+          "unlabelled": 0
+        },
+        "C": {
+          "abstained": 0,
+          "accuracy": 87.5,
+          "compared": 8,
+          "correct": 7,
+          "correct_false": 2,
+          "correct_over_labelled": 87.5,
+          "correct_true": 5,
+          "count": 8,
+          "coverage": 100.0,
+          "distribution": {
+            "false": 2,
+            "true": 6
+          },
+          "error_rate": 12.5,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 3,
+          "incorrect": 1,
+          "labelled": 8,
+          "median_seconds": 5.2105,
+          "predicted_false_on_true": 0,
+          "predicted_true_on_false": 1,
+          "seconds": 46.207,
+          "tokens": 1871,
+          "true_labels": 5,
+          "unlabelled": 0
+        },
+        "D": {
+          "abstained": 2,
+          "accuracy": 100.0,
+          "compared": 6,
+          "correct": 6,
+          "correct_false": 1,
+          "correct_over_labelled": 75.0,
+          "correct_true": 5,
+          "count": 8,
+          "coverage": 75.0,
+          "distribution": {
+            "conditional": 1,
+            "false": 1,
+            "insufficient": 1,
+            "true": 5
+          },
+          "error_rate": 0.0,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 3,
+          "incorrect": 0,
+          "labelled": 8,
+          "median_seconds": 6.4135,
+          "predicted_false_on_true": 0,
+          "predicted_true_on_false": 0,
+          "seconds": 53.477,
+          "tokens": 2161,
+          "true_labels": 5,
+          "unlabelled": 0
+        },
+        "E": {
+          "abstained": 1,
+          "accuracy": 100.0,
+          "compared": 7,
+          "correct": 7,
+          "correct_false": 2,
+          "correct_over_labelled": 87.5,
+          "correct_true": 5,
+          "count": 8,
+          "coverage": 87.5,
+          "distribution": {
+            "false": 2,
+            "insufficient": 1,
+            "true": 5
+          },
+          "error_rate": 0.0,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 3,
+          "incorrect": 0,
+          "labelled": 8,
+          "median_seconds": 6.9045000000000005,
+          "predicted_false_on_true": 0,
+          "predicted_true_on_false": 0,
+          "seconds": 52.913,
+          "tokens": 2302,
+          "true_labels": 5,
+          "unlabelled": 0
+        },
+        "F": {
+          "abstained": 2,
+          "accuracy": 100.0,
+          "compared": 6,
+          "correct": 6,
+          "correct_false": 1,
+          "correct_over_labelled": 75.0,
+          "correct_true": 5,
+          "count": 8,
+          "coverage": 75.0,
+          "distribution": {
+            "conditional": 2,
+            "false": 1,
+            "true": 5
+          },
+          "error_rate": 0.0,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 3,
+          "incorrect": 0,
+          "labelled": 8,
+          "median_seconds": 7.149,
+          "predicted_false_on_true": 0,
+          "predicted_true_on_false": 0,
+          "seconds": 55.471,
+          "tokens": 2502,
+          "true_labels": 5,
+          "unlabelled": 0
+        }
+      },
+      "paired": {
+        "A_B": {
+          "changed": 6,
+          "gained": 6,
+          "lost": 0,
+          "net": 6
+        },
+        "B_C": {
+          "changed": 1,
+          "gained": 0,
+          "lost": 1,
+          "net": -1
+        },
+        "C_D": {
+          "changed": 2,
+          "gained": 0,
+          "lost": 1,
+          "net": -1
+        },
+        "D_E": {
+          "changed": 2,
+          "gained": 1,
+          "lost": 0,
+          "net": 1
+        },
+        "E_F": {
+          "changed": 2,
+          "gained": 0,
+          "lost": 1,
+          "net": -1
+        }
+      }
+    },
+    "gemma3-4b": {
+      "arms": {
+        "A": {
+          "abstained": 8,
+          "accuracy": null,
+          "compared": 0,
+          "correct": 0,
+          "correct_false": 0,
+          "correct_over_labelled": 0.0,
+          "correct_true": 0,
+          "count": 8,
+          "coverage": 0.0,
+          "distribution": {
+            "conditional": 3,
+            "insufficient": 5
+          },
+          "error_rate": null,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 3,
+          "incorrect": 0,
+          "labelled": 8,
+          "median_seconds": 1.48,
+          "predicted_false_on_true": 0,
+          "predicted_true_on_false": 0,
+          "seconds": 11.502,
+          "tokens": 915,
+          "true_labels": 5,
+          "unlabelled": 0
+        },
+        "B": {
+          "abstained": 5,
+          "accuracy": 66.67,
+          "compared": 3,
+          "correct": 2,
+          "correct_false": 0,
+          "correct_over_labelled": 25.0,
+          "correct_true": 2,
+          "count": 8,
+          "coverage": 37.5,
+          "distribution": {
+            "conditional": 4,
+            "insufficient": 1,
+            "true": 3
+          },
+          "error_rate": 33.33,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 3,
+          "incorrect": 1,
+          "labelled": 8,
+          "median_seconds": 2.832,
+          "predicted_false_on_true": 0,
+          "predicted_true_on_false": 1,
+          "seconds": 23.343,
+          "tokens": 1984,
+          "true_labels": 5,
+          "unlabelled": 0
+        },
+        "C": {
+          "abstained": 5,
+          "accuracy": 66.67,
+          "compared": 3,
+          "correct": 2,
+          "correct_false": 0,
+          "correct_over_labelled": 25.0,
+          "correct_true": 2,
+          "count": 8,
+          "coverage": 37.5,
+          "distribution": {
+            "conditional": 4,
+            "insufficient": 1,
+            "true": 3
+          },
+          "error_rate": 33.33,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 3,
+          "incorrect": 1,
+          "labelled": 8,
+          "median_seconds": 2.8114999999999997,
+          "predicted_false_on_true": 0,
+          "predicted_true_on_false": 1,
+          "seconds": 23.533,
+          "tokens": 1985,
+          "true_labels": 5,
+          "unlabelled": 0
+        },
+        "D": {
+          "abstained": 4,
+          "accuracy": 50.0,
+          "compared": 4,
+          "correct": 2,
+          "correct_false": 0,
+          "correct_over_labelled": 25.0,
+          "correct_true": 2,
+          "count": 8,
+          "coverage": 50.0,
+          "distribution": {
+            "conditional": 3,
+            "insufficient": 1,
+            "true": 4
+          },
+          "error_rate": 50.0,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 3,
+          "incorrect": 2,
+          "labelled": 8,
+          "median_seconds": 3.6319999999999997,
+          "predicted_false_on_true": 0,
+          "predicted_true_on_false": 2,
+          "seconds": 27.67,
+          "tokens": 2315,
+          "true_labels": 5,
+          "unlabelled": 0
+        },
+        "E": {
+          "abstained": 4,
+          "accuracy": 75.0,
+          "compared": 4,
+          "correct": 3,
+          "correct_false": 0,
+          "correct_over_labelled": 37.5,
+          "correct_true": 3,
+          "count": 8,
+          "coverage": 50.0,
+          "distribution": {
+            "conditional": 2,
+            "insufficient": 2,
+            "true": 4
+          },
+          "error_rate": 25.0,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 3,
+          "incorrect": 1,
+          "labelled": 8,
+          "median_seconds": 3.5885,
+          "predicted_false_on_true": 0,
+          "predicted_true_on_false": 1,
+          "seconds": 30.796,
+          "tokens": 2477,
+          "true_labels": 5,
+          "unlabelled": 0
+        },
+        "F": {
+          "abstained": 4,
+          "accuracy": 50.0,
+          "compared": 4,
+          "correct": 2,
+          "correct_false": 0,
+          "correct_over_labelled": 25.0,
+          "correct_true": 2,
+          "count": 8,
+          "coverage": 50.0,
+          "distribution": {
+            "conditional": 2,
+            "false": 1,
+            "insufficient": 2,
+            "true": 3
+          },
+          "error_rate": 50.0,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 3,
+          "incorrect": 2,
+          "labelled": 8,
+          "median_seconds": 4.167,
+          "predicted_false_on_true": 1,
+          "predicted_true_on_false": 1,
+          "seconds": 33.145,
+          "tokens": 2714,
+          "true_labels": 5,
+          "unlabelled": 0
+        }
+      },
+      "paired": {
+        "A_B": {
+          "changed": 5,
+          "gained": 2,
+          "lost": 0,
+          "net": 2
+        },
+        "B_C": {
+          "changed": 0,
+          "gained": 0,
+          "lost": 0,
+          "net": 0
+        },
+        "C_D": {
+          "changed": 5,
+          "gained": 1,
+          "lost": 1,
+          "net": 0
+        },
+        "D_E": {
+          "changed": 2,
+          "gained": 1,
+          "lost": 0,
+          "net": 1
+        },
+        "E_F": {
+          "changed": 1,
+          "gained": 0,
+          "lost": 1,
+          "net": -1
+        }
+      }
+    }
+  },
+  "review_pin": "ae49d6b60757a4bb63d82204a0623999ca80a4a4e2b462a7e5effe0ba625f9ba",
+  "role": "development_diagnostics",
+  "same_B_C": {
+    "changed": {
+      "2b": 0,
+      "9b": 0,
+      "gemma3-4b": 0
+    },
+    "count": 7
+  },
+  "signals": {
+    "authority_review": {
+      "arms": {
+        "A": {
+          "abstained": 0,
+          "accuracy": 50.0,
+          "compared": 2,
+          "correct": 1,
+          "correct_false": 0,
+          "correct_over_labelled": 50.0,
+          "correct_true": 1,
+          "count": 2,
+          "coverage": 100.0,
+          "distribution": {
+            "false": 1,
+            "true": 1
+          },
+          "error_rate": 50.0,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 0,
+          "incorrect": 1,
+          "labelled": 2,
+          "median_seconds": 3.1235,
+          "predicted_false_on_true": 1,
+          "predicted_true_on_false": 0,
+          "seconds": 6.247,
+          "tokens": 238,
+          "true_labels": 2,
+          "unlabelled": 0
+        },
+        "B": {
+          "abstained": 1,
+          "accuracy": 100.0,
+          "compared": 1,
+          "correct": 1,
+          "correct_false": 0,
+          "correct_over_labelled": 50.0,
+          "correct_true": 1,
+          "count": 2,
+          "coverage": 50.0,
+          "distribution": {
+            "conditional": 1,
+            "true": 1
+          },
+          "error_rate": 0.0,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 0,
+          "incorrect": 0,
+          "labelled": 2,
+          "median_seconds": 5.5405,
+          "predicted_false_on_true": 0,
+          "predicted_true_on_false": 0,
+          "seconds": 11.081,
+          "tokens": 469,
+          "true_labels": 2,
+          "unlabelled": 0
+        }
+      },
+      "paired": {
+        "A_B": {
+          "changed": 1,
+          "gained": 0,
+          "lost": 0,
+          "net": 0
+        }
+      }
+    },
+    "interpretation": {
+      "arms": {
+        "A": {
+          "abstained": 5,
+          "accuracy": 71.43,
+          "compared": 7,
+          "correct": 5,
+          "correct_false": 1,
+          "correct_over_labelled": 41.67,
+          "correct_true": 4,
+          "count": 12,
+          "coverage": 58.33,
+          "distribution": {
+            "conditional": 5,
+            "false": 1,
+            "true": 6
+          },
+          "error_rate": 28.57,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 6,
+          "incorrect": 2,
+          "labelled": 12,
+          "median_seconds": 2.726,
+          "predicted_false_on_true": 0,
+          "predicted_true_on_false": 2,
+          "seconds": 39.13,
+          "tokens": 1372,
+          "true_labels": 6,
+          "unlabelled": 0
+        },
+        "B": {
+          "abstained": 3,
+          "accuracy": 44.44,
+          "compared": 9,
+          "correct": 4,
+          "correct_false": 0,
+          "correct_over_labelled": 33.33,
+          "correct_true": 4,
+          "count": 12,
+          "coverage": 75.0,
+          "distribution": {
+            "conditional": 3,
+            "true": 9
+          },
+          "error_rate": 55.56,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 6,
+          "incorrect": 5,
+          "labelled": 12,
+          "median_seconds": 5.3580000000000005,
+          "predicted_false_on_true": 0,
+          "predicted_true_on_false": 5,
+          "seconds": 68.461,
+          "tokens": 2389,
+          "true_labels": 6,
+          "unlabelled": 0
+        }
+      },
+      "paired": {
+        "A_B": {
+          "changed": 5,
+          "gained": 1,
+          "lost": 2,
+          "net": -1
+        }
+      }
+    },
+    "no_close_candidate": {
+      "arms": {
+        "A": {
+          "abstained": 7,
+          "accuracy": 66.67,
+          "compared": 15,
+          "correct": 10,
+          "correct_false": 1,
+          "correct_over_labelled": 45.45,
+          "correct_true": 9,
+          "count": 26,
+          "coverage": 68.18,
+          "distribution": {
+            "conditional": 11,
+            "false": 2,
+            "true": 13
+          },
+          "error_rate": 33.33,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 8,
+          "incorrect": 5,
+          "labelled": 22,
+          "median_seconds": 3.3129999999999997,
+          "predicted_false_on_true": 1,
+          "predicted_true_on_false": 4,
+          "seconds": 122.425,
+          "tokens": 3189,
+          "true_labels": 14,
+          "unlabelled": 4
+        },
+        "B": {
+          "abstained": 14,
+          "accuracy": 75.0,
+          "compared": 8,
+          "correct": 6,
+          "correct_false": 0,
+          "correct_over_labelled": 27.27,
+          "correct_true": 6,
+          "count": 26,
+          "coverage": 36.36,
+          "distribution": {
+            "conditional": 17,
+            "false": 2,
+            "insufficient": 1,
+            "true": 6
+          },
+          "error_rate": 25.0,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 8,
+          "incorrect": 2,
+          "labelled": 22,
+          "median_seconds": 7.224,
+          "predicted_false_on_true": 2,
+          "predicted_true_on_false": 0,
+          "seconds": 225.085,
+          "tokens": 6455,
+          "true_labels": 14,
+          "unlabelled": 4
+        }
+      },
+      "paired": {
+        "A_B": {
+          "changed": 12,
+          "gained": 2,
+          "lost": 6,
+          "net": -4
+        }
+      }
+    },
+    "review_only": {
+      "arms": {
+        "A": {
+          "abstained": 12,
+          "accuracy": 56.25,
+          "compared": 16,
+          "correct": 9,
+          "correct_false": 1,
+          "correct_over_labelled": 32.14,
+          "correct_true": 8,
+          "count": 28,
+          "coverage": 57.14,
+          "distribution": {
+            "conditional": 11,
+            "false": 1,
+            "insufficient": 1,
+            "true": 15
+          },
+          "error_rate": 43.75,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 14,
+          "incorrect": 7,
+          "labelled": 28,
+          "median_seconds": 3.3965,
+          "predicted_false_on_true": 0,
+          "predicted_true_on_false": 7,
+          "seconds": 142.512,
+          "tokens": 3259,
+          "true_labels": 14,
+          "unlabelled": 0
+        },
+        "B": {
+          "abstained": 6,
+          "accuracy": 77.27,
+          "compared": 22,
+          "correct": 17,
+          "correct_false": 4,
+          "correct_over_labelled": 60.71,
+          "correct_true": 13,
+          "count": 28,
+          "coverage": 78.57,
+          "distribution": {
+            "conditional": 5,
+            "false": 5,
+            "insufficient": 1,
+            "true": 17
+          },
+          "error_rate": 22.73,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 14,
+          "incorrect": 5,
+          "labelled": 28,
+          "median_seconds": 6.152,
+          "predicted_false_on_true": 1,
+          "predicted_true_on_false": 4,
+          "seconds": 224.218,
+          "tokens": 6301,
+          "true_labels": 14,
+          "unlabelled": 0
+        }
+      },
+      "paired": {
+        "A_B": {
+          "changed": 18,
+          "gained": 9,
+          "lost": 1,
+          "net": 8
+        }
+      }
+    },
+    "scope_gap": {
+      "arms": {
+        "A": {
+          "abstained": 5,
+          "accuracy": 85.71,
+          "compared": 7,
+          "correct": 6,
+          "correct_false": 0,
+          "correct_over_labelled": 50.0,
+          "correct_true": 6,
+          "count": 12,
+          "coverage": 58.33,
+          "distribution": {
+            "conditional": 4,
+            "insufficient": 1,
+            "true": 7
+          },
+          "error_rate": 14.29,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 2,
+          "incorrect": 1,
+          "labelled": 12,
+          "median_seconds": 3.4255,
+          "predicted_false_on_true": 0,
+          "predicted_true_on_false": 1,
+          "seconds": 55.056,
+          "tokens": 1517,
+          "true_labels": 10,
+          "unlabelled": 0
+        },
+        "B": {
+          "abstained": 1,
+          "accuracy": 90.91,
+          "compared": 11,
+          "correct": 10,
+          "correct_false": 1,
+          "correct_over_labelled": 83.33,
+          "correct_true": 9,
+          "count": 12,
+          "coverage": 91.67,
+          "distribution": {
+            "conditional": 1,
+            "false": 1,
+            "true": 10
+          },
+          "error_rate": 9.09,
+          "external": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "false_labels": 2,
+          "incorrect": 1,
+          "labelled": 12,
+          "median_seconds": 6.633,
+          "predicted_false_on_true": 0,
+          "predicted_true_on_false": 1,
+          "seconds": 94.351,
+          "tokens": 3067,
+          "true_labels": 10,
+          "unlabelled": 0
+        }
+      },
+      "paired": {
+        "A_B": {
+          "changed": 7,
+          "gained": 5,
+          "lost": 1,
+          "net": 4
+        }
+      }
+    }
+  },
+  "transfer": {
+    "comparison_pool": [
+      20,
+      32,
+      155
+    ],
+    "fresh": {
+      "abstained": 154,
+      "accuracy": 100.0,
+      "compared": 1,
+      "correct": 1,
+      "correct_over_labelled": 0.65,
+      "coverage": 0.65,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 155
+    },
+    "guards": {
+      "cases": 45,
+      "from_text": 45,
+      "overclaim": 0,
+      "parsed": 9,
+      "sources": 9,
+      "structured": 45
+    },
+    "located": {
+      "restatement": {
+        "correct": 70,
+        "deferred": 45,
+        "total": 115,
+        "unsupported": 0
+      },
+      "reversal": {
+        "correct": 61,
+        "deferred": 54,
+        "total": 115,
+        "unsupported": 0
+      }
+    },
+    "purged_cases": 438,
+    "scores": {
+      "2019": {
+        "bm25_10": {
+          "abstained": 20,
+          "answered": 0,
+          "claims": 79,
+          "confirmed": 20,
+          "correct": 0,
+          "coverage": 25.32,
+          "expected": {
+            "abstained": 55,
+            "accuracy": 100.0,
+            "compared": 20,
+            "correct": 20,
+            "correct_over_labelled": 26.67,
+            "coverage": 26.67,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 75
+          },
+          "percent": 0.0,
+          "questions": 20,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 3,
+            "correct": 3,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 3
+          },
+          "target_80": false
+        },
+        "expanded": {
+          "abstained": 20,
+          "answered": 0,
+          "claims": 79,
+          "confirmed": 21,
+          "correct": 0,
+          "coverage": 26.58,
+          "expected": {
+            "abstained": 54,
+            "accuracy": 100.0,
+            "compared": 21,
+            "correct": 21,
+            "correct_over_labelled": 28.0,
+            "coverage": 28.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 75
+          },
+          "percent": 0.0,
+          "questions": 20,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 3,
+            "correct": 3,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 3
+          },
+          "target_80": false
+        },
+        "full": {
+          "abstained": 19,
+          "answered": 1,
+          "claims": 79,
+          "confirmed": 36,
+          "correct": 1,
+          "coverage": 45.57,
+          "expected": {
+            "abstained": 39,
+            "accuracy": 100.0,
+            "compared": 36,
+            "correct": 36,
+            "correct_over_labelled": 48.0,
+            "coverage": 48.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 75
+          },
+          "percent": 5.0,
+          "questions": 20,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 3,
+            "correct": 3,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 3
+          },
+          "target_80": false
+        },
+        "neither": {
+          "abstained": 20,
+          "answered": 0,
+          "claims": 79,
+          "confirmed": 11,
+          "correct": 0,
+          "coverage": 13.92,
+          "expected": {
+            "abstained": 64,
+            "accuracy": 100.0,
+            "compared": 11,
+            "correct": 11,
+            "correct_over_labelled": 14.67,
+            "coverage": 14.67,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 75
+          },
+          "percent": 0.0,
+          "questions": 20,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 3,
+            "correct": 3,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 3
+          },
+          "target_80": false
+        },
+        "no_curated": {
+          "abstained": 20,
+          "answered": 0,
+          "claims": 79,
+          "confirmed": 15,
+          "correct": 0,
+          "coverage": 18.99,
+          "expected": {
+            "abstained": 60,
+            "accuracy": 100.0,
+            "compared": 15,
+            "correct": 15,
+            "correct_over_labelled": 20.0,
+            "coverage": 20.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 75
+          },
+          "percent": 0.0,
+          "questions": 20,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 3,
+            "correct": 3,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 3
+          },
+          "target_80": false
+        },
+        "no_specialized": {
+          "abstained": 19,
+          "answered": 1,
+          "claims": 79,
+          "confirmed": 32,
+          "correct": 1,
+          "coverage": 40.51,
+          "expected": {
+            "abstained": 43,
+            "accuracy": 100.0,
+            "compared": 32,
+            "correct": 32,
+            "correct_over_labelled": 42.67,
+            "coverage": 42.67,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 75
+          },
+          "percent": 5.0,
+          "questions": 20,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 3,
+            "correct": 3,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 3
+          },
+          "target_80": false
+        },
+        "recurring": {
+          "abstained": 20,
+          "answered": 0,
+          "claims": 79,
+          "confirmed": 10,
+          "correct": 0,
+          "coverage": 12.66,
+          "expected": {
+            "abstained": 65,
+            "accuracy": 100.0,
+            "compared": 10,
+            "correct": 10,
+            "correct_over_labelled": 13.33,
+            "coverage": 13.33,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 75
+          },
+          "percent": 0.0,
+          "questions": 20,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 1,
+            "accuracy": 100.0,
+            "compared": 2,
+            "correct": 2,
+            "correct_over_labelled": 66.67,
+            "coverage": 66.67,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 3
+          },
+          "target_80": false
+        },
+        "strict": {
+          "abstained": 20,
+          "answered": 0,
+          "claims": 79,
+          "confirmed": 3,
+          "correct": 0,
+          "coverage": 3.8,
+          "expected": {
+            "abstained": 72,
+            "accuracy": 100.0,
+            "compared": 3,
+            "correct": 3,
+            "correct_over_labelled": 4.0,
+            "coverage": 4.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 75
+          },
+          "percent": 0.0,
+          "questions": 20,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 1,
+            "accuracy": 100.0,
+            "compared": 2,
+            "correct": 2,
+            "correct_over_labelled": 66.67,
+            "coverage": 66.67,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 3
+          },
+          "target_80": false
+        },
+        "strict_recurring": {
+          "abstained": 20,
+          "answered": 0,
+          "claims": 79,
+          "confirmed": 2,
+          "correct": 0,
+          "coverage": 2.53,
+          "expected": {
+            "abstained": 73,
+            "accuracy": 100.0,
+            "compared": 2,
+            "correct": 2,
+            "correct_over_labelled": 2.67,
+            "coverage": 2.67,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 75
+          },
+          "percent": 0.0,
+          "questions": 20,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 1,
+            "accuracy": 100.0,
+            "compared": 2,
+            "correct": 2,
+            "correct_over_labelled": 66.67,
+            "coverage": 66.67,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 3
+          },
+          "target_80": false
+        }
+      },
+      "2020": {
+        "bm25_10": {
+          "abstained": 19,
+          "answered": 1,
+          "claims": 80,
+          "confirmed": 31,
+          "correct": 1,
+          "coverage": 38.75,
+          "expected": {
+            "abstained": 49,
+            "accuracy": 100.0,
+            "compared": 31,
+            "correct": 31,
+            "correct_over_labelled": 38.75,
+            "coverage": 38.75,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 80
+          },
+          "percent": 5.0,
+          "questions": 20,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 5,
+            "correct": 5,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 5
+          },
+          "target_80": false
+        },
+        "expanded": {
+          "abstained": 19,
+          "answered": 1,
+          "claims": 80,
+          "confirmed": 33,
+          "correct": 1,
+          "coverage": 41.25,
+          "expected": {
+            "abstained": 47,
+            "accuracy": 100.0,
+            "compared": 33,
+            "correct": 33,
+            "correct_over_labelled": 41.25,
+            "coverage": 41.25,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 80
+          },
+          "percent": 5.0,
+          "questions": 20,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 5,
+            "correct": 5,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 5
+          },
+          "target_80": false
+        },
+        "full": {
+          "abstained": 17,
+          "answered": 3,
+          "claims": 80,
+          "confirmed": 43,
+          "correct": 3,
+          "coverage": 53.75,
+          "expected": {
+            "abstained": 37,
+            "accuracy": 100.0,
+            "compared": 43,
+            "correct": 43,
+            "correct_over_labelled": 53.75,
+            "coverage": 53.75,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 80
+          },
+          "percent": 15.0,
+          "questions": 20,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 5,
+            "correct": 5,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 5
+          },
+          "target_80": false
+        },
+        "neither": {
+          "abstained": 20,
+          "answered": 0,
+          "claims": 80,
+          "confirmed": 15,
+          "correct": 0,
+          "coverage": 18.75,
+          "expected": {
+            "abstained": 65,
+            "accuracy": 100.0,
+            "compared": 15,
+            "correct": 15,
+            "correct_over_labelled": 18.75,
+            "coverage": 18.75,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 80
+          },
+          "percent": 0.0,
+          "questions": 20,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 5,
+            "correct": 5,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 5
+          },
+          "target_80": false
+        },
+        "no_curated": {
+          "abstained": 20,
+          "answered": 0,
+          "claims": 80,
+          "confirmed": 21,
+          "correct": 0,
+          "coverage": 26.25,
+          "expected": {
+            "abstained": 59,
+            "accuracy": 100.0,
+            "compared": 21,
+            "correct": 21,
+            "correct_over_labelled": 26.25,
+            "coverage": 26.25,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 80
+          },
+          "percent": 0.0,
+          "questions": 20,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 5,
+            "correct": 5,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 5
+          },
+          "target_80": false
+        },
+        "no_specialized": {
+          "abstained": 20,
+          "answered": 0,
+          "claims": 80,
+          "confirmed": 37,
+          "correct": 0,
+          "coverage": 46.25,
+          "expected": {
+            "abstained": 43,
+            "accuracy": 100.0,
+            "compared": 37,
+            "correct": 37,
+            "correct_over_labelled": 46.25,
+            "coverage": 46.25,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 80
+          },
+          "percent": 0.0,
+          "questions": 20,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 5,
+            "correct": 5,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 5
+          },
+          "target_80": false
+        },
+        "recurring": {
+          "abstained": 20,
+          "answered": 0,
+          "claims": 80,
+          "confirmed": 20,
+          "correct": 0,
+          "coverage": 25.0,
+          "expected": {
+            "abstained": 60,
+            "accuracy": 100.0,
+            "compared": 20,
+            "correct": 20,
+            "correct_over_labelled": 25.0,
+            "coverage": 25.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 80
+          },
+          "percent": 0.0,
+          "questions": 20,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 1,
+            "accuracy": 100.0,
+            "compared": 4,
+            "correct": 4,
+            "correct_over_labelled": 80.0,
+            "coverage": 80.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 5
+          },
+          "target_80": false
+        },
+        "strict": {
+          "abstained": 20,
+          "answered": 0,
+          "claims": 80,
+          "confirmed": 6,
+          "correct": 0,
+          "coverage": 7.5,
+          "expected": {
+            "abstained": 74,
+            "accuracy": 100.0,
+            "compared": 6,
+            "correct": 6,
+            "correct_over_labelled": 7.5,
+            "coverage": 7.5,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 80
+          },
+          "percent": 0.0,
+          "questions": 20,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 1,
+            "accuracy": 100.0,
+            "compared": 4,
+            "correct": 4,
+            "correct_over_labelled": 80.0,
+            "coverage": 80.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 5
+          },
+          "target_80": false
+        },
+        "strict_recurring": {
+          "abstained": 20,
+          "answered": 0,
+          "claims": 80,
+          "confirmed": 4,
+          "correct": 0,
+          "coverage": 5.0,
+          "expected": {
+            "abstained": 76,
+            "accuracy": 100.0,
+            "compared": 4,
+            "correct": 4,
+            "correct_over_labelled": 5.0,
+            "coverage": 5.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 80
+          },
+          "percent": 0.0,
+          "questions": 20,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 1,
+            "accuracy": 100.0,
+            "compared": 4,
+            "correct": 4,
+            "correct_over_labelled": 80.0,
+            "coverage": 80.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 5
+          },
+          "target_80": false
+        }
+      },
+      "all": {
+        "bm25_10": {
+          "abstained": 39,
+          "answered": 1,
+          "claims": 159,
+          "confirmed": 51,
+          "correct": 1,
+          "coverage": 32.08,
+          "expected": {
+            "abstained": 104,
+            "accuracy": 100.0,
+            "compared": 51,
+            "correct": 51,
+            "correct_over_labelled": 32.9,
+            "coverage": 32.9,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 155
+          },
+          "percent": 2.5,
+          "questions": 40,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 8,
+            "correct": 8,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 8
+          },
+          "target_80": false
+        },
+        "expanded": {
+          "abstained": 39,
+          "answered": 1,
+          "claims": 159,
+          "confirmed": 54,
+          "correct": 1,
+          "coverage": 33.96,
+          "expected": {
+            "abstained": 101,
+            "accuracy": 100.0,
+            "compared": 54,
+            "correct": 54,
+            "correct_over_labelled": 34.84,
+            "coverage": 34.84,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 155
+          },
+          "percent": 2.5,
+          "questions": 40,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 8,
+            "correct": 8,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 8
+          },
+          "target_80": false
+        },
+        "full": {
+          "abstained": 36,
+          "answered": 4,
+          "claims": 159,
+          "confirmed": 79,
+          "correct": 4,
+          "coverage": 49.69,
+          "expected": {
+            "abstained": 76,
+            "accuracy": 100.0,
+            "compared": 79,
+            "correct": 79,
+            "correct_over_labelled": 50.97,
+            "coverage": 50.97,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 155
+          },
+          "percent": 10.0,
+          "questions": 40,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 8,
+            "correct": 8,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 8
+          },
+          "target_80": false
+        },
+        "neither": {
+          "abstained": 40,
+          "answered": 0,
+          "claims": 159,
+          "confirmed": 26,
+          "correct": 0,
+          "coverage": 16.35,
+          "expected": {
+            "abstained": 129,
+            "accuracy": 100.0,
+            "compared": 26,
+            "correct": 26,
+            "correct_over_labelled": 16.77,
+            "coverage": 16.77,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 155
+          },
+          "percent": 0.0,
+          "questions": 40,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 8,
+            "correct": 8,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 8
+          },
+          "target_80": false
+        },
+        "no_curated": {
+          "abstained": 40,
+          "answered": 0,
+          "claims": 159,
+          "confirmed": 36,
+          "correct": 0,
+          "coverage": 22.64,
+          "expected": {
+            "abstained": 119,
+            "accuracy": 100.0,
+            "compared": 36,
+            "correct": 36,
+            "correct_over_labelled": 23.23,
+            "coverage": 23.23,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 155
+          },
+          "percent": 0.0,
+          "questions": 40,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 8,
+            "correct": 8,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 8
+          },
+          "target_80": false
+        },
+        "no_specialized": {
+          "abstained": 39,
+          "answered": 1,
+          "claims": 159,
+          "confirmed": 69,
+          "correct": 1,
+          "coverage": 43.4,
+          "expected": {
+            "abstained": 86,
+            "accuracy": 100.0,
+            "compared": 69,
+            "correct": 69,
+            "correct_over_labelled": 44.52,
+            "coverage": 44.52,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 155
+          },
+          "percent": 2.5,
+          "questions": 40,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 8,
+            "correct": 8,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 8
+          },
+          "target_80": false
+        },
+        "recurring": {
+          "abstained": 40,
+          "answered": 0,
+          "claims": 159,
+          "confirmed": 30,
+          "correct": 0,
+          "coverage": 18.87,
+          "expected": {
+            "abstained": 125,
+            "accuracy": 100.0,
+            "compared": 30,
+            "correct": 30,
+            "correct_over_labelled": 19.35,
+            "coverage": 19.35,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 155
+          },
+          "percent": 0.0,
+          "questions": 40,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 2,
+            "accuracy": 100.0,
+            "compared": 6,
+            "correct": 6,
+            "correct_over_labelled": 75.0,
+            "coverage": 75.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 8
+          },
+          "target_80": false
+        },
+        "strict": {
+          "abstained": 40,
+          "answered": 0,
+          "claims": 159,
+          "confirmed": 9,
+          "correct": 0,
+          "coverage": 5.66,
+          "expected": {
+            "abstained": 146,
+            "accuracy": 100.0,
+            "compared": 9,
+            "correct": 9,
+            "correct_over_labelled": 5.81,
+            "coverage": 5.81,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 155
+          },
+          "percent": 0.0,
+          "questions": 40,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 2,
+            "accuracy": 100.0,
+            "compared": 6,
+            "correct": 6,
+            "correct_over_labelled": 75.0,
+            "coverage": 75.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 8
+          },
+          "target_80": false
+        },
+        "strict_recurring": {
+          "abstained": 40,
+          "answered": 0,
+          "claims": 159,
+          "confirmed": 6,
+          "correct": 0,
+          "coverage": 3.77,
+          "expected": {
+            "abstained": 149,
+            "accuracy": 100.0,
+            "compared": 6,
+            "correct": 6,
+            "correct_over_labelled": 3.87,
+            "coverage": 3.87,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 155
+          },
+          "percent": 0.0,
+          "questions": 40,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 2,
+            "accuracy": 100.0,
+            "compared": 6,
+            "correct": 6,
+            "correct_over_labelled": 75.0,
+            "coverage": 75.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 8
+          },
+          "target_80": false
+        }
+      },
+      "distinct": {
+        "bm25_10": {
+          "abstained": 34,
+          "answered": 1,
+          "claims": 139,
+          "confirmed": 43,
+          "correct": 1,
+          "coverage": 30.94,
+          "expected": {
+            "abstained": 92,
+            "accuracy": 100.0,
+            "compared": 43,
+            "correct": 43,
+            "correct_over_labelled": 31.85,
+            "coverage": 31.85,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 135
+          },
+          "percent": 2.86,
+          "questions": 35,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 5,
+            "correct": 5,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 5
+          },
+          "target_80": false
+        },
+        "expanded": {
+          "abstained": 34,
+          "answered": 1,
+          "claims": 139,
+          "confirmed": 46,
+          "correct": 1,
+          "coverage": 33.09,
+          "expected": {
+            "abstained": 89,
+            "accuracy": 100.0,
+            "compared": 46,
+            "correct": 46,
+            "correct_over_labelled": 34.07,
+            "coverage": 34.07,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 135
+          },
+          "percent": 2.86,
+          "questions": 35,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 5,
+            "correct": 5,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 5
+          },
+          "target_80": false
+        },
+        "full": {
+          "abstained": 32,
+          "answered": 3,
+          "claims": 139,
+          "confirmed": 66,
+          "correct": 3,
+          "coverage": 47.48,
+          "expected": {
+            "abstained": 69,
+            "accuracy": 100.0,
+            "compared": 66,
+            "correct": 66,
+            "correct_over_labelled": 48.89,
+            "coverage": 48.89,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 135
+          },
+          "percent": 8.57,
+          "questions": 35,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 5,
+            "correct": 5,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 5
+          },
+          "target_80": false
+        },
+        "neither": {
+          "abstained": 35,
+          "answered": 0,
+          "claims": 139,
+          "confirmed": 21,
+          "correct": 0,
+          "coverage": 15.11,
+          "expected": {
+            "abstained": 114,
+            "accuracy": 100.0,
+            "compared": 21,
+            "correct": 21,
+            "correct_over_labelled": 15.56,
+            "coverage": 15.56,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 135
+          },
+          "percent": 0.0,
+          "questions": 35,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 5,
+            "correct": 5,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 5
+          },
+          "target_80": false
+        },
+        "no_curated": {
+          "abstained": 35,
+          "answered": 0,
+          "claims": 139,
+          "confirmed": 29,
+          "correct": 0,
+          "coverage": 20.86,
+          "expected": {
+            "abstained": 106,
+            "accuracy": 100.0,
+            "compared": 29,
+            "correct": 29,
+            "correct_over_labelled": 21.48,
+            "coverage": 21.48,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 135
+          },
+          "percent": 0.0,
+          "questions": 35,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 5,
+            "correct": 5,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 5
+          },
+          "target_80": false
+        },
+        "no_specialized": {
+          "abstained": 34,
+          "answered": 1,
+          "claims": 139,
+          "confirmed": 58,
+          "correct": 1,
+          "coverage": 41.73,
+          "expected": {
+            "abstained": 77,
+            "accuracy": 100.0,
+            "compared": 58,
+            "correct": 58,
+            "correct_over_labelled": 42.96,
+            "coverage": 42.96,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 135
+          },
+          "percent": 2.86,
+          "questions": 35,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 0,
+            "accuracy": 100.0,
+            "compared": 5,
+            "correct": 5,
+            "correct_over_labelled": 100.0,
+            "coverage": 100.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 5
+          },
+          "target_80": false
+        },
+        "recurring": {
+          "abstained": 35,
+          "answered": 0,
+          "claims": 139,
+          "confirmed": 23,
+          "correct": 0,
+          "coverage": 16.55,
+          "expected": {
+            "abstained": 112,
+            "accuracy": 100.0,
+            "compared": 23,
+            "correct": 23,
+            "correct_over_labelled": 17.04,
+            "coverage": 17.04,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 135
+          },
+          "percent": 0.0,
+          "questions": 35,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 2,
+            "accuracy": 100.0,
+            "compared": 3,
+            "correct": 3,
+            "correct_over_labelled": 60.0,
+            "coverage": 60.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 5
+          },
+          "target_80": false
+        },
+        "strict": {
+          "abstained": 35,
+          "answered": 0,
+          "claims": 139,
+          "confirmed": 5,
+          "correct": 0,
+          "coverage": 3.6,
+          "expected": {
+            "abstained": 130,
+            "accuracy": 100.0,
+            "compared": 5,
+            "correct": 5,
+            "correct_over_labelled": 3.7,
+            "coverage": 3.7,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 135
+          },
+          "percent": 0.0,
+          "questions": 35,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 2,
+            "accuracy": 100.0,
+            "compared": 3,
+            "correct": 3,
+            "correct_over_labelled": 60.0,
+            "coverage": 60.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 5
+          },
+          "target_80": false
+        },
+        "strict_recurring": {
+          "abstained": 35,
+          "answered": 0,
+          "claims": 139,
+          "confirmed": 3,
+          "correct": 0,
+          "coverage": 2.16,
+          "expected": {
+            "abstained": 132,
+            "accuracy": 100.0,
+            "compared": 3,
+            "correct": 3,
+            "correct_over_labelled": 2.22,
+            "coverage": 2.22,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 135
+          },
+          "percent": 0.0,
+          "questions": 35,
+          "review": {
+            "abstained": 0,
+            "accuracy": null,
+            "compared": 0,
+            "correct": 0,
+            "correct_over_labelled": null,
+            "coverage": null,
+            "error_rate": null,
+            "incorrect": 0,
+            "labelled": 0
+          },
+          "sample": {
+            "abstained": 2,
+            "accuracy": 100.0,
+            "compared": 3,
+            "correct": 3,
+            "correct_over_labelled": 60.0,
+            "coverage": 60.0,
+            "error_rate": 0.0,
+            "incorrect": 0,
+            "labelled": 5
+          },
+          "target_80": false
+        }
+      }
+    },
+    "stats": {
+      "any_anchor_top5": 73,
+      "conditional": 61,
+      "fresh_decided": 1,
+      "fresh_located": 115,
+      "fresh_modal": 49,
+      "resolved": 79,
+      "signal_authority_review": 2,
+      "signal_interpretation": 12,
+      "signal_no_close_candidate": 26,
+      "signal_review_only": 28,
+      "signal_scope_gap": 12,
+      "unresolved": 80,
+      "with_located_candidate": 57,
+      "with_whole_candidate": 56
+    },
+    "synthetic": {
+      "actor": {
+        "correct": 24,
+        "deferred": 24,
+        "total": 24,
+        "unsupported": 0
+      },
+      "missing_condition": {
+        "correct": 24,
+        "deferred": 24,
+        "total": 24,
+        "unsupported": 0
+      },
+      "negation": {
+        "correct": 24,
+        "deferred": 0,
+        "total": 24,
+        "unsupported": 0
+      },
+      "paraphrase": {
+        "correct": 24,
+        "deferred": 0,
+        "total": 24,
+        "unsupported": 0
+      }
+    }
+  },
+  "version": 177
+}
