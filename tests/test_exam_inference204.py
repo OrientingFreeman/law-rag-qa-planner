@@ -305,3 +305,42 @@ def test_204_generated_scope_contrasts():
             assert (p[0]["truth"] if p else None) is expected, (kind, q, test)
             tested += 1
     assert tested == 1200
+
+
+def test_204_published_results():
+    from tools.run_inference204 import LOCK, DATA, STAGES, read, code, old, HISTORY
+
+    lock = read(LOCK)
+    report = read(DATA / "exam_inference204_scores.json")
+    assert lock["role"] == "development" and lock["version"] == 204
+    assert lock["code"] == code() and report["lock"] == digest(lock)
+    assert lock["baseline"] == digest(read(old.LOCK)) and lock["history"] == HISTORY
+    assert (
+        set(lock["predictions"])
+        == set(lock["diagnosis"])
+        == set(report["years"])
+        == {"2019", "2020"}
+    )
+    assert report["overall"]["194"] == read(DATA / "exam_doctrine194_scores.json")["overall"]["194"]
+    stats = report["diagnostics"]
+    assert sum(d["total"] for d in stats.values()) == 77
+    assert sum(sum(d["pilot"].values()) for d in stats.values()) == 12
+    for year, d in stats.items():
+        assert d["total"] == sum(d["reasons"].values()) == d["searched"] + d["features"]["held"]
+        base = report["years"][year]["194"]
+        assert d["total"] == base["claims"] - base["confirmed"]
+    for s in STAGES:
+        row = report["overall"][str(s)]
+        gaps = row["unresolved_per_question"]
+        assert row["correct"] <= row["answered"] <= gaps.get("0", 0)
+        assert row["questions"] == sum(gaps.values()) == 40
+        assert (
+            row["claims"]
+            == row["confirmed"] + sum(int(n) * count for n, count in gaps.items())
+            == 159
+        )
+        for key in ("correct", "answered", "questions", "confirmed", "claims"):
+            assert row[key] == sum(r[str(s)][key] for r in report["years"].values())
+    assert report["transitions"]["194-204"] == {"added": 1, "lost": 0, "reversed": 0, "shared": 82}
+    assert row["confirmed"] == row["agreement"]["correct"] == 83
+    assert row["correct"] == row["answered"] == 5
