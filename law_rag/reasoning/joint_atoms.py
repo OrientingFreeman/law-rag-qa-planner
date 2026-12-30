@@ -9,7 +9,7 @@ from .exam_modality import standard
 from .joint_meaning import normalize
 
 JOIN = re.compile(
-    r"(?P<end>있|없|하|되)(?:으며|며|고|지만),?\s+|(?<=다)\.\s*(?P<link>그리고|또한|그러나|다만|단|또는)[,，]?\s+"
+    r"(?P<end>있|없|하)(?:으며|며|고|지만),?\s+|(?<=다)\.\s*(?P<link>그리고|또한|그러나|다만|단|또는)[,，]?\s+"
 )
 TOPIC = re.compile(rf"^(?:{ROLES})[은는이가]\s+")
 LIMIT = re.compile(
@@ -61,7 +61,7 @@ def split(text):
         end = m.start() + int(bool(m["end"]))
         raw = text[start:end].strip()
         if m["end"] and not re.search(
-            r"(?:수\s*있|수\s*없|효력[이가]\s*없|해야\s*하|하여야\s*하|한다는\s*것은\s*아니|된다|없|있)$",
+            r"(?:수\s*있|수\s*없|효력[이가]\s*없|해야\s*하|하여야\s*하|없|있)$",
             raw,
         ):
             return None
