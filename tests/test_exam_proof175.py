@@ -73,3 +73,16 @@ def test_narrow_reason_projection_is_not_whole_authority():
     row = dict(전문="【이 유】" + part, 판결요지=start + part, 판시사항="제목")
     v = attest(replace(U, text=start + part), dict(extract(row), ref=U.ref, day=U.day), row)
     assert [p["kind"] for p in v] == ["classification"]
+
+
+def test_rank_uses_bodies_and_independent_citation_channels():
+    from law_rag.reasoning.exam_grounded_search import LegalIndex
+
+    v = replace(U, key="v", ref="18도2", text="신청에 따른 결정의 고지")
+    w = replace(U, key="w", title="other")
+    ix = LegalIndex({x.key: x for x in (U, v, w)}, U.day, [(v.ref, U.ref)])
+    r = ix.find("", "신청을 받아야 하는지 여부")
+    assert len(r["channels"]["scoped"]) == 2 and v.key in r["channels"]["citation"]
+    assert ix.find("", "형사소송법 제10조의 신청")["missing"]
+    with pytest.raises(ValueError):
+        LegalIndex({U.key: U}, "2018-01-01")
