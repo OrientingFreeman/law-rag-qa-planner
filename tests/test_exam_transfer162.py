@@ -148,3 +148,29 @@ def test_cycles_opposed_conclusions_and_exceptions():
     claim = "법원은 결과를 통지해야 한다."
     assert not list(g.prove(claim, History("")))
     assert [p["truth"] for p in g.prove(claim, History("동의가 있다."))] == [False]
+
+
+def test_allegations_are_observations_not_a_verdict():
+    from law_rag.reasoning.exam_case_transfer import allegations, observations
+
+    a = allegations(
+        "‘甲이 2020. 5. 2. 乙에게 교부하였다’라고 기소하였다가 ‘甲이 2020. 5. 3. 丙에게 대여하였다’로 변경하였다."
+    )
+    assert a["review"] and "truth" not in a and "actors" not in a["changed"]
+    assert set(a["changed"]) == {"people", "dates", "counterparts", "actions"}
+    assert observations("2021. 2. 29. 제출")["invalid_date"]
+    assert not allegations("‘甲이 제출했다’라고 진술하였다.")
+
+
+def test_missing_statute_and_ambiguous_role_block_paths():
+    from law_rag.reasoning.exam_case_transfer import extend
+
+    g = graph("법원은 자료를 제출해야 한다.")
+    g.asof.provenance = lambda p: None
+    with pytest.raises(ValueError):
+        list(g.prove("법원은 자료를 제출해야 한다.", History("")))
+    assert not History("甲은 피고인이다. 甲은 피의자가 되었다.").bind(
+        "甲은 현재 기록을 열람할 수 있다."
+    )
+    c = dict(state="TRUE", proofs=[dict(truth=True)])
+    assert extend([c], [[dict(truth=False)]])[0]["state"] == "CONFLICT" and c["state"] == "TRUE"
