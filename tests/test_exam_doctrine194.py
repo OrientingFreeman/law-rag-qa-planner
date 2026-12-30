@@ -76,3 +76,48 @@ def test_192_no_future_veto_or_link_and_no_majority_vote():
     )
     assert not Timeline(docs, "2019-01-01", versions[1:], {}).bridge("a", "cpa.1.1")
     assert not Timeline({**docs, "dup": doc()}, "2019-01-01", versions, {}).bridge("a", "cpa.1.1")
+
+
+from law_rag.reasoning.doctrine_topics import Topics
+from types import SimpleNamespace
+
+
+def test_193_page_bound_positions_and_no_future_book():
+    topics = Topics(
+        Timeline({"p": doc()}, "2020-01-01", [], {}),
+        {"cpa.318.1": SimpleNamespace(day="2017-01-01", ref="318")},
+    )
+    assert topics.tree["agreement.counsel"]["targets"] == ["cpa.318.1"]
+    assert (
+        topics.lookup("피고인의 명시적 반대에도 변호인이 증거동의를 하였다.")["role"]
+        == "search_only"
+    )
+    data = dict(
+        schema_version="0.1.0",
+        manifest=dict(
+            document_id="local",
+            title="예시",
+            edition="1",
+            source_type="authored_fixture",
+            rights_status="authored",
+            page_start=1,
+            page_end=1,
+        ),
+        pages=[
+            dict(
+                page_number=1,
+                printed_page_label="1",
+                text="통설은 형사소송법 제318조의 취지를 설명한다. 소수설은 예외를 인정한다. 필자는 원칙을 강조한다. 대법원 2015도1 판결을 검토한다.",
+            )
+        ],
+    )
+    meta = dict(author="테스트", chapters={1: "증거"})
+    with pytest.raises(ValueError):
+        topics.ingest(data, "2021-01-01", **meta)
+    topics.ingest(data, "2019-01-01", **meta)
+    rows = topics.book.rows
+    assert [r["position"] for r in rows] == [["통설"], ["소수설"], ["author"], ["precedent"]]
+    assert rows[-1]["targets"] == ["p"] and rows[0]["facets"] == ["purpose"]
+    assert "agreement.counsel" in rows[0]["nodes"] and all(
+        "truth" not in r and "text" not in r for r in rows
+    )
