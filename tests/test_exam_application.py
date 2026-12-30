@@ -1,9 +1,37 @@
 from dataclasses import replace
 from types import SimpleNamespace
 import pytest
-
 from law_rag.reasoning.exam_authorities import Unit
 from law_rag.reasoning.exam_fact_bindings import apply_condition, extract
+from law_rag.reasoning.exam_clock import stamps, compare_clock, calendar_rules
+from law_rag.reasoning.exam_roles import instantiate
+from law_rag.reasoning.exam_guards import exception_proof, mandatory_counsel
+from law_rag.reasoning.exam_links import linked_claims
+from law_rag.reasoning.exam_analogies import (
+    permitted,
+    Passage,
+    inverse,
+    surface,
+    SOURCE_FILE,
+    SOURCE_PIN,
+    PASSAGES,
+)
+from law_rag.reasoning.exam_live import digest
+import json
+from law_rag.reasoning.exam_asof import AsOf, temporal_claims
+from law_rag.reasoning.exam_independent import proof
+from law_rag.reasoning.exam_application import (
+    common,
+    Application,
+    validate_edges,
+    choose_prompt,
+    paired_route,
+)
+from tools.exam_contribution import ARMS
+from tools.run_application import inference_counts, EXTRA, freeze, registered
+from tools.score_application import validate_run
+from law_rag.reasoning.exam_recording import recording
+from law_rag.reasoning.exam_roles import bound_facts
 
 
 def law(text, key="cpa.1.1", day="2018-01-01", source="l1", status="new"):
@@ -33,9 +61,6 @@ def test_require_every_fact_and_match_effect():
 )
 def test_disputed_or_missing_facts_never_complete_a_guard(text):
     assert extract(text).test("신청이있다") is not True
-
-
-from law_rag.reasoning.exam_clock import stamps, compare_clock, calendar_rules
 
 
 def test_time_order_and_cross_midnight_boundary():
@@ -70,9 +95,6 @@ def test_calendar_requires_both_anchors():
     assert not calendar_rules(units, claim.replace("구속", "시효", 1))
 
 
-from law_rag.reasoning.exam_roles import instantiate
-
-
 def test_bind_actor_before_comparing_predicates():
     assert (
         instantiate("甲은 검사이다.", "甲은 결정을 통지해야 한다.")[0]
@@ -96,9 +118,6 @@ def test_bind_actor_before_comparing_predicates():
 )
 def test_no_party_guess(facts, claim):
     assert instantiate(facts, claim) is None
-
-
-from law_rag.reasoning.exam_guards import exception_proof, mandatory_counsel
 
 
 def test_nested_exception_cannot_skip_outer_guard():
@@ -128,9 +147,6 @@ def test_listed_condition_needs_shared_prerequisite():
     assert not mandatory_counsel({u.key: u}, extract(f + " 변호인이 없다. 변호인이 있다."), t)
 
 
-from law_rag.reasoning.exam_links import linked_claims
-
-
 def test_bound_reference_must_exist_in_same_edition():
     a = law("제83조의 규정은 압수ㆍ수색영장의 집행에 준용한다.", "cpa.115.2")
     b = law("검사는 관할구역 외에서 구속영장의 집행을 지휘할 수 있다.", "cpa.83.1")
@@ -156,23 +172,10 @@ def test_operative_order_only_and_its_counterstatement():
     assert not linked_claims({a.key: a, b.key: replace(b, text="신청을 기각한다.")}, t)
 
 
-from law_rag.reasoning.exam_analogies import (
-    permitted,
-    Passage,
-    inverse,
-    surface,
-    SOURCE_FILE,
-    SOURCE_PIN,
-    PASSAGES,
-)
-from law_rag.reasoning.exam_live import digest
-import json
-
-
 def test_passage_registry_has_only_source_metadata():
     cases = json.loads(SOURCE_FILE.read_text())
     assert digest(cases) == SOURCE_PIN
-    assert {p.key for p in PASSAGES} | {"p604753.1", "p199857.2"} == set(cases)
+    assert {p.key for p in PASSAGES} | {"p604753.1", "p199857.2", "p165432.1"} == set(cases)
     assert all(set(x) == {"source_hash", "day", "docket"} for x in cases.values())
 
 
@@ -199,10 +202,6 @@ def test_only_local_edits_keep_prerequisites_and_subject():
     assert inverse(surface(u.text)) == "검사가동의한경우에만법원은통지할수없다"
     with pytest.raises(ValueError):
         p.variants(replace(u, text=u.text * 2))
-
-
-from law_rag.reasoning.exam_asof import AsOf, temporal_claims
-from law_rag.reasoning.exam_independent import proof
 
 
 def snapshot(unit):
@@ -241,3 +240,141 @@ def test_appeal_requires_both_windows():
     assert temporal_claims({u.key: u}, u.text)[0]["truth"]
     assert not temporal_claims({u.key: u}, u.text.replace("제기기간 내와 ", ""))
     assert not temporal_claims({}, u.text)
+
+
+def test_common_facts_never_include_labelled_claims():
+    passage = common("甲은 피고인이다. 옳은 것은? 신청이 있다. ㄱ. 신청이 없다. ㄴ. 甲은 검사이다.")
+    assert extract(passage).test("신청이있다") is True
+    assert "검사" not in passage
+    assert not common("옳은 것은? ㄱ. 신청이 있다. ㄴ. 신청이 없다.")
+
+
+def test_condition_path_onto_the_checked_source():
+    u = law("신청이 있는 경우에는 법원은 결정을 통지해야 한다.", key="cpa.999.1")
+    e = SimpleNamespace(
+        day="2019-01-01", bank=SimpleNamespace(edition=snapshot(u)), sources={u.key: u}
+    )
+    app = Application.__new__(Application)
+    app.asof = AsOf(e, [snapshot(u)])
+    app.holdings = SimpleNamespace(licensed={})
+    passage = "신청이 있다."
+    check = dict(
+        state="UNKNOWN",
+        proofs=app.derive(passage, extract(passage), {}, "법원은 결정을 통지해야 한다.", True),
+    )
+    validate_edges(check, app.asof)
+    assert check["state"] == "TRUE"
+    assert check["proofs"][0]["trace"][0]["day"] == u.day
+    check["proofs"].append(proof("counter", False, [u]))
+    validate_edges(check, app.asof)
+    assert check["state"] == "CONFLICT"
+    check["proofs"] = []
+    validate_edges(check, app.asof)
+    assert check["state"] == "CONFLICT"
+
+
+def test_prompt_guard_requires_support_for_all_reassignments():
+    o = dict(
+        original="old",
+        candidate="new",
+        ranked=[dict(id="new", method="exact_heading", accepted=True)],
+    )
+    c = dict(proofs=[])
+    assert choose_prompt([o], [c], {}) == "original"
+    assert choose_prompt([o], [c], {"new": True}) == "screened"
+    assert choose_prompt([o, dict(o, candidate=None)], [c, c], {"new": True}) == "original"
+    assert choose_prompt([o], [dict(proofs=[dict(ids=["new"])])], {}) == "screened"
+    assert choose_prompt([dict(o, original="new")], [c], {}) == "same"
+
+
+def test_unsupported_prompt_cannot_flip_choice():
+    row = ["다음 중 옳은 것은?", "가", "나", "다", "라"]
+    checks = [dict(state="UNKNOWN", proofs=[], source=None, label=x) for x in "ABCD"]
+    from law_rag.reasoning.exam_decisions import layout_for, constrain
+
+    record = dict(checks=checks, limits=constrain(layout_for(row), checks), relative=False)
+    options = [dict(original="old", candidate="new", ranked=[])] * 4
+    decision, unprotected = paired_route(
+        row,
+        record,
+        dict(options=options),
+        [dict(logits=[2, 0, 0, 0])],
+        [dict(logits=[0, 2, 0, 0])],
+        {},
+        {},
+    )
+    assert decision["choice"] == 1 and unprotected["choice"] == 2
+    assert decision["limits"]["rule_choice"] is None
+
+
+def test_each_ablation_is_locked_and_reserved_folds_are_rejected():
+    for year in (2017, 2018):
+        with pytest.raises(ValueError):
+            registered(year)
+    votes = {name: 1 for name in ARMS + EXTRA}
+    record = dict(arms=votes)
+    report = dict(records=[record])
+    lock = freeze(report)
+    for key in votes:
+        votes[key] = 2
+        assert freeze(report)["predictions"][key] != lock["predictions"][key]
+        votes[key] = 1
+    votes["unguarded"] = 4
+    with pytest.raises(ValueError):
+        validate_run(dict(year=2019), "", report, lock)
+
+
+def test_copy_provenance_does_not_prove_admissibility():
+    u = law(
+        "대화 내용을 녹음한 파일 등 전자매체는 사본일 경우에는 복사과정에서 편집되는 등의 인위적 개작 없이 원본의 내용 그대로 복사된 사본임이 증명되어야 한다.",
+        key="p165432.1",
+    )
+    registry = {u.key: u}
+    made = "丙은 丁이 말하는 것을 자신의 녹음기로 녹음했다."
+    sent = "검사는 丙의 녹음기에 저장된 丁의 발언이 담긴 녹음파일 사본을 증거로 제출했다."
+    claim = "丙의 녹음파일 사본의 증거능력이 인정되기 위해서는 그 사본이 복사과정에서 편집되는 등의 인위적 개작 없이 원본의 내용 그대로 복사된 것임이 증명되어야 한다."
+    facts = made + " " + sent
+    assert len(recording(registry, facts, claim)["facts"]) == 2
+    assert not recording(registry, facts, claim.replace("증명되어야 한다", "증명될 필요가 없다"))[
+        "truth"
+    ]
+    assert not recording(registry, facts, "丙의 녹음파일 사본은 증거능력이 인정된다.")
+    assert not recording(registry, facts, claim.replace("丙", "丁"))
+    for bad in (
+        made,
+        sent,
+        facts + " " + sent,
+        made + " " + sent.replace("丁", "乙"),
+        made + " " + sent.replace("녹음기", "휴대폰"),
+        made + " " + sent.replace("사본", "원본"),
+    ):
+        assert not recording(registry, bad, claim)
+
+
+def test_named_attributes_cannot_cross_people_or_disputed_roles():
+    base = "甲은 피고인이다. 甲이 미성년자이다."
+    assert bound_facts(base).test("피고인이미성년자이다")
+    for text in (
+        base.replace("甲이", "乙이"),
+        base + " 甲이 미성년자가 아니다.",
+        base + " 피고인은 미성년자가 아니다.",
+        base + " 乙은 피고인이다.",
+        base + " 甲은 피고인이 아니다.",
+    ):
+        assert bound_facts(text).test("피고인이미성년자이다") is None
+    assert not instantiate("전 검사 甲이 출석하였다.", "甲은 결정을 통지해야 한다.")
+
+
+def test_dotted_dates_are_exact_only():
+    text = "甲은 2020. 12. 31. 23:30에 체포되었다. 甲은 2021. 1. 1. 00:30에 석방되었다."
+    claim = "甲의 체포부터 甲의 석방까지 1시간 이내이다."
+    assert compare_clock(stamps(text), claim)["minutes"] == 60
+    assert not compare_clock(stamps(text.replace("23:30에", "23:30경")), claim)
+
+
+def test_shared_model_calls_must_be_identical():
+    x = dict(prompt="abc", tokens=17, logits=[1, 2, 3, 4])
+    records = dict(raw=[[x]])
+    assert inference_counts(records, records) == dict(requests=2, unique=1, tokens=17)
+    with pytest.raises(ValueError):
+        inference_counts(records, dict(raw=[[dict(x, tokens=20)]]))

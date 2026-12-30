@@ -12,7 +12,7 @@ from .exam_independent import proof
 SOURCE_FILE = (
     Path(__file__).resolve().parents[2] / "evaluation/datasets/exam_application_sources.json"
 )
-SOURCE_PIN = "90829910d2693d8430e5ef6f7016e4569d93a65b1569f310a4b9cd5b064a72eb"
+SOURCE_PIN = "455b58cd7d3eb871c71bc733c36060634eafd81582ac129be7a6b2fcdb9f496a"
 
 
 def surface(text):

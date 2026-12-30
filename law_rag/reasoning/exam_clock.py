@@ -21,7 +21,13 @@ ELAPSED = re.compile(
 def stamps(passage):
     events = {}
     for clause in SENTENCE.split(passage.strip()):
-        m = STAMP.fullmatch(normal(clause))
+        # Convert only an exact local calendar timestamp. Do not round times with 경.
+        text = re.sub(
+            r"(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{1,2}):(\d{2})(?![\d:])",
+            r"\1년\2월\3일\4시\5분",
+            clause,
+        )
+        m = STAMP.fullmatch(normal(text))
         if not m:
             continue
         person, *parts, event = m.groups()

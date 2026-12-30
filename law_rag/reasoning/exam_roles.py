@@ -3,7 +3,7 @@
 import re
 from .exam_clock import PERSON
 from .exam_claims import ROLES
-from .exam_fact_bindings import SENTENCE
+from .exam_fact_bindings import SENTENCE, extract, atom
 from .exam_auto import normal
 from .exam_live import digest
 
@@ -18,9 +18,16 @@ def assignments(passage):
         text = normal(clause)
         if m := DECLARE.fullmatch(text):
             roles.setdefault(m[1], set()).add(m[2])
-        elif not re.search(r"이라면|인경우|주장|다고|여부|[‘“]|아니|자칭|가정|사칭", text):
+        elif not re.search(
+            r"이라면|인경우|주장|다고|여부|[‘“]|아니|자칭|가정|사칭|종전|과거|공동|지위변경|전(?:"
+            + ROLES
+            + ")",
+            text,
+        ):
             for role, name in POSITION.findall(text):
                 roles.setdefault(name, set()).add(role)
+        elif negative := re.fullmatch(rf"({PERSON})(?:은|는)({ROLES})(?:이|가)아니다", text):
+            roles.setdefault(negative[1], set()).add("disputed")
     return roles
 
 
@@ -32,7 +39,7 @@ def instantiate(passage, claim):
         return None
     name = next(iter(names))
     known = roles.get(name, set())
-    if len(known) != 1:
+    if len(known) != 1 or "disputed" in known:
         return None
     role = next(iter(known))
     if any(role in v for k, v in roles.items() if k != name):
@@ -48,3 +55,30 @@ def instantiate(passage, claim):
     has_final = (ord(role[-1]) - 0xAC00) % 28 != 0
     particle = ("은" if has_final else "는") if m[1] in "은는" else ("이" if has_final else "가")
     return role + particle + " " + m[2], digest([passage, name, role])
+
+
+def bound_facts(passage):
+    """Project only explicit named attributes, retaining conflicting observations."""
+    facts = extract(passage)
+    for clause in SENTENCE.split(passage.strip()):
+        if not re.fullmatch(
+            rf"(?:{PERSON}|피고인)[이가은는](미성년자|농아자)(이다|가아니다)", normal(clause)
+        ):
+            continue
+        text = normal(clause)
+        ref = digest(clause.strip())
+        if not text.startswith(("피고인은", "피고인이")):
+            binding = instantiate(passage, text[:2] + " " + text[2:])
+            if not binding:
+                continue
+            rewritten, ref = binding
+            text = normal(rewritten)
+            if not text.startswith(("피고인은", "피고인이")):
+                continue
+        key, negative = atom("피고인이" + text[4:].replace("가아니다", "이아니다"))
+        facts.values.setdefault(key, set()).add(not negative)
+        refs = facts.references.setdefault(key, [])
+        for h in (ref, digest(clause.strip())):
+            if h not in refs:
+                refs.append(h)
+    return facts
