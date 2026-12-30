@@ -73,6 +73,146 @@ def test_located_controls_keep_dockets_disjoint_and_whole():
     assert not list(source_controls(cert, {"case"}))
 
 
+@pytest.mark.parametrize("y", [2017, 2018])
+def test_model_refuses_trials_before_opening_reference(y):
+    from tools.collect_isolation import inputs
+
+    with pytest.raises(ValueError, match="development batches only"):
+        list(inputs(None, y))
+
+
+def test_prompt_has_one_assertion_and_no_ticket_rank_or_siblings():
+    from law_rag.reasoning.model_isolation import request, render
+
+    job = request("private_ticket", "B", "명제 본문", "공통 사실", "판결 근거", ["doc_key"])
+    for model in ("9b", "2b", "gemma3-4b"):
+        text = render(job, model)
+        assert text.count("명제 본문") == 1 and "공통 사실" in text and "판결 근거" in text
+        assert "private_ticket" not in text and "doc_key" not in text
+    for marker in ("<|im_end|>", "<start_of_turn>", "<bos>"):
+        with pytest.raises(ValueError):
+            request("tag", "A", marker)
+    with pytest.raises(ValueError):
+        request("tag", "B", "명제")
+    with pytest.raises(ValueError):
+        request("tag", "A", "명제", material="금지")
+
+
+def test_bm25_does_not_use_proof_ranks_or_future_text():
+    from law_rag.reasoning.model_isolation import ranked_source
+
+    doc = dict(body="현재", day="2019")
+    data = dict(asof="2020", sources={"p@2": doc, "a": dict(doc, body="가" * 421), "b": doc})
+    log = dict(retrieved=dict(channels=dict(bm25=["p@2", "a", "b"])))
+    assert ranked_source(data, log) == ("b", "현재")
+    with pytest.raises(ValueError):
+        ranked_source(dict(data, asof="2018"), log)
+
+
+def test_evidence_span_and_cumulative_treatments():
+    from law_rag.reasoning.evidence_panel import Panel, bind, treatments
+    from law_rag.reasoning.exam_live import digest
+    from dataclasses import replace
+
+    body = "가나다라마바사아자차카타파하" * 2
+    raw = "【이 유】" + body
+    doc = dict(
+        full=digest(raw), summary=digest(body), change=False, disputed=False, ref="x", day="2019"
+    )
+    u = dict(body=body, source="p1", day="2019", ref="x")
+    p = Panel("p1.1", 0, 0, len(body), "premise", "effect", "facts", "limit")
+    pin = bind(p, u, "2020", doc, raw, body)
+    for other in (dict(doc, disputed=True), dict(doc, change=True), dict(doc, full="changed")):
+        with pytest.raises(ValueError):
+            bind(p, u, "2020", other, raw, body)
+    with pytest.raises(ValueError):
+        bind(replace(p, span=1), u, "2020", doc, raw, body)
+    data = dict(claim="query", context="", sources={"p1.1": u})
+    seq = list(treatments("id", data, p, pin))
+    assert [j["arm"] for j in seq] == list("CDEF")
+    for i, j in enumerate(seq):
+        assert body in j["prompt"]
+        for k, token in enumerate(("premise", "facts", "limit"), 1):
+            assert (token in j["prompt"]) == (k <= i)
+
+
+def test_no_sampling_and_no_binary_guess_for_ties():
+    from law_rag.reasoning.model_isolation import interpret, digest
+
+    raw = dict(prompt=digest("text"), tokens=2, logits=[1, 1, 0, 0])
+    assert interpret(raw, "text") == "insufficient"
+    assert interpret(dict(raw, logits=[0, 0, 2, 0]), "text") == "conditional"
+    for broken in (
+        dict(raw, prompt="unbound"),
+        dict(raw, logits=[float("nan"), 0, 1, 0]),
+        dict(raw, tokens=3072),
+    ):
+        with pytest.raises(ValueError):
+            interpret(broken, "text")
+
+
+def test_replay_without_weights_never_generates_missing_predictions(tmp_path, monkeypatch):
+    from tools import collect_isolation as ci
+    from law_rag.reasoning.model_isolation import request
+    import json
+
+    job = request("id", "A", "주장")
+    with pytest.raises(ValueError, match="missing inference"):
+        list(ci.run([job], tmp_path, "9b"))
+
+    class Stub:
+        def __init__(self, *a, **kw):
+            pass
+
+        def infer(self, text, bos=False):
+            return dict(prompt=ci.digest(text), tokens=3, logits=[0, 1, 2, 3])
+
+    monkeypatch.setattr(ci, "LocalModel", Stub)
+    result = list(ci.run([job], tmp_path, "9b", tmp_path))
+    assert result == list(ci.run([job], tmp_path, "9b"))
+    with pytest.raises(ValueError):
+        list(ci.run([job], tmp_path, "2b"))
+    file = tmp_path / result[0]["pin"]
+    ck = json.loads(file.read_text())
+    ck["raw"]["logits"].reverse()
+    file.write_text(json.dumps(ck))
+    with pytest.raises(ValueError, match="bad checkpoint"):
+        list(ci.run([job], tmp_path, "9b"))
+
+
+def test_models_are_scored_apart_from_question_decisions():
+    from tools.score_isolation177 import compare
+
+    labels = {n: dict(expected=v, review=None) for n, v in enumerate((True, False, None))}
+    rows = [
+        dict(id=i, arm=arm, label=v, tokens=1, seconds=1)
+        for arm, values in (
+            ("A", ["true", "conditional", "true"]),
+            ("B", ["false", "false", "insufficient"]),
+        )
+        for i, v in enumerate(values)
+    ]
+    r = compare(rows, "AB", labels)
+    assert r["paired"]["A_B"] == dict(gained=1, lost=1, net=0, changed=2)
+    a = r["arms"]["A"]
+    assert (a["unlabelled"], a["correct_over_labelled"], a["accuracy"]) == (1, 50, 100)
+    assert a["external"]["labelled"] == 0
+    assert r["arms"]["B"]["predicted_false_on_true"] == 1
+    for seq in (rows[:-1], rows + [rows[0]]):
+        with pytest.raises(ValueError):
+            compare(seq, "AB", labels)
+
+
+def test_manifest_is_verified_before_grading_sources(monkeypatch):
+    from tools import score_isolation177 as sc
+
+    monkeypatch.setattr(sc, "replay", lambda *args: ({}, {}, {"version": 177}))
+    monkeypatch.setattr(sc, "read", lambda path: {"version": 175})
+    monkeypatch.setattr(sc, "grading_rows", lambda *args: pytest.fail("early access"))
+    with pytest.raises(ValueError, match="unregistered run"):
+        sc.grade(None, None, None, None)
+
+
 def test_fresh_comparison_requires_located_whole_and_no_unresolved_context():
     from law_rag.reasoning.transfer_audit import new_reading, digest
 
