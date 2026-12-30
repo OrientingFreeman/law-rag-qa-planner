@@ -261,3 +261,24 @@ def test_190_attach_only_explicit_participant_and_listed_hearing():
     assert not run(grant, t.replace("준비기일", "판결선고기일"))
     assert not run(grant, t.replace("없다", "있다"))
     assert not run(grant, edition="stale")
+
+
+def test_190_published_replay_and_cohort_are_pinned():
+    from tools.run_joint190 import LOCK, DATA, STAGES, read, code, digest
+
+    lock = read(LOCK)
+    report = read(DATA / "exam_joint190_scores.json")
+    assert lock["code"] == code() and digest(lock) == report["lock"]
+    assert set(lock["predictions"]) == set(report["years"]) == {"2019", "2020"}
+    for stage in STAGES:
+        stats = report["overall"][str(stage)]
+        assert stats["questions"] == 40 and stats["claims"] == 159
+        assert stats["confirmed"] == sum(
+            year[str(stage)]["confirmed"] for year in report["years"].values()
+        )
+        assert stats["unresolved_per_question"].get("0", 0) >= stats["answered"]
+    assert report["transitions"]["175-190"]["lost"] == 0
+    assert report["transitions"]["175-190"]["reversed"] == 0
+    c = lock["controls"]["controls"]
+    assert c["alias"] == c["opposite"] == c["sources"] > 0
+    assert c["both_located"] == c["pairs"] > 0 and c["partial_leak"] == c["role_leak"] == 0
