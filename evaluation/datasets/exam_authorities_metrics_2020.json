@@ -1,0 +1,356 @@
+{
+  "all": {
+    "changes": {
+      "complete170": {
+        "changed_wrong": [],
+        "fixed": [],
+        "lost": []
+      },
+      "reviewed": {
+        "changed_wrong": [],
+        "fixed": [],
+        "lost": []
+      },
+      "search": {
+        "changed_wrong": [],
+        "fixed": [],
+        "lost": []
+      }
+    },
+    "claims": 80,
+    "confirmed": 37,
+    "coverage": 46.25,
+    "implied": {
+      "abstained": 43,
+      "accuracy": 100.0,
+      "compared": 37,
+      "correct": 37,
+      "correct_over_labelled": 46.25,
+      "coverage": 46.25,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 80
+    },
+    "legacy_correct_without_full_proof": 20,
+    "legacy_rule_answers": 10,
+    "legacy_rules_without_full_proof": 10,
+    "model_diagnostic": {
+      "abstained": 76,
+      "accuracy": 50.0,
+      "compared": 4,
+      "correct": 2,
+      "correct_over_labelled": 2.5,
+      "coverage": 5.0,
+      "error_rate": 50.0,
+      "incorrect": 2,
+      "labelled": 80
+    },
+    "sample": {
+      "abstained": 0,
+      "accuracy": 100.0,
+      "compared": 5,
+      "correct": 5,
+      "correct_over_labelled": 100.0,
+      "coverage": 100.0,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 5
+    },
+    "scores": {
+      "complete162": {
+        "abstained": 20,
+        "accuracy_answered": null,
+        "answered": 0,
+        "correct": 0,
+        "percent": 0.0,
+        "questions": 20,
+        "target_80": false
+      },
+      "complete170": {
+        "abstained": 20,
+        "accuracy_answered": null,
+        "answered": 0,
+        "correct": 0,
+        "percent": 0.0,
+        "questions": 20,
+        "target_80": false
+      },
+      "legacy162": {
+        "abstained": 0,
+        "accuracy_answered": 100.0,
+        "answered": 20,
+        "correct": 20,
+        "percent": 100.0,
+        "questions": 20,
+        "target_80": true
+      },
+      "reviewed": {
+        "abstained": 20,
+        "accuracy_answered": null,
+        "answered": 0,
+        "correct": 0,
+        "percent": 0.0,
+        "questions": 20,
+        "target_80": false
+      },
+      "search": {
+        "abstained": 20,
+        "accuracy_answered": null,
+        "answered": 0,
+        "correct": 0,
+        "percent": 0.0,
+        "questions": 20,
+        "target_80": false
+      }
+    }
+  },
+  "diagnostics": {
+    "advice": {
+      "conditional": 1,
+      "confident": 4,
+      "insufficient": 1,
+      "supports": 7,
+      "tokens": 2182
+    },
+    "audit": "7315bee0023727e0628d5467e010b07a2ed3396b57da4fce5cca572352a35941",
+    "blocked": {
+      "change_review": 1,
+      "opinion_review": 2
+    },
+    "methods": {
+      "aligned_scope": 2,
+      "appeal_scope": 1,
+      "assignment_contrast": 1,
+      "claimant_list_transfer": 1,
+      "closed_mode": 3,
+      "full_scope": 2,
+      "list_override": 1,
+      "listed_document": 1,
+      "located_equivalent": 3,
+      "opinion_definition": 1,
+      "participation_limit": 1,
+      "projection": 2,
+      "quoted_statutory_definition": 1,
+      "related_holdings": 1,
+      "required_written_form": 1,
+      "reviewed_notice": 1,
+      "reviewed_partial": 1,
+      "reviewed_passage": 12,
+      "reviewed_proof_standard": 1,
+      "reviewed_report": 1,
+      "reviewed_service": 1,
+      "reviewed_standalone": 5,
+      "reviewed_statute": 1,
+      "revocation_by_agreement": 1,
+      "same_right": 1,
+      "whole_predicate": 3,
+      "whole_provision": 4
+    },
+    "signals": {
+      "no_close_candidate": 10,
+      "no_explicit_counter": 41,
+      "outside_prior_top8": 3,
+      "partial_source": 1,
+      "prior_below_three": 1,
+      "review_only": 15,
+      "scope_gap": 7,
+      "unresolved_condition": 32
+    },
+    "stats": {
+      "additional": 0,
+      "bm25_additions": 360,
+      "bm25_paths": 0,
+      "changes_of_sign": 0,
+      "claims": 80,
+      "confirmed": 37,
+      "confirmed162": 39,
+      "conflicts": 0,
+      "direct_paths": 0,
+      "multiple_issues": 10,
+      "open162": 41,
+      "retry": 73,
+      "reviewed_pattern": 24,
+      "secondary_conflict": 0,
+      "with_reason": 32,
+      "withdrawn": 2
+    }
+  },
+  "distinct": {
+    "changes": {
+      "complete170": {
+        "changed_wrong": [],
+        "fixed": [],
+        "lost": []
+      },
+      "reviewed": {
+        "changed_wrong": [],
+        "fixed": [],
+        "lost": []
+      },
+      "search": {
+        "changed_wrong": [],
+        "fixed": [],
+        "lost": []
+      }
+    },
+    "claims": 68,
+    "confirmed": 28,
+    "coverage": 41.18,
+    "implied": {
+      "abstained": 40,
+      "accuracy": 100.0,
+      "compared": 28,
+      "correct": 28,
+      "correct_over_labelled": 41.18,
+      "coverage": 41.18,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 68
+    },
+    "legacy_correct_without_full_proof": 17,
+    "legacy_rule_answers": 7,
+    "legacy_rules_without_full_proof": 7,
+    "model_diagnostic": {
+      "abstained": 66,
+      "accuracy": 50.0,
+      "compared": 2,
+      "correct": 1,
+      "correct_over_labelled": 1.47,
+      "coverage": 2.94,
+      "error_rate": 50.0,
+      "incorrect": 1,
+      "labelled": 68
+    },
+    "sample": {
+      "abstained": 0,
+      "accuracy": 100.0,
+      "compared": 2,
+      "correct": 2,
+      "correct_over_labelled": 100.0,
+      "coverage": 100.0,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 2
+    },
+    "scores": {
+      "complete162": {
+        "abstained": 17,
+        "accuracy_answered": null,
+        "answered": 0,
+        "correct": 0,
+        "percent": 0.0,
+        "questions": 17,
+        "target_80": false
+      },
+      "complete170": {
+        "abstained": 17,
+        "accuracy_answered": null,
+        "answered": 0,
+        "correct": 0,
+        "percent": 0.0,
+        "questions": 17,
+        "target_80": false
+      },
+      "legacy162": {
+        "abstained": 0,
+        "accuracy_answered": 100.0,
+        "answered": 17,
+        "correct": 17,
+        "percent": 100.0,
+        "questions": 17,
+        "target_80": true
+      },
+      "reviewed": {
+        "abstained": 17,
+        "accuracy_answered": null,
+        "answered": 0,
+        "correct": 0,
+        "percent": 0.0,
+        "questions": 17,
+        "target_80": false
+      },
+      "search": {
+        "abstained": 17,
+        "accuracy_answered": null,
+        "answered": 0,
+        "correct": 0,
+        "percent": 0.0,
+        "questions": 17,
+        "target_80": false
+      }
+    }
+  },
+  "inventory": {
+    "day": "2020-09-26",
+    "edges": "6c84301b9c0bba75c0938a2b93d46e361340e7ab4b896f5f386468d6d1037bd8",
+    "links": {
+      "article": 230,
+      "effect": 1959,
+      "exceptions": 809,
+      "negative": 1471,
+      "positive": 1341,
+      "reason": 1750,
+      "refers": 13868
+    },
+    "opinions": {
+      "application": 21491,
+      "change_review": 10,
+      "conclusion": 538,
+      "corroborated": 116,
+      "dependent": 6654,
+      "disputed": 30,
+      "documents": 2888,
+      "exception": 69,
+      "guarded": 218,
+      "principle": 794
+    },
+    "secondary": {
+      "counts": {},
+      "documents": 0,
+      "fingerprint": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+      "references": 0
+    },
+    "snapshot": "49769ad57a0522d4ba9880ba726ccff3bb0d02f7cdc8fe859e691bbaf8459ba9",
+    "tiers": {
+      "change_review": 20,
+      "discovery": 4561,
+      "opinion_review": 39,
+      "reason_aligned": 111,
+      "reason_candidate": 615,
+      "reviewed": 833,
+      "statute": 1078
+    }
+  },
+  "lock": "450db3f52115a914ff4407dbf659e31c8fad9a6c29bbdffb723e8184b72be58f",
+  "review": "ae49d6b60757a4bb63d82204a0623999ca80a4a4e2b462a7e5effe0ba625f9ba",
+  "role": "development_regression",
+  "textbook": {
+    "available_modules": 36,
+    "date_review": {
+      "agreement": 4,
+      "confession": 3,
+      "exclusion": 1,
+      "hearsay": 1,
+      "search": 2
+    },
+    "editions": [],
+    "positions": {},
+    "private_index": {
+      "counts": {},
+      "documents": 0,
+      "fingerprint": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+      "references": 0
+    },
+    "review_links": {
+      "agreement": 4,
+      "confession": 3,
+      "exclusion": 1,
+      "hearsay": 1,
+      "search": 2
+    },
+    "source_coverage": "unmeasured",
+    "source_files": 0,
+    "textbook_files": 0
+  },
+  "year": 2020
+}

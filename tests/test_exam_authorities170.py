@@ -196,3 +196,62 @@ def test_development_keys_wait_for_both_locks(monkeypatch, tmp_path):
     with pytest.raises(ValueError, match="second lock changed"):
         sc.grade(*([tmp_path] * 5))
     assert years == [2019, 2020]
+
+
+def test_independent_matrix_only_even_if_all_completions_pick_same_choice():
+    layout = Split(
+        "matrix",
+        tuple("ABC"),
+        tuple("abc"),
+        ((True, True, False), (True, False, True), (False, True, True), (False, False, False)),
+    )
+    checks = [c("A", True), c("B", True), c("C", None)]
+    assert layout.feasible([True, True, None]) == [1]
+    assert complete(layout, checks) is None
+    checks[2] = c("C", False)
+    assert complete(layout, checks) == 1
+    checks[2]["review"] = True
+    assert complete(layout, checks) is None
+    checks[2]["review"] = False
+    checks[2]["proofs"][0]["trace"] = []
+    assert complete(layout, checks) is None
+
+
+def test_locked_comparison_and_public_metrics():
+    from tools.run_authorities import ARMS, DATA, read, digest
+    from tools.score_contribution import pct
+
+    for y in (2019, 2020):
+        old = read(DATA / f"exam_transfer162_lock_{y}.json")
+        lock = read(DATA / f"exam_authorities_lock_{y}.json")
+        metrics = read(DATA / f"exam_authorities_metrics_{y}.json")
+        assert lock["predictions"]["legacy162"] == old["predictions"]["integrated"]
+        assert lock["baseline"] == old["result"]
+        assert metrics["lock"] == digest(lock) and metrics["year"] == y
+        stats = metrics["diagnostics"]["stats"]
+        assert (
+            stats["open162"] + stats["confirmed162"] == stats["claims"] == metrics["all"]["claims"]
+        )
+        assert (
+            stats["confirmed162"] + stats["additional"] - stats["withdrawn"]
+            == metrics["all"]["confirmed"]
+        )
+        for group in ("all", "distinct"):
+            scores = metrics[group]["scores"]
+            assert set(scores) == set(ARMS)
+            for arm, s in scores.items():
+                assert (
+                    s["correct"] <= s["answered"]
+                    and s["answered"] + s["abstained"] == s["questions"]
+                )
+                assert s["percent"] == pct(s["correct"], s["questions"])
+    comp = read(DATA / "exam_authorities_comparison.json")
+    assert comp["scores"]["before"] == read(DATA / "exam_readiness_probe.json")["issue_to_body"]
+    for k in ("retried", "fusion"):
+        changes = comp["changes"]
+        assert (
+            comp["scores"][k]["top5"]
+            == comp["scores"]["before"]["top5"]
+            + changes["before_to_" + k + "_won"]
+            - changes["before_to_" + k + "_lost"]
+        )

@@ -1,0 +1,57 @@
+{
+  "changes": {
+    "before_to_fusion_lost": 0,
+    "before_to_fusion_won": 3,
+    "before_to_retried_lost": 4,
+    "before_to_retried_won": 1,
+    "initial_to_retried_lost": 0,
+    "initial_to_retried_won": 2
+  },
+  "neural_run": "bdf59bb4eb56e1fd5623987379cbd94a0a63dba635f8bd82fcc643cd60604ca6",
+  "predictions": "a9616f90eae9653a481669c888850f6c71240431402746c28d4119fcdcefb9cb",
+  "role": "title_to_body",
+  "sample": "5fd0240560ff908e9ee01510e5faadc3fc88604523c7affec85f218a31e96253",
+  "scores": {
+    "before": {
+      "queries": 295,
+      "top1": 205,
+      "top5": 248
+    },
+    "cross": {
+      "queries": 295,
+      "top1": 193,
+      "top5": 248
+    },
+    "dense": {
+      "queries": 295,
+      "top1": 71,
+      "top5": 107
+    },
+    "fusion": {
+      "queries": 295,
+      "top1": 207,
+      "top5": 251
+    },
+    "initial": {
+      "queries": 295,
+      "top1": 199,
+      "top5": 243
+    },
+    "lexical": {
+      "queries": 295,
+      "top1": 203,
+      "top5": 254
+    },
+    "pool": {
+      "queries": 295,
+      "top1": 185,
+      "top5": 252
+    },
+    "retried": {
+      "queries": 295,
+      "top1": 200,
+      "top5": 245
+    }
+  },
+  "snapshot": "49769ad57a0522d4ba9880ba726ccff3bb0d02f7cdc8fe859e691bbaf8459ba9"
+}
