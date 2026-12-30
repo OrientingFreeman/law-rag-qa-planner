@@ -216,3 +216,57 @@ def test_vectors_cannot_use_the_issue_heading_or_the_answer():
     assert first == LegalVectors({"a": replace(x, title=q), "b": replace(y, title="")}).rank(q)
     row = dict(logits={"a": 1, "b": 2}, dense=["a", "b"], lexical=["b", "a"], expected="a")
     assert rerank(row, first) == rerank(dict(row, expected="b"), first)
+
+
+def test_public_proof_reports_only_contain_aggregates():
+    from tools.run_proof175 import ARMS, DATA, PINS, read, digest
+    from tools.score_contribution import pct
+
+    for year in (2019, 2020):
+        lock = read(DATA / f"exam_proof175_lock_{year}.json")
+        previous = read(DATA / f"exam_authorities_lock_{year}.json")
+        result = read(DATA / f"exam_proof175_metrics_{year}.json")
+        assert result["role"] == "development_regression" and result["year"] == year
+        assert lock["reference"] == previous["result"] and lock["certificates"] == PINS[year]
+        assert result["lock"] == digest(lock) and "records" not in result and "packet" not in result
+        assert lock["predictions"]["complete170"] == previous["predictions"]["complete170"]
+        assert sum(result["audit"]["states"].values()) == result["all"]["claims"]
+        assert (
+            result["all"]["confirmed"]
+            == result["all"]["previous"]
+            + result["diagnostics"]["gained"]
+            - result["diagnostics"]["withdrawn"]
+        )
+        assert sum(result["audit"]["missing"].values()) == lock["questions"]
+        for mode in ("all", "distinct"):
+            r = result[mode]
+            assert r["coverage"] == pct(r["confirmed"], r["claims"])
+            assert set(r["scores"]) == set(ARMS)
+            for name, score in r["scores"].items():
+                assert score["correct"] <= score["answered"] <= score["questions"]
+                assert score["questions"] == score["answered"] + score["abstained"]
+                assert score["percent"] == pct(score["correct"], score["questions"])
+            if mode == "all":
+                assert r["scores"]["complete175"]["answered"] <= result["audit"]["missing"].get(
+                    "0", 0
+                )
+    lex = read(DATA / "exam_proof175_retrieval.json")
+    vectors = read(DATA / "exam_proof175_vectors.json")
+    assert lex["sample"] == vectors["sample"] and lex["snapshot"] == vectors["snapshot"]
+    assert lex["scores"]["bm25"] == vectors["scores"]["bm25"]
+    for stats in (lex, vectors):
+        for v in stats["scores"].values():
+            assert v["top1"] <= v["top5"] <= v["top10"] <= v["queries"]
+
+
+def test_source_variant_coverage():
+    from tools.check_claim_variants import variants
+    from tools.run_proof175 import DATA, read
+
+    changes = dict(variants("법원은 3일 이내에 처리한다."))
+    assert changes["number"].startswith("법원은 4일")
+    assert changes["participant"].startswith("검사")
+    data = read(DATA / "exam_proof175_variants.json")
+    assert data["role"] == "matched_rule_only"
+    for metric in data["metrics"].values():
+        assert metric["tested"] == metric["abstained"] + metric["unchanged"] + metric["reversed"]

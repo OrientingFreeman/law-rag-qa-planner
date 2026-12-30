@@ -1,0 +1,39 @@
+{
+  "neural_run": "bdf59bb4eb56e1fd5623987379cbd94a0a63dba635f8bd82fcc643cd60604ca6",
+  "rankings": "ea86f79a5190b65037d790a18a90225c92e58283d7dcbcf6257300e6ab37dbc2",
+  "role": "title_to_body",
+  "sample": "5fd0240560ff908e9ee01510e5faadc3fc88604523c7affec85f218a31e96253",
+  "scores": {
+    "bm25": {
+      "queries": 295,
+      "top1": 203,
+      "top10": 260,
+      "top5": 254
+    },
+    "cross": {
+      "queries": 295,
+      "top1": 193,
+      "top10": 262,
+      "top5": 248
+    },
+    "legal_fusion": {
+      "queries": 295,
+      "top1": 208,
+      "top10": 262,
+      "top5": 256
+    },
+    "legal_vector": {
+      "queries": 295,
+      "top1": 204,
+      "top10": 263,
+      "top5": 252
+    },
+    "mini": {
+      "queries": 295,
+      "top1": 71,
+      "top10": 133,
+      "top5": 107
+    }
+  },
+  "snapshot": "49769ad57a0522d4ba9880ba726ccff3bb0d02f7cdc8fe859e691bbaf8459ba9"
+}

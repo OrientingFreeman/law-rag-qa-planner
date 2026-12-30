@@ -1,0 +1,304 @@
+{
+  "all": {
+    "changes": {
+      "complete175": {
+        "changed_wrong": [],
+        "fixed": [],
+        "lost": []
+      },
+      "pairs174": {
+        "changed_wrong": [],
+        "fixed": [],
+        "lost": []
+      }
+    },
+    "claims": 79,
+    "confirmed": 36,
+    "coverage": 45.57,
+    "external": {
+      "abstained": 0,
+      "accuracy": null,
+      "compared": 0,
+      "correct": 0,
+      "correct_over_labelled": null,
+      "coverage": null,
+      "error_rate": null,
+      "incorrect": 0,
+      "labelled": 0
+    },
+    "gained": {
+      "abstained": 0,
+      "accuracy": 100.0,
+      "compared": 4,
+      "correct": 4,
+      "correct_over_labelled": 100.0,
+      "coverage": 100.0,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 4
+    },
+    "implied": {
+      "abstained": 39,
+      "accuracy": 100.0,
+      "compared": 36,
+      "correct": 36,
+      "correct_over_labelled": 48.0,
+      "coverage": 48.0,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 75
+    },
+    "new_methods": {
+      "default_counterexample": 1,
+      "nonapplication": 1,
+      "object_of_proof": 1,
+      "required_element": 1
+    },
+    "previous": 32,
+    "sample": {
+      "abstained": 0,
+      "accuracy": 100.0,
+      "compared": 3,
+      "correct": 3,
+      "correct_over_labelled": 100.0,
+      "coverage": 100.0,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 3
+    },
+    "scores": {
+      "complete170": {
+        "abstained": 19,
+        "accuracy_answered": 100.0,
+        "answered": 1,
+        "correct": 1,
+        "percent": 5.0,
+        "questions": 20,
+        "target_80": false
+      },
+      "complete175": {
+        "abstained": 19,
+        "accuracy_answered": 100.0,
+        "answered": 1,
+        "correct": 1,
+        "percent": 5.0,
+        "questions": 20,
+        "target_80": false
+      },
+      "pairs174": {
+        "abstained": 19,
+        "accuracy_answered": 100.0,
+        "answered": 1,
+        "correct": 1,
+        "percent": 5.0,
+        "questions": 20,
+        "target_80": false
+      }
+    }
+  },
+  "audit": {
+    "count": 79,
+    "methods": {
+      "aligned_scope": 1,
+      "appeal_window": 1,
+      "application_order_effect": 1,
+      "calendar_exceptions": 1,
+      "closed_immediate_effect": 1,
+      "closed_mode": 1,
+      "corroborated_order": 1,
+      "counterexample_to_exclusion": 1,
+      "default_counterexample": 1,
+      "full_scope": 1,
+      "later_instance_cutoff": 1,
+      "located_equivalent": 1,
+      "located_whole_predicate": 1,
+      "nonapplication": 1,
+      "object_of_proof": 1,
+      "opinion_continuing": 1,
+      "opinion_filing": 1,
+      "opinion_period": 1,
+      "prior_paragraph_list": 1,
+      "projection": 1,
+      "recording_copy_requirement": 1,
+      "required_element": 1,
+      "reviewed_appeal": 1,
+      "reviewed_because": 1,
+      "reviewed_confiscation": 1,
+      "reviewed_omission": 1,
+      "reviewed_passage": 6,
+      "reviewed_proof_standard": 1,
+      "reviewed_reason": 1,
+      "reviewed_scope": 1,
+      "reviewed_standalone": 2,
+      "reviewed_territory": 1,
+      "reviewed_witness": 1,
+      "scope_pair": 1,
+      "statutory_relation": 1,
+      "whole_predicate": 2,
+      "whole_provision": 2
+    },
+    "missing": {
+      "0": 1,
+      "1": 5,
+      "2": 8,
+      "3": 2,
+      "4": 4
+    },
+    "origins": {
+      "interpretation": 8,
+      "no_close_candidate": 16,
+      "resolved": 32,
+      "review_only": 18,
+      "scope_gap": 5
+    },
+    "states": {
+      "CONDITIONAL": 35,
+      "FALSE": 11,
+      "TRUE": 25,
+      "UNKNOWN": 8
+    },
+    "trace": "333a56617324d3a1fcb4bdc1f3f2c652ac383f577530c4aa98c86c6f1e0a5f96"
+  },
+  "diagnostics": {
+    "bm25_all": 17,
+    "bm25_any": 27,
+    "bm25_any5": 26,
+    "bound_case_hits": 79,
+    "conflicts": 0,
+    "expanded_all": 18,
+    "expanded_any": 30,
+    "expanded_any5": 26,
+    "gained": 4,
+    "gained_specialized": 4,
+    "held_context": 7,
+    "missing_refs": 0,
+    "new_sources_required": 0,
+    "pairs": 4,
+    "prior_all": 18,
+    "prior_any": 27,
+    "prior_any5": 27,
+    "reference_claims": 32,
+    "relies_curated": 21,
+    "relies_other": 11,
+    "relies_specialized": 4,
+    "relies_undecided": 43,
+    "rules": 1,
+    "scoped_all": 16,
+    "scoped_any": 26,
+    "scoped_any5": 26,
+    "withdrawn": 0
+  },
+  "distinct": {
+    "changes": {
+      "complete175": {
+        "changed_wrong": [],
+        "fixed": [],
+        "lost": []
+      },
+      "pairs174": {
+        "changed_wrong": [],
+        "fixed": [],
+        "lost": []
+      }
+    },
+    "claims": 71,
+    "confirmed": 33,
+    "coverage": 46.48,
+    "external": {
+      "abstained": 0,
+      "accuracy": null,
+      "compared": 0,
+      "correct": 0,
+      "correct_over_labelled": null,
+      "coverage": null,
+      "error_rate": null,
+      "incorrect": 0,
+      "labelled": 0
+    },
+    "gained": {
+      "abstained": 0,
+      "accuracy": 100.0,
+      "compared": 3,
+      "correct": 3,
+      "correct_over_labelled": 100.0,
+      "coverage": 100.0,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 3
+    },
+    "implied": {
+      "abstained": 34,
+      "accuracy": 100.0,
+      "compared": 33,
+      "correct": 33,
+      "correct_over_labelled": 49.25,
+      "coverage": 49.25,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 67
+    },
+    "new_methods": {
+      "nonapplication": 1,
+      "object_of_proof": 1,
+      "required_element": 1
+    },
+    "previous": 30,
+    "sample": {
+      "abstained": 0,
+      "accuracy": 100.0,
+      "compared": 3,
+      "correct": 3,
+      "correct_over_labelled": 100.0,
+      "coverage": 100.0,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 3
+    },
+    "scores": {
+      "complete170": {
+        "abstained": 17,
+        "accuracy_answered": 100.0,
+        "answered": 1,
+        "correct": 1,
+        "percent": 5.56,
+        "questions": 18,
+        "target_80": false
+      },
+      "complete175": {
+        "abstained": 17,
+        "accuracy_answered": 100.0,
+        "answered": 1,
+        "correct": 1,
+        "percent": 5.56,
+        "questions": 18,
+        "target_80": false
+      },
+      "pairs174": {
+        "abstained": 17,
+        "accuracy_answered": 100.0,
+        "answered": 1,
+        "correct": 1,
+        "percent": 5.56,
+        "questions": 18,
+        "target_80": false
+      }
+    }
+  },
+  "lock": "6620e59539a96ce03207e0b2b78d0243f4cde5c2f74dc233dd1c3473750ea1a2",
+  "review": "ae49d6b60757a4bb63d82204a0623999ca80a4a4e2b462a7e5effe0ba625f9ba",
+  "role": "development_regression",
+  "sources": {
+    "checked": 5314,
+    "kinds": {
+      "classification": 1,
+      "consequence": 1,
+      "definition": 1,
+      "nonapplication": 2,
+      "requirement": 1,
+      "whole": 784
+    },
+    "matched": 789,
+    "withdrawn": 0
+  },
+  "year": 2019
+}

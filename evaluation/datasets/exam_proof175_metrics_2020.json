@@ -1,0 +1,313 @@
+{
+  "all": {
+    "changes": {
+      "complete175": {
+        "changed_wrong": [],
+        "fixed": [
+          2,
+          5,
+          8
+        ],
+        "lost": []
+      },
+      "pairs174": {
+        "changed_wrong": [],
+        "fixed": [],
+        "lost": []
+      }
+    },
+    "claims": 80,
+    "confirmed": 43,
+    "coverage": 53.75,
+    "external": {
+      "abstained": 0,
+      "accuracy": null,
+      "compared": 0,
+      "correct": 0,
+      "correct_over_labelled": null,
+      "coverage": null,
+      "error_rate": null,
+      "incorrect": 0,
+      "labelled": 0
+    },
+    "gained": {
+      "abstained": 0,
+      "accuracy": 100.0,
+      "compared": 6,
+      "correct": 6,
+      "correct_over_labelled": 100.0,
+      "coverage": 100.0,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 6
+    },
+    "implied": {
+      "abstained": 37,
+      "accuracy": 100.0,
+      "compared": 43,
+      "correct": 43,
+      "correct_over_labelled": 53.75,
+      "coverage": 53.75,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 80
+    },
+    "new_methods": {
+      "arrest_class": 1,
+      "conditional_discretion": 1,
+      "ineffective_waiver": 1,
+      "linked_period": 1,
+      "listed_duty": 1,
+      "quoted_definition": 1
+    },
+    "previous": 37,
+    "sample": {
+      "abstained": 0,
+      "accuracy": 100.0,
+      "compared": 5,
+      "correct": 5,
+      "correct_over_labelled": 100.0,
+      "coverage": 100.0,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 5
+    },
+    "scores": {
+      "complete170": {
+        "abstained": 20,
+        "accuracy_answered": null,
+        "answered": 0,
+        "correct": 0,
+        "percent": 0.0,
+        "questions": 20,
+        "target_80": false
+      },
+      "complete175": {
+        "abstained": 17,
+        "accuracy_answered": 100.0,
+        "answered": 3,
+        "correct": 3,
+        "percent": 15.0,
+        "questions": 20,
+        "target_80": false
+      },
+      "pairs174": {
+        "abstained": 20,
+        "accuracy_answered": null,
+        "answered": 0,
+        "correct": 0,
+        "percent": 0.0,
+        "questions": 20,
+        "target_80": false
+      }
+    }
+  },
+  "audit": {
+    "count": 80,
+    "methods": {
+      "aligned_scope": 2,
+      "appeal_scope": 1,
+      "arrest_class": 1,
+      "assignment_contrast": 1,
+      "claimant_list_transfer": 1,
+      "closed_mode": 3,
+      "conditional_discretion": 1,
+      "full_scope": 2,
+      "ineffective_waiver": 1,
+      "linked_period": 1,
+      "list_override": 1,
+      "listed_document": 1,
+      "listed_duty": 1,
+      "located_equivalent": 3,
+      "opinion_definition": 1,
+      "participation_limit": 1,
+      "projection": 2,
+      "quoted_definition": 1,
+      "quoted_statutory_definition": 1,
+      "related_holdings": 1,
+      "required_written_form": 1,
+      "reviewed_notice": 1,
+      "reviewed_partial": 1,
+      "reviewed_passage": 11,
+      "reviewed_proof_standard": 1,
+      "reviewed_report": 1,
+      "reviewed_service": 1,
+      "reviewed_standalone": 5,
+      "revocation_by_agreement": 1,
+      "same_right": 1,
+      "statutory_relation": 3,
+      "whole_predicate": 3,
+      "whole_provision": 4,
+      "whole_relation": 1
+    },
+    "missing": {
+      "0": 3,
+      "1": 5,
+      "2": 5,
+      "3": 6,
+      "4": 1
+    },
+    "origins": {
+      "authority_review": 2,
+      "interpretation": 9,
+      "no_close_candidate": 10,
+      "resolved": 37,
+      "review_only": 15,
+      "scope_gap": 7
+    },
+    "states": {
+      "CONDITIONAL": 26,
+      "FALSE": 12,
+      "TRUE": 31,
+      "UNKNOWN": 11
+    },
+    "trace": "6efbbb69c18bc813d37ed404affbd7710368b99925c5db009318c3eeef5c9cb0"
+  },
+  "diagnostics": {
+    "bm25_all": 28,
+    "bm25_any": 37,
+    "bm25_any5": 37,
+    "bound_case_hits": 78,
+    "conflicts": 0,
+    "expanded_all": 29,
+    "expanded_any": 37,
+    "expanded_any5": 37,
+    "gained": 6,
+    "gained_specialized": 6,
+    "held_context": 0,
+    "missing_refs": 0,
+    "new_sources_required": 0,
+    "pairs": 5,
+    "prior_all": 28,
+    "prior_any": 37,
+    "prior_any5": 37,
+    "reference_claims": 37,
+    "relies_curated": 22,
+    "relies_other": 15,
+    "relies_specialized": 6,
+    "relies_undecided": 37,
+    "rules": 5,
+    "scoped_all": 22,
+    "scoped_any": 36,
+    "scoped_any5": 36,
+    "withdrawn": 0
+  },
+  "distinct": {
+    "changes": {
+      "complete175": {
+        "changed_wrong": [],
+        "fixed": [
+          2,
+          5
+        ],
+        "lost": []
+      },
+      "pairs174": {
+        "changed_wrong": [],
+        "fixed": [],
+        "lost": []
+      }
+    },
+    "claims": 68,
+    "confirmed": 33,
+    "coverage": 48.53,
+    "external": {
+      "abstained": 0,
+      "accuracy": null,
+      "compared": 0,
+      "correct": 0,
+      "correct_over_labelled": null,
+      "coverage": null,
+      "error_rate": null,
+      "incorrect": 0,
+      "labelled": 0
+    },
+    "gained": {
+      "abstained": 0,
+      "accuracy": 100.0,
+      "compared": 5,
+      "correct": 5,
+      "correct_over_labelled": 100.0,
+      "coverage": 100.0,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 5
+    },
+    "implied": {
+      "abstained": 35,
+      "accuracy": 100.0,
+      "compared": 33,
+      "correct": 33,
+      "correct_over_labelled": 48.53,
+      "coverage": 48.53,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 68
+    },
+    "new_methods": {
+      "conditional_discretion": 1,
+      "ineffective_waiver": 1,
+      "linked_period": 1,
+      "listed_duty": 1,
+      "quoted_definition": 1
+    },
+    "previous": 28,
+    "sample": {
+      "abstained": 0,
+      "accuracy": 100.0,
+      "compared": 2,
+      "correct": 2,
+      "correct_over_labelled": 100.0,
+      "coverage": 100.0,
+      "error_rate": 0.0,
+      "incorrect": 0,
+      "labelled": 2
+    },
+    "scores": {
+      "complete170": {
+        "abstained": 17,
+        "accuracy_answered": null,
+        "answered": 0,
+        "correct": 0,
+        "percent": 0.0,
+        "questions": 17,
+        "target_80": false
+      },
+      "complete175": {
+        "abstained": 15,
+        "accuracy_answered": 100.0,
+        "answered": 2,
+        "correct": 2,
+        "percent": 11.76,
+        "questions": 17,
+        "target_80": false
+      },
+      "pairs174": {
+        "abstained": 17,
+        "accuracy_answered": null,
+        "answered": 0,
+        "correct": 0,
+        "percent": 0.0,
+        "questions": 17,
+        "target_80": false
+      }
+    }
+  },
+  "lock": "87789b5935aabc601e03d2d32bbbf09594455cf6b105c66f351b17db88506610",
+  "review": "ae49d6b60757a4bb63d82204a0623999ca80a4a4e2b462a7e5effe0ba625f9ba",
+  "role": "development_regression",
+  "sources": {
+    "checked": 5383,
+    "kinds": {
+      "classification": 1,
+      "consequence": 1,
+      "definition": 1,
+      "nonapplication": 2,
+      "requirement": 1,
+      "whole": 799
+    },
+    "matched": 804,
+    "withdrawn": 0
+  },
+  "year": 2020
+}

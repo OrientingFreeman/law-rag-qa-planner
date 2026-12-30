@@ -1,0 +1,25 @@
+{
+  "bodies": 5453,
+  "changes": {
+    "lost": 1,
+    "recovered": 0
+  },
+  "rankings": "38e982219bb96ac7596dfbc014b88f78c8369e6fc50a3847065f83fb445ffb47",
+  "role": "title_to_body",
+  "sample": "5fd0240560ff908e9ee01510e5faadc3fc88604523c7affec85f218a31e96253",
+  "scores": {
+    "bm25": {
+      "queries": 295,
+      "top1": 203,
+      "top10": 260,
+      "top5": 254
+    },
+    "scoped": {
+      "queries": 295,
+      "top1": 200,
+      "top10": 260,
+      "top5": 253
+    }
+  },
+  "snapshot": "49769ad57a0522d4ba9880ba726ccff3bb0d02f7cdc8fe859e691bbaf8459ba9"
+}

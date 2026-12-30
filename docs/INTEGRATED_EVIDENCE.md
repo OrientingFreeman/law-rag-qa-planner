@@ -110,6 +110,8 @@ python3 -m tools.review_integrated_evidence audit questions.jsonl concepts.jsonl
 
 ## 서버에서 작업 브랜치 검증
 
+[171~175단계](EXAM_PROOF175.md)의 독립 검토 입력, 원문 대조, 법률 개념 검색, 의미 비교, 조건 추론과 잠금 검사도 포함한다.
+
 [163~170단계](EXAM_AUTHORITIES.md)의 검색·근거 검토·전 명제 확정·채점 분리 검사도 포함한다. 모델과 판례 원본을 이용한 측정은 별도로 실행한다.
 
 [155~162단계](EXAM_TRANSFER162.md)의 모델 실험·법리 연결·사례 적용과 예측 기록 검사도 포함한다. 모델 실행은 별도 절차를 따른다.
