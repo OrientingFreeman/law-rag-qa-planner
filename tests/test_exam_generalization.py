@@ -120,3 +120,28 @@ def test_fixed_quantities_and_closed_capacity():
     b = "그 신청은 변호인이 취소할 수 있다."
     assert closed_actor(a, b)[1] is False
     assert closed_actor(a.replace("에 한하여", "가"), b) is None
+
+
+from types import SimpleNamespace
+from dataclasses import replace
+from law_rag.reasoning.exam_authorities import Unit
+from law_rag.reasoning.exam_multisearch import MultiSearch, merge
+
+
+def unit(text, key="cpa.888.1", ref="888", title=""):
+    return Unit(key, ref, title, text, "l1", "2018-01-01", "new")
+
+
+def bank(*units):
+    return SimpleNamespace(day="2019-01-01", sources={u.key: u for u in units}, changed={"폐기"})
+
+
+def test_query_views_filter_before_ranking():
+    a = unit("검사는 동의가 있는 경우에는 자료를 제출해야 한다.")
+    idx = MultiSearch(
+        bank(a, replace(a, key="b", day="2021-01-01"), replace(a, key="c", ref="폐기"))
+    )
+    paths = idx.channels("제888조에 따라 검사는 동의가 있는 경우에는 자료를 제출해야 한다.")
+    assert "reference" in paths and "guard" in paths and "effect" in paths
+    assert [r["id"] for r in idx.search(a.text)] == [a.key]
+    assert merge(dict(x=["a", "a", "b"], y=["b"]), 1) == [dict(id="b", channels=["x", "y"])]
