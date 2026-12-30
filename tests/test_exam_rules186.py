@@ -296,3 +296,22 @@ def test_grading_requires_registration(tmp_path, monkeypatch):
     (tmp_path / "lock186").write_text("{}", encoding="utf8")
     with pytest.raises(ValueError, match="unregistered"):
         scorer.score(tmp_path, tmp_path)
+
+
+def test_published_results_are_bound_to_implementation():
+    from tools.run_rules186 import LOCK, DATA, code, read, prior
+
+    lock = read(LOCK)
+    scores = read(DATA / "exam_rules186_scores.json")
+    assert lock["code"] == code() and digest(lock) == scores["lock"]
+    assert set(lock["predictions"]) == set(map(str, prior.YEARS)) == {"2019", "2020"}
+    for year, registry in scores["registries"].items():
+        assert registry["registered"] == sum(registry["sources"].values())
+        assert scores["rules"]["years"][year]["sources"] == registry["registered"] + sum(
+            registry["rejected"].values()
+        )
+    assert (
+        scores["rules"]["overall"]["confirmed"]
+        == scores["baseline"]["overall"]["confirmed"] + scores["added"]
+    )
+    assert scores["lost_or_changed"] == 0

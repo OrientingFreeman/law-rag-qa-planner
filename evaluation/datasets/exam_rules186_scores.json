@@ -1,0 +1,143 @@
+{
+  "added": 2,
+  "baseline": {
+    "overall": {
+      "agreement": {
+        "abstained": 148,
+        "accuracy": 100.0,
+        "compared": 7,
+        "correct": 7,
+        "correct_over_labelled": 4.52,
+        "coverage": 4.52,
+        "error_rate": 0.0,
+        "incorrect": 0,
+        "labelled": 155
+      },
+      "answered": 0,
+      "claims": 159,
+      "confirmed": 7,
+      "conflicts": 0,
+      "correct": 0,
+      "correct_false": 2,
+      "false_labels": 53,
+      "percent": 0.0,
+      "questions": 40
+    },
+    "years": {
+      "2019": {
+        "answered": 0,
+        "claims": 79,
+        "confirmed": 3,
+        "conflicts": 0,
+        "correct": 0,
+        "eligible_sources": 1836,
+        "percent": 0.0,
+        "questions": 20,
+        "sources": 6503
+      },
+      "2020": {
+        "answered": 0,
+        "claims": 80,
+        "confirmed": 4,
+        "conflicts": 0,
+        "correct": 0,
+        "eligible_sources": 1849,
+        "percent": 0.0,
+        "questions": 20,
+        "sources": 6578
+      }
+    }
+  },
+  "lock": "930836e2b4fa7dedb72ccb410ab8a3315b9413b138ecbede158962147a593b60",
+  "lost_or_changed": 0,
+  "registries": {
+    "2019": {
+      "collisions": 0,
+      "conditional": 223,
+      "controls": 739,
+      "manifest": "36a9b07e6646f6f3e66e868182934755e93fc401eef1823ce97e975ec6ac79a4",
+      "registered": 512,
+      "rejected": {
+        "ambiguous condition": 12,
+        "authority": 4820,
+        "dependent": 617,
+        "incomplete or unrelated effect": 416,
+        "scope": 10,
+        "unresolved guard": 29,
+        "unresolved limit": 87
+      },
+      "sources": {
+        "holding": 99,
+        "statute": 413
+      }
+    },
+    "2020": {
+      "collisions": 0,
+      "conditional": 225,
+      "controls": 743,
+      "manifest": "c1b01b8e82867d1f04f080ac53be79c1cb0627feeb0404961b17a3f205c5270a",
+      "registered": 514,
+      "rejected": {
+        "ambiguous condition": 12,
+        "authority": 4882,
+        "dependent": 626,
+        "incomplete or unrelated effect": 418,
+        "scope": 10,
+        "unresolved guard": 29,
+        "unresolved limit": 87
+      },
+      "sources": {
+        "holding": 101,
+        "statute": 413
+      }
+    }
+  },
+  "rules": {
+    "overall": {
+      "agreement": {
+        "abstained": 146,
+        "accuracy": 100.0,
+        "compared": 9,
+        "correct": 9,
+        "correct_over_labelled": 5.81,
+        "coverage": 5.81,
+        "error_rate": 0.0,
+        "incorrect": 0,
+        "labelled": 155
+      },
+      "answered": 0,
+      "claims": 159,
+      "confirmed": 9,
+      "conflicts": 0,
+      "correct": 0,
+      "correct_false": 2,
+      "false_labels": 53,
+      "percent": 0.0,
+      "questions": 40
+    },
+    "years": {
+      "2019": {
+        "answered": 0,
+        "claims": 79,
+        "confirmed": 5,
+        "conflicts": 0,
+        "correct": 0,
+        "eligible_sources": 1836,
+        "percent": 0.0,
+        "questions": 20,
+        "sources": 6503
+      },
+      "2020": {
+        "answered": 0,
+        "claims": 80,
+        "confirmed": 4,
+        "conflicts": 0,
+        "correct": 0,
+        "eligible_sources": 1849,
+        "percent": 0.0,
+        "questions": 20,
+        "sources": 6578
+      }
+    }
+  }
+}
