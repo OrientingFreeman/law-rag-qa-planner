@@ -10,7 +10,7 @@ from law_rag.reasoning.exam_independent import update, truth
 from law_rag.reasoning.exam_mutations import probe
 
 
-def exercise(app, system, row, screened, prior, current):
+def exercise(app, system, row, screened, prior, current, extension=None):
     layout = layout_for(row)
     passage = common(row[0])
     shared = shared_case(row[0])
@@ -44,6 +44,10 @@ def exercise(app, system, row, screened, prior, current):
                 return None
             extra, _ = system.derive(remove_heading(t, layout), topic, bool(passage), fixed=hits)
             check["proofs"].extend(extra)
+            if extension and not topic and update(check)["state"] != "CONFLICT":
+                check["proofs"].extend(
+                    extension(remove_heading(t, layout), [h["id"] for h in hits])
+                )
             return truth(update(check))
 
         if evaluate(text) != target:

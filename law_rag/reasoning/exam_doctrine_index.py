@@ -5,15 +5,15 @@ from dataclasses import asdict, dataclass
 from datetime import date
 import json
 import sqlite3
-from .exam_doctrine import extract_unit
-from .exam_elements import elements
+from .exam_doctrine import extract_unit, Span
+from .exam_elements import elements, Elements
 from .exam_live import digest
 
 
 @dataclass(frozen=True)
 class Entry:
-    span: object
-    frame: object
+    span: Span
+    frame: Elements
     tier: str
     issue: str
 

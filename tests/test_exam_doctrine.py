@@ -3,6 +3,18 @@ from types import SimpleNamespace
 import pytest
 from law_rag.reasoning.exam_authorities import Unit
 from law_rag.reasoning.exam_doctrine import parts, extract_unit, reasons
+import sqlite3
+from law_rag.reasoning.exam_doctrine_index import Doctrines
+from law_rag.reasoning.exam_lineage import Lineage
+from law_rag.reasoning.exam_commentary import Commentary, requested, assess
+from law_rag.reasoning.exam_readings import reading
+from law_rag.reasoning.exam_refutation import assess as refute
+from law_rag.reasoning.exam_history import History
+from law_rag.reasoning.exam_cascade import expand, grounded
+from law_rag.reasoning.exam_opinion_links import opinion_rows, resolve, OpinionLinks
+from law_rag.reasoning.exam_synthesis import definition, Synthesis
+from tools.run_synthesis import freeze, ARMS148, prior, export
+from tools.score_synthesis import validate_run
 
 
 def case(text, k="p1.1", day="2018-01-01"):
@@ -50,10 +62,6 @@ def test_reasons_locators_only():
     assert not list(reasons(d))
 
 
-import sqlite3
-from law_rag.reasoning.exam_doctrine_index import Doctrines
-
-
 def test_index_asof_and_verified_lookup():
     u = case("검사는 사건기록을 보관해야 한다.")
     a = context(
@@ -80,9 +88,6 @@ def test_not_every_candidate_is_a_checked_authority():
     assert not Doctrines(context(replace(u, status="date_review"))).units
 
 
-from law_rag.reasoning.exam_lineage import Lineage
-
-
 def test_opposing_dockets_block_both_sides():
     a = case("검사는 사건기록 원본을 법원에 송부할 수 있다.")
     b = replace(case(a.text.replace("있다", "없다"), "p2.1"), ref="18도9")
@@ -106,9 +111,6 @@ def test_citations_never_make_future_or_unknown_law_valid():
     assert {e.relation for e in g.edges} == {"statute_lookup"}
     with pytest.raises(ValueError):
         Lineage(g.index, {"p1": dict(doc, day="2022-02-02")})
-
-
-from law_rag.reasoning.exam_commentary import Commentary, requested, assess
 
 
 def book(text):
@@ -147,9 +149,6 @@ def test_commentary_never_mixes_academic_and_court_opinions():
         h.ingest(book("후대 해설"), "2022-11-21")
 
 
-from law_rag.reasoning.exam_readings import reading
-
-
 @pytest.mark.parametrize(
     "other",
     ["기록은 검사에 의하여 제출되었다.", "기록을 검사가 제출하였다.", "검사가 기록을 제출했다."],
@@ -172,9 +171,6 @@ def test_bound_ellipsis_in_reordered_assertions():
     assert reading(q) == reading("검사는 문서를 제출하였다. 그리고 검사는 문서를 작성하였다.")
     assert reading(q) != reading(q.replace("이를", "그 기록을"))
     assert reading(q) != reading("검사는 문서를 작성하거나 이를 제출하였다.")
-
-
-from law_rag.reasoning.exam_refutation import assess as refute
 
 
 @pytest.mark.parametrize(
@@ -212,9 +208,6 @@ def test_explicit_exception_against_universal():
     assert refute(a, "법원은 언제나 사건기록을 교부해야 한다.").value is False
 
 
-from law_rag.reasoning.exam_history import History
-
-
 def test_dated_transitions_and_unknown_role():
     h = History("甲은 2020년 3월 2일 9시에 피고인이 되었다. 甲은 2020년 2월 2일 13시에 피의자이다.")
     assert h.view("甲", "role", "2020-03-01")[-1].action == "피의자"
@@ -241,3 +234,160 @@ def test_withdrawal_is_not_an_automatic_finding_of_ineffectiveness():
     assert len(h.view("甲", "consent:문서")) == 2
     assert h.fact("甲은문서에대하여동의하였다")[0] is None
     assert not History("乙은 2020년 2월 31일 1시에 피의자이다.").view("乙", "role")
+
+
+def test_transitive_reference_keeps_scope_and_limits_hops():
+    a = law("신청이 있는 경우에는 제2조제1항을 준용한다.")
+    b = law("동의가 있는 경우에는 제3조제1항을 준용한다.", "cpa.2.1")
+    c = law("법원은 서류를 교부해야 한다.", "cpa.3.1")
+    units = context(a, b, c).units
+    text, rows = expand(units, a.key)
+    assert text == "신청이있는경우에는동의가있는경우에는법원은서류를교부해야한다"
+    assert rows == [a, b, c]
+    assert not expand(units, a.key, 1)
+    assert not expand(context(a, b).units, a.key)
+    assert not expand(context(a, b, replace(c, day="2016-01-01")).units, a.key)
+    assert not expand(context(a, b, replace(c, text=a.text)).units, a.key)
+
+
+def test_nested_witness_requires_active_parent():
+    u = law(
+        "법원은 서류를 교부해야 한다. 다만 이의가 있는 경우에는 법원은 서류를 교부할 의무가 없다. 다만 동의가 있는 경우에는 법원은 서류를 교부해야 한다."
+    )
+    t = "법원은 서류를 교부해야 한다."
+    assert grounded(u, History("동의가 있다."), t) is None
+    assert grounded(u, History("이의가 있다."), t) is None
+    assert grounded(u, History("이의가 있다. 동의가 있다."), t)["branch"] == 2
+    assert grounded(u, History("이의가 있다. 동의가 없다."), t)["truth"] is False
+    assert grounded(u, History("이의가 없다."), t)["branch"] == 0
+    assert grounded(u, History("이의가 있다. 이의가 없다."), t) is None
+
+
+def opinion():
+    a = '형사소송법 제1조는 법원은 특별한 자료를 기록해야 한다고 규정하고 있는데 여기서 말하는 "특별한 자료"란 접수된 모든 자료를 말하는 것이므로'
+    return dict(
+        법원명="대법원",
+        판결유형="결정",
+        사건번호="22초11",
+        선고일자=20220102,
+        판례정보일련번호=345678,
+        판시사항="기록의 의미",
+        판결요지=a,
+        참조판례="",
+        전문="【이유】" + a + " 이 사건에서 생략한다.",
+    )
+
+
+def test_opinion_must_have_reasons_and_unambiguous_majority():
+    r = opinion()
+
+    def entries(x):
+        return opinion_rows([x], "2022-02-01")["entries"]
+
+    assert len(entries(r)) == 1
+    assert not opinion_rows([r], "2022-01-01")["entries"]
+    assert not entries(dict(r, 판결유형="전원합의체 결정"))
+    assert not entries(dict(r, 전문="【이유】별개의견" + r["판결요지"]))
+    assert not entries(dict(r, 판결요지="정반대"))
+    assert not entries(dict(r, 전문=r["판결요지"]))
+    assert not entries(
+        dict(r, 판결요지="[다수의견] 채택하지 않는다. [대법관 갑의 반대의견]" + r["판결요지"])
+    )
+
+
+def test_opinion_requires_both_definition_and_verbatim_statute():
+    r = opinion_rows([opinion()], "2022-02-01")["entries"][0]
+    u = law("법원은 특별한 자료를 기록해야 한다.", "cpa.1.0")
+    t = "형사소송법 제1조(법원은 특별한 자료를 기록해야 한다)의 ‘특별한 자료’는 접수된 모든 자료를 말한다."
+    assert resolve(r, t, {u.key: u}) == (True, [u])
+    assert not resolve(r, t, {})
+    assert not resolve(r, t.replace("모든", "일부"), {u.key: u})
+    assert not resolve(r, t, {u.key: replace(u, text="기록할 수 있다.")})
+
+
+def test_newer_corpus_does_not_unlock_unregistered_opinion_evidence():
+    idx = Doctrines(context(law("서면으로 신청한다.")))
+    with pytest.raises(ValueError):
+        OpinionLinks(idx, {"entries": [], "warnings": []})
+
+
+def test_statutory_definition_requires_exact_item_and_scope():
+    u = replace(
+        case(
+            "형사소송법 제3조 제2호에서 규정한 ‘신청서’는 ‘특정한 청구를 기재한 문서’를 의미한다."
+        ),
+        title="신청서의 의미",
+    )
+    v = replace(law("다음과 같다. 1. 기타 서류 2. 신청서", "cpa.3.0"), items=True)
+    t = "‘신청서’는 특정한 청구를 기재한 문서를 의미한다."
+    idx = Doctrines(context(u, v))
+    entry = idx.entries[u.key][-1]
+    assert definition(idx, entry, t)["ids"] == [u.key, v.key]
+    assert not definition(idx, entry, t.replace("특정한", "모든"))
+    assert not definition(Doctrines(context(u)), entry, t)
+    assert not definition(idx, replace(entry, tier="candidate"), t)
+
+
+def test_date_and_snapshot_fail_closed(tmp_path):
+    root = tmp_path / "checkout"
+    root.mkdir()
+    (root / ".git").mkdir()
+    with pytest.raises(ValueError):
+        export(None, root / "private.sqlite")
+    for year in (2017, 2018):
+        with pytest.raises(ValueError):
+            prior.registered(year)
+    r = dict(records=[dict(arms=dict.fromkeys(ARMS148, 1))], mutations={}, inventory={"count": 2})
+    lock = freeze(r)
+    r["records"][0]["arms"]["automatic"] = None
+    assert lock != freeze(r)
+    r["records"][0]["arms"]["automatic"] = 1
+    r["inventory"]["count"] = 3
+    assert lock["result"] != freeze(r)["result"]
+    with pytest.raises(ValueError):
+        validate_run(dict(year=2019), "", r, lock)
+
+
+def test_direct_proof_on_missing_or_changed_source():
+    u = law("법원은 문서를 작성할 수 있다.")
+    idx = Doctrines(context(u))
+    engine = object.__new__(Synthesis)
+    engine.index = idx
+    engine.extended = idx.units
+    from law_rag.reasoning.exam_independent import proof
+
+    p = proof("direct", True, [u])
+    assert engine.verify(p)["trace"][0]["id"] == u.key
+    with pytest.raises(ValueError):
+        engine.verify(proof("cycle", True, [u, u]))
+    with pytest.raises(ValueError):
+        engine.verify(dict(p, hashes=["invalid"]))
+    idx.asof.engine.sources.clear()
+    with pytest.raises(ValueError):
+        engine.verify(p)
+
+
+def test_current_assignment_needs_single_role_and_nonconflicting_identity():
+    assert not History("甲은 검사이다. 乙은 검사이다.").bind("甲은 현재 기록을 제출할 수 있다.")
+    h = History("甲은 2019년 2월 2일 9시에 검사이다. 甲은 2019년 2월 2일 9시에 피고인이다.")
+    assert not h.bind("甲은 현재 자료를 제출한다.")
+    assert (
+        History("甲은 자료에 대하여 동의하지 않았다.").fact("甲은자료에대하여동의하였다")[0]
+        is False
+    )
+
+
+def test_private_commentary_has_no_power_to_change_a_vote(tmp_path):
+    idx = Doctrines(context(case("법원은 신청기록을 제출할 수 있다.")))
+    h = Commentary(idx)
+    h.ingest(book("소수설에 의하면 기록을 제출할 수 없다."), "2019-09-09")
+    assert h.stats()["documents"] == 1
+    with pytest.raises(ValueError):
+        h.ingest(book("통설에 의하면 기록을 제출한다."), "2019-09-09")
+    assert not any("truth" in row or "text" in row for row in h.rows)
+    assert idx.stats()["cases"] == 1
+
+
+def test_dimension_and_quotation_scope_of_terms():
+    assert refute("기록보관기간은 7개월이다.", "기록보관기간은 7일이다.").value is None
+    assert not expand({}, "cpa.1.1")

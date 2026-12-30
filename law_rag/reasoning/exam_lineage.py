@@ -60,7 +60,7 @@ class Lineage:
             seen.add(u.source)
             if "전원합의체" in doc["court"]:
                 self.plenary.add(u.ref)
-            self.observations.extend(reasons(doc))
+            self.observations.extend(dict(reason, opinion=u.source) for reason in reasons(doc))
             self.law(u, article_refs(doc.get("articles", "")), digest(doc.get("articles", "")))
             for link in doc.get("citations", []):
                 ref = link["docket"]
