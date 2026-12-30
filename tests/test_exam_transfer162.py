@@ -75,3 +75,35 @@ def test_stages_bind_whole_source_and_require_matching_scope():
         review(text, text + "X", h, "2020-01-01")
     raw = dict(logits=[1, 2, 3, 4], tokens=50, prompt=digest("p"))
     assert measure(raw, "p", dict(temperature=1))["outcome"] == "insufficient"
+
+
+from law_rag.reasoning.exam_scoped_semantics import relation
+
+
+@pytest.mark.parametrize(
+    "a,b,expected",
+    [
+        ("법원은 서류를 교부해야 한다.", "법원이 서류를 교부할 의무가 있다.", True),
+        ("검사는 자료를 보관할 수 있다.", "검사는 자료를 보관할 수 없는 것은 아니다.", True),
+        ("검사는 서류를 제출했다.", "서류가 검사에 의하여 제출되었다.", True),
+        ("이 행위는 금지행위에 해당한다.", "이 행위는 금지행위에 해당하지 않는 것은 아니다.", True),
+        ("이 조서의 사용이 허용된다.", "이 조서의 사용이 허용되지 않는다.", False),
+        ("이 조서의 사용이 허용된다.", "다른 조서의 사용이 허용되지 않는다.", None),
+        ("모든 조서가 공개된다.", "모든 조서가 공개되지 않는다.", None),
+        ("동의는 공개의 필요조건이다.", "동의가 있으면 공개가 있다.", None),
+        ("동의는 공개의 필요조건이다.", "공개가 있으면 동의가 있다.", True),
+        (
+            "법원은 신청이 있는 경우에는 기록을 교부할 수 있다.",
+            "법원은 기록을 교부할 수 있다.",
+            None,
+        ),
+        ("검사는 자료를 제출할 수 있다.", "검사는 자료를 제출해야 한다.", None),
+        (
+            "검사는 자료를 제출할 수 있다. 그리고 법원은 기록을 보관할 수 있다.",
+            "검사는 자료를 제출할 수 있다. 그리고 법원은 기록을 보관할 수 없다.",
+            False,
+        ),
+    ],
+)
+def test_scoped_semantics(a, b, expected):
+    assert relation(a, b) is expected
