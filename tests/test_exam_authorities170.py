@@ -99,3 +99,45 @@ def test_chapter_audit_does_not_export_private_data():
     r = audit(books, [(data, "2018-01-01", "textbook")], dict(records=[]))
     assert r["editions"][0]["linked_chapters"] == 1
     assert "private book" not in str(r) and "private edition" not in str(r)
+
+
+def test_full_opinion_binding_and_separate_review():
+    from law_rag.reasoning.exam_reason_catalog import build, dated
+    from law_rag.reasoning.exam_authority_catalog import authority
+
+    t = "신청이 있는 경우에는 법원은 기록의 열람을 허용하여야 한다."
+    row = dict(
+        판례정보일련번호=1,
+        선고일자=20190101,
+        사건번호="18도3",
+        법원명="대법원",
+        전문="【이 유】" + t + " 반대의견은 심문하여야 한다.",
+        판결요지=t,
+        판결유형="전원합의체",
+    )
+    allowed = {"p1": ["18도3", "2019-01-01"]}
+    data = build([row], allowed)
+    assert not dated(data, allowed, "2018-12-31")[0]
+    docs, stats = dated(data, allowed, "2019-01-01")
+    assert stats["corroborated"] == stats["principle"] == stats["guarded"] == 1
+    assert docs["p1"]["spans"][0]["text"] == t
+    u = Unit("p1.1", "18도3", "제목", t, "p1", "2019-01-01", "precedent_review")
+    assert authority(u, docs["p1"]) == "opinion_review"
+    assert not build([dict(row, 법원명="지방법원")], allowed)
+    docs["p1"]["spans"][0]["text"] += "더"
+    with pytest.raises(ValueError):
+        dated(data, allowed, "2019-01-01")
+
+
+def test_only_reviewed_whole_and_compatible_for_follow_up():
+    from law_rag.reasoning.exam_authority_catalog import candidate
+
+    h = dict(eligible=True, whole=True, mismatch=[], quality=0.4, length=150)
+    assert candidate(dict(ranking=[h])) == h
+    for change in (
+        dict(eligible=False),
+        dict(whole=False),
+        dict(mismatch=["timing"]),
+        dict(length=240),
+    ):
+        assert candidate(dict(ranking=[dict(h, **change)])) is None
