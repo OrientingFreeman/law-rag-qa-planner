@@ -256,3 +256,36 @@ def test_development_score_cannot_clear_other_thresholds():
     assert r["checks"]["development"]["met"] and not r["met"]
     assert r["checks"]["wording"]["denominator"] == 2
     assert not r["checks"]["independent"]["met"]
+
+
+def test_published_readiness_scores_are_bound_to_both_locks():
+    from tools.run_readiness import ARMS, DATA, VERSION, read
+    from law_rag.reasoning.exam_readiness_audit import readiness
+
+    stress = read(DATA / "exam_readiness_probe.json")
+    assert stress["dockets"] >= 300 and not stress["independently_labelled"]
+    for year in (2019, 2020):
+        lock = read(DATA / f"exam_readiness_lock_{year}.json")
+        report = read(DATA / f"exam_readiness_metrics_{year}.json")
+        old = read(DATA / f"exam_synthesis_lock_{year}.json")
+        assert report["role"] == "development_regression" and lock["version"] == VERSION
+        assert report["year"] == lock["year"] == year
+        assert report["lock"] == digest(lock) and lock["stress"] == digest(stress)
+        assert lock["baseline"] == old["result"]
+        assert lock["predictions"]["stage148"] == old["predictions"]["integrated"]
+        assert set(lock["predictions"]) == set(ARMS)
+        assert report["readiness"] == readiness(report["all"], stress)
+        for cohort in ("all", "distinct"):
+            m = report[cohort]
+            a = m["scores"]
+            assert set(a) == set(ARMS)
+            delta = m["changes"]["stage148_to_integrated"]
+            assert (
+                a["stage148"]["correct"] + len(delta["fixed"]) - len(delta["lost"])
+                == a["integrated"]["correct"]
+            )
+            assert sum(m["routes"].values()) == a["integrated"]["questions"]
+            assert m["generic_confirmed"] <= m["confirmed"] <= m["claims"]
+        assert lock["requests"] == sum(
+            report["all"]["audit"]["readings"].get(k, 0) for k in ("law", "case")
+        )
