@@ -1,5 +1,23 @@
+from dataclasses import replace
+from types import SimpleNamespace
+
 import pytest
+
+from law_rag.reasoning.exam_authorities import Unit
+from law_rag.reasoning.exam_authority_scope import case_scope, case_statements
+from law_rag.reasoning.exam_authority_scope import statutory_scope
+from law_rag.reasoning.exam_composite import Split
+from law_rag.reasoning.exam_decisions import layout_for
+from law_rag.reasoning.exam_diagnostics import diagnose, implied_labels
+from law_rag.reasoning.exam_equivalence import ScopeIndex
+from law_rag.reasoning.exam_independent import verdict
+from law_rag.reasoning.exam_live import digest
+from law_rag.reasoning.exam_opposition import OppositionIndex
+from law_rag.reasoning.exam_proof_run import RuleRun
+from law_rag.reasoning.exam_relevance import mismatch, screen
 from tools.exam_contribution import ARMS, freeze, paper
+from tools.exam_contribution import DATA, read
+from tools.score_contribution import agreement, metrics, REVIEW_PIN
 
 
 def test_freeze_all_arms():
@@ -20,10 +38,6 @@ def test_no_reserved_run(tmp_path):
         (tmp_path / "batches" / str(y)).write_text('{"year":%d}' % y)
         with pytest.raises(ValueError):
             paper(tmp_path, y)
-
-
-from law_rag.reasoning.exam_diagnostics import diagnose, implied_labels
-from law_rag.reasoning.exam_composite import Split
 
 
 def test_no_inferred_labels_from_counts_or_superlatives():
@@ -54,11 +68,6 @@ def test_error_signals_distinguish_proof_and_selection():
     assert not diagnose(r, [False, True], 1)
 
 
-from types import SimpleNamespace
-from law_rag.reasoning.exam_authorities import Unit
-from law_rag.reasoning.exam_relevance import mismatch, screen
-
-
 def unit(text, key="u", title="", status="new", source="act", day="2019-01-01"):
     return Unit(key, key, title, text, source, day, status)
 
@@ -82,10 +91,6 @@ def test_repack_replaces_mismatch_without_suppressing_same_source_elsewhere():
     units["a"] = unit("보석", "a", day="2022-01-01")
     with pytest.raises(ValueError):
         screen(row, rec, engine, len)
-
-
-from law_rag.reasoning.exam_authority_scope import case_scope, case_statements
-from law_rag.reasoning.exam_live import digest
 
 
 def test_case_locators_and_no_unreviewed_title_proof():
@@ -113,8 +118,6 @@ def test_case_scope_rejects_divided_or_changed_sources():
     )["review_only"]
 
 
-from law_rag.reasoning.exam_authority_scope import statutory_scope
-
 BANK = SimpleNamespace(year=2019)
 
 
@@ -127,9 +130,6 @@ def test_two_clause_law_never_loses_proviso_or_time():
     assert not a["exception"] and b["exception"]
     assert statutory_scope(unit("전항을 준용한다."), BANK)["review_only"]
     assert statutory_scope(unit("법원은 통지해야 한다.", status="discovery"), BANK)["review_only"]
-
-
-from law_rag.reasoning.exam_equivalence import ScopeIndex, canonical
 
 
 def sandbox(*units):
@@ -156,10 +156,6 @@ def test_contrast_keeps_both_predicates():
     assert idx.search("신청은 정지하는 효력이 없지만 검사는 정지할 수 있다.")
     assert not idx.search("신청은 정지하는 효력이 없다.")
     assert not idx.search("신청은 정지하는 효력이 없지만 법원은 정지할 수 있다.")
-
-
-from law_rag.reasoning.exam_opposition import OppositionIndex
-from law_rag.reasoning.exam_independent import verdict
 
 
 @pytest.mark.parametrize(
@@ -200,3 +196,125 @@ def test_opposing_sources_do_not_vote_by_count():
     a = unit("법원은 결정을 통지할 수 있다.", "a")
     b = unit("법원은 결정을 통지할 수 없다.", "b")
     assert verdict(OppositionIndex(sandbox(a, b)).search(a.text)) == "CONFLICT"
+
+
+def test_undefined_precision_when_nothing_proved():
+    m = agreement([(None, True), (True, None)])
+    assert m["accuracy"] is None and m["error_rate"] is None
+    assert m["coverage"] == 0 and m["labelled"] == m["abstained"] == 1
+    m = agreement([(None, False), (True, True), (False, True), (False, None)])
+    assert m["error_rate"] == 50 and m["coverage"] == 66.67 and m["correct_over_labelled"] == 33.33
+
+
+def test_frozen_review_has_no_keys_or_text():
+    sample = read(DATA / "exam_contribution_review.json")
+    assert digest(sample) == REVIEW_PIN and set(sample) == {"2019", "2020"}
+    assert all(set(x) == {"claim", "value", "sources"} for group in sample.values() for x in group)
+
+
+def test_metrics_report_abstentions_without_rescaling():
+    row = ["옳은 것은?", "a", "b", "c", "d"]
+    layout = layout_for(row)
+    checks = [
+        dict(
+            label=k,
+            state="UNKNOWN",
+            source=None,
+            differences=[],
+            proofs=[],
+            claim=digest([row[0], k, t]),
+            reassigned=False,
+            rejected=[],
+        )
+        for k, t in zip(layout.labels, layout.claims)
+    ]
+    r = dict(
+        arms=dict.fromkeys(ARMS, 1) | {"rules": None},
+        limits=dict(rule_choice=None),
+        decision=dict(choice=1),
+        kind=layout.kind,
+        shared=False,
+        checks=checks,
+    )
+    data = metrics([row], [r], [1], {})
+    assert data["scores"]["rules"]["percent"] == 0
+    assert data["scores"]["rules"]["accuracy_answered"] is None
+    assert data["scores"]["integrated"]["percent"] == 100
+    assert data["coverage"] == 0
+    with pytest.raises(ValueError):
+        metrics([row], [r], [1], {"unknown": True})
+    r["checks"].reverse()
+    with pytest.raises(ValueError):
+        metrics([row], [r], [1], {})
+
+
+def test_rule_run_never_needs_any_model_or_key():
+    src = unit("법원은 결정을 송달할 수 있다.")
+    e = sandbox(src)
+    e.prove = lambda stem, body: []
+    row = ["옳은 것은?", src.text, "법원은 결정을 송달할 수 없다.", "기타", "기타2"]
+    record = dict(
+        hits=[],
+        options=[
+            dict(label=k, ranked=[], candidate=None, original=None, blocked={}) for k in "ABCD"
+        ],
+    )
+    result = RuleRun(e).analyse(row, record)
+    assert result["choice"] == 1 and result["limits"]["known"] == 2
+    assert [c["state"] for c in result["checks"]] == ["TRUE", "FALSE", "UNKNOWN", "UNKNOWN"]
+    row[0] = "가장 적절한 것은?"
+    assert RuleRun(e).analyse(row, record)["choice"] is None
+
+
+def test_listing_is_a_directional_grant_only_for_complete_objects():
+    text = "검사는 변호인에게 다음 서류등의 열람·등사를 요구할 수 있다. 1. 당사자가 제출한 서류등 2. 다른 당사자가 제출한 서류등"
+    u = replace(unit(text), items=True)
+    idx = OppositionIndex(sandbox(u))
+    pos = "검사는 변호인에게 당사자가 제출한 서류 등의 열람·등사를 요구할 수 있다."
+    assert idx.search(pos)[0]["item"] == 1
+    assert verdict(idx.search(pos.replace("있다", "없다"))) == "FALSE"
+    assert not idx.search(pos.replace("변호인", "피고인"))
+    assert not idx.search(pos.replace("당사자가", "제3자가"))
+    assert not OppositionIndex(sandbox(replace(u, text=text.replace("2.", "3.")))).search(pos)
+
+
+def test_assignment_requires_both_issuances_and_never_reverses_proviso():
+    a = unit(
+        "동일사건이 사물관할을 달리하는 수개의 법원에 계속된 때에는 법원합의부가 심판한다.", "a"
+    )
+    claim = a.text.replace("법원합의부가", "먼저 공소를 받은 법원이")
+    b = unit(claim.replace("달리", "같이") + " 단, 예외가 있다.", "b")
+    assert not OppositionIndex(sandbox(a)).search(claim)
+    assert not OppositionIndex(sandbox(a, replace(b, source="other"))).search(claim)
+    idx = OppositionIndex(sandbox(a, b))
+    assert verdict(idx.search(claim)) == "FALSE"
+    assert not idx.search(a.text.replace("달리", "같이"))
+    assert not idx.search(claim.replace("동일사건", "관련사건"))
+
+
+def test_refuse_tampering_before_opening_key(monkeypatch):
+    import tools.score_contribution as scoring
+
+    monkeypatch.setattr(scoring, "validate", lambda batch: "2020-09-26")
+    monkeypatch.setattr(scoring, "read", lambda path: {})
+    report = dict(records=[dict(arms=dict.fromkeys(ARMS, None))])
+    frozen = freeze(report)
+    report["records"][0]["arms"]["rules"] = 4
+    with pytest.raises(ValueError, match="invalid frozen run"):
+        scoring.score(dict(year=2020), report, frozen, None, None)
+
+
+def test_case_scope_cannot_bypass_cutoff():
+    from law_rag.reasoning.exam_authority_scope import describe
+
+    with pytest.raises(ValueError, match="future authority"):
+        describe(sandbox(unit("unused", day="2022-01-01")), "u")
+
+
+def test_ambiguous_or_conflicting_proofs_do_not_force_a_model_answer():
+    from law_rag.reasoning.exam_router import route
+
+    row = ["옳은 것은?", "가", "나", "다", "라"]
+    checks = [dict(label=k, state="CONFLICT" if k == "B" else "UNKNOWN") for k in "ABCD"]
+    chosen = route(layout_for(row), checks, [0.0, 0.0, 9.0, 0.0], [], {})
+    assert chosen["method"] == "conflict" and chosen["choice"] is None

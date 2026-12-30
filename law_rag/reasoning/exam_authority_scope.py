@@ -1,8 +1,12 @@
 """Source-bound proposition structure. Diagnostic fields alone cannot authorize a proof."""
 
+import re
+from .exam_auto import normal
+from .exam_claims import frame
+from .exam_live import digest
 from .exam_precedent_sources import rule, RECORD
 from .exam_precedents import REVIEWED, forms
-from .exam_live import digest
+from .exam_requirement_alignment import fields, usable
 
 
 def locator(piece):
@@ -52,11 +56,6 @@ def case_statements(u, changed):
     pair = forms(u.title)
     return tuple((t, (i == 0) == (info["stance"] == "적극")) for i, t in enumerate(pair))
 
-
-from .exam_auto import normal
-from .exam_requirement_alignment import fields, usable
-from .exam_claims import frame
-import re
 
 # Keep the complete source fingerprint even if a clause cannot be parsed.
 GUARD = re.compile(r"(?:경우|때)(?:에는|에만|에도|라면)|(?:인|한|하는)경우(?=,|$)")
