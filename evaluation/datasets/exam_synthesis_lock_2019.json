@@ -1,0 +1,124 @@
+{
+  "audit": "27c0cdafd1f19c7a705fe5b409ef9eed63f8d0fca81be73ecc1e9c912b31c846",
+  "baseline131": "a4fbd9c1b958bae70c51b423cb5273a41bcaf08a8911e0bf393d7d6470013d85",
+  "baseline140": "e3a16e1d4406ff61912da40f81e39f2fb4a80be9095877c5d421f45da97a7d07",
+  "batch": "70f91becac8dca12400fbea8bd1a23c5ad4ae694c6e6ece9fddc949bbbde2282",
+  "calibration": "89a1e050b8cd6a07e0579df01df5945283df1af58367758ca4ad77c08c57237d",
+  "control": {
+    "runtime": "0.3.38",
+    "threads": 8,
+    "weights": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+  },
+  "day": "2019-08-17",
+  "direct": "d61e6d062314a91f7f69c78d51dbadad18d0163312a3ef2f8880b8dfb834fd32",
+  "identical123": true,
+  "identical131": true,
+  "identical140": true,
+  "inference": {
+    "requests": 102,
+    "tokens": 24246,
+    "unique": 53
+  },
+  "inventory": {
+    "commentary": {
+      "counts": {},
+      "documents": 0,
+      "fingerprint": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+      "references": 0
+    },
+    "graph": {
+      "changed": 40,
+      "fingerprint": "119f86024f2632ec71e1c52230611a7fb088095021f810c77c7a4167e7c9aae1",
+      "held": 0,
+      "plenary": 15,
+      "reason_spans": 611,
+      "relations": {
+        "change_review": 13,
+        "cites": 881,
+        "repeated": 138,
+        "scope_review": 24,
+        "statute_lookup": 2057
+      },
+      "unresolved": {
+        "citation": 566,
+        "statute": 327
+      }
+    },
+    "index": {
+      "cases": 2862,
+      "sections": {
+        "application": 1217,
+        "dependent": 377,
+        "issue": 5405,
+        "principle": 4226,
+        "provision": 1150,
+        "review": 535
+      },
+      "snapshot": "e1acad7fbeca1b06533064729c2842acfe4577acab94e3973b64c7ed6599e3ac",
+      "tiers": {
+        "candidate": 3475,
+        "checked": 751,
+        "context": 7534,
+        "list": 111,
+        "statute": 1039
+      },
+      "units": 6356
+    },
+    "opinion_links": 4,
+    "opinions": "efedb1703fd788724dee658d8f6349931065f1c8f2673b1b0e0948e5c2ca001e",
+    "version_checks": [
+      "cpa.262-4.1",
+      "cpa.262.2",
+      "cpa.438.2"
+    ]
+  },
+  "mutations": "8e327c8d1d623ceb9b5a9c0b9c9c81e8e4df47be2662f5b77cb8c13e781431bc",
+  "original_sources": "b1fd94c506c61a784194b18d7922de8c53de19e5c6e2185f514471a573f80931",
+  "policy": "synthesis.148",
+  "predictions": {
+    "automatic": "43232da50dd93cec5d86974b9935bc65c00039d17c055577aa4a877fbc476af1",
+    "automatic_rules": "eb87741f382f4f30683a7b4903c601993ad37b878bc0d1e301ecaf48fd68a637",
+    "direct": "9d40591636c8e847ede31909efb734ba57bfc83e17a839f50a5e64cfb9514213",
+    "integrated": "3a4d726e186d35d4ad4b279772a7dcd8434742c6cb9e9a62863c67d2033d3ca6",
+    "rag": "8668e6d2680f69a7200bb73304223c47f650e208bb47d2e05323e401a12d2bcb",
+    "rules": "dd24ca54eb6118eb1fb686639a3c299fb64eb5d0c85ce4078f1c5977d933f8dd",
+    "rules140": "eb87741f382f4f30683a7b4903c601993ad37b878bc0d1e301ecaf48fd68a637",
+    "screened_115": "8a7e9b76f88d88e0cf787a21dd9ad7005553449606692ebdc536da4c10e7e276",
+    "screened_rag": "3ff424f16af7a37d5d5417af5eed759cbdcf55b22884b53b0f0d4d331e8bb000",
+    "stage115": "8a7e9b76f88d88e0cf787a21dd9ad7005553449606692ebdc536da4c10e7e276",
+    "stage131": "91a17db44218f33e521cc87d47284e540e0c739a6404ded7b32839e37a593f55",
+    "stage140": "43232da50dd93cec5d86974b9935bc65c00039d17c055577aa4a877fbc476af1",
+    "without_opinions": "8a8fe54cff707f6d329f558cc1456874a38485e2429542b0afad3154f92dcf84",
+    "without_opinions_rules": "eb87741f382f4f30683a7b4903c601993ad37b878bc0d1e301ecaf48fd68a637"
+  },
+  "probe": {
+    "counts": {
+      "dockets": 100,
+      "resolved": 215,
+      "with_candidate": 72
+    },
+    "sample": "680563081115d418fd503c084e4311330e2cf7c3d6686349eaa0158f4588101c"
+  },
+  "proofs": "a1e2d4a8547481161ea2374e95077635b688939d7bca004e35e36c7cd33d17ea",
+  "questions": 20,
+  "raw": "728d3e0d92f1e9405f445668077c4d880aa8bcf80af33efe0e4de84ef1b1214e",
+  "registry": "455b58cd7d3eb871c71bc733c36060634eafd81582ac129be7a6b2fcdb9f496a",
+  "replay123": "d57d3d4d336e4a2dc046c928dd8db86ed3abc26ee5fbbfc6717bded4ffb88318",
+  "result": "d656a9db17cdc9b089a9afd5f3e16ea5c7eea566ba09751824dc7177a0ef5f35",
+  "review_links": {
+    "confession": 5,
+    "exclusion": 2,
+    "hearsay": 8,
+    "search": 2
+  },
+  "scope_registry": "93b307f7ae49b2e0ede2dc970f2f5bf2fd792b6612ae0f3163356e99caa12b30",
+  "screened": "72a4a208f439b8d7392e6d825b902b7532fb1c466f676f0d45c95b9b9257e337",
+  "spans": {
+    "available": 24,
+    "contained": 19,
+    "registered": 25,
+    "single_exact": 6
+  },
+  "updated": "e2f7134b7e26a65635a20d7ae18f768b2a80d32c3ed24fc36c1393f0cf302a68",
+  "year": 2019
+}

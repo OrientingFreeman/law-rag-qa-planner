@@ -1,0 +1,121 @@
+{
+  "audit": "8f11ec0c5ca01b6b0bc27f072866845d9cfe052b429d126c3d8de03bbdc29c09",
+  "baseline131": "0cf91ed3d2c3ce5d4e3e3c45edc016978771a8e4616dd3f7b4163a3fbc782be7",
+  "baseline140": "d6cb1662816012ffb7f134e1e53eabb8d4620cd82e1e4eac2d59b25b1bf77eee",
+  "batch": "37e34661e8253221b1a583087b804111670f768365afbd3649b293b382069cb8",
+  "calibration": "89a1e050b8cd6a07e0579df01df5945283df1af58367758ca4ad77c08c57237d",
+  "control": {
+    "runtime": "0.3.38",
+    "threads": 8,
+    "weights": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+  },
+  "day": "2020-09-26",
+  "direct": "3b82843e02aa1c15efb16c1b0303193ceed3ad5a2fdfc4a51c5bbf88d6b3d7bc",
+  "identical123": true,
+  "identical131": true,
+  "identical140": true,
+  "inference": {
+    "requests": 80,
+    "tokens": 22778,
+    "unique": 46
+  },
+  "inventory": {
+    "commentary": {
+      "counts": {},
+      "documents": 0,
+      "fingerprint": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+      "references": 0
+    },
+    "graph": {
+      "changed": 40,
+      "fingerprint": "abdfbf4926f40e19016bfd94356187c59534f4b0b0f5be4a28e86f7f421f7bcc",
+      "held": 0,
+      "plenary": 16,
+      "reason_spans": 652,
+      "relations": {
+        "change_review": 13,
+        "cites": 908,
+        "repeated": 151,
+        "scope_review": 24,
+        "statute_lookup": 2369
+      },
+      "unresolved": {
+        "citation": 584,
+        "statute": 126
+      }
+    },
+    "index": {
+      "cases": 2901,
+      "sections": {
+        "application": 1244,
+        "dependent": 420,
+        "issue": 5480,
+        "principle": 4367,
+        "provision": 1310,
+        "review": 554
+      },
+      "snapshot": "49769ad57a0522d4ba9880ba726ccff3bb0d02f7cdc8fe859e691bbaf8459ba9",
+      "tiers": {
+        "candidate": 3580,
+        "checked": 787,
+        "context": 7698,
+        "list": 132,
+        "statute": 1178
+      },
+      "units": 6555
+    },
+    "opinion_links": 4,
+    "opinions": "efedb1703fd788724dee658d8f6349931065f1c8f2673b1b0e0948e5c2ca001e",
+    "version_checks": []
+  },
+  "mutations": "06bbfd31a07ee0feb2e337ef34a0a334cf1b9d4a64ea1dc4c310b104b3d408e3",
+  "original_sources": "b1fd94c506c61a784194b18d7922de8c53de19e5c6e2185f514471a573f80931",
+  "policy": "synthesis.148",
+  "predictions": {
+    "automatic": "b2429ee78bbb5e729fcc4aba87bd4c497bb4fc123341246e9ad3ed4c5cfda602",
+    "automatic_rules": "cd556737c5b2f8f28921253036516a903e7774cac4eafd6b2145e14db3c91fae",
+    "direct": "ad5007505035219f54e1d07e49abbd5a2e6fc39304074d2c7081fe6b2e6a6e6b",
+    "integrated": "ebd6db6c1c734180dd0c9726b1eb6e40bb400e2dac1d03eb20beafa237d4b686",
+    "rag": "fbaad1d29646ce279607587b5ed7ae9fe22e7ae6b4be44d0a3f0b86871212cf6",
+    "rules": "757abf693a593ab8380bd91dc26a039fa17db8a7060ebbafd1491906fdb0732a",
+    "rules140": "cd556737c5b2f8f28921253036516a903e7774cac4eafd6b2145e14db3c91fae",
+    "screened_115": "3a390e31a8f1d317bf99aaa9c5b4d382aba9ad4cafa1d811be2016899a4e4623",
+    "screened_rag": "25b0b35393c38f3e45d92c9090643a5bc84cde07a82ae1884cd0a977352568db",
+    "stage115": "59763ea1984169042539e4b15beb1f9d5e45228dfdbe1d84fe8b6a565093702b",
+    "stage131": "b2429ee78bbb5e729fcc4aba87bd4c497bb4fc123341246e9ad3ed4c5cfda602",
+    "stage140": "b2429ee78bbb5e729fcc4aba87bd4c497bb4fc123341246e9ad3ed4c5cfda602",
+    "without_opinions": "b2429ee78bbb5e729fcc4aba87bd4c497bb4fc123341246e9ad3ed4c5cfda602",
+    "without_opinions_rules": "cd556737c5b2f8f28921253036516a903e7774cac4eafd6b2145e14db3c91fae"
+  },
+  "probe": {
+    "counts": {
+      "dockets": 100,
+      "resolved": 221,
+      "with_candidate": 72
+    },
+    "sample": "7a1c02859ffd748de6a6a76d4a4fe91819cdb9d8c5249e83a4c023e4b690870e"
+  },
+  "proofs": "db9ba05cd7b424da8b8f3cd1ed451bac7f6c701d608b3c61bef4ddeed0e682c6",
+  "questions": 20,
+  "raw": "5b73ad4f9214454fa22be7caf19f30520689475d60c09933035dcd4853ce0a32",
+  "registry": "455b58cd7d3eb871c71bc733c36060634eafd81582ac129be7a6b2fcdb9f496a",
+  "replay123": "6f35d79cce4049a51eefe8e57aa3ede0a59acea4ff93f6c767c7ad78bf1284c1",
+  "result": "e27da23c063c8423d292d454b0721fb820cc76a52d223f11a0c703245671c341",
+  "review_links": {
+    "agreement": 4,
+    "confession": 3,
+    "exclusion": 1,
+    "hearsay": 1,
+    "search": 2
+  },
+  "scope_registry": "93b307f7ae49b2e0ede2dc970f2f5bf2fd792b6612ae0f3163356e99caa12b30",
+  "screened": "f44c9ddebf612e798ebc2fc72b649a63ca3ef5286feb32b897052525bd5abd6d",
+  "spans": {
+    "available": 25,
+    "contained": 19,
+    "registered": 25,
+    "single_exact": 6
+  },
+  "updated": "90e282cf0767a111765fd3df619415ece3e4ffe0424c685b232b06d779210a8a",
+  "year": 2020
+}
