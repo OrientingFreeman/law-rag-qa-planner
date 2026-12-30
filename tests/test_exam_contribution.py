@@ -318,3 +318,17 @@ def test_ambiguous_or_conflicting_proofs_do_not_force_a_model_answer():
     checks = [dict(label=k, state="CONFLICT" if k == "B" else "UNKNOWN") for k in "ABCD"]
     chosen = route(layout_for(row), checks, [0.0, 0.0, 9.0, 0.0], [], {})
     assert chosen["method"] == "conflict" and chosen["choice"] is None
+
+
+def test_fallback_cannot_replace_one_mismatch_with_an_unrelated_source():
+    from law_rag.reasoning.exam_relevance import replacement
+
+    a = unit("긴급체포 후 석방", "a", "긴급체포")
+    b = unit("결정으로 구속을 취소한다.", "b", "구속의 취소")
+    args = ("구속취소를 청구할 수 있다.", ["custody"], [(0.9, "a")])
+    assert replacement(*args, sandbox(a)) == ([], [])
+    ranks, extra = replacement(*args, sandbox(a, b))
+    assert ranks[0][1] == "b" and extra[0]["method"] == "exact_heading"
+    for other in (replace(b, day="2025-05-01"), replace(b, status="discovery")):
+        assert replacement(*args, sandbox(a, other)) == ([], [])
+    assert replacement(*args, sandbox(a, b, replace(b, key="c"))) == ([], [])

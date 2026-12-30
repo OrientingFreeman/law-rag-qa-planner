@@ -3,6 +3,7 @@
 import re
 from .exam_auto import normal
 from .exam_budget import pack
+from .exam_requirement_alignment import usable
 from .exam_decisions import layout_for
 
 # These are contrasts for ranking, not mutually exclusive rules of law.
@@ -38,8 +39,38 @@ def mismatch(claim, unit):
     return [name for name in a if a[name] and b[name] and a[name].isdisjoint(b[name])]
 
 
+def replacement(text, families, candidates, engine):
+    """After rejecting an assigned issue, absence of another mismatch is insufficient."""
+    query = concepts(text)
+
+    def aligned(u):
+        topics = concepts(u.title + " " + u.text)
+        return all(query[f] & topics[f] for f in families)
+
+    matched = [(score, k) for score, k in candidates if aligned(engine.sources[k])]
+    if matched:
+        return matched, []
+    # Only a single unambiguous, dated heading can supplement the top-k set.
+    if len(families) != 1 or len(query[families[0]]) != 1:
+        return [], []
+    issue = next(iter(query[families[0]]))
+    matches = []
+    for u in engine.sources.values():
+        if u.case or u.day > engine.day or not u.title or not usable(engine.bank, u):
+            continue
+        heading = normal(u.title)
+        for pattern, target in VARIANTS:
+            heading = re.sub(pattern, target, heading)
+        if heading == issue and not mismatch(text, u):
+            matches.append(u.key)
+    if len(matches) != 1:
+        return [], []
+    key = matches[0]
+    return [(0.5, key)], [dict(id=key, score=0.5, accepted=True, method="exact_heading")]
+
+
 def screen(row, record, engine, count):
-    """Reallocate from the same accepted shortlist; retain a source for other matching claims."""
+    """Filter one proposition at a time; keep a source for other matching claims."""
     options = []
     rankings = []
     layout = layout_for(row)
@@ -58,8 +89,13 @@ def screen(row, record, engine, count):
                 rejected[u.key] = why
             else:
                 eligible.append((c["score"], u.key))
+        extra = []
+        if reasons := rejected.get(o["candidate"]):
+            eligible, extra = replacement(text, reasons, eligible, engine)
         rankings.append(eligible)
-        options.append(dict(o, blocked=rejected, original=o["candidate"]))
+        options.append(
+            dict(o, ranked=o["ranked"] + extra, blocked=rejected, original=o["candidate"])
+        )
     packed = pack(row, engine.day, engine.sources, rankings, count)
     assigned = packed.pop("assigned")
     for i, o in enumerate(options):
