@@ -172,3 +172,66 @@ def test_proviso_requires_explicit_relevant_guard():
     assert "exception" in hits[0]["channels"]
     assert verdict(runner.prove(t, hits)) == "FALSE"
     assert not runner.prove("법원은 결정을 통지해야 한다.", hits)
+
+
+from law_rag.reasoning.exam_scope_review import verify_span, registry, same_scope, match, Reviewed
+from law_rag.reasoning.exam_analogies import surface
+from law_rag.reasoning.exam_live import digest
+
+
+def test_individual_excerpts_cannot_promote_discovery_or_ignore_a_law_change():
+    law = unit("법원은 기록을 검토해야 한다.")
+    u = replace(
+        unit("검사는 조사한 경우에는 법원에 통지해야 한다.", "p99998.2", "2017도123"),
+        source="p99998",
+        status="discovery",
+    )
+    e = bank(u, law)
+    a = SimpleNamespace(units={law.key: law}, engine=e)
+    excerpt = surface(u.text)
+    meta = dict(
+        status=u.status,
+        source=digest([u.source, u.ref, u.day, u.title, u.text]),
+        docket=u.ref,
+        day=u.day,
+        ranges=[[0, len(excerpt)]],
+        span=digest(excerpt),
+        anchors=[law.key],
+        laws={law.key: digest(surface(law.text))},
+        kind="standalone",
+    )
+    assert all("answer" not in row and "question" not in row for row in registry().values())
+    item = verify_span(u, meta, a)
+    assert match(item, u.text) is True
+    assert match(item, "검사는 법원에 통지해야 한다.") is None
+    assert not verify_span(u, dict(meta, ranges=[[0, 3]]), a)
+    assert not verify_span(replace(u, title="다른 사건"), meta, a)
+    assert not verify_span(u, dict(meta, anchors=[]), a)
+    e.changed.add(u.ref)
+    assert not verify_span(u, meta, a)
+    e.changed.clear()
+    a.units[law.key] = replace(law, text="다른 내용")
+    assert not verify_span(u, meta, a)
+
+
+def test_material_differences_and_modality():
+    s = "피고인이 출석한 경우에는 검사는 서류를 제출할 수 있다."
+    for alt in (
+        s.replace("출석", "퇴정"),
+        s.replace("검사", "변호인"),
+        s.replace("경우에는", "경우에만"),
+        s.replace("출석한", "출석하지 않은"),
+        "언제나 " + s,
+    ):
+        assert same_scope(s, alt) is None
+    assert same_scope(s, s.replace("할 수 있다", "할 수 없다")) is False
+    assert same_scope(s, s.replace("할 수 있다", "해야 한다")) is None
+
+
+def test_quoted_statute_must_be_the_bound_text():
+    a = unit("법원은 기록을 검토해야 한다.")
+    item = Reviewed(unit(""), (a,), "법원이심사하는경우에는적용되지않는다", "scope", ())
+    claim = "“법원은 기록을 검토해야 한다.”라는 「형사소송법」 규정은 법원이 심사하는 경우에는 적용되지 않는다."
+    item = replace(item, unit=replace(item.unit, title="형사소송법 제888조의 적용범위"))
+    assert match(item, claim)
+    assert match(item, claim.replace("검토해야", "송달해야")) is None

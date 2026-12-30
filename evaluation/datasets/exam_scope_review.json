@@ -1,0 +1,492 @@
+{
+  "p101916.1": {
+    "anchors": [
+      "cpa.402.0"
+    ],
+    "day": "1986-07-25",
+    "docket": "86모9",
+    "kind": "appeal",
+    "laws": {
+      "cpa.402.0": "56c383b1ba7385b31e103cd15e5cfb4939f06051defa2058828b32878a40bfae"
+    },
+    "ranges": [
+      [
+        0,
+        100
+      ]
+    ],
+    "source": "601c1b72da7a1442a19234939f071b358d4e6edaa68d4dff25c144e2a1b243f2",
+    "span": "426b6aa877e38a27cac094d2896c53131a5ce89be431dd625acd5e3cf51e1159",
+    "status": "discovery"
+  },
+  "p114720.1": {
+    "anchors": [
+      "cpa.215.1"
+    ],
+    "day": "1997-01-09",
+    "docket": "96모34",
+    "kind": "standalone",
+    "laws": {
+      "cpa.215.1": "37e69d11cb3f14debbf90f037e1524e2e7bd119bd761317d3a9942b318c3dfb0"
+    },
+    "ranges": [
+      [
+        134,
+        251
+      ]
+    ],
+    "source": "5cd2e7198108783ff5f5341a6eaeccd22f07d03b7335c4046731b646c5b20301",
+    "span": "fb4e3a4259fbb7c457521d72663133b27e6c799d9e81f4dfe8c0311b053d1ff0",
+    "status": "discovery"
+  },
+  "p123318.2": {
+    "anchors": [
+      "cpa.307.1"
+    ],
+    "day": "1993-06-22",
+    "docket": "91도3346",
+    "kind": "confiscation",
+    "laws": {
+      "cpa.307.1": "66c24773ab0ee68b92575d5014da2ce60ae648fc1ec1997b21dafefbc575ddd8"
+    },
+    "ranges": [
+      [
+        0,
+        35
+      ]
+    ],
+    "source": "1e065859d0697d1701cc9bf2690ccdff69480113a7bfd53f6b331b8d52fce208",
+    "span": "510016de7b720d15a8fcff00eba4d205870434f91dd72a2200cd2d1a9d0ca570",
+    "status": "discovery"
+  },
+  "p144200.2": {
+    "anchors": [
+      "cpa.361-2.1"
+    ],
+    "day": "2010-05-27",
+    "docket": "2010도3377",
+    "kind": "reason",
+    "laws": {
+      "cpa.361-2.1": "33ace153e2c428134a2fc7d85e609df3ebe00abeb7c2bcae7106fc44b93200c6"
+    },
+    "ranges": [
+      [
+        56,
+        87
+      ]
+    ],
+    "source": "c0ef107ffb9c873e078901ac714c5a4565bd88220d79b0c77269de02449a61fd",
+    "span": "b949acbaa5cc2f5e66ac89bc692f2adf2fcec1b6f2efbd996e4aa88634dcf266",
+    "status": "discovery"
+  },
+  "p155897.1": {
+    "anchors": [
+      "cpa.208.1"
+    ],
+    "day": "1969-05-27",
+    "docket": "69도509",
+    "kind": "scope",
+    "laws": {
+      "cpa.208.1": "f80266eec1a318c1a8f1215f149aaa34e012f2fc5010f3c6bb695bd5e1586212"
+    },
+    "ranges": [
+      [
+        27,
+        49
+      ]
+    ],
+    "source": "8144b2de60c9546f902772feea8bac45e023ba9e40b198c47e39e568651a3953",
+    "span": "a50141a4740abfd4c315a6ce7212ac49d5c32b922c511e596625e27d04c2a2df",
+    "status": "discovery"
+  },
+  "p157261.3": {
+    "anchors": [
+      "cpa.307.2"
+    ],
+    "day": "2011-08-25",
+    "docket": "2011도6507",
+    "kind": "territory",
+    "laws": {
+      "cpa.307.2": "f7fd5411704cb3a2d7695e3f2b29b2f5e26e9283c028b3c71572bc3da78328e1"
+    },
+    "ranges": [
+      [
+        0,
+        154
+      ]
+    ],
+    "source": "f4bb713cc5b7e520e94c7e2ec713ef8ee348b96ff1de02a57c44acc747ae652e",
+    "span": "89d540e5446a5776332ef2aed8482281d2a2394bfce87a793198d96b3ed4d698",
+    "status": "discovery"
+  },
+  "p165293.1": {
+    "anchors": [
+      "cpa.312.4"
+    ],
+    "day": "2012-07-26",
+    "docket": "2012도2937",
+    "kind": "witness",
+    "laws": {
+      "cpa.312.4": "01f01839852bb543f3508804fa089083c4ced6109eb4f3b61ace00788686d242"
+    },
+    "ranges": [
+      [
+        0,
+        180
+      ]
+    ],
+    "source": "a25d85d36f4022e0b4651c765f11d3aaac16827de2abc3849ab051bcefa8b5b6",
+    "span": "0e0d06c2c980881621b29518d2d92797bcb9f31d5a456d35ee704e6e21bf5817",
+    "status": "precedent_review"
+  },
+  "p166474.1": {
+    "anchors": [
+      "cpa.264-2.0"
+    ],
+    "day": "2012-10-29",
+    "docket": "2012모1090",
+    "kind": "citation",
+    "laws": {
+      "cpa.264-2.0": "c7931cfd7c331f5b41c64007d710605b015ba3e5f84bb4df372c5e73dffd77fd"
+    },
+    "ranges": [
+      [
+        78,
+        97
+      ]
+    ],
+    "source": "a97be7cff16c6b2d1ff15b2f6589ea63eadcd77273a973e67e4ab9262c0d40a6",
+    "span": "182b04ecb320ee06697d17796b1b8933eeca127a198000f944a6e59978cf189f",
+    "status": "discovery"
+  },
+  "p170591.1": {
+    "anchors": [
+      "cpa.298.1"
+    ],
+    "day": "2013-07-12",
+    "docket": "2013도5165",
+    "kind": "service",
+    "laws": {
+      "cpa.298.1": "ff9e315c96ef8777a56dbfb7c776425895e721e48d5e5dc20ee57123958dfadf"
+    },
+    "ranges": [
+      [
+        15,
+        38
+      ],
+      [
+        109,
+        148
+      ]
+    ],
+    "source": "a8cf626b9661498ddf77a2a6fb3405a05425921f5b0672d635eef4635c1b6812",
+    "span": "575deb223e56339ae3e617c79704566a8b8da8ba45c886fe16e04f5d48440143",
+    "status": "discovery"
+  },
+  "p179734.1": {
+    "anchors": [
+      "cpa.33.1"
+    ],
+    "day": "2015-12-23",
+    "docket": "2015도9951",
+    "kind": "standalone",
+    "laws": {
+      "cpa.33.1": "c23dd865e2c653260c43eee8c8be64114942b2b6961641856814434dcf018c86"
+    },
+    "ranges": [
+      [
+        39,
+        100
+      ]
+    ],
+    "source": "fa5058dd18e6dfbd721fd4c0ae6d3413bcb5ea37f1d83a96c2cac53f7e56c726",
+    "span": "b20d95b9b375d646297898cd6dc007e6b945283d1078b7ddfb5d9266d1867ed9",
+    "status": "discovery"
+  },
+  "p184482.1": {
+    "anchors": [
+      "cpa.262.1",
+      "cpa.262.2"
+    ],
+    "day": "2017-03-09",
+    "docket": "2013도16162",
+    "kind": "notice",
+    "laws": {
+      "cpa.262.1": "9f8523123dde5f77f36f253b1a412b525cfcf3dea7bda7dfc88a51b4ad3befda",
+      "cpa.262.2": "195d3a04632e73ed17c5284d9d1bd644797006e7e16101e88fc9cf65b05a43aa"
+    },
+    "ranges": [
+      [
+        0,
+        147
+      ]
+    ],
+    "source": "c9af712d6492eb018d2bb3f82a3518c527349811dbcba8f308440a6442d22d21",
+    "span": "0de9ed181dfa646fd1c40914ec136dc2209e12e0ae8be844970001f03cbadc88",
+    "status": "discovery"
+  },
+  "p185153.2": {
+    "anchors": [
+      "cpa.254.1"
+    ],
+    "day": "2017-06-15",
+    "docket": "2017도3448",
+    "kind": "because",
+    "laws": {
+      "cpa.254.1": "3eb7060f2a24fed0ff4daf7478b47e1c573de2cfdb681684c783ba3a15a3e6d9"
+    },
+    "ranges": [
+      [
+        0,
+        53
+      ]
+    ],
+    "source": "995a7482a7b0c65b0243c4c0102a007a5c71bdc400295daeaac8b191a94aacbd",
+    "span": "04052949984509b562496769943ee2e75535730c6655782ffd62017e8739dacd",
+    "status": "discovery"
+  },
+  "p186215.1": {
+    "anchors": [
+      "cpa.264-2.0"
+    ],
+    "day": "2017-11-14",
+    "docket": "2017도13465",
+    "kind": "citation",
+    "laws": {
+      "cpa.264-2.0": "c7931cfd7c331f5b41c64007d710605b015ba3e5f84bb4df372c5e73dffd77fd"
+    },
+    "ranges": [
+      [
+        22,
+        47
+      ]
+    ],
+    "source": "64131ddee72a91ce2fefef120c7c1b15025e379e6c070faba0f931291985b408",
+    "span": "8fbd72c00fcd2513c45f6c8bbf749664cd35ae8d2c6d221dbdd768efb7d2497a",
+    "status": "discovery"
+  },
+  "p187659.1": {
+    "anchors": [
+      "cpa.244-4.1",
+      "cpa.244-4.3"
+    ],
+    "day": "2015-04-23",
+    "docket": "2013도3790",
+    "kind": "standalone",
+    "laws": {
+      "cpa.244-4.1": "052de5cbc873e6ba26318b224ebade549c62c1c9b3d432e318c0dfcab4b2761c",
+      "cpa.244-4.3": "006f5e4bcd41a1546597aa0c17845a527dad5ea4ac0f2683f09da0fd574e5f9c"
+    },
+    "ranges": [
+      [
+        51,
+        179
+      ]
+    ],
+    "source": "7aa1ade48e1c3f78b571078c30c41691d118f29f39929d23ed5bbe386c5c8781",
+    "span": "5f2b75ebba28c33678484dcd609e644eb586d52d0c6818279ae5a22d65e841fe",
+    "status": "discovery"
+  },
+  "p194324.1": {
+    "anchors": [
+      "cpa.342.1"
+    ],
+    "day": "2018-03-29",
+    "docket": "2016도18553",
+    "kind": "partial",
+    "laws": {
+      "cpa.342.1": "f74dc527d13f63fbfa8990e47f8f7ee872b16f8b6e4e72de5dfdf60185605f29"
+    },
+    "ranges": [
+      [
+        45,
+        73
+      ],
+      [
+        185,
+        261
+      ],
+      [
+        302,
+        363
+      ]
+    ],
+    "source": "3b83c0aa302dcf6bc360ec8a3aafeff38dd166e8ab2b3df81b58d7092863d0b3",
+    "span": "46de617f25b00892edf6af6c8a308a64934f67ce26739c01741d46395d269808",
+    "status": "discovery"
+  },
+  "p207535.1": {
+    "anchors": [
+      "cpa.279-2.1"
+    ],
+    "day": "2019-05-30",
+    "docket": "2018도19051",
+    "kind": "standalone",
+    "laws": {
+      "cpa.279-2.1": "dca62c67e547d42daf43c4ec922123cc84b96383b928a55f3953a696f0404fe4"
+    },
+    "ranges": [
+      [
+        320,
+        323
+      ],
+      [
+        385,
+        456
+      ]
+    ],
+    "source": "a24d1d45309fb441ba2b681b3bd307f389d31c1da536a9f25ca3d064c542a8b9",
+    "span": "a8a30401926c1ebdba4cf6608a5bb3c2c2c51ac85f96e0fd1bf3e4fb8722a9a9",
+    "status": "discovery"
+  },
+  "p215619.1": {
+    "anchors": [
+      "cpa.307.1"
+    ],
+    "day": "2010-02-11",
+    "docket": "2009도2338",
+    "kind": "proof_standard",
+    "laws": {
+      "cpa.307.1": "66c24773ab0ee68b92575d5014da2ce60ae648fc1ec1997b21dafefbc575ddd8"
+    },
+    "ranges": [
+      [
+        0,
+        70
+      ]
+    ],
+    "source": "55a1d7e2faa38d97924fa2fe3ecad5c74cd5ebe71439b8560c2e61114edac451",
+    "span": "36f02822b2bd450a942bd0e3b73cf58086cbcd84179e2631f74b722e2475a114",
+    "status": "discovery"
+  },
+  "p216439.1": {
+    "anchors": [
+      "cpa.417.0"
+    ],
+    "day": "2007-05-25",
+    "docket": "2007모82",
+    "kind": "omission",
+    "laws": {
+      "cpa.417.0": "f098acb880f11f8975bf049a189082e6f971dfebddbd03e4b8daa9813bff3f6b"
+    },
+    "ranges": [
+      [
+        291,
+        322
+      ],
+      [
+        355,
+        366
+      ]
+    ],
+    "source": "f464bdf0e466b314883f0026fe7666a6f083204b3bb44ff95d3bd90765df35d9",
+    "span": "4dd0d10aa049256091631d7d92b47d13b61ae99e3594ce8964f12672381a8d43",
+    "status": "discovery"
+  },
+  "p225459.2": {
+    "anchors": [
+      "cpa.364-2.0"
+    ],
+    "day": "2019-08-29",
+    "docket": "2018도14303",
+    "kind": "statute",
+    "laws": {
+      "cpa.364-2.0": "250c407c1de2d9a01ac11244bf8c02164570d8ae48d65e475ee94b180a188a52"
+    },
+    "ranges": [
+      [
+        146,
+        207
+      ]
+    ],
+    "source": "b4b125a6d978bed48b14682fd931f9e5257aac877fe8ef06d61b31f75ed90d13",
+    "span": "960ba080ddbf25f4e56e6da880b21ab0cc97604b4b13e9afbdd44a687aef0587",
+    "status": "discovery"
+  },
+  "p80151.1": {
+    "anchors": [
+      "cpa.75.1"
+    ],
+    "day": "2000-11-10",
+    "docket": "2000모134",
+    "kind": "standalone",
+    "laws": {
+      "cpa.75.1": "ade2d2f74f643b992a48ee8e59a8bf90c5713ef963137bcef0a2aba93c5bb2fa"
+    },
+    "ranges": [
+      [
+        157,
+        224
+      ]
+    ],
+    "source": "453fc01ea06d31cc9a7630c58683de6d96d9623aa390a3ac696d16d81049883a",
+    "span": "0422cff32a7d4b36dc3a03728c848f447942c97c6889d4a5944eca4f0ca70180",
+    "status": "discovery"
+  },
+  "p80869.2": {
+    "anchors": [
+      "cpa.246.0",
+      "cpa.247.0"
+    ],
+    "day": "2001-09-07",
+    "docket": "2001도3026",
+    "kind": "standalone",
+    "laws": {
+      "cpa.246.0": "4f4dd84966b7c13f4b1c65785d745f063e9c9017a06694213827c7e2e6b822eb",
+      "cpa.247.0": "825ebece591397d168bea84be77766a34ef2ef1f0ff291e818cc4f3a604ef1f2"
+    },
+    "ranges": [
+      [
+        104,
+        244
+      ]
+    ],
+    "source": "e75e231a9cf238139504cd188e113193aa050c86a65329ee1057202db3c6d817",
+    "span": "a6ff88bb0a93b5ddf7db9d3b223f612f91ee6f1255a41e68aca88470eb6a32e5",
+    "status": "discovery"
+  },
+  "p85725.1": {
+    "anchors": [
+      "cpa.5.0"
+    ],
+    "day": "2008-06-12",
+    "docket": "2006도8568",
+    "kind": "standalone",
+    "laws": {
+      "cpa.5.0": "021ab3ba91f88d86b2db14db6d3cb14efedef1e01300d25aaaeb42f2772df816"
+    },
+    "ranges": [
+      [
+        67,
+        150
+      ]
+    ],
+    "source": "9b9c3d6d2f06cb3886fd36f71d065910cc87275aea60cc44e5cc76b8fac6a736",
+    "span": "f28092121d66ad1f044097facf335f7f3a37fd74a7fa3ea76d65c2e49c62d441",
+    "status": "discovery"
+  },
+  "p98341.1": {
+    "anchors": [
+      "cpa.56.0"
+    ],
+    "day": "1983-10-25",
+    "docket": "82도571",
+    "kind": "report",
+    "laws": {
+      "cpa.56.0": "779239729a74b86507863b7d3496bbf06505efbaa1922dede09335c8a05beda8"
+    },
+    "ranges": [
+      [
+        0,
+        32
+      ],
+      [
+        84,
+        130
+      ]
+    ],
+    "source": "6eb4a7b0b28b96f3f7ffa242b28d9dcc4b1b3187ba4f1abb198607f5f45bb77b",
+    "span": "6578416993e47a0a6e921fafecc9eb9fdd60cf83d67e3a5e0eb703b40b7a5382",
+    "status": "discovery"
+  }
+}
