@@ -126,3 +126,31 @@ def test_listed_condition_needs_shared_prerequisite():
     assert not mandatory_counsel({u.key: u}, extract(f), t)
     assert mandatory_counsel({u.key: u}, extract(f + " 변호인이 없다."), t)["truth"]
     assert not mandatory_counsel({u.key: u}, extract(f + " 변호인이 없다. 변호인이 있다."), t)
+
+
+from law_rag.reasoning.exam_links import linked_claims
+
+
+def test_bound_reference_must_exist_in_same_edition():
+    a = law("제83조의 규정은 압수ㆍ수색영장의 집행에 준용한다.", "cpa.115.2")
+    b = law("검사는 관할구역 외에서 구속영장의 집행을 지휘할 수 있다.", "cpa.83.1")
+    t = b.text.replace("구속영장", "압수·수색영장")
+    assert linked_claims({a.key: a, b.key: b}, t)[0]["ids"] == [a.key, b.key]
+    assert not linked_claims({a.key: a}, t)
+    assert not linked_claims({a.key: a, b.key: replace(b, source="other")}, t)
+    assert not linked_claims({a.key: a, b.key: b}, t.replace("검사", "법원"))
+
+
+def test_operative_order_only_and_its_counterstatement():
+    a = law(
+        "검사는 제262조제2항제2호의 결정에 따라 공소를 제기한 때에는 이를 취소할 수 없다.",
+        "cpa.264-2.0",
+    )
+    b = law(
+        "법원은 재정신청서를 송부받는다. 2. 신청이 이유 있는 때에는 사건에 대한 공소제기를 결정한다.",
+        "cpa.262.2",
+    )
+    t = "재정신청에서 법원의 공소제기 결정에 따라 공소가 제기된 경우 검사는 공소를 취소할 수 있다."
+    assert not linked_claims({a.key: a, b.key: b}, t)[0]["truth"]
+    assert not linked_claims({a.key: a, b.key: b}, t.replace("법원", "검사"))
+    assert not linked_claims({a.key: a, b.key: replace(b, text="신청을 기각한다.")}, t)
