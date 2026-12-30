@@ -174,3 +174,33 @@ def test_missing_statute_and_ambiguous_role_block_paths():
     )
     c = dict(state="TRUE", proofs=[dict(truth=True)])
     assert extend([c], [[dict(truth=False)]])[0]["state"] == "CONFLICT" and c["state"] == "TRUE"
+
+
+def test_new_reading_replaces_rather_than_repeats():
+    from tools.run_transfer162 import votes
+
+    old = dict(hit=dict(id="a"), name="before")
+    new = dict(hit=dict(id="a"), name="new")
+    row = dict(search=dict(claim="key"), votes=[old])
+    assert votes([row], {"key": new})[0]["votes"] == [new]
+    assert row["votes"] == [old]
+    with pytest.raises(ValueError):
+        votes([row], {"key": dict(hit=dict(id="bad"))})
+
+
+def test_both_locks_must_pass_before_keys_are_opened(monkeypatch, tmp_path):
+    from tools import score_transfer162 as score
+
+    monkeypatch.setattr(score, "read", lambda p: {})
+    monkeypatch.setattr(score.prior, "paper", lambda d, y: ({"year": y}, "day"))
+    visited = []
+
+    def check(b, *args):
+        visited.append(b["year"])
+        if len(visited) == 2:
+            raise ValueError("second lock")
+
+    monkeypatch.setattr(score, "verify", check)
+    with pytest.raises(ValueError, match="second lock"):
+        score.grade(tmp_path, tmp_path, tmp_path, tmp_path)
+    assert visited == [2019, 2020]
