@@ -18,3 +18,19 @@ def test_195_diagnosis_is_exhaustive_without_answers():
     with pytest.raises(ValueError):
         summarize([r, r], 2)
     assert summarize([r], 1)["total"] == 1
+
+
+from law_rag.reasoning.inference_concepts import Concepts
+from law_rag.reasoning.rebuttal_search import Passage
+
+
+def statute(text, key="cpa.1.0", day="2014-01-01"):
+    return Passage(key, text, "edition", key.split(".")[1], day, "statute", "binding")
+
+
+def test_196_dated_links_are_not_proof():
+    units = [statute("증거의 증명력은 법관의 자유판단에 의한다.", "cpa.308.0")]
+    assert not Concepts(units, "2012-01-01").search("증거능력")
+    (link,) = Concepts(units, "2020-01-01").search("증거능력")
+    assert link["relation"] == "distinct" and link["binding"] and "truth" not in link
+    assert not Concepts([statute("다른 조문", "cpa.308.0")], "2020-01-01").search("증거능력")
