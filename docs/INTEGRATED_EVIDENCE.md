@@ -110,6 +110,8 @@ python3 -m tools.review_integrated_evidence audit questions.jsonl concepts.jsonl
 
 ## 서버에서 작업 브랜치 검증
 
+[141~148단계](EXAM_SYNTHESIS.md)의 근거 연결과 추출·고정 기록 검사도 포함한다. 별도 원자료와 Qwen 실행은 기출 재현 절차를 따른다.
+
 [132~140단계](EXAM_GENERALIZATION.md)의 근거 검증·변형 검사와 고정 기록 대조도 아래 명령에 포함된다. 실제 모델 추론은 별도로 실행한다.
 
 운영 저장소에서 브랜치를 전환하지 않고 원격 커밋을 확인한다. 서버에 Bash, Git, tar, Python 3.10 이상과 venv, GitHub 저장소 읽기 권한, 테스트 패키지 설치를 위한 네트워크가 필요하다. 아래 경로는 기존 서버 구성을 기준으로 한다.

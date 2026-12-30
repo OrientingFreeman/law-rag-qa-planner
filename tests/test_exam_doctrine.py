@@ -401,3 +401,60 @@ def test_known_evidence_topics_remain_review_only():
     assert refs["topics"]["hearsay"]["date_review"]
     assert refs["targets"] == ["cpa.314.0"]
     assert "truth" not in refs
+
+
+@pytest.mark.parametrize("year", (2019, 2020))
+def test_synthesis_metrics_match_frozen_generation_and_controls(year):
+    lock = prior.read(prior.DATA / f"exam_synthesis_lock_{year}.json")
+    metrics = prior.read(prior.DATA / f"exam_synthesis_metrics_{year}.json")
+    older = prior.read(prior.DATA / f"exam_generalization_lock_{year}.json")
+    from law_rag.reasoning.exam_opinion_links import PIN
+    from law_rag.reasoning.exam_live import digest
+
+    assert metrics["year"] == lock["year"] == year
+    assert metrics["role"] == "development_regression"
+    assert digest(lock) == metrics["lock"]
+    assert lock["identical140"] and lock["baseline140"] == older["result"]
+    assert lock["predictions"]["stage140"] == older["predictions"]["integrated"]
+    assert lock["original_sources"] == PIN
+    assert set(lock["predictions"]) == set(ARMS148)
+    assert digest(metrics["mutations"]) == lock["mutations"]
+    assert lock["inventory"]["commentary"]["documents"] == 0
+    assert lock["spans"]["single_exact"] <= lock["spans"]["contained"] <= lock["spans"]["available"]
+    for cohort in ("all", "distinct"):
+        result = metrics[cohort]
+        scores = result["scores"]
+        assert result["confirmed_by_arm"]["integrated"] == result["confirmed"]
+        for tag in ("automatic", "without_opinions", "stage140"):
+            d = result["changes"][tag + "_to_integrated"]
+            assert scores["integrated"]["correct"] - scores[tag]["correct"] == len(
+                d["fixed"]
+            ) - len(d["lost"])
+        assert scores["rules"]["answered"] == result["routes"].get("deduction", 0)
+
+
+def test_timed_majority_requires_every_anchor_and_exact_condition():
+    e = dict(
+        rule="period",
+        text="이는항소법원이국선변호인에게통지를한다음피고인이사선변호인을선임함에따라선정을취소한경우에도마찬가지이다.이러한경우항소이유서제출기간은국선변호인또는피고인이통지를받은날부터계산해야한다",
+        majority=True,
+    )
+    a = law("법원은 통지해야 한다.", "cpa.361-2.1")
+    b = law("전항의 통지 전에 변호인의 선임이 있는 경우에는 통지해야 한다.", "cpa.361-2.2")
+    c = law("항소인 또는 변호인은 전조의 통지를 받은 날로부터 계산한다.", "cpa.361-3.1")
+    units = context(a, b, c).units
+    claim = "항소법원이 국선변호인에게 통지를 한 후 피고인이 사선변호인을 선임함에 따라 선정을 취소한 경우 항소이유서 제출기간은 사선변호인이 통지를 받은 날부터 계산하여야 한다."
+    assert resolve(e, claim, units) == (False, [a, b, c])
+    assert not resolve(e, claim.replace("선정을 취소한", "선정을 고려한"), units)
+    assert not resolve(dict(e, majority=False), claim, units)
+    assert not resolve(e, claim, context(a, c).units)
+
+
+def test_overlapping_article_numbers_do_not_cross_provisions():
+    r = opinion_rows([opinion()], "2022-02-01")["entries"][0]
+    u = law("법원은 특별한 자료를 기록해야 한다.", "cpa.1.0")
+    assert not resolve(
+        r,
+        "형사소송법 제11조(법원은 특별한 자료를 기록해야 한다)의 ‘특별한 자료’는 접수된 모든 자료를 말한다.",
+        {u.key: u},
+    )
