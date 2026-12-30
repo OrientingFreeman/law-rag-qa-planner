@@ -62,3 +62,14 @@ def test_dual_binding_needs_reason_summary_and_issue():
         assert not run(dict(row, **alt))
     with pytest.raises(ValueError):
         attest(u, dict(extract(row), ref=u.ref, day=u.day), dict(row, 전문="changed"))
+
+
+def test_narrow_reason_projection_is_not_whole_authority():
+    from law_rag.reasoning.exam_reason_binding import attest
+    from law_rag.reasoning.exam_reason_catalog import extract
+
+    start = "기타 사정이 있는 것으로 판단되는데 "
+    part = "원진술의 내용인 사실이 요증사실인 경우에는 전문증거이나 원진술의 존재 자체가 요증사실인 경우에는 본래증거이지 전문증거가 아니다."
+    row = dict(전문="【이 유】" + part, 판결요지=start + part, 판시사항="제목")
+    v = attest(replace(U, text=start + part), dict(extract(row), ref=U.ref, day=U.day), row)
+    assert [p["kind"] for p in v] == ["classification"]

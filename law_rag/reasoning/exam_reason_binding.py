@@ -13,8 +13,12 @@ from .exam_live import digest
 # Clause projections are admitted only to the corresponding scoped proof procedure.
 CLAUSES = {
     "classification": re.compile(
-        r"[^.]{3,36}이요증사실인경우에는[^.]{2,15}이나[^.]{3,35}가요증사실인경우에는[^.]{2,15}이지[^.]{2,15}가아니다$"
+        r"(?<=는데)[^.]{3,36}이요증사실인경우에는[^.]{2,15}이나[^.]{3,35}가요증사실인경우에는[^.]{2,15}이지[^.]{2,15}가아니다$"
     ),
+    "definition": re.compile(
+        r'^형사소송법제[0-9]+조제[0-9]+항본문은"[^"]+"고규정하고있는바여기서[^.]{3,36}다함은[^.]{12,260}말한다$'
+    ),
+    "consequence": re.compile(r"^[^.]{10,60}하지않았다하더라도이로써[^.]{10,90}해당한다고할수없고"),
     "requirement": re.compile(r"(?<=할것인바)[^.]{18,110}를요구하고있는점(?=에비추어)"),
 }
 
@@ -74,6 +78,8 @@ def attest(unit, doc, row):
             pos = locate(s, body)
             if pos and body[pos[1] :].startswith(("므로", "고할것", "고보아야")):
                 span = pos
+        if not span and kind == "nonapplication":
+            span = locate(fragment.replace("므로증거능력은", "므로그증거능력은"), body)
         if not span:
             continue
         offset = head.index(fragment)
@@ -88,6 +94,7 @@ def attest(unit, doc, row):
                 title=doc["issue"],
                 source=digest(unit.text),
                 reason=span,
+                located=digest(body[span[0] : span[1]]),
                 holding=[offset, offset + len(fragment)],
                 fragment=fragment,
             )
