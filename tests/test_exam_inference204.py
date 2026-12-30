@@ -50,3 +50,21 @@ def test_197_voice_polarity_and_scope():
     )
     assert not literal("신청이 있는 경우에만 법원은 기록을 송부해야 한다.")
     assert prerequisite("법원이기록을송부한") == literal("기록은 법원에 의하여 송부되었다.")
+
+
+from dataclasses import replace
+from law_rag.reasoning.inference_rules import compile_rule, parse
+
+
+def test_198_conditions_are_directional_and_qualified():
+    r = "신청이 있고 동의가 있는 경우에는 법원은 기록을 송부할 수 있다."
+    u = statute(r)
+    a = compile_rule(u, "2019-01-01")
+    assert len(a.branches[0].premises) == 2
+    assert a.verify(u, "2019-01-01") == u.trace()
+    assert parse(r.replace("경우에는", "경우에만"))[0].direction == "necessary"
+    assert not compile_rule(u, "2010-01-01")
+    with pytest.raises(ValueError):
+        a.verify(replace(u, text=r + " 다만, 예외가 있다."), "2019-01-01")
+    assert not parse(r + " 다만 특별한 사정이 있으면 그러하지 아니하다.")
+    assert not parse(r.replace("동의가 있는", "신청이 없는"))
