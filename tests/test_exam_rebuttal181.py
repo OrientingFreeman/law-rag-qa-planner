@@ -299,3 +299,18 @@ def test_no_scoring_access_before_joint_lock(monkeypatch):
     monkeypatch.setattr(sc, "labels", lambda *args: pytest.fail("early grading"))
     with pytest.raises(ValueError, match="manifest"):
         sc.grade(None, None, None)
+
+
+def test_breakdown_distinguishes_constant_token_and_constant_prediction():
+    from tools.score_rebuttal181 import model_metrics
+
+    unbiased = decode([[int(v == 0) for v in order] for order in ORDERS])
+    fixed = decode([[1, 0, 0, 0]] * 4)
+    shots = [dict(id="p", claim="ref", **fixed)]
+    shots.extend(dict(id=tag, claim=None, **unbiased) for tag, x, y in probes())
+    scores = model_metrics(dict(outputs=shots), {"ref": False})
+    assert scores["development"]["same_token"] == 1
+    assert scores["development"]["swap_changes"] == 1
+    assert scores["synthetic"]["same_token"] == 0
+    assert scores["development_by_label"]["stable"]["false"] == {"unstable": 1}
+    assert scores["contrasts"]["pooled"] == dict(pairs=2, preserved_true=2, correct_reversal=0)

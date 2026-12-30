@@ -86,7 +86,7 @@ def audit(pairs):
     if not pairs:
         raise ValueError("empty diagnostic")
     output = {}
-    for i, order in enumerate(ORDERS):
+    for i in range(len(ORDERS)):
         output[f"order_{i}"] = breakdown([(r["votes"][i], v) for r, v in pairs])
     for name in ("pooled", "stable"):
         output[name] = breakdown([(r[name], v) for r, v in pairs])
@@ -124,6 +124,33 @@ def model_metrics(report, expected):
                 raise ValueError("panel needs independent label")
             real.append((r, "true" if v else "false"))
     result = dict(development=audit(real), synthetic=audit(controls))
+    result["development_by_label"] = {
+        name: {
+            label: Counter(
+                (r["votes"][0] if name == "original" else r[name]) for r, v in real if v == label
+            )
+            for label in ("true", "false")
+        }
+        for name in ("original", "pooled", "stable")
+    }
+    by_tag = {r["id"]: r for r, v in controls}
+    result["contrasts"] = {}
+    for method in ("original", "pooled", "stable"):
+        counts = Counter()
+        for tag, r in by_tag.items():
+            if not tag.endswith("-positive"):
+                continue
+
+            def prediction(kind):
+                peer = by_tag[tag.removesuffix("positive") + kind]
+                return peer["votes"][0] if method == "original" else peer[method]
+
+            counts["pairs"] += 1
+            counts["preserved_true"] += prediction("positive") == prediction("paraphrase") == "true"
+            counts["correct_reversal"] += (
+                prediction("positive") == "true" and prediction("negative") == "false"
+            )
+        result["contrasts"][method] = counts
     result["probes"] = {
         k: dict(
             pooled=breakdown([(r["pooled"], v) for r, v in controls if r["id"].endswith("-" + k)]),
