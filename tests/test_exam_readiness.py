@@ -119,3 +119,48 @@ def test_panel_change_needs_evidence_but_must_respect_exclusions():
     j[0]["search"]["claim"] = "x"
     with pytest.raises(ValueError):
         combine(l, r, j, raw, [1, 1, 1, 1], {})
+
+
+def test_disjoint_source_probe():
+    from law_rag.reasoning.exam_transfer_probe import run_probe
+
+    ix, g, t = corpus()
+    search = BalancedSearch(ix, g)
+    with pytest.raises(ValueError):
+        run_probe(search, set(), 1)
+    item = replace(
+        ix.units["p1.1"],
+        status="discovery",
+        text="검사는 사건 관계인의 신청이 있는 경우에는 해당 기록의 등사를 허용할 수 있다.",
+    )
+    ix.asof.engine.sources[item.key] = item
+    fresh = Doctrines(ix.asof)
+    search = BalancedSearch(fresh, Lineage(fresh, {}))
+    with pytest.raises(ValueError):
+        run_probe(search, {item.ref}, 1)
+    r = run_probe(search, set(), 1)
+    assert r["dockets"] == 1 and r["independently_labelled"] == 0
+    assert item.text not in str(r)
+    assert r["variants"]["actor"]["expectation"] == "review"
+    assert r["variants"]["spacing"]["retained"] == 1
+    assert r == run_probe(search, set(), 1)
+
+
+def test_blind_review_cannot_count_disagreement_as_correct():
+    from law_rag.reasoning.exam_transfer_probe import reviewed
+
+    rows = [
+        dict(
+            id="x",
+            source="검사는 신청서를 제출할 수 있다.",
+            claim="검사는 신청서를 제출할 수 있다.",
+        )
+    ]
+    a = dict(reviewer="a", labels={"x": "supports"})
+    b = dict(reviewer="b", labels={"x": "conditional"})
+    for other in (a, dict(b, labels={}), dict(b, labels={"x": "missing"})):
+        with pytest.raises(ValueError):
+            reviewed(rows, [a, other])
+    c = reviewed(rows, [a, b])["counts"]
+    assert c["disagreement"] == 1 and not c["correct"]
+    assert reviewed(rows, [a, dict(a, reviewer="c")])["counts"]["correct"] == 1
