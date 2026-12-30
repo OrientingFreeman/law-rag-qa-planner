@@ -1,0 +1,84 @@
+{
+  "dockets": 300,
+  "excluded": "599b90af99a1c440b6599d52d513002ac8f4751040d941f1e852e3b2ce800f15",
+  "independently_labelled": 0,
+  "issue_to_body": {
+    "queries": 295,
+    "top1": 205,
+    "top5": 248
+  },
+  "original": {
+    "True": 300
+  },
+  "role": "source_derived_stress_only",
+  "sample": "1f911ced69962b8cfecd3a3a8bfda639cba2c5c4635003563d816ba2d8411905",
+  "snapshot": "49769ad57a0522d4ba9880ba726ccff3bb0d02f7cdc8fe859e691bbaf8459ba9",
+  "variants": {
+    "absolute": {
+      "abstained": 300,
+      "expectation": "review",
+      "retained": 0,
+      "reversed": 0
+    },
+    "actor": {
+      "abstained": 26,
+      "expectation": "review",
+      "retained": 0,
+      "reversed": 0
+    },
+    "add_condition": {
+      "abstained": 300,
+      "expectation": "review",
+      "retained": 0,
+      "reversed": 0
+    },
+    "line_break": {
+      "abstained": 0,
+      "expectation": "same",
+      "retained": 300,
+      "reversed": 0
+    },
+    "negation": {
+      "abstained": 43,
+      "expectation": "opposite",
+      "retained": 0,
+      "reversed": 60
+    },
+    "order": {
+      "abstained": 2,
+      "expectation": "review",
+      "retained": 0,
+      "reversed": 0
+    },
+    "paraphrase": {
+      "abstained": 20,
+      "expectation": "same",
+      "retained": 50,
+      "reversed": 0
+    },
+    "particle": {
+      "abstained": 12,
+      "expectation": "same",
+      "retained": 17,
+      "reversed": 0
+    },
+    "procedure": {
+      "abstained": 55,
+      "expectation": "review",
+      "retained": 0,
+      "reversed": 0
+    },
+    "quantity": {
+      "abstained": 27,
+      "expectation": "review",
+      "retained": 0,
+      "reversed": 0
+    },
+    "spacing": {
+      "abstained": 0,
+      "expectation": "same",
+      "retained": 300,
+      "reversed": 0
+    }
+  }
+}

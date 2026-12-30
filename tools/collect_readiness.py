@@ -48,7 +48,7 @@ def run(folder, baseline, out, year, model=None):
         if model:
             print(year, i, sum(len(c["votes"]) for c in row), flush=True)
     report = dict(batch=digest(b), baseline=digest(base), control=CONTROL, records=records)
-    if model:
+    if model and not path.exists():
         save(path, report)
     elif report != read(path):
         raise ValueError("different sources or scores")

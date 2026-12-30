@@ -73,3 +73,33 @@ def audit(rows, records, juries, keys, omit=()):
                 agreements["comparable"] += 1
                 agreements["agreed"] += int((value > 0) == expected)
     return dict(flags=counts, detail=detail, readings=views, signals=agreements)
+
+
+def readiness(metrics, stress):
+    """Development thresholds are diagnostic. Passing cannot authorize another dataset."""
+
+    def variant_rate(names, field):
+        rows = [stress["variants"][name] for name in names]
+        return sum(r[field] for r in rows), sum(
+            r[f] for r in rows for f in ("retained", "reversed", "abstained")
+        )
+
+    def test(pair, required):
+        n, d = pair
+        return dict(
+            numerator=n,
+            denominator=d,
+            minimum_percent=required,
+            met=d > 0 and n * 100 >= d * required,
+        )
+
+    total = metrics["scores"]["integrated"]
+    checks = dict(
+        development=test((total["correct"], total["questions"]), 90),
+        proof_coverage=test((metrics["confirmed"], metrics["claims"]), 60),
+        rule_answers=test((metrics["scores"]["rules"]["answered"], total["questions"]), 50),
+        wording=test(variant_rate(("particle", "paraphrase"), "retained"), 98),
+        negation=test(variant_rate(("negation",), "reversed"), 90),
+        independent=test((stress["independently_labelled"], 300), 100),
+    )
+    return dict(checks=checks, met=all(r["met"] for r in checks.values()))

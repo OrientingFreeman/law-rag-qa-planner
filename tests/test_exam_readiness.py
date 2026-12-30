@@ -185,3 +185,74 @@ def test_audit_does_not_equate_correctness_with_proof():
         "withheld_evidence",
     } <= set(flags)
     assert "soft_vote_mismatch" not in flags
+
+
+def test_exclude_bespoke_proofs_without_carrying_state():
+    from tools.run_readiness import generic
+
+    r = dict(label="a", state="TRUE", proofs=[dict(method="reviewed_passage", truth=True)])
+    options = [dict(label="a", original="unit")]
+    assert generic([r], options)[0]["state"] == "UNKNOWN"
+    assert r["state"] == "TRUE"
+    r["proofs"].append(dict(method="whole_predicate", truth=False))
+    assert generic([r], options)[0]["state"] == "FALSE"
+
+
+def test_freeze_rejects_contaminated_inputs_and_modified_votes():
+    from tools.run_readiness import validate_batch, freeze, ARMS
+
+    b = dict(year=2019, rows=[["보기", "a", "b", "c", "d"]] * 20, overlaps=[])
+    for bad in [
+        dict(b, year=2017),
+        dict(b, key=2),
+        dict(b, rows=[["정답", "a", "b", "c", "d"]] * 20),
+    ]:
+        with pytest.raises(ValueError):
+            validate_batch(bad)
+    r = dict(arms=dict.fromkeys(ARMS, 2), panel=dict(choice=2))
+    report = dict(records=[r])
+    lock = freeze(report)
+    r["arms"]["case"] = 3
+    assert freeze(report) != lock and "records" not in lock
+    r["panel"]["choice"] = 3
+    with pytest.raises(ValueError):
+        freeze(report)
+
+
+def test_grading_stops_before_opening_either_answer_file(monkeypatch, tmp_path):
+    from tools import score_readiness as score
+
+    calls = []
+    monkeypatch.setattr(score, "read", lambda p: {})
+    monkeypatch.setattr(score.prior, "paper", lambda d, y: ({"year": y}, "day"))
+
+    def check(b, *args):
+        calls.append(b["year"])
+        if len(calls) == 2:
+            raise ValueError("invalid second lock")
+
+    monkeypatch.setattr(score, "validate", check)
+    with pytest.raises(ValueError, match="invalid second lock"):
+        score.grade(tmp_path, tmp_path, tmp_path, tmp_path)
+    assert calls == [2019, 2020]
+
+
+def test_development_score_cannot_clear_other_thresholds():
+    from law_rag.reasoning.exam_readiness_audit import readiness
+
+    metrics = dict(
+        scores=dict(integrated=dict(correct=20, questions=20), rules=dict(answered=10)),
+        confirmed=60,
+        claims=100,
+    )
+    sample = dict(retained=0, reversed=0, abstained=1)
+    stress = dict(
+        independently_labelled=0,
+        variants=dict(
+            particle=sample, paraphrase=sample, negation=sample, spacing=dict(sample, retained=1000)
+        ),
+    )
+    r = readiness(metrics, stress)
+    assert r["checks"]["development"]["met"] and not r["met"]
+    assert r["checks"]["wording"]["denominator"] == 2
+    assert not r["checks"]["independent"]["met"]
