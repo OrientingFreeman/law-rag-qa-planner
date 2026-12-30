@@ -95,3 +95,28 @@ def test_guard_connectives_and_unresolved_scope():
     assert not implications(s.replace("동의가 ", ""))
     assert not implications(s + " 다만, 예외로 한다.")
     assert not implications(t.replace("있는 경우", "있는 경우 또는 동의가 없는 경우"))
+
+
+from law_rag.reasoning.exam_contradictions import compare_rule, closed_actor
+
+
+def test_unsupported_substitutions_never_refute_a_claim():
+    s = "검사는 7일 이내에 서류를 제출해야 한다."
+    for t in (
+        "법원은 7일 이내에 서류를 제출해야 한다.",
+        "검사는 6일 이내에 서류를 제출해야 한다.",
+        "검사는 항상 7일 이내에 서류를 제출해야 한다.",
+    ):
+        assert compare_rule(s, t) is None
+    assert compare_rule(s, s.replace("해야 한다", "할 의무가 없다"))[1] is False
+
+
+def test_fixed_quantities_and_closed_capacity():
+    s = "항소제기기간은 7일로 한다."
+    assert compare_rule(s, "항소제기기간은 8일이다.")[1] is False
+    assert compare_rule(s, "항소제기기간은 7일 이하이다.")[1]
+    assert compare_rule(s, "항소제기기간은 7시간이다.") is None
+    a = "그 신청은 검사에 한하여 취소할 수 있다."
+    b = "그 신청은 변호인이 취소할 수 있다."
+    assert closed_actor(a, b)[1] is False
+    assert closed_actor(a.replace("에 한하여", "가"), b) is None

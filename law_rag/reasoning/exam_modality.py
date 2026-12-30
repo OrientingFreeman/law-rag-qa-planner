@@ -62,7 +62,7 @@ def predicate(text):
     for end, mode in SUFFIXES:
         if s.endswith(end):
             body = s[: -len(end)]
-            if len(body) >= 3 and not body.endswith(
+            if len(body) >= 2 and not body.endswith(
                 ("라고", "다고", "하지않", "아니", "않아도", "아니할수", "않을수")
             ):
                 return Predicate(body, mode)
