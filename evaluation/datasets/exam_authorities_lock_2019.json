@@ -1,0 +1,24 @@
+{
+  "baseline": "da2fe5fed581fd4b73b24d017a882d444f6413234b2f60fcd217794dbcc82291",
+  "batch": "70f91becac8dca12400fbea8bd1a23c5ad4ae694c6e6ece9fddc949bbbde2282",
+  "code": "73840b8b6bce56ecd180ed87526af80c493b9c778efc565565ea06ed6d229356",
+  "day": "2019-08-17",
+  "model": {
+    "runtime": "0.3.38",
+    "threads": 8,
+    "weights": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+  },
+  "predictions": {
+    "complete162": "de39705d5fb0b58956a8bac5432075983bbe60edb46bd4c031cd361d5dc56717",
+    "complete170": "de39705d5fb0b58956a8bac5432075983bbe60edb46bd4c031cd361d5dc56717",
+    "legacy162": "3a4d726e186d35d4ad4b279772a7dcd8434742c6cb9e9a62863c67d2033d3ca6",
+    "reviewed": "de39705d5fb0b58956a8bac5432075983bbe60edb46bd4c031cd361d5dc56717",
+    "search": "de39705d5fb0b58956a8bac5432075983bbe60edb46bd4c031cd361d5dc56717"
+  },
+  "questions": 20,
+  "readings": "a704422899ad22aa71bfe3bb7a3d28de906128ce0a8220e36e9df4c95ee72cd8",
+  "requests": 7,
+  "result": "a604bc0dae64474e5f030a7a26960858effc6be4792ac2146bccaa90bdd0ae08",
+  "version": "authority.170",
+  "year": 2019
+}

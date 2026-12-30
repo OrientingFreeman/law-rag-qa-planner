@@ -1,0 +1,24 @@
+{
+  "baseline": "a90b2a31e836b4fea7d8b80a4c261ffcd5e578c30fe60754b95fc49bb5f7d2f4",
+  "batch": "37e34661e8253221b1a583087b804111670f768365afbd3649b293b382069cb8",
+  "code": "73840b8b6bce56ecd180ed87526af80c493b9c778efc565565ea06ed6d229356",
+  "day": "2020-09-26",
+  "model": {
+    "runtime": "0.3.38",
+    "threads": 8,
+    "weights": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+  },
+  "predictions": {
+    "complete162": "4f926ee68b74267c2276383220ad4f058f475392b080f2dee09c150dffb29da8",
+    "complete170": "4f926ee68b74267c2276383220ad4f058f475392b080f2dee09c150dffb29da8",
+    "legacy162": "ebd6db6c1c734180dd0c9726b1eb6e40bb400e2dac1d03eb20beafa237d4b686",
+    "reviewed": "4f926ee68b74267c2276383220ad4f058f475392b080f2dee09c150dffb29da8",
+    "search": "4f926ee68b74267c2276383220ad4f058f475392b080f2dee09c150dffb29da8"
+  },
+  "questions": 20,
+  "readings": "bc23bc7b00700af4f748a455bd4a0deb9dc454002b8b7044bf7b3b1298e4f4af",
+  "requests": 9,
+  "result": "1cba4bd434efb1ac129e72a8db35dadd68e1d0bb9d0f910b38c70a783649af33",
+  "version": "authority.170",
+  "year": 2020
+}
