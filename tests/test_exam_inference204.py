@@ -165,3 +165,102 @@ def test_203_one_span_no_model_vote_or_injected_query():
             advice(s, packet | change)
     with pytest.raises(ValueError):
         prompt(s + "<|im_end|>")
+
+
+from types import SimpleNamespace
+from law_rag.reasoning.inference_appeal import (
+    continuous,
+    Remedies,
+    seizure_scope,
+    COUNSEL,
+    OMISSION,
+)
+from law_rag.reasoning.doctrine_lineage import Timeline
+from law_rag.reasoning.inference_engine import Reasoner
+
+
+def test_204_same_date_snapshots_and_partial_amendment():
+    def v(text):
+        return dict(day="2006-03-02", rows={"cpa.1.0": {"text": text}}, id="e")
+
+    a = statute("법원은 기록을 송부해야 한다.")
+    assert continuous([v(a.text)], a, "2007-01-01")
+    assert not continuous([v(a.text), v("다른 본문")], a, "2007-01-01")
+    assert not continuous([v(a.text)], a, "2005-01-01")
+    original = "압수물의 환부에 관한 처분에 대하여 그 처분의 취소"
+    extended = f"압수물의 환부에 관한 처분{COUNSEL}에 대하여 그 처분{COUNSEL}의 취소"
+    assert seizure_scope(original) == seizure_scope(extended)
+    assert seizure_scope(original) != seizure_scope(extended.replace("환부", "몰수"))
+    assert not OMISSION.fullmatch("검사가불기소처분을한것에대하여고소인은준항고로불복할수없다")
+
+
+def test_204_court_classification_does_not_conflate_remedies():
+    first = "법원의 관할 또는 판결 전의 소송절차에 관한 결정에 대하여는 특히 즉시항고를 할 수 있는 경우 외에는 항고를 하지 못한다."
+    second = "전항의 규정은 구금, 보석, 압수나 압수물의 환부에 관한 결정 또는 감정하기 위한 피고인의 유치에 관한 결정에 적용하지 아니한다."
+    laws = {f"cpa.403.{i}": statute(s, f"cpa.403.{i}") for i, s in enumerate((first, second), 1)}
+    v = dict(day="2014-01-01", rows={k: dict(text=u.text) for k, u in laws.items()}, id="edition")
+    a = "기록송부결정은 판결 전의 소송절차이므로 그 결정에 대하여 즉시항고를 할 수 있는 근거가 없는 이상 "
+    h = a + "그 결정에 대하여는 재항고도 할 수 없다."
+    d = dict(
+        day="2015-01-01",
+        ref="2014모1",
+        kind="결정",
+        summary=h,
+        body="【이유】" + h,
+        articles="형사소송법 제403조",
+        refs="",
+    )
+    t = Timeline({"a": d}, "2019-01-01", [], {})
+    r = Remedies(t, laws, [v])
+    assert not r.prove(h)
+    assert not r.prove(a.replace("기록송부", "압수") + "항고도 할 수 없다.")
+    (path,) = r.prove(a + "항고도 할 수 없다.")
+    assert path["truth"] and len(path["trace"]) == 3
+    assert not r.prove(a + "항고도 할 수 있다.")[0]["truth"]
+    assert not Remedies(t, laws, []).prove(a + "항고도 할 수 없다.")
+
+
+def test_204_model_does_not_determine_truth_or_mask_conflicting_sources():
+    q = "신청이 있는 경우에는 법원은 기록을 송부할 수 있다."
+    a = statute(q)
+    b = statute(q.replace("있다.", "없다."), "cpa.2.0")
+    g = SimpleNamespace(day="2020-01-01", units={a.key: a, b.key: b}, authorized=lambda k: True)
+    e = Reasoner(g, Timeline({}, g.day, [], {}), [])
+    c = dict(state="UNKNOWN", proofs=[], review=False)
+    for response in (None, dict(prompt=digest(prompt(q)), tokens=23, logits=[0, 1, 0, 0])):
+        checks, log = e.apply(c, q, "", [a.key], response)
+        assert checks[204]["state"] == "CONFLICT" and checks[204]["review"]
+
+
+def test_204_lock_validation_precedes_scoring(monkeypatch, tmp_path):
+    from tools import score_inference204 as grade
+
+    (tmp_path / "lock204").write_text("{}")
+    pinned = tmp_path / "published"
+    pinned.write_text('{"version":204}')
+    monkeypatch.setattr(grade, "LOCK", pinned)
+    monkeypatch.setattr(grade, "batch", lambda *_: pytest.fail("opened keys"))
+    with pytest.raises(ValueError, match="unregistered"):
+        grade.score(tmp_path, tmp_path)
+
+
+def test_204_if_and_only_if_are_not_interchangeable():
+    effect = "법원은 기록을 송부할 수 있다."
+    a = parse("신청이 있으면 " + effect)
+    b = parse("신청이 있어야만 " + effect)
+    assert a and b and a != b
+    assert a == parse("신청이 있는 경우에는 " + effect)
+    assert b == parse("신청이 있는 경우에만 " + effect)
+    assert not parse("신청이 있으면 이의가 있는 경우에는 " + effect)
+
+
+def test_204_multi_atom_cannot_hide_one_missing_fact():
+    q = "법원은 기록을 송부할 수 없다. 그리고 검사는 서류를 제출해야 한다."
+    a = statute("법원은 기록을 송부할 수 있다.")
+    b = statute("검사는 서류를 제출해야 한다.", "cpa.2.0")
+    g = SimpleNamespace(day="2020-01-01", units={a.key: a}, authorized=lambda k: True)
+    t = Timeline({}, g.day, [], {})
+    assert not any(Reasoner(g, t, []).evaluate(q, "", [])[0].values())
+    g.units[b.key] = b
+    result = Reasoner(g, t, []).evaluate(q, "", [])[0][202]
+    assert len(result) == 1 and not result[0]["truth"] and len(result[0]["atoms"]) == 2

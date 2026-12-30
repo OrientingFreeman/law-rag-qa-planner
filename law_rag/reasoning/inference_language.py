@@ -59,6 +59,11 @@ def literal(text):
     s = standard(text)
     if not s or OPAQUE.search(s) or not s.endswith("다"):
         return
+    if re.search(
+        "할수있고|할수없고|해야하고|할수있지만|할수없지만|해야하지만|없으나|있으나|있으며|없으며|한다면|하더라도|거든|어야만|하지않는한|하지아니하는한|에만|때만|전제하에",
+        s,
+    ):
+        return
     if m := PASSIVE.fullmatch(s):
         return Literal("|".join((m[2], m[1], m[3])), *KINDS[VOICE[m[4]]])
     for a, b in ALTERNATIVES:
@@ -68,18 +73,15 @@ def literal(text):
                 return
             s = base + b
             break
-    m = normalize(s)
-    if m and m.mode in KINDS:
-        return Literal(m.core, *KINDS[m.mode])
+    meaning = normalize(s)
+    if meaning and meaning.mode in KINDS:
+        return Literal(meaning.core, *KINDS[meaning.mode])
     if m := re.fullmatch(r"(.{2,}(?:이|가|은|는))(있|없)다", s):
         return Literal(m[1], "exists", m[2] == "있")
     if m := re.fullmatch(r"(.{2,}에)(해당한다|해당하지않는다)", s):
         return Literal(m[1], "membership", m[2] == "해당한다")
-    if m := normalize(s):
-        if m.mode in KINDS:
-            return Literal(m.core, *KINDS[m.mode])
-        if m.form == "literal":
-            return Literal(m.core, "verbatim")
+    if meaning and meaning.form == "literal":
+        return Literal(meaning.core, "verbatim")
 
 
 def prerequisite(s):

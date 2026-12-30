@@ -33,6 +33,13 @@ MARK = re.compile(r"경우에만|때에만|경우에는|때에는|경우에|경�
 
 
 def clause(s):
+    # These alternative connectors must preserve the implication direction.
+    if m := re.fullmatch(r"([가-힣]{2,24}[이가])(있|없)(으면|어야만)(.+)", s):
+        fact = literal(m[1] + m[2] + "다")
+        goal = literal(m[4])
+        if fact and goal:
+            return Clause((fact,), goal, "necessary" if m[3] == "어야만" else "sufficient")
+        return
     marks = list(MARK.finditer(s))
     if not marks:
         if atom := literal(s):
