@@ -156,3 +156,47 @@ def test_contrast_keeps_both_predicates():
     assert idx.search("신청은 정지하는 효력이 없지만 검사는 정지할 수 있다.")
     assert not idx.search("신청은 정지하는 효력이 없다.")
     assert not idx.search("신청은 정지하는 효력이 없지만 법원은 정지할 수 있다.")
+
+
+from law_rag.reasoning.exam_opposition import OppositionIndex
+from law_rag.reasoning.exam_independent import verdict
+
+
+@pytest.mark.parametrize(
+    "source,claim,value",
+    [
+        ("항소의 제기기간은 7일로 한다.", "항소 제기기간은 8일이다.", "FALSE"),
+        ("항소의 제기기간은 7일로 한다.", "상고 제기기간은 8일이다.", "UNKNOWN"),
+        ("항소의 제기기간은 7일로 한다.", "항소 제기기간은 7개월이다.", "UNKNOWN"),
+        (
+            "고소는 제2심판결의 선고 전까지 취소할 수 있다.",
+            "고소는 제3심판결 선고 전까지 취소할 수 있다.",
+            "FALSE",
+        ),
+        (
+            "고소는 제2심판결의 선고 전까지 취소할 수 있다.",
+            "고소는 제1심판결 선고 전까지 취소할 수 있다.",
+            "UNKNOWN",
+        ),
+        ("법원은 결정을 통지할 수 있다.", "법원이 결정을 통지해야 한다.", "UNKNOWN"),
+        ("법원은 결정을 통지할 수 있다.", "법원이 결정을 통지할 수 없다.", "FALSE"),
+        (
+            "영장의 효력이 소멸한 때에는 조건은 즉시 그 효력을 상실한다.",
+            "영장의 효력이 소멸하는 경우에도 조건이 즉시 효력을 상실하는 것은 아니다.",
+            "FALSE",
+        ),
+        (
+            "영장의 효력이 소멸한 때에는 조건은 즉시 그 효력을 상실한다.",
+            "영장의 효력이 소멸하는 경우에도 조건이 효력을 상실하는 것은 아니다.",
+            "UNKNOWN",
+        ),
+    ],
+)
+def test_closed_opposition(source, claim, value):
+    assert verdict(OppositionIndex(sandbox(unit(source))).search(claim)) == value
+
+
+def test_opposing_sources_do_not_vote_by_count():
+    a = unit("법원은 결정을 통지할 수 있다.", "a")
+    b = unit("법원은 결정을 통지할 수 없다.", "b")
+    assert verdict(OppositionIndex(sandbox(a, b)).search(a.text)) == "CONFLICT"
