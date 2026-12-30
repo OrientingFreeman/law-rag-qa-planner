@@ -378,3 +378,32 @@ def test_shared_model_calls_must_be_identical():
     assert inference_counts(records, records) == dict(requests=2, unique=1, tokens=17)
     with pytest.raises(ValueError):
         inference_counts(records, dict(raw=[[dict(x, tokens=20)]]))
+
+
+@pytest.mark.parametrize("year", [2019, 2020])
+def test_published_measurements_match_frozen_development_runs(year):
+    from tools.run_application import DATA, read
+
+    lock = read(DATA / f"exam_application_lock_{year}.json")
+    metrics = read(DATA / f"exam_application_metrics_{year}.json")
+    assert lock["registry"] == SOURCE_PIN and lock["identical123"]
+    assert lock["replay123"] == registered(year)["result"]
+    assert metrics["year"] == year == lock["year"]
+    assert digest(lock) == metrics["lock"]
+    assert "records" not in lock and "records" not in metrics
+    assert set(lock["predictions"]) == set(ARMS + EXTRA)
+    for part in ("all", "distinct"):
+        m = metrics[part]
+        assert sum(m["states"].values()) == m["claims"]
+        assert m["confirmed"] == m["states"]["TRUE"] + m["states"]["FALSE"]
+        assert m["implied"]["compared"] <= m["confirmed"]
+        assert set(m["scores"]) == set(lock["predictions"])
+        delta = m["changes"]["stage123_to_integrated"]
+        assert (
+            m["scores"]["stage123"]["correct"] + len(delta["fixed"]) - len(delta["lost"])
+            == m["scores"]["integrated"]["correct"]
+        )
+        for score in m["scores"].values():
+            assert score["answered"] + score["abstained"] == score["questions"] <= lock["questions"]
+            assert score["correct"] <= score["answered"]
+            assert score["target_80"] == (score["correct"] * 5 >= 4 * score["questions"])
