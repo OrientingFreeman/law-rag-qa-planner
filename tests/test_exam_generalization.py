@@ -145,3 +145,30 @@ def test_query_views_filter_before_ranking():
     assert "reference" in paths and "guard" in paths and "effect" in paths
     assert [r["id"] for r in idx.search(a.text)] == [a.key]
     assert merge(dict(x=["a", "a", "b"], y=["b"]), 1) == [dict(id="b", channels=["x", "y"])]
+
+
+from law_rag.reasoning.exam_adversarial import Adversarial, reverse_query
+from law_rag.reasoning.exam_independent import verdict
+
+
+def test_direct_conflict_survives_top_k_and_discovery_stays_untrusted():
+    a = unit("검사는 자료를 제출할 수 있다.")
+    b = unit("검사는 자료를 제출할 수 없다.", "cpa.890.0", "890")
+    e = bank(a, b)
+    runner = Adversarial(MultiSearch(e), e.sources)
+    hits = runner.search(a.text)
+    assert verdict(runner.prove(a.text, hits)) == "CONFLICT"
+    assert verdict(Adversarial(MultiSearch(e), {}).prove(a.text, hits)) == "UNKNOWN"
+    assert reverse_query(a.text) == predicate(b.text).key
+    assert not runner.prove("검사는 자료를 열람할 수 있다.", hits)
+
+
+def test_proviso_requires_explicit_relevant_guard():
+    a = unit("법원은 결정을 통지해야 한다. 다만, 신청이 있는 때에는 그러하지 아니하다.")
+    e = bank(a)
+    runner = Adversarial(MultiSearch(e), e.sources)
+    t = "신청이 있는 경우에는 법원은 결정을 통지해야 한다."
+    hits = runner.search(t)
+    assert "exception" in hits[0]["channels"]
+    assert verdict(runner.prove(t, hits)) == "FALSE"
+    assert not runner.prove("법원은 결정을 통지해야 한다.", hits)
