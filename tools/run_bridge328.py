@@ -177,7 +177,8 @@ def run(
         result["holdings"] = dict(
             before=linked.status,
             after=restored.status,
-            supplement=sum(restored.additions[k] for k in ("compound", "paraphrase")),
+            supplement=sum(map(len, restored.index.values()))
+            - restored.status["accepted"],
         )
         persist(out / f"bridge{y}", result)
         predictions[str(y)] = digest(result)
