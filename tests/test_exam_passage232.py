@@ -148,3 +148,59 @@ def test_231_scope_polarity_and_authority():
         assert not run(s + "한다", bad)
     opposite = dict(d, ref="2008도1", issue=d["issue"].replace("소극", "적극"))
     assert not run(s + "한다", extra={"b": opposite})
+
+
+from tools.run_passage232 import verify, ARMS
+from law_rag.reasoning.passage_links import BRIDGES
+
+
+def test_232_search_replay_identity():
+    q = query("보강증거가 될 수 있다.")
+    row = dict(query=q.trace(), ranks={arm: ["a"] for arm in ARMS})
+    s = dict(day="2019-01-01", manifest=digest({}), results={"q": row})
+    verify(s, {}, s["day"], {"q": q})
+    with pytest.raises(ValueError):
+        verify(s, {}, s["day"], {"q": query("보강증거가 될 수 없다.")})
+    row["ranks"]["dense"] *= 2
+    with pytest.raises(ValueError):
+        verify(s, {}, s["day"], {"q": q})
+
+
+@pytest.mark.parametrize(
+    "name,premise,yes,no,guard",
+    [
+        (
+            "amendment_on_remand",
+            "상고심에서원심판결을파기하고사건을항소심에환송한경우에공소사실의동일성이인정되면공소장변경이",
+            "가능하다",
+            "불가능하다",
+            "동일성이인정되면",
+        ),
+        (
+            "mandatory_counsel",
+            "필요적변호사건에서제1심공판절차에서변호인없이이루어진피고인신문과증거조사등소송행위는",
+            "효력이없다",
+            "유효하다",
+            "변호인없이",
+        ),
+        (
+            "repeated_confession",
+            "피고인이범행을자인하는것을들었다는피고인아닌자의진술은피고인의자백의보강증거로될수",
+            "있다",
+            "없다",
+            "들었다는",
+        ),
+        (
+            "disclosure_appeal",
+            "법원이검사에게수사서류등의열람·등사또는서면의교부를허용할것을명한결정에대하여검사가즉시항고를할수",
+            "있다",
+            "없다",
+            "허용할것을",
+        ),
+    ],
+)
+def test_232_grammar_consumes_guards(name, premise, yes, no, guard):
+    (a,) = [a for a in BRIDGES if a.name == name]
+    assert a.assertion(premise + yes)[0] and not a.assertion(premise + no)[0]
+    assert not a.assertion(premise.replace(guard, "") + yes)
+    assert not a.assertion(premise + yes + "고볼수없다")
