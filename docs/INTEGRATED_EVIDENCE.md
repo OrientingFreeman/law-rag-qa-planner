@@ -110,6 +110,8 @@ python3 -m tools.review_integrated_evidence audit questions.jsonl concepts.jsonl
 
 ## 서버에서 작업 브랜치 검증
 
+[205~210단계](EXAM_LOGIC210.md)의 중첩 조건, 명시적 예외, 법령 참조, 양태, 근거 충돌과 개발 시험의 예측·채점 해시도 검사한다.
+
 [195~204단계](EXAM_INFERENCE204.md)의 적용 범위와 예외, 다단계 증명, 모델 제안의 한계, 개발 시험의 예측·집계 해시와 문항별 완전 입증 조건도 검사한다.
 
 [191~194단계](EXAM_DOCTRINE194.md)의 판결문 대조, 판례 변경과 법령 연혁, 학설 구분, 반례와 전체 명제 입증, 채점 전 예측 고정도 검사한다.

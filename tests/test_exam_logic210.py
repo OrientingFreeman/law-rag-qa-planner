@@ -245,3 +245,34 @@ def test_210_unregistered_run_cannot_open_keys(monkeypatch, tmp_path):
     monkeypatch.setattr(grade, "batch", lambda *_: pytest.fail("key access"))
     with pytest.raises(ValueError):
         grade.score(tmp_path, tmp_path)
+
+
+def test_210_published_replay_and_counts():
+    from tools.run_logic210 import LOCK, DATA, NOTE_PIN, read, base, code, STAGES
+
+    lock = read(LOCK)
+    scores = read(DATA / "exam_logic210_scores.json")
+    before = read(DATA / "exam_inference204_scores.json")
+    assert lock["code"] == code() and lock["baseline"] == digest(read(base.LOCK))
+    assert lock["role"] == "development" and lock["version"] == 210 and lock["notes"] == NOTE_PIN
+    assert lock["predictions"].keys() == scores["years"].keys() == {"2019", "2020"}
+    assert scores["lock"] == digest(lock)
+    assert scores["overall"]["204"] == before["overall"]["204"]
+    assert scores["transitions"]["204-210"] == dict(added=2, lost=0, reversed=0, shared=83)
+    for y, stats in scores["diagnostics"].items():
+        d = stats["counts"]
+        b = scores["years"][y]["204"]
+        assert d["total"] == b["claims"] - b["confirmed"] == d["eligible"] + d["held"]
+        assert d["tree"] == sum(v for k, v in d.items() if k.startswith("root_"))
+        assert d["structured"] <= d["tree"] <= d["combined"] <= d["eligible"]
+        assert d["legacy"] <= d["combined"]
+    for s in STAGES:
+        a = scores["overall"][str(s)]
+        gaps = a["unresolved_per_question"]
+        assert a["correct"] <= a["answered"] <= gaps.get("0", 0)
+        assert a["questions"] == sum(gaps.values()) == 40
+        assert a["claims"] == a["confirmed"] + sum(int(n) * v for n, v in gaps.items()) == 159
+        for k in ("confirmed", "claims", "questions", "answered", "correct"):
+            assert a[k] == sum(z[str(s)][k] for z in scores["years"].values())
+    assert a["correct"] == a["answered"] == 6
+    assert a["confirmed"] == a["agreement"]["correct"] == 85
