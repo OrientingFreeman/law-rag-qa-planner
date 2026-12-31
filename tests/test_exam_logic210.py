@@ -62,3 +62,39 @@ def test_207_special_circumstances_and_necessity():
     r = scoped("특별한 사정이 없는 한, 제출해야 한다.")
     assert r.applicable({}) is None and r.applicable({"특별한사정이있는": False})
     assert scoped("신청이 있는 경우에만 제출할 수 있다.").applicable({"신청이있는": True}) is None
+
+
+from law_rag.reasoning.logic_references import Book
+
+
+def book(rows):
+    return Book(
+        dict(id="test", day="2019-01-01", rows={k: dict(text=v) for k, v in rows.items()}),
+        "2019-02-01",
+    )
+
+
+def test_208_resolve_relative_parts_items_and_keep_parent():
+    b = book(
+        {
+            "cpa.1.0": "신청해야 한다. 다만, 이의가 있는 경우에는 그러하지 아니하다.",
+            "cpa.1-2.0": "전조 본문을 준용한다.",
+            "cpa.2.1": "다음 각 호의 사항. 1. 갑 2. 을",
+            "cpa.2.2": "전항을 준용한다.",
+        }
+    )
+    assert b.resolve("전조", "cpa.2.1").key == "cpa.1-2.0"
+    assert b.resolve("전항 제2호", "cpa.2.2").text == "을"
+    assert b.resolve("제2조 제1항 각 호").text == ("갑", "을")
+    assert b.resolve("제1조 단서").text.startswith("다만")
+    assert "다만" in b.resolve("제1조 본문").parent
+    assert b.edges("cpa.1-2.0")[0]["kind"] == "mutatis_mutandis"
+    assert not b.resolve("제2조") and not b.resolve("제2조제1항제3호")
+    assert not b.resolve("전항", "cpa.2.1") and not b.resolve("민법 제1조")
+    with pytest.raises(ValueError):
+        Book(b.edition, "2018-01-01")
+
+
+def test_208_ambiguous_or_incomplete_list_is_held():
+    b = book({"cpa.1.0": "다음 각호. 1. 갑 3. 병"})
+    assert not b.resolve("제1조제1호")
