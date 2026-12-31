@@ -66,6 +66,7 @@ def restore(source, prior, laws):
     names = titles(source.book)
     pool = Peers(source, laws)
     target = copy(prior)
+    target.status = prior.status.copy()
     target.index = defaultdict(list, {k: list(v) for k, v in prior.index.items()})
     counts = {"implicit": Counter(), "linked": Counter()}
     stamps = []
@@ -101,6 +102,8 @@ def restore(source, prior, laws):
             status, units = unanchored(source, prior, pool, row, v[1], laws)
         if units:
             target.index[row.p.key].append((row.p, row.r, units))
+            target.status[row.old] -= 1
+            target.status["accepted"] += 1
         stamps.append((ident, group, status, digest(units)))
         counts[group][status] += 1
     for group in target.index.values():

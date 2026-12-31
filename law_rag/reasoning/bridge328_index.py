@@ -47,6 +47,9 @@ class Bridge(StandardIndex):
         if linked.book is not restored.book:
             raise ValueError("mixed cutoffs")
         super().__init__(linked, reverse)
+        # The legacy canonical index stays frozen. Route the new court rules
+        # through Aligned.prove as well, retaining its compound and dispute vetoes.
+        self.linked = restored
         self.laws = laws
         self.extra = defaultdict(list)
         self.stats = Counter()
@@ -86,11 +89,13 @@ class Bridge(StandardIndex):
         readings = [(raw, None)]
         if kind != "holding":
             readings.extend(projections(raw))
+        seen = set()
         for text, member in readings:
             view, state = template(Query(text, self.book.day))
             self.stats[("member" if member else kind) + "_" + state] += 1
-            if not view:
+            if not view or (view.key, view.sign) in seen:
                 continue
+            seen.add((view.key, view.sign))
             stamp = digest([raw, view.trace(), units])
             self.extra[view.key].append((Source(raw, view, units, stamp), member))
 
@@ -113,6 +118,8 @@ class Bridge(StandardIndex):
             return [], state
         paths = []
         for entry, member in self.extra.get(v.key, ()):
+            if member and not v.sign:
+                continue
             self.verify(entry, member)
             p = proof(
                 q.text,

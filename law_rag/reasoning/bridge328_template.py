@@ -3,12 +3,12 @@
 from dataclasses import dataclass
 import re
 from .exam_live import digest
-from .syntax322_korean import ACTOR, compact
+from .syntax322_korean import ACTOR, compact, particle
 from .syntax322_scope import structure, outside
 from .syntax322_context import complete
 
 PERSON = r"[甲乙丙丁戊己庚辛壬癸A-Z]"
-NAME = re.compile(rf"({ACTOR})({PERSON})(?=[은는이가을를의]|에게)")
+NAME = re.compile(rf"({ACTOR})({PERSON})([은는이가을를의]|에게)")
 ROLE = re.compile(rf"({ACTOR})(?=에게|[이가은는을를의])")
 VETO = re.compile(
     "주장하|주장에|기록에|이사건|위사건|원심판단|사례|판시와|앞서본|반대의견|소수의견|다수의견|상고이유로|종전의|경과조치|준용|다음각|전항|전조|같은법|같은조|위와같|(?:^|[.])다만|[;?!]|다[.]"
@@ -19,7 +19,7 @@ BINARY = {"permission", "possibility", "duty", "need", "required", "lawfulness"}
 def bind_roles(text):
     names = {}
     for m in NAME.finditer(text):
-        role, name = m.groups()
+        role, name, _ = m.groups()
         if names.setdefault(name, role) != role:
             return
     if len(set(names.values())) != len(names):
@@ -27,7 +27,15 @@ def bind_roles(text):
     # Do not replace a bare name or an agent inside embedded speech.
     if names and outside(text) != text:
         return
-    bare = NAME.sub(lambda m: m[1], text)
+
+    def restore_particle(m):
+        role, _, suffix = m.groups()
+        for endings in ("은는", "이가", "을를"):
+            if suffix in endings:
+                return role + particle(role, *endings)
+        return role + suffix
+
+    bare = NAME.sub(restore_particle, text)
     if re.search(PERSON, bare):
         return
     slots = {}
@@ -122,7 +130,9 @@ def members(raw):
     if not m or BAD.search(s) or VETO.search(s):
         return
     items = m["items"].split(",")
-    if len(items) != len(set(items)):
+    if len(items) != len(set(items)) or re.search(
+        "또는|및|혹은|거나|중에서|중하나|어느|한정|한해|전부|한하여", m["items"]
+    ):
         return
     for i, item in enumerate(items):
         if re.search(r"또는|및|[과와]|[이가]아닌|그|각각|[은는을를]$|만$|거나", item):
