@@ -170,3 +170,44 @@ def test_214_opposite_summary_without_a_verified_body_only_vetoes():
     result, a = engine({"p": case(Q), "other": opposite}).inspect(Q, limit=0)
     assert not result and a["blocked"] == [("other", "opposite_summary")]
     assert not engine({"other": opposite}).inspect(N)[0]
+
+
+def test_215_locks_checked_before_exam_is_read(monkeypatch, tmp_path):
+    from tools import score_ratio215 as grade
+
+    monkeypatch.setattr(grade, "LOCK", tmp_path / "lock")
+    (tmp_path / "lock").write_text("{}")
+    (tmp_path / "lock215").write_text("{}")
+    monkeypatch.setattr(grade, "batch", lambda *_: pytest.fail("premature grading"))
+    with pytest.raises(ValueError):
+        grade.score(tmp_path, tmp_path)
+
+
+def test_215_time_and_relative_severity_both_control_scope():
+    text = "원판결이 선고한 집행유예가 실효 또는 취소됨이 없이 유예기간이 지난 후에 새로운 형을 정한 재심판결이 선고되었다면 그 재심판결의 형이 원판결의 형보다 중하지 않더라도 불이익변경금지원칙에 반하지 않는다."
+    f = proposition(text)
+    assert not f.positive
+    assert differences(f, proposition(text.replace("지난 후", "지나기 전"))) == ["timing"]
+    assert differences(f, proposition(text.replace("중하지 않더라도", "중하더라도"))) == [
+        "comparison"
+    ]
+    assert proposition(text.replace("반하지 않는다", "반한다")).positive
+
+
+def test_215_charge_requires_every_listed_fact():
+    doc = case(
+        "공소사실은 심판의 대상과 방어 범위를 특정한다. 특히 포괄일죄에 있어서는 그 일죄의 일부를 구성하는 개개의 행위에 대하여 구체적으로 특정되지 않더라도 그 전체 범행의 시기와 종기 및 방법과 장소 등을 명시하면 그로써 범죄사실은 특정된 것으로 보아야 한다."
+    )
+    doc["articles"] = "형사소송법 제254조 제4항"
+    (r,) = compile_case("p", doc)
+    text = "포괄일죄에 대한 공소사실의 기재에 있어서는 그 일죄의 일부를 구성하는 개개의 행위가 구체적으로 특정되지 않으면 그 전체 범행의 시기와 종기 및 방법과 장소 등을 명시하더라도 범죄사실이 특정된 것으로 볼 수 없다."
+    assert match(text, "", r)[0]["truth"] is False
+    assert match(text.replace("장소", "행위자"), "", r)[0] is None
+    assert match(text.replace("구체적으로", "항상 구체적으로"), "", r)[0] is None
+
+
+def test_215_distinguish_successful_retrieval_from_proof():
+    e = engine({"p": case(Q)})
+    proofs, a = e.inspect(Q.replace("법원은", "피고인은"))
+    assert a["candidates"] and not proofs and a["result"] == "unmatched"
+    assert a["candidates"][0]["differences"]["actor"]["missing"] == ["피고인"]
