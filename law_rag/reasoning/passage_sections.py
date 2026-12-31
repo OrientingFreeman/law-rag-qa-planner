@@ -3,7 +3,8 @@
 from dataclasses import dataclass
 import re
 from .exam_reason_catalog import SPLIT, SEPARATE
-from .exam_doctrine import CUT
+
+CUT = re.compile(r"(?<=다)\s*[.。](?=\s|$)|(?<=참조\))\s*\.(?=\s|$)")
 from .exam_precedent_sources import RECORD, LOWER, CHANGE, OPINION
 from .doctrine_lineage import bench
 from .ratio_sections import sections, readings

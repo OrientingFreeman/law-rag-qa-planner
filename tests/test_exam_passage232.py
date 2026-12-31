@@ -76,3 +76,23 @@ def test_229_separate_claims_and_court():
         dict(d, body=d["body"] + " 반대의견"),
     ):
         assert not any(p.field == "body" for p in partition(bad))
+
+
+from law_rag.reasoning.passage_rules import extract
+
+
+def test_230_boundaries_and_exceptions():
+    q = query("신청한 경우 보강증거가 될 수 없다.")
+    d = case(
+        "보강증거가 된다고 주장한다. 신청한 경우 보강증거가 될 수 없다 .\n다만 특별한 사정은 제외한다.",
+        issue="신청한 경우 보강증거 여부",
+    )
+    (rule,) = extract(d, partition(d), q)
+    assert rule.guards and rule.limits and [p.number for p in rule.reasons] == [1, 2]
+    assert len(rule.trace(d)["spans"]) == 4
+    for bad in (
+        dict(d, articles="[1] 형사소송법 제310조"),
+        dict(d, issue=d["issue"] + " 사례"),
+        dict(d, body="【이유】 원심은 신청한 경우 보강증거가 된다고 하였다."),
+    ):
+        assert not list(extract(bad, partition(bad), q))
