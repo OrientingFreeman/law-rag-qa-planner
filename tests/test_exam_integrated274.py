@@ -1,4 +1,3 @@
-from types import SimpleNamespace
 import pytest
 
 from law_rag.reasoning.integrated274_core import Query
@@ -54,3 +53,14 @@ def test_audit_cannot_silently_reuse_old_votes():
     assert unknown["state"] == "UNKNOWN"
     with pytest.raises(ValueError):
         compare(prev, dict(new, records=[]))
+
+
+def test_plans_do_not_supply_missing_context():
+    from law_rag.reasoning.integrated274_routes import plan
+
+    day = "2020-01-01"
+    assert plan(Query("사실", day, hold="relative")) == ()
+    assert plan(Query("사실", day, context="사례")) == ("application",)
+    assert plan(Query("사실", day, topic="엄격한 증명의 대상")) == ("category",)
+    assert "enactment" in plan(Query("지문채취", day))
+    assert "enactment" not in plan(Query("감정", day))
