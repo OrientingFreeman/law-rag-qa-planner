@@ -165,3 +165,57 @@ def test_project_requires_every_independent_proof():
         project(layout, [checks[0], *checks[:-1]])
     with pytest.raises(ValueError):
         project(layout, checks[:-1])
+
+
+def test_stream_pin_and_coverage(tmp_path):
+    from tools.run_integrated274 import verified, persist
+
+    a, b = tmp_path / "a", tmp_path / "b"
+    a.mkdir()
+    b.mkdir()
+    packet = dict(code="engine", day="date", answers={"q": {}})
+    for directory in a, b:
+        persist(directory / "stream", packet)
+    assert verified(a, b, "stream", "engine", "date", {"q"}) == (packet["answers"], digest(packet))
+    for source, version, day, keys in [
+        (a, "engine", "date", {"q"}),
+        (b, "old", "date", {"q"}),
+        (b, "engine", "other", {"q"}),
+        (b, "engine", "date", set()),
+    ]:
+        with pytest.raises(ValueError):
+            verified(a, source, "stream", version, day, keys)
+    (b / "stream").write_text("{}")
+    with pytest.raises(ValueError):
+        verified(a, b, "stream", "engine", "date", {"q"})
+
+
+def test_score_rejects_unregistered_run_before_access(tmp_path, monkeypatch):
+    from tools import score_integrated274 as sc
+
+    monkeypatch.setattr(sc, "history", lambda *a: pytest.fail("premature history"))
+    monkeypatch.setattr(sc, "key_marks", lambda *a: pytest.fail("premature key"))
+    sc.persist(tmp_path / "lock274", dict(sc.read(sc.LOCK), role="sealed"))
+    with pytest.raises(ValueError, match="unregistered"):
+        sc.score(tmp_path, tmp_path, tmp_path)
+
+
+def test_frozen_public_aggregates():
+    from tools.run_integrated274 import code, LOCK, read, DATA
+
+    lock = read(LOCK)
+    assert lock["code"] == code() and set(lock["predictions"]) == {"2019", "2020"}
+    scores = read(DATA / "exam_integrated274_scores.json")
+    assert scores["lock"] == digest(lock)
+    assert scores["transitions"]["268"] == dict(added=0, lost=0, reversed=0, shared=146)
+    assert scores["gaps"]["all"] == dict(count=38, reproved=38, shared_source=38)
+    assert scores["overall"]["268"] == scores["overall"]["274"]
+    m = scores["overall"]["274"]
+    assert (m["correct"], m["answered"], m["questions"], m["confirmed"], m["claims"]) == (
+        32,
+        32,
+        40,
+        146,
+        159,
+    )
+    assert sum(d["proof_removals"] for d in scores["diagnostics"].values()) == 159
