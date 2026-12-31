@@ -79,3 +79,49 @@ def test_217_greedy_decode_resets_each_input(monkeypatch):
     for i in range(2):
         assert unpack(t, "claim", m.infer(t)) == document(t, "claim", [1, 1])
     assert calls == ["reset", "clear", [10], [1, 10]] * 2
+
+
+from tools.prepare_extract220 import source_rows, tasks, usable, candidates
+from tools.propose_extract220 import config
+
+EXAMPLE = "신청이 있는 경우에는 법원은 신청인에게 해당 문서를 송부할 수 있다."
+
+
+def court_doc(t):
+    return dict(
+        day="2015-01-01",
+        ref="2014도1",
+        kind="판결",
+        refs="",
+        summary=t,
+        body="【이 유】" + t,
+        articles="형사소송법 제1조",
+    )
+
+
+def test_218_source_requires_reasons_and_an_unambiguous_location():
+    d = court_doc(EXAMPLE)
+    (p,) = source_rows("a", d)
+    assert p["link"]["document"] == digest(d)
+    assert p["link"]["reasons"] and p["link"]["summary"]
+    for bad in (
+        dict(d, body=""),
+        dict(d, kind="전원합의체"),
+        dict(d, body=d["body"] + " " + EXAMPLE),
+        court_doc("이 사건에서 " + EXAMPLE),
+    ):
+        assert not list(source_rows("a", bad))
+    assert not usable("문장 하나.") and not usable("<|im_start|>")
+
+
+def test_218_deduplicate_without_mixing_claims_and_cases():
+    (src,) = source_rows("a", court_doc(EXAMPLE))
+    p = dict(text=EXAMPLE.replace("있다", "없다"), source=src)
+    q = tasks(dict(years={"2019": [p, p]}))
+    assert len(q) == len(CONTROLS) + 2
+    assert q[digest(EXAMPLE)] == ("holding", EXAMPLE)
+    with pytest.raises(ValueError):
+        tasks(dict(years={"2019": [dict(p, text=EXAMPLE)]}))
+    assert config("2b")["weights"] != config("9b")["weights"]
+    with pytest.raises(ValueError):
+        list(candidates({}, dict(batch="other")))
