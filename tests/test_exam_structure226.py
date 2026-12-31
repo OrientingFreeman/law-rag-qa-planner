@@ -23,3 +23,36 @@ def test_221_first_loss_is_per_proposition():
         summary([a, a])
     with pytest.raises(ValueError):
         inspect_loss(t, "", {"query": "other"}, {})
+
+
+from law_rag.reasoning.meaning_atom import terminal
+
+
+@pytest.mark.parametrize(
+    "end,family,sign",
+    [
+        ("할 수 있다", "permission", True),
+        ("할 수 없다", "permission", False),
+        ("하여야 한다", "duty", True),
+        ("할 의무가 없다", "duty", False),
+        ("할 필요가 없다", "need", False),
+        ("적용되지 아니한다", "application", False),
+        ("해당하지 않는다", "membership", False),
+        ("의미한다", "definition", True),
+    ],
+)
+def test_222_one_clause_keeps_terminal_force(end, family, sign):
+    text = "절차에 관하여 기록을 제출" + end + ". "
+    a = terminal(text)
+    assert (a.family, a.positive) == (family, sign)
+    assert a.ending.read(text) == end
+
+
+def test_222_no_assertion_from_fragment_or_ambiguous_negative():
+    for s in (
+        "조건만 있는 경우",
+        "할 수 있다",
+        "법원이 하지 않을 수 있다.",
+        "그 조치가 위법하지 않은 것은 아니다.",
+    ):
+        assert terminal(s) is None
