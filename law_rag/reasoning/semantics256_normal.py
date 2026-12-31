@@ -32,7 +32,7 @@ GROUPS = (
     ("하지않는다", r"하지아니한다$"),
 )
 RULE = re.compile("|".join(f"(?P<r{i}>{pattern})" for i, (_, pattern) in enumerate(GROUPS)))
-PERSON = re.compile(r"(피고인|피의자|고소인|신청인|변호인|증인)자신이")
+PERSON = re.compile(r"(피고인|피의자|고소인|신청인|변호인|증인)자신이(?!전|후|외|상|하|면|라고)")
 # Restrict voice and order changes to an unambiguous one-agent transitive clause.
 AGENT = r"법원|검사|재판장|피고인|변호인"
 OBJECT = r"서류|기록|증거|영장|공소장|신청|자료|결정문"

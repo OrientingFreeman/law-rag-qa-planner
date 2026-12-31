@@ -6,6 +6,7 @@ import re
 from .exam_live import digest
 from .meaning_atom import terminal
 from .exam_modality import predicate
+from .exam_structure import terminal as grammatical
 from .semantics256_normal import normalize
 
 SIGNS = {
@@ -15,7 +16,7 @@ SIGNS = {
     "의무없음": ("duty", False),
 }
 LIMIT = re.compile(
-    r"경우에만|경우에는|때에는|제외|없는한|한하여|다만|있으면|한다면|인경우|하더라도"
+    r"경우에만|경우에는|때에는|제외|없는한|한하여|다만|있으면|없으면|하면|되면|한다면|인경우|하더라도"
 )
 UNSAFE = re.compile(r"또는|거나|다만|그리고|아니면|않을수|않아도|없지|아니할수|[.。](?!\d)")
 
@@ -33,6 +34,15 @@ def term(value):
     a = terminal(value)
     if a:
         return Term(a.stem, a.family, a.positive)
+    # Reuse the older modal grammar on the final slot only. Keep factual
+    # capability and nested negatives out of deontic inference.
+    stem, kind, sign = grammatical(value)
+    if (
+        kind in ("의무", "허용")
+        and stem
+        and not re.search("물리적|사실상|기술적|가능성|다고$|않$|아니$|못$", stem)
+    ):
+        return Term(stem, SIGNS[kind][0], sign == "+")
     p = predicate(value)
     if p.mode and value.startswith(p.body):
         return Term(p.body, *SIGNS[p.mode])

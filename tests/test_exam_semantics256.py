@@ -85,3 +85,66 @@ def test_conflicting_authorities():
     assert resolve([]) == "neutral"
     with pytest.raises(ValueError):
         resolve(["True"])
+
+
+from types import SimpleNamespace
+from law_rag.reasoning.semantics256_review import Reviewer, bind
+from law_rag.reasoning.exam_live import digest
+
+
+def book():
+    raw = "법원은 신청이 있는 경우에는 기록을 교부하여야 한다."
+    tl = SimpleNamespace(day="2020-01-01", docs={}, held=set(), edges=[])
+    return SimpleNamespace(
+        day=tl.day,
+        tl=tl,
+        history=[],
+        titles={},
+        current={"rows": {"cpa.1.0": {"text": raw}}},
+        law=lambda k, p: dict(day=tl.day, id=k, hash=digest(raw)),
+    )
+
+
+def test_dated_decisions():
+    b = book()
+    reviewer = Reviewer(b)
+    q = "법원은 신청이 있는 경우라면 기록을 교부할 의무가 없다."
+    paths, result = reviewer.review(q)
+    assert result == "contradiction" and paths[0]["query"] == digest([q, ""])
+    assert reviewer.review(q.replace("법원", "검사")) == ([], "neutral")
+    assert reviewer.review(q.replace("신청이 있는 경우라면", ""))[0] == []
+    b.law = lambda *args: None
+    assert reviewer.review(q) == ([], "conditional")
+
+
+def test_future_and_wrong_trace():
+    n = normalize("법원은 신청을 기각할 수 있다.")
+    p = dict(trace=[dict(day="2022-01-01")], query=digest([n.value, ""]))
+    with pytest.raises(ValueError):
+        bind(n.value, n, p, "2021-01-01")
+    with pytest.raises(ValueError):
+        bind(n.value, n, dict(p, query="other"), "2023-01-01")
+
+
+def test_nonparticle():
+    assert "자신" in normalize("피고인 자신 이전에").value
+
+
+def test_legacy_endings_do_not_swallow_conditions():
+    assert (
+        align("신청하면 열람할 수 있다.", "신청하면 열람할 수 없는 것은 아니다.").relation
+        == "entailment"
+    )
+    assert (
+        align("신청하면 열람할 수 있다.", "열람할 수 없는 것은 아니다.").relation == "conditional"
+    )
+    assert (
+        align(
+            "법원은 기록을 보존할 의무가 있다.", "법원은 기록을 보존할 의무를 지지 않는다."
+        ).relation
+        == "contradiction"
+    )
+    assert (
+        align("기술적으로 분석할 수 있다.", "기술적으로 분석하는 것이 가능하다.").relation
+        == "neutral"
+    )
