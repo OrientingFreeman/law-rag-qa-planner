@@ -118,6 +118,9 @@ def identity(book, q):
     pair = compare(q.text)
     if not pair:
         return [], dict(stop="roles")
+    for fact in (pair.before.facts, pair.after.facts):
+        if any(f"{t.year:04}-{t.month:02}-{t.day:02}" > q.day for t in fact.times):
+            return [], dict(stop="future_event")
     info = pair.trace()
     finding = grounds(pair)
     if not finding:

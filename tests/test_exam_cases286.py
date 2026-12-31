@@ -88,3 +88,55 @@ def test_no_short_circuit_on_only():
     paths, report = run("제1심 단독판사에 대하여만 인정된다.")
     assert not paths and set(report["missing"]) == {"appeal", "final"}
     assert run("제1심 단독판사 또는 제1심 합의부에서 인정된다.")[0][0]["truth"]
+
+
+def test_analogy_requires_two_distinct_transactions():
+    from law_rag.reasoning.cases286_identity import compare, grounds, SINGLE, SEPARATE
+
+    a = "丙이 2015. 4. 9. 토지를 X에게 미등기 전매한 후 Y에게 근저당권을 설정해주고 5억 원의 이득을 취했다"
+    b = "丙이 2015. 4. 9. 근저당권을 말소하여 소유권이전등기를 마쳐줄 의사나 능력이 없음에도 X를 기망하여 3억 원의 매매대금을 편취했다"
+
+    def request(left, right):
+        return compare(
+            f"‘{left}’라는 배임죄의 공소사실로 기소하였다가 ‘{right}’라는 사기죄의 공소사실을 예비적으로 추가한 경우"
+        )
+
+    result = grounds(request(a, b))
+    assert result[0] is False and set(result[2]) == {SINGLE, SEPARATE}
+    assert not request(a.replace("Y", "X"), b)
+    assert not grounds(request(a, b.replace("X", "Y")))
+    assert not request(a, b.replace("기망하여", "기망하지 않고"))
+
+
+def test_no_identity_override_for_unrelated_blocks(monkeypatch):
+    from types import SimpleNamespace as NS
+    from law_rag.reasoning.cases286_engine import Cases
+    from law_rag.reasoning.integrated274_core import Query
+    from law_rag.reasoning.meaning_norm import proof
+
+    day = "2019-05-05"
+    q = Query(clinic(), day, goal="공소장변경이 허용된다")
+    app = Cases(NS(day=day))
+    core = dict(paths=dict(application=[]), stop="identity", detail=dict(stop="identity"))
+    extra = dict(paths={}, detail=dict(routes=["application"], blocked=[]))
+    # No documents, no discharge.
+    monkeypatch.setattr(app, "review", lambda q: ([], dict(reader="identity", stop="authority")))
+    assert app.decide(q, core, extra)[0]["state"] == "UNKNOWN"
+    p = proof(q.text, "charge_comparison", True, [dict(id="s", hash="h", day=day)])
+    monkeypatch.setattr(app, "review", lambda q: ([p], dict(reader="identity", stop="proved")))
+    assert app.decide(q, core, extra)[0]["state"] == "TRUE"
+    for packet in (dict(core, stop="review"), dict(core, detail=dict(stop="conflict"))):
+        assert app.decide(q, packet, extra)[0]["state"] == "UNKNOWN"
+    assert core["stop"] == "identity" and not core["paths"]["application"]
+
+
+def test_no_score_before_registration(tmp_path, monkeypatch):
+    from tools import score_cases286 as sc
+
+    monkeypatch.setattr(sc, "LOCK", tmp_path / "registration")
+    monkeypatch.setattr(sc, "batch", lambda *a: pytest.fail("read exam too soon"))
+    monkeypatch.setattr(sc, "key_marks", lambda *a: pytest.fail("read key too soon"))
+    sc.persist(sc.LOCK, dict(version=286, role="development", code="stale"))
+    sc.persist(tmp_path / "lock286", sc.read(sc.LOCK))
+    with pytest.raises(ValueError, match="unregistered"):
+        sc.score(tmp_path, tmp_path, tmp_path)

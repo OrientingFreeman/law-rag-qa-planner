@@ -74,6 +74,20 @@ class Event:
 def event(text):
     """Bind all material roles. A suffix or a qualification outside the grammar is a veto."""
     s = clean(text).removesuffix(".")
+    # Normalize bounded predicate variants before parsing. Do not rewrite
+    # negatives or collapse different transfers into the same action.
+    for original, canonical in (
+        ("근저당권을설정해주고", "근저당권을설정해주어"),
+        ("소유권이전등기를마쳐줄", "소유권이전등기를넘겨줄"),
+        ("속여서", "기망하여"),
+        ("공모해", "공모하여"),
+        ("실질운영자", "실제운영자"),
+        ("면허증을빌려주었다", "면허증을대여하였다"),
+        ("승용차내에서", "승용차안에서"),
+        ("전화상으로", "전화로"),
+    ):
+        s = s.replace(original, canonical)
+    s = re.sub("했다$", "하였다", s)
     facts = observe(text)
     if not facts or not facts.times or list(facts.times) != sorted(facts.times):
         return
