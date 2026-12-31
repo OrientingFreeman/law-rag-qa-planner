@@ -161,3 +161,66 @@ def test_changed_registration_blocks_grading(tmp_path, monkeypatch):
     monkeypatch.setattr(s, "key_marks", lambda *args: pytest.fail("read keys"))
     with pytest.raises(ValueError, match="unregistered"):
         s.score(tmp_path, tmp_path)
+
+
+def test_order_and_reversal_controls():
+    from tools.run_trial268 import audit_permutation
+    from law_rag.reasoning.exam_composite import Split
+
+    layout = Split(
+        "single",
+        tuple("ABCD"),
+        tuple("abcd"),
+        tuple(tuple(i == j for i in range(4)) for j in range(4)),
+    )
+    checks = [
+        dict(
+            label=k,
+            state="TRUE" if v else "FALSE",
+            proofs=[dict(truth=v, ids=["s"], hashes=["h"], trace=[dict(id="s")])],
+        )
+        for k, v in zip("ABCD", [False, True, False, False])
+    ]
+    assert audit_permutation(layout, checks, 2)
+    with pytest.raises(ValueError):
+        audit_permutation(layout, checks, 3)
+
+
+def test_scope_requires_matching_article_and_whole_quote():
+    from law_rag.reasoning.trial268_chain import opinions
+
+    refs = (dict(id="fixture", day="2019-01-01", hash="bound"),)
+
+    def check(s):
+        return list(opinions(Scene(s), {"joinder": refs}, "2020-01-01", "가상조문"))
+
+    s = "형사소송법 제364조의2(가상조문)의 규정은 공동피고인 사이에서 파기의 이유가 공통되는 해당 범죄사실이 동일한 소송절차에서 병합심리된 경우에만 적용된다."
+    assert check(s)[0]["truth"]
+    assert not check(s.replace("가상조문", "다른조문"))
+    assert not check(s.replace("경우에만", "경우에는"))
+    assert not check(s.replace("동일한", "다른"))
+    assert not check(s.replace("364", "365"))
+
+
+def test_registered_audit():
+    from tools.run_trial268 import LOCK, DATA, code, read, digest, base, STAGES
+
+    lock = read(LOCK)
+    report = read(DATA / "exam_trial268_scores.json")
+    assert lock["code"] == code() and lock["baseline"] == digest(read(base.LOCK))
+    assert lock["role"] == "development" and set(lock["predictions"]) == {"2019", "2020"}
+    assert report["lock"] == digest(lock)
+    assert report["overall"]["262"] == read(DATA / "exam_ground262_scores.json")["overall"]["262"]
+    assert set(report["overall"]) == set(STAGES)
+    for y, d in report["diagnostics"].items():
+        before = report["years"][y]["262"]
+        assert before["claims"] == sum(d["cold"].values()) == d["standalone"]
+        assert before["claims"] - before["confirmed"] == sum(d["from_unresolved"].values())
+        for row in report["years"][y].values():
+            assert row["claims"] == before["claims"]
+            assert row["answered"] == row["unresolved_per_question"].get("0", 0)
+    tr = report["transitions"]
+    assert tr["262-268"]["lost"] == tr["262-268"]["reversed"] == 0
+    assert sum(report["missing_from_independent"].values()) == tr["268-independent"]["lost"]
+    counts = report["controls"]["all"]
+    assert counts["count"] == counts["safe"] + counts["correct"]
