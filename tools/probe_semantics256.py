@@ -6,6 +6,7 @@ from law_rag.reasoning.exam_live import digest
 from law_rag.reasoning.meaning_frame import parse, compare
 from law_rag.reasoning.semantics256_alignment import align
 from law_rag.reasoning.exam_entailment import LABELS
+from law_rag.reasoning.passage_query import query
 from .pairs_semantics256 import FILES, REVISION
 
 
@@ -26,12 +27,20 @@ def matrix(data, klue):
     return predictions
 
 
+def grounding(paths):
+    return sorted((p["method"].removeprefix("semantic_"), digest(p["trace"])) for p in paths)
+
+
 def regression(reviewer, seeds, expected):
     if digest(probes(reviewer.case, seeds)) != digest(expected):
         raise ValueError("250 seeds, transformations or evidence changed")
     counts = defaultdict(Counter)
     history = []
     for raw, keys, old in seeds:
+        # A single relation can have several independent dated authorities.
+        # Compare all of them, independent of path order and assertion hash.
+        originals, _ = reviewer.case.review(query(raw), keys)
+        sources = grounding(originals)
         seen = set()
         for kind, text, want in variants(raw, old):
             if text in seen or text == readings(raw):
@@ -39,10 +48,7 @@ def regression(reviewer, seeds, expected):
             seen.add(text)
             paths, state = reviewer.review(text, keys=keys)
             got = paths[0]["truth"] if paths else None
-            if got is not None and any(
-                p["method"] != "semantic_" + old["method"] or p["trace"] != old["trace"]
-                for p in paths
-            ):
+            if paths and grounding(paths) != sources:
                 raise ValueError("changed grounding")
             counts[kind]["pass" if got is want else "abstain" if got is None else "unexpected"] += 1
             history.append((digest(text), want, state, digest(paths)))

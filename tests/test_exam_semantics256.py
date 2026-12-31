@@ -1,6 +1,14 @@
 from dataclasses import replace
-import pytest
 from law_rag.reasoning.semantics256_frame import frame
+from law_rag.reasoning.semantics256_normal import normalize
+from law_rag.reasoning.semantics256_alignment import align, resolve
+from types import SimpleNamespace
+from law_rag.reasoning.semantics256_review import Reviewer, bind
+from law_rag.reasoning.exam_live import digest
+from tools.challenge_semantics256 import authored
+from tools.probe_semantics256 import matrix, FILES, REVISION
+from tools.pairs_semantics256 import variants
+import pytest
 
 
 def test_source_binding():
@@ -32,9 +40,6 @@ def test_quote_is_not_conclusion():
         frame("‘열람할 수 있다.")
 
 
-from law_rag.reasoning.semantics256_normal import normalize
-
-
 @pytest.mark.parametrize(
     "a,b",
     [
@@ -60,9 +65,6 @@ def test_preserve_exceptions_and_quoted_content():
     assert normalize("의무가 없다").value != normalize("할 수 없다").value
 
 
-from law_rag.reasoning.semantics256_alignment import align, resolve
-
-
 @pytest.mark.parametrize(
     "other,result",
     [
@@ -85,11 +87,6 @@ def test_conflicting_authorities():
     assert resolve([]) == "neutral"
     with pytest.raises(ValueError):
         resolve(["True"])
-
-
-from types import SimpleNamespace
-from law_rag.reasoning.semantics256_review import Reviewer, bind
-from law_rag.reasoning.exam_live import digest
 
 
 def book():
@@ -150,11 +147,6 @@ def test_legacy_endings_do_not_swallow_conditions():
     )
 
 
-from tools.challenge_semantics256 import authored
-from tools.probe_semantics256 import matrix, FILES, REVISION
-from tools.pairs_semantics256 import variants
-
-
 def test_separate_pairs():
     rows = list(authored())
     assert len({digest(r[3:5]) for r in rows}) == len(rows) == 36
@@ -185,3 +177,37 @@ def test_no_annotation_or_classifier_vote():
         predict(row, None)
     with pytest.raises(ValueError):
         predict(row[:3] + ("tampered",) + row[4:], "neutral")
+
+
+def test_compare_all_evidence_without_order():
+    from tools.probe_semantics256 import grounding
+
+    a, b = [dict(method="rule", trace=[dict(id=i)]) for i in ("a", "b")]
+    assert grounding([a, b]) == grounding([dict(b, method="semantic_rule"), a])
+    assert grounding([a, b]) != grounding([a])
+    assert grounding([a, b]) != grounding([a, dict(b, method="other")])
+
+
+def test_pair_accounting_and_unknowns():
+    from tools.score_semantics256 import compare_pairs
+
+    row = next(authored())
+    k = digest(row[3:5])
+    p = {k: dict(atom="neutral", klue="contradiction", structured="conditional")}
+    counts = compare_pairs({k: row}, p)["authored"]["all"]
+    assert counts["pairs"] == counts["klue_reversal"] == counts["conditional"] == 1
+    assert counts["structured"] == 0
+    with pytest.raises(ValueError):
+        compare_pairs({k: row}, {})
+
+
+def test_no_unsealed_scoring(tmp_path, monkeypatch):
+    from tools import score_semantics256 as s
+
+    lock = dict(role="development", version=256, code="stale", baseline=digest(s.read(s.base.LOCK)))
+    monkeypatch.setattr(s, "LOCK", tmp_path / "registered")
+    s.persist(s.LOCK, lock)
+    s.persist(tmp_path / "lock256", lock)
+    monkeypatch.setattr(s, "contrast", lambda *a: pytest.fail("opened held scores"))
+    with pytest.raises(ValueError, match="unregistered"):
+        s.score(tmp_path, tmp_path)
