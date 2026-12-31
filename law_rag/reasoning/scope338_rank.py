@@ -2,8 +2,7 @@
 
 from collections import Counter, defaultdict
 from heapq import nsmallest
-import re
-from .link334_search import Search, grams
+from .link334_search import grams
 from .link334_statute import text
 from .cite310_resolve import resolve
 
