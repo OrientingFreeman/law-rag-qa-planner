@@ -64,3 +64,69 @@ def test_plans_do_not_supply_missing_context():
     assert plan(Query("사실", day, topic="엄격한 증명의 대상")) == ("category",)
     assert "enactment" in plan(Query("지문채취", day))
     assert "enactment" not in plan(Query("감정", day))
+
+
+from law_rag.reasoning.integrated274_proof import check_steps, resolve
+from law_rag.reasoning.integrated274_routes import plan
+from law_rag.reasoning.exam_live import digest
+
+
+def support(value=True):
+    return dict(
+        method="local",
+        truth=value,
+        ids=["act"],
+        hashes=["abc"],
+        trace=[dict(id="act", day="2018-01-01", hash="abc")],
+    )
+
+
+def decide(*proofs):
+    q = task("옳은 것은?")
+    core = dict(paths={"primary": list(proofs[:1]), "application": []}, stop="", detail={})
+    more = dict(
+        paths={"guard": list(proofs[1:]), "passage": [], "statute": [], "opinion": []},
+        detail=dict(routes=plan(q), blocked=[]),
+    )
+    return resolve(q, core, more)
+
+
+def test_duplicate_evidence_cannot_outvote_counterproof():
+    p = support()
+    check, info = decide(p, dict(p, method="alternate"))
+    assert check["state"] == "TRUE" and len(info["nodes"]) == len(info["edges"]) == 1
+    assert len(next(iter(info["edges"].values()))["routes"]) == 2
+    check, info = decide(p, p, support(False))
+    assert check["state"] == "CONFLICT" and check["review"]
+    assert decide()[0]["state"] == "UNKNOWN"
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        dict(trace=[]),
+        dict(ids=["detached"]),
+        dict(hashes=["different"]),
+        dict(truth=1),
+        dict(trace=[dict(id="act", day="2020-01-02")]),
+        dict(query=digest("unrelated")),
+        dict(claim_hash="different"),
+    ],
+)
+def test_reject_invalid_witnesses(changes):
+    with pytest.raises(ValueError):
+        decide(dict(support(), **changes))
+
+
+def test_signed_chain_blocks_cycles_and_opposite_premises():
+    a = dict(input=[("base", True)], output=("middle", True), sources=["s"])
+    b = dict(input=[("middle", True)], output=("effect", False), sources=["s"])
+    assert check_steps([a, b], {"s"})
+    for steps in [
+        [b, a],
+        [a, dict(b, input=[("middle", False)])],
+        [a, dict(b, input=[("base", False)])],
+        [a, a],
+    ]:
+        with pytest.raises(ValueError):
+            check_steps(steps, {"s"})
