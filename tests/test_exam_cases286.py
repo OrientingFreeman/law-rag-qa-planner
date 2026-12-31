@@ -10,3 +10,21 @@ def test_time_and_roles():
     assert event(s).actor == "丙" and event(s).other == "丁"
     assert event(s.replace("丁", "丙")) is None
     assert event(s + "고 진술하였다") is None
+
+
+def clinic(date="2015. 3. 2.", hospital="Z병원", owner="丁"):
+    before = "의사인 丙이 2015. 3. 2.부터 2016. 4. 2.까지 Z병원의 실제 운영자인 丁에게 월 200만 원을 받고 의사면허증을 대여하였다"
+    after = f"의사인 丙은 의사면허가 없는 {owner}과 공모하여 병원을 丙명의로 개설하기로 하였다. 이에 따라 {owner}은 {date} 丙명의로 {hospital}을 개설하였다"
+    return f"‘{before}’라는 공소사실을 ‘{after}’라는 내용으로 변경한 경우"
+
+
+def test_relation_not_score():
+    from law_rag.reasoning.cases286_compare import compare
+
+    p = compare(clinic())
+    assert p.timing == "shared_start" and "target" not in p.changed
+    assert compare(clinic("2014. 1. 1.")).timing == "separate"
+    assert "other" in compare(clinic(owner="乙")).changed
+    assert "target" in compare(clinic(hospital="Y병원")).changed
+    assert not compare(clinic() + " 단, 별건이다")
+    assert not compare(clinic().replace("丙은", "甲은"))
