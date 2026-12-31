@@ -81,3 +81,32 @@ def test_223_do_not_erase_scoped_qualifications():
         ("당사자이므로", "reason"),
     ):
         assert clauses("신청" + s + " 인정된다.")[0].link == kind
+
+
+from law_rag.reasoning.meaning_frame import parse, compare
+
+
+def test_224_elements_and_residual_words():
+    t = "제1심에서 검사가 신청한 경우에는 법원은 기록을 송부할 수 있다."
+    f = parse(t)
+    assert f.verify(t)
+    assert [p.read(t) for p in f.axes["actor"]] == ["검사", "법원"]
+    assert f.axes["time"] and f.axes["procedure"] and f.axes["conditions"]
+    assert compare(f, parse(t.replace("법원", "검사"))) is None
+    assert compare(f, parse(t.replace("기록", "추가 기록"))) is None
+    assert compare(f, parse(t.replace("할 수 있다", "해야 한다"))) is None
+    with pytest.raises(ValueError):
+        f.verify(t + "!")
+
+
+def test_224_no_inversion_of_exception():
+    s = "법원은 기록을 송부해야 한다."
+    assert compare(parse(s), parse(s.replace("해야", "하여야"))) is True
+    assert compare(parse(s), parse(s.replace("해야 한다", "할 의무가 없다"))) is False
+    assert (
+        compare(
+            parse("신청한 경우에만 " + s),
+            parse("신청한 경우에만 " + s.replace("해야 한다", "할 의무가 없다")),
+        )
+        is None
+    )
