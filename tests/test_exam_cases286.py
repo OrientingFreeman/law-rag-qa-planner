@@ -174,3 +174,23 @@ def test_purpose_does_not_follow_from_offence(monkeypatch, purpose, want):
         assert not paths and report["stop"] == "ambiguous_use"
     else:
         assert paths[0]["truth"] is want and len(paths[0]["derivation"]["trace"]) == 2
+
+
+def test_registered_development_replay():
+    from tools.run_cases286 import base, code, DATA, LOCK, digest, read
+
+    lock = read(LOCK)
+    baseline = read(base.LOCK)
+    scores = read(DATA / "exam_cases286_scores.json")
+    assert lock["code"] == code() and lock["inputs"] == baseline["inputs"]
+    assert set(lock["predictions"]) == {"2019", "2020"} and lock["role"] == "development"
+    assert scores["lock"] == digest(lock) and scores["baseline"] == digest(baseline)
+    assert scores["transitions"] == dict(added=5, lost=0, reversed=0, shared=150)
+    assert scores["variants"]["2019"] == {
+        k: {"pass": n}
+        for k, n in [("invariant", 20), ("guard", 33), ("explicit_purpose", 4), ("opposite", 1)]
+    }
+    m = scores["overall"]["286"]
+    assert m["unresolved_per_question"] == {"0": 36, "1": 4}
+    assert (m["correct"], m["answered"], m["confirmed"], m["claims"]) == (36, 36, 155, 159)
+    assert m["agreement"]["compared"] == 151
