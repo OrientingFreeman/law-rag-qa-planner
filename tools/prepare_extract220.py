@@ -59,11 +59,11 @@ def candidates(batch, run):
             d = data[tag]
             if a["query"] != digest([d["claim"], d["context"]]):
                 raise ValueError("query drift")
-            if a["result"] != "held":
+            if a["result"] == "unmatched" and not a.get("blocked"):
                 yield tag, d, a["candidates"]
 
 
-def build(pool_dir, court, prev):
+def build(pool_dir, court, prev, *, all_pairs=None):
     baseline = read(old.LOCK)
     if read(prev / "lock215") != baseline or baseline["code"] != old.code():
         raise ValueError("unregistered 215")
@@ -94,6 +94,8 @@ def build(pool_dir, court, prev):
                     if d["context"] or shared < 5 or not usable(text) or not usable(src["raw"]):
                         continue
                     pairs.append(dict(claim=tag, text=text, source=src, shared=shared))
+        if all_pairs is not None:
+            all_pairs[str(y)] = pairs
         selected = []
         claims = set()
         used = set()

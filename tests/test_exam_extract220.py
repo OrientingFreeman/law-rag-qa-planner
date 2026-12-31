@@ -182,3 +182,74 @@ def test_219_history_and_unranked_counterevidence():
     opposite = EXAMPLE.replace("있다", "없다").replace("경우에는", "경우")
     assert not check(other={"n": dict(court_doc(opposite), ref="2015도3", body="미확인")})
     assert not check(other={"n": dict(court_doc(opposite), ref="2015도3")})
+
+
+from tools.run_extract220 import capacity
+from tools.score_extract220 import role_scores, STAGES
+from tools.profile_extract220 import profile
+
+
+def test_220_ordered_nested_premises_and_capacity():
+    t = "검사가 동의한 경우 법원이 결정한 경우 신청인에게 해당 문서를 송부할 수 있다."
+    d = court_doc(t)
+    tl = Timeline({"p": d}, "2019-01-01", [], {})
+    ed = dict(day="2014-01-01", id="v", rows={"cpa.1.0": dict(text="규정")})
+    engine = Index(tl, [ed], Book(ed, tl.day))
+    (src,) = source_rows("p", d)
+
+    def run(q):
+        return inspect_claim(
+            engine, src, q, "", deterministic(q, "claim"), deterministic(t, "holding")
+        )
+
+    assert run(t)[0][0]["truth"]
+    assert run(t.replace("경우 ", "경우에는 "))[0][0]["truth"]
+    swapped = t.replace("검사가 동의한 경우 법원이 결정한", "법원이 결정한 경우 검사가 동의한")
+    assert run(swapped) == ([], "condition")
+    assert not run(t.replace("검사가 동의한 경우 ", ""))[0]
+    report = capacity([dict(text=q, source=src) for q in [t, swapped, EXAMPLE]], engine)
+    assert report["counts"]["possible"] == 1
+    assert report["reasons"] == dict(proved=1, condition=1, arity=1)
+
+
+def test_220_role_scoring_and_wall_time_are_separate():
+    plan = dict(years={})
+    docs = {
+        s: {k: deterministic(text, kind) for k, (kind, text) in tasks(plan).items()} for s in STAGES
+    }
+    assert role_scores(plan, docs, {})["215"]["control"]["inputs"] == 4
+    with pytest.raises(ValueError):
+        role_scores(plan, docs, {"unseen": []})
+    lines = ["loaded 2b 1.01", "timing 1 claim 34 0.123", "peak_kib 1000"]
+    assert profile(lines, "2b", ["claim"])["inference_seconds"] == 0.123
+    for bad in (lines[:-1], lines[1:], lines[:1] + lines[2:]):
+        with pytest.raises(ValueError):
+            profile(bad, "2b", ["claim"])
+
+
+def test_220_bad_configuration_and_partial_predictions_fail_closed(tmp_path, monkeypatch):
+    from tools import run_extract220 as run
+
+    plan = dict(years={})
+    t = CONTROLS[0][0]
+    (tmp_path / "2b").mkdir()
+    (tmp_path / "2b" / digest(t)).write_text('{"config":{},"raw":{}}')
+    with pytest.raises(ValueError, match="unexpected model"):
+        run.extract(plan, tmp_path)
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(run, "complete", lambda *args: 1)
+    with pytest.raises(ValueError, match="partial proof"):
+        run.answer(
+            [""], SimpleNamespace(kind="single"), [dict(state="TRUE"), dict(state="UNKNOWN")]
+        )
+
+
+def test_220_shuffled_roles_not_interchangeable():
+    from law_rag.reasoning.extract_verify import split
+
+    t = "검사가 동의한 경우에는 법원이 결정한 경우 신청인에게 해당 문서를 송부할 수 있다."
+    assert split(t, "claim", document(t, "claim", [1, 1, 2]))[0]
+    assert split(t, "claim", document(t, "claim", [1, 2, 1]))[0] is None
+    assert split(t, "claim", document(t, "claim", [2, 1, 1]))[0] is None
+    assert not check(EXAMPLE.replace("경우에는", "경우에도"), role=[1, 2])
