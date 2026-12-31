@@ -56,3 +56,35 @@ def test_no_partial_or_misbound_evidence():
     validate(q, p)
     with pytest.raises(ValueError):
         validate(Query(q.text, q.day, context="다른 사실"), p)
+
+
+def test_exclusion_and_shared_predicate():
+    from law_rag.reasoning.cases286_scope import expand, leaves
+
+    f = expand(
+        "간이공판절차는 제1심 합의부에 대하여만 인정되고, 제1심 단독판사, 항소심 또는 상고심에서는 인정되지 않는다."
+    )
+    assert set(leaves(f.result)) == {"single", "panel", "appeal", "final"}
+    values = dict(panel=True, single=False, appeal=False, final=False)
+    assert f.result.evaluate(values) is True
+    assert f.result.evaluate(dict(values, appeal=True)) is False
+    assert not expand("간이공판절차는 항소심 또는 상고심 및 제1심 합의부에서는 인정되지 않는다.")
+    assert not expand("간이공판절차는 제1심 합의부에 인정되고, 나머지는 예외이다.")
+
+
+def test_no_short_circuit_on_only():
+    from types import SimpleNamespace as NS
+    from law_rag.reasoning.cases286_scope import scope
+    from law_rag.reasoning.integrated274_core import Query
+
+    day = "2019-04-01"
+
+    def run(text):
+        return scope(
+            NS(day=day, law=lambda k, _: dict(id=k, day=day, hash="h")),
+            Query("간이공판절차는 " + text, day),
+        )
+
+    paths, report = run("제1심 단독판사에 대하여만 인정된다.")
+    assert not paths and set(report["missing"]) == {"appeal", "final"}
+    assert run("제1심 단독판사 또는 제1심 합의부에서 인정된다.")[0][0]["truth"]
