@@ -38,3 +38,24 @@ def test_whole_holding():
     b.tl.docs["p1"]["body"] += "!"
     with pytest.raises(ValueError):
         r.prove(CLAUSE)
+
+
+from law_rag.reasoning.reuse_crosscheck import compare
+from law_rag.reasoning.exam_live import digest
+
+
+@pytest.mark.parametrize("end,status", [("있다", "aligned"), ("없다", "conflict_review")])
+def test_same_page_review(end, status):
+    b = sandbox()
+    b.day = "2019-01-01"
+    b.law = lambda k, p, since: dict(id="cpa." + k, day=since, hash="test")
+    r = Registry(b)
+    line = "“" + CLAUSE.replace("있다", end) + "”"
+    note = dict(
+        passage=digest(line), issued="2014-01-01", targets=["p1", "cpa.123.1"], status="unresolved"
+    )
+    assert compare(r, note, line) == status
+    assert compare(r, dict(note, targets=["p1"]), line) == "unresolved"
+    assert compare(r, dict(note, status="ocr_review"), line) == "ocr_review"
+    with pytest.raises(ValueError):
+        compare(r, note, line + "!")
