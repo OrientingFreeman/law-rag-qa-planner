@@ -69,7 +69,7 @@ def typed(p):
         if (
             m
             and "국선변호인제도" in prefix
-            and not LIMIT.search(prefix)
+            and not LIMIT.search(prefix.replace("피고인이" + m[1] + "인경우에는", "", 1))
             and "피고인이" + m[1] + "인경우" in prefix
         ):
             yield tail, "cpa.33.3", frame(
@@ -155,7 +155,7 @@ def compile_case(key, doc):
         return
     for n, raw in sections(doc["summary"]):
         p = readings(raw)
-        if len(p) > 2000 or not p.endswith("다") or DANGER.search(p) or FACT.search(p):
+        if len(p) > 2000 or not p.endswith("다") or DANGER.search(p):
             continue
         rules = list(typed(p))
         # No arbitrary bridge to one of several possible authorities.
@@ -163,6 +163,13 @@ def compile_case(key, doc):
         if single and (simple := direct(p)):
             rules.append((p, f"cpa.{single[1]}.{single[2] or '0'}", simple))
         for anchor, target, f in rules:
+            # In a general conditional about the lower court, the role is material.
+            # It is not a finding about the particular lower court judgment.
+            checked = p
+            if f.issue == "aggravation":
+                checked = p.replace("따라서원심이제1심판결에서정한형과동일한형을", "", 1)
+            if FACT.search(checked):
+                continue
             _, a, para = target.split(".")
             if not re.search("제" + a + r"조(?!의\d)", readings(doc["articles"])):
                 continue
