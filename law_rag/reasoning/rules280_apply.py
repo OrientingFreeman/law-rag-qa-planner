@@ -23,9 +23,9 @@ def derive_effect(name, frame, sources, day, audit):
     if name == "standing":
         # An actual merits determination suffices only for the existential claim.
         edge("incapable", "possible_merits", True, "acquittal")
-        edge("possible_merits", "possible", True, "party_example")
+        edge("possible_merits", "possible", True, "party_example", "actual_party")
     elif name == "dismissal":
-        edge("charged_incapable", "personal_act_impaired", True, "personal")
+        edge("charged_incapable", "personal_act_impaired", True, "defense")
         edge("personal_act_impaired", "suspension_with_exceptions", True, "306.1", "306.4")
         edge("suspension_with_exceptions", "must_dismiss_for_incapacity", False, "328.1")
         if "condition_claim" in frame.facts:

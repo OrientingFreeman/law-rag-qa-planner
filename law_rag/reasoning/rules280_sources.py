@@ -20,6 +20,24 @@ class Passage:
 
 
 CASES = {
+    "defense": Passage(
+        "p187515",
+        "65ccc2a7071a8449c88165331cb683238b97b3f01c3270f87869548a801b7fb8",
+        "의사능력",
+        (
+            "소송당사자가유효하게소송행위를할수있는능력",
+            "피고인또는피의자",
+            "방어행위를할수있는의사능력",
+        ),
+        "defense_capacity",
+    ),
+    "actual_party": Passage(
+        "p118008",
+        "6055e9ca53fc07f46ec2fcadd1750309122d3f032d487f62f946d45f5039ee76",
+        "심신상실",
+        ("피고인이이사건범행당시심신상실상태", "원심의이와같은판단을충분히수긍"),
+        "defendant_found_incapable",
+    ),
     "acquittal": Passage(
         "p116594",
         "93c39869d22bbbb8e882bf6013edb9d6ffda9a06ec96e25cc407e4395da83423",
@@ -119,8 +137,8 @@ STATUTES = {
     "315.0": "2[.]상업장부.{0,30}업무상필요로작성한통상문서",
 }
 SOURCES = {
-    "standing": ("acquittal", "party_example"),
-    "dismissal": ("personal", "306.1", "306.4", "328.1"),
+    "standing": ("acquittal", "party_example", "actual_party"),
+    "dismissal": ("defense", "306.1", "306.4", "328.1"),
     "retainer": ("representation",),
     "choice": ("personal", "withdrawal"),
     "jury": ("waiver", "notice"),

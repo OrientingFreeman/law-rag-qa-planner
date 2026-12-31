@@ -137,3 +137,92 @@ def test_victim_declaration_direction():
     assert assess("처벌불원의 의사표시")
     assert assess("처벌희망의사표시의 철회")
     assert assess("처벌을 희망하는 의사표시") is None
+
+
+def test_missing_or_unreviewed_authority_cannot_be_used():
+    from types import SimpleNamespace as NS
+    from law_rag.reasoning.rules280_sources import extract
+
+    tl = NS(held={"held"}, docs={})
+    book = NS(tl=tl, day="2019-08-01")
+    for doc, phase in (
+        (None, "materials"),
+        (dict(day="2018-02-01", ref="held"), "authority_review"),
+        (dict(day="2018-02-01", ref="changed"), "passage"),
+    ):
+        if doc:
+            tl.docs["p134309"] = doc
+        a = Audit("q", "retainer")
+        assert not extract(book, "retainer", a)
+        assert a.report()["first_failure"] == phase
+
+
+def test_controls_have_full_coverage_and_strict_direction():
+    from tools.score_rules280 import controls
+    from tools.probes_rules280 import probes, Query
+
+    day = "2019-08-17"
+    outputs = {Query(t, day).key: dict(value=v) for _, t, v in probes()}
+    checks = controls(day, outputs)
+    assert checks["rewrite"] == checks["opposite"] == checks["plain"] == {"pass": 7}
+    assert checks["guard"] == {"pass": 11}
+    k = next(iter(outputs))
+    outputs[k]["value"] = False
+    assert controls(day, outputs)["plain"]["unsafe"] == 1
+    del outputs[k]
+    with pytest.raises(ValueError):
+        controls(day, outputs)
+
+
+def test_score_rejects_stale_hashes_before_comparison(tmp_path, monkeypatch):
+    from tools import score_rules280 as sc
+
+    monkeypatch.setattr(sc, "key_marks", lambda *a: pytest.fail("unfrozen keys"))
+    monkeypatch.setattr(sc, "batch", lambda *a: pytest.fail("unfrozen exam"))
+    monkeypatch.setattr(sc, "LOCK", tmp_path / "registration")
+    sc.persist(sc.LOCK, dict(version=280, role="development", code="stale"))
+    sc.persist(tmp_path / "lock280", sc.read(sc.LOCK))
+    with pytest.raises(ValueError, match="unregistered"):
+        sc.score(tmp_path, tmp_path, tmp_path)
+
+
+def test_each_missing_premise_blocks_proof():
+    from law_rag.reasoning.rules280_apply import derive_effect
+    from law_rag.reasoning.rules280_alignment import Frame
+    from law_rag.reasoning.rules280_sources import SOURCES
+
+    for name, facts, target, sign in [
+        ("standing", ("incapable",), "possible", True),
+        ("dismissal", ("charged_incapable",), "must_dismiss", False),
+        ("retainer", ("chosen", "ordinary", "breach"), "void", False),
+        ("choice", ("victim", "capable", "offence", "withdraw", "personally"), "alone", True),
+        ("record", ("counsel", "advisory", "sent", "print"), "routine", False),
+    ]:
+        sources = {key: dict(day="2010-02-03", hash=key) for key in SOURCES[name]}
+
+        def derive(fs, polarity):
+            return derive_effect(
+                name, Frame(fs, target, polarity), sources, "2019-02-03", Audit("q", name)
+            )
+
+        assert derive(facts, sign)[0] is True
+        assert derive(facts, not sign)[0] is False
+        for i in range(len(facts)):
+            assert not derive(facts[:i] + facts[i + 1 :], sign)
+
+
+def test_controls_end_to_end_with_stub_sources(monkeypatch):
+    from law_rag.reasoning.rules280_apply import Application
+    from law_rag.reasoning.rules280_sources import SOURCES
+    from tools.probes_rules280 import challenge
+    from tools.score_rules280 import controls
+    from types import SimpleNamespace as NS
+
+    day = "2019-04-01"
+
+    def bound(book, name, audit):
+        return {k: dict(id=k, hash=k, day=day) for k in SOURCES[name]}
+
+    monkeypatch.setattr("law_rag.reasoning.rules280_apply.extract", bound)
+    checks = controls(day, challenge(Application(NS(day=day))))
+    assert sum(x["pass"] for x in checks.values()) == 32
