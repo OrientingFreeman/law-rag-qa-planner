@@ -253,3 +253,41 @@ def test_225_scope_relation_is_directional():
         q.replace("제출", "제작"),
     ):
         assert not parallel_limits(v, h, b, {})
+
+
+from tools.run_structure226 import confirm, unchanged
+from types import SimpleNamespace
+
+
+def test_226_no_different_baselines_or_mutable_evidence():
+    with pytest.raises(ValueError):
+        unchanged({"records": {"215": [], "2b": [1], "9b": []}})
+    t = "법원은 기록을 제출해야 한다."
+    u = unit("r.x", t)
+    paths = list(Norms({u.id: u}).match(t))
+    paths[0][0]["frame"] = parse(t).verify(t)
+    engine = SimpleNamespace(tl=SimpleNamespace(day="2020-01-01"), review=lambda *args: (paths, {}))
+    assert confirm(t, paths, engine)
+    with pytest.raises(ValueError):
+        confirm(t + "!", paths, engine)
+    paths[0][0]["trace"][0]["day"] = "2024-01-01"
+    with pytest.raises(ValueError):
+        confirm(t, paths, engine)
+
+
+def test_226_quoted_time_and_explicit_exclusion():
+    head = "전기통신의송·수신과동시에이루어지는경우만을의미하고이미수신이완료된전기통신의내용을지득하는등의행위는포함되지않는다"
+    q = "「통신비밀보호법」상‘전기통신의감청’은이미수신이완료된전기통신의내용을지득하는경우를의미한다"
+    b = "통신비밀보호법제2조제3호및제7호" + head
+    assert definition(q, head, b, {})[1] is False
+    assert not definition(q.replace("완료된", "진행중인"), head, b, {})
+    assert not definition(q, head, "", {})
+
+
+def test_226_retrial_requires_both_conditions():
+    h = "제1심판결이선고된이상동판결이확정되어이에대한재심소송절차가진행중에있다하여공소취소를할수없다"
+    b = "형사소송법제255조제1항에의하면제1심판결의선고전까지취소할수있다.재심절차중에있어서의공소취소는이를할수없는것으로본원심판단은정당하다"
+    q = "제1심판결이선고되어확정되었고제1심의확정판결에대한재심소송절차가진행중인경우에는공소취소가허용되지않는다"
+    assert deadline(q, h, b, {})[1]
+    assert not deadline(q.replace("확정되었고", "선고되었고"), h, b, {})
+    assert not deadline(q, h, b.replace("전까지", "이후에"), {})
