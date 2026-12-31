@@ -91,3 +91,42 @@ def test_annotation_attribution_and_date():
     for bad in [dict(source(), chapters={}), dict(source(), issued="2021-01-01")]:
         with pytest.raises(ValueError):
             annotate(b, {}, refs, [bad])
+
+
+from law_rag.reasoning.ground262_graph import Graph, link
+from law_rag.reasoning.ground262_cases import Rule
+
+
+def book(rows=None):
+    t = SimpleNamespace(day="2020-01-01", docs={}, held=set())
+    return SimpleNamespace(
+        day=t.day,
+        tl=t,
+        titles={},
+        current={"rows": rows or {}},
+        law=lambda k, p, **kw: dict(
+            id="cpa." + k, hash=digest(rows["cpa." + k]["text"]), day=t.day
+        ),
+    )
+
+
+def test_graph_integrity():
+    b = book({"cpa.1.1": dict(text="신청이 있는 때에는 기록을 송부하여야 한다.")})
+    g = Graph(b, {})
+    (k,) = g.rules
+    assert g.validate(k).effect == "기록을송부하여야한다"
+    g.edges[k].remove(("supported_by", "cpa.1.1"))
+    with pytest.raises(ValueError):
+        g.validate(k)
+    with pytest.raises(ValueError):
+        g.add(Rule("late", "s", (), "t", ({"day": "2030-01-01", "id": "a", "hash": "x"},)))
+
+
+def test_constitutional_link_needs_continuity():
+    b = book()
+    b.law = lambda *a, **kw: None
+    d = dict(reasons="제161조의2")
+    r = Rule("witness", "x", (), "y", (dict(day="2001-01-01", document=digest(d)),))
+    assert link(b, d, r) is None
+    with pytest.raises(ValueError):
+        link(b, dict(d, reasons=""), r)
