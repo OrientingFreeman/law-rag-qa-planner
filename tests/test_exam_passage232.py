@@ -50,3 +50,29 @@ def test_228_no_future_document_frequency_or_neighbor_influence():
     with pytest.raises(ValueError):
         Index(docs, [q]).rank(q, day, dict(today, future=1))
     assert fuse((["x", "x", "y"], 1), (["y"], 1))[0] == "y"
+
+
+from law_rag.reasoning.passage_sections import partition, by_number
+
+
+def test_229_separate_claims_and_court():
+    d = case(
+        "검사는 증거라고 주장한다. 원심은 이를 인정하였다. 기록에 의하면 다음 사실을 알 수 있다. 신청한 경우 인정된다. 이 사건에서는 기각한다.",
+        issue="[1] 판단 [2] 다른 판단",
+        summary="[1] 법리 [2] 제2법리",
+    )
+    parts = partition(d)
+    body = [x for x in parts if x.field == "body"]
+    assert [p.role for p in body] == ["party", "lower", "facts", "doctrine", "application"]
+    assert (
+        by_number(parts, "summary", 2).raw(d) == "제2법리" and by_number(parts, "issue", 3) is None
+    )
+    assert "".join(x.raw(d) for x in body) == d["body"].split("】")[1]
+    with pytest.raises(ValueError):
+        body[0].raw(dict(d, body="X" + d["body"]))
+    for bad in (
+        dict(d, body=d["body"] + "【이유】"),
+        dict(d, kind="전원합의체"),
+        dict(d, body=d["body"] + " 반대의견"),
+    ):
+        assert not any(p.field == "body" for p in partition(bad))
