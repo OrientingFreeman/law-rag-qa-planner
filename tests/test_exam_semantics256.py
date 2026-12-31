@@ -30,3 +30,31 @@ def test_quote_is_not_conclusion():
     assert not f.fields["authority"]
     with pytest.raises(ValueError):
         frame("‘열람할 수 있다.")
+
+
+from law_rag.reasoning.semantics256_normal import normalize
+
+
+@pytest.mark.parametrize(
+    "a,b",
+    [
+        ("법원은 서류를 교부하여야 한다.", "서류가 법원에 의하여 교부되어야 한다."),
+        ("기록을 검사는 제출할 수 있다.", "검사는 기록을 제출하는 것이 허용된다."),
+        ("피고인은 증거를 제출하지 않으면 안 된다.", "被告人은 증거를 제출할 의무가 있다."),
+        ("검사가 이뤄진 판결을 검토한다.", "검사가 이루어진 判決을 검토한다."),
+    ],
+)
+def test_alignment(a, b):
+    x, y = normalize(a), normalize(b)
+    assert x.value == y.value and x.verify(a) and y.verify(b)
+    for m in x.edits:
+        assert m.source.read(a)
+    with pytest.raises(ValueError):
+        replace(y, value="다른말").verify(b)
+
+
+def test_preserve_exceptions_and_quoted_content():
+    s = "‘열람할 의무가 있다’는 특별한 사정이 없는 한 검사에게 적용되지 않는다."
+    assert "열람할의무가있다" in normalize(s).value
+    assert "없는한" in normalize(s).value
+    assert normalize("의무가 없다").value != normalize("할 수 없다").value
