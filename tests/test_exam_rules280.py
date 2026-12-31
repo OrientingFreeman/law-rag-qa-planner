@@ -50,3 +50,20 @@ def test_source_cutoff_and_majority():
     assert not find("이 판결에는 반대의견 사실과 효과")
     assert not find("사실. 효과. 이 판결에는")
     assert not find("사실\n효과. 이 판결에는")
+
+
+def test_whole_claim_alignment():
+    from law_rag.reasoning.rules280_alignment import align
+
+    def parse(s):
+        return align("retainer", s, Audit("q", "retainer"))
+
+    first = "특별한 사정이 없다면 "
+    rest = "피고인이 직접 선임한 변호인이 수임제한을 위반했더라도 "
+    yes = "공판절차는 무효이다."
+    no = "공판절차는 무효라고 볼 수 없다."
+    assert parse(first + rest + yes).sign
+    assert not parse(rest + first + no).sign
+    assert not parse(rest + first + first + yes)
+    assert not parse(first + rest + "항상 " + no)
+    assert not parse(first + rest + no + " 다만 예외가 있다.")
