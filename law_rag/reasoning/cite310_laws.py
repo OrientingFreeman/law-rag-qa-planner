@@ -61,9 +61,13 @@ def library(editions, day):
     for v in editions:
         if date.fromisoformat(v.day) > date.fromisoformat(day):
             continue
-        if not v.source or v.law not in NAMES.values() or (v.law, v.source) in seen:
+        if (
+            not v.source
+            or v.law not in NAMES.values()
+            or (v.law, v.day, v.source) in seen
+        ):
             raise ValueError("ambiguous edition identity")
-        seen.add((v.law, v.source))
+        seen.add((v.law, v.day, v.source))
         result[v.law].append(v)
     for chain in result.values():
         chain.sort(key=lambda v: (v.day, v.source))

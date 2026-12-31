@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 import re
 from .exam_live import digest
+from .passage_continuity import scope
 
 ITEM = re.compile(r"(?:^|\s)(\d+(?:의\d+)?)[.]\s+")
 LETTER = re.compile(r"(?:^|\s)([가나다라마바사아자차카타파하])[.]\s+")
@@ -129,7 +130,8 @@ def verify(u, library, since, day, moves=()):
                 return "transition", []
             if not contains(text, u, v.partial and u.law == "communications"):
                 return "subunit", []
-            current[k.split(".", 1)[1]] = clean(text)
+            scoped = scope(k, text) if u.law == "cpa" else text
+            current[k.split(".", 1)[1]] = clean(scoped)
         if last is not None:
             if last.keys() != current.keys():
                 return "structure", []

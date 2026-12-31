@@ -19,7 +19,7 @@ POINTER = r"같은법률|같은법|동법|같은조|동조|같은항|동항|위�
 ART = r"제\d+조(?:의\d+)?"
 PAR = r"제\d+항"
 ITEM = r"제\d+호(?:의\d+)?"
-SUB = r"(?:제)?[가나다라마바사아자차카타파하]목"
+SUB = r"(?:제)?(?:[가나다라마바사아자차카타파하]|\([가나다라마바사아자차카타파하]\))목"
 PART = r"본문|단서|전단|후단"
 TOKEN = re.compile(
     rf"(?:(?P<law>{LAW})|(?P<point>{POINTER}))?"
@@ -79,7 +79,7 @@ def scan(text, offset=0):
         ):
             continue
         if law and s[max(0, i - 2) : i].endswith(("군", "특별", "구군")):
-            law = None
+            law = "unknown"
         if (
             not law
             and not point
@@ -98,7 +98,7 @@ def scan(text, offset=0):
             number(article),
             number(para),
             number(item),
-            (letter or "").removeprefix("제").removesuffix("목"),
+            (letter or "").removeprefix("제").removesuffix("목").strip("()"),
             part or "",
         )
         yield Mention(
