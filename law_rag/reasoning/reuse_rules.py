@@ -5,11 +5,11 @@ from dataclasses import dataclass
 import re
 
 from .doctrine_frames import SPECIFIC, QUALIFIER
-from .exam_doctrine import GUARD, article_refs
+from .exam_doctrine import ARTICLE, GUARD, article_refs
 from .exam_live import digest
 from .meaning_norm import proof
 from .passage_review import neutral
-from .ratio_sections import bind, readings, reasons, sections, verify
+from .ratio_sections import Located, bind, readings, reasons, sections, verify
 
 # Negate only a complete terminal permission, never an internal premise.
 ENDINGS = ("할수있다", "할수없다")
@@ -27,7 +27,7 @@ def signature(text):
 
 @dataclass(frozen=True)
 class Rule:
-    location: object
+    location: Located
     issue: str
     laws: tuple
     guards: tuple
@@ -83,6 +83,10 @@ class Registry:
                 or len(self.book.dispositions.get(neutral(rule.issue), ())) > 1
                 or (sign is None) != (expected is None)
             ):
+                return []
+            # Keep candidates citing other acts or shorthand references in the
+            # index for review. A partial statute chain must never authorize a vote.
+            if re.search(r"제[0-9]+(?:조|항)|전항|전조|동법|동조", ARTICLE.sub("", loc.anchor)):
                 return []
             verify(loc, self.book.tl.docs[loc.source])
             laws = [self.book.law(k, r".+", since=loc.day) for k in rule.laws]

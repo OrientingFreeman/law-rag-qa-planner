@@ -51,7 +51,18 @@ def inspect(registry, sources=()):
             line = lines[note["page"], note["passage"]]
             reviews.append((digest(note), compare(registry, note, line)))
     rules = [r for group in registry.index.values() for r in group]
+    # Source controls are independent of the exam. Dropping a guard boundary
+    # must not return the intact rule, even if another rule matches.
+    drops = 0
+    for r in rules:
+        text = r.location.anchor
+        if r.guards and registry.prove(text):
+            for i, j in r.guards:
+                if any(r.trace()["id"] in p["ids"] for p in registry.prove(text[:i] + text[j:])):
+                    raise ValueError("detached qualifier")
+                drops += 1
     return dict(
+        guard_deletions=drops,
         project_topics=len(topics.tree),
         rules=len(rules),
         guarded=sum(bool(r.guards) for r in rules),
