@@ -253,3 +253,47 @@ def test_220_shuffled_roles_not_interchangeable():
     assert split(t, "claim", document(t, "claim", [1, 2, 1]))[0] is None
     assert split(t, "claim", document(t, "claim", [2, 1, 1]))[0] is None
     assert not check(EXAMPLE.replace("경우에는", "경우에도"), role=[1, 2])
+
+
+def test_220_published_cohort_and_audit():
+    from tools.run_extract220 import DATA, LOCK, ROLES, ROLE_PIN, checked, code, read, old, VARIANTS
+
+    lock = read(LOCK)
+    scores = read(DATA / "exam_extract220_scores.json")
+    assert lock["version"] == 220 and lock["role"] == "development"
+    assert lock["code"] == code() and lock["baseline"] == digest(read(old.LOCK))
+    assert scores["lock"] == digest(lock)
+    assert len(checked(ROLES, ROLE_PIN)) == 12 and lock["labels"] == scores["labels"] == ROLE_PIN
+    assert (
+        set(lock["predictions"])
+        == set(scores["years"])
+        == set(scores["diagnostics"])
+        == {"2019", "2020"}
+    )
+    assert scores["overall"]["215"] == read(DATA / "exam_ratio215_scores.json")["overall"]["215"]
+    diagnostics = scores["diagnostics"].values()
+    assert (
+        sum(d["capacity"]["counts"]["pairs"] for d in diagnostics) == scores["inventory"]["pairs"]
+    )
+    for d in diagnostics:
+        cap = d["capacity"]
+        assert sum(cap["reasons"].values()) == cap["counts"]["pairs"]
+        for s in STAGES:
+            assert sum(d[s].values()) == 3
+            assert d[s].get("proved", 0) <= cap["counts"]["possible"]
+    for s in STAGES:
+        a = scores["overall"][s]
+        gaps = a["unresolved_per_question"]
+        assert a["answered"] <= gaps.get("0", 0)
+        assert a["questions"] == sum(gaps.values()) == 40
+        assert (
+            a["claims"] == a["confirmed"] + sum(int(n) * count for n, count in gaps.items()) == 159
+        )
+        assert sum(d["inputs"] for d in scores["roles"][s].values()) == 16
+        for metric in ("questions", "correct", "answered", "confirmed", "claims"):
+            assert a[metric] == sum(y[s][metric] for y in scores["years"].values())
+    for s in VARIANTS:
+        diff = scores["transitions"][s]
+        assert diff["lost"] == diff["reversed"] == 0
+        assert diff["shared"] == scores["overall"]["215"]["confirmed"]
+        assert diff["added"] == sum(d[s].get("proved", 0) for d in diagnostics)
