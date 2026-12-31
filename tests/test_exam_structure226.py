@@ -56,3 +56,28 @@ def test_222_no_assertion_from_fragment_or_ambiguous_negative():
         "그 조치가 위법하지 않은 것은 아니다.",
     ):
         assert terminal(s) is None
+
+
+from law_rag.reasoning.meaning_clauses import clauses, assertions
+
+
+def test_223_quotes_brackets_and_connector_scope():
+    text = "신청한 경우에는 ‘처분 또는 결정(동의하면 허가)’을 쓰면 안 된다. 다만, 열람할 수 있다."
+    pieces = clauses(text)
+    assert "".join(u.location.read(text) for u in pieces) == text
+    assert [u.link for u in pieces] == ["if", "if", "sentence", "exception", "end"]
+    assert len(pieces[1].embedded) == 2 and not assertions(text)
+    assert len(clauses("신청하면서 서면을 제출할 수 있다.")) == 1
+    assert len(assertions("신청을 할 수 있다. 법원은 송부해야 한다.")) == 2
+    with pytest.raises(ValueError):
+        clauses("처분(또는 서류]")
+
+
+def test_223_do_not_erase_scoped_qualifications():
+    for s, kind in (
+        ("한 경우에만", "necessary"),
+        ("있는 경우에도", "concession"),
+        ("도달하기까지는", "time"),
+        ("당사자이므로", "reason"),
+    ):
+        assert clauses("신청" + s + " 인정된다.")[0].link == kind
