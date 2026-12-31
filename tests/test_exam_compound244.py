@@ -19,3 +19,24 @@ def test_239_scope_guards_and_no_short_circuit():
     ):
         with pytest.raises(ValueError):
             parse(s)
+
+
+from law_rag.reasoning.compound_signed import Support, decide, implication
+
+
+def test_240_no_converse_or_vacuous_entailment():
+    a, b = atom("a"), atom("b")
+    rule = Formula(b, a, "if")
+    assert implication(rule, Formula(a, b, "only_if")) == "direct"
+    assert not implication(rule, Formula(a, b, "if"), closed=True)
+    assert not implication(rule, Formula(negate(b), negate(a), "if"), closed=True)
+    contra = Formula(negate(a), negate(b), "if")
+    assert not implication(rule, contra)
+    assert implication(rule, contra, closed=True) == "contraposition"
+    p = lambda k, v: Support(k, v, ("ref",), "same")
+    rows = [p("b", False), p("a", True)]
+    assert decide(rule, "same", rows)["truth"] is False
+    assert decide(rule, "same", rows + [p("b", True)]) is None
+    assert decide(rule, "other", rows) is None
+    assert decide(rule, "same", [p("a", False), p("b", True)]) is None
+    assert not decide(Formula(either(a, b)), "same", [p("a", True)])
