@@ -73,3 +73,32 @@ def test_fact_chain_requires_specific_effect_and_finality():
         a + b.replace("상실되었다", "상실되지 않았다"),
     ):
         assert not run(ctx)
+
+
+def test_restore_task_without_sibling_inference():
+    from law_rag.reasoning.trial268_review import assignment, render
+    from law_rag.reasoning.exam_composite import Split
+
+    s = Split("context", tuple("ABCD"), tuple("abcd"))
+    layout, goal = assignment("甲에 대한 공소사실에 관하여 공소장변경이 허용되는 것은?", s)
+    assert goal and assignment("그 밖의 것은?", s) == (s, "")
+    checks = [
+        dict(
+            label=k,
+            state="TRUE" if v else "FALSE",
+            proofs=[dict(truth=v, ids=["s"], hashes=["h"], trace=[dict(id="s")])],
+        )
+        for k, v in zip("ABCD", [False, True, False, False])
+    ]
+    assert render(layout, checks) == 2
+    assert render(layout, [*checks[:-1], dict(checks[-1], state="UNKNOWN")]) is None
+
+
+def test_held_claim_stays_held_without_matching_clearance():
+    from law_rag.reasoning.trial268_review import bind_check
+
+    c = dict(review=True, state="UNKNOWN", proofs=[], blocked=["change_review"])
+    assert bind_check(c, [dict(method="review_joinder")]) == c
+    assert bind_check(dict(c, blocked=["change_review", "other"]), [dict(method="review_retrial")])[
+        "review"
+    ]
