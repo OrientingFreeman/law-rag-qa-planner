@@ -5,7 +5,7 @@ import re
 from .passage_sections import SPLIT, bench, readings, Passage
 from .exam_live import digest
 
-OPINION = re.compile("반대의견|별개의견|보충의견|소수의견")
+OPINION = re.compile("반대의견(?!지에서)|별개의견|보충의견|소수의견")
 CLOSE = re.compile(r"주문과\s*같이\s*(?:판결|결정)한다\s*\.")
 LIMIT = re.compile(r"다만|특별한사정|제외|예외|경우외|없는한|불구하고|한하여")
 

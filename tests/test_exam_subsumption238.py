@@ -93,3 +93,63 @@ def test_slot_scoped_negation_and_ambiguity():
         assert not match(s + t, a)
     assert not match(s + "유효하다", replace(a, negative="@valid@"))
     assert not match("신청하면 유효하다", a)
+
+
+from law_rag.reasoning.subsumption_engine import apply, statute, CATALOG, NOTICE
+from law_rag.reasoning.subsumption_catalog import TRIAL
+
+
+def test_all_slots_required():
+    d = fixture()
+    frame = extract(d, spec())
+    assert apply("대리인이 신청하면 무효이다", spec(), frame)
+    assert not apply(
+        "대리인이 신청하면 무효이다", spec(), dict(frame, conditions=frame["conditions"][:1])
+    )
+    assert len({a.relation for a in CATALOG}) == len(CATALOG)
+
+
+def test_statutory_metadata_never_hides_amendments():
+    text = "제1심법원에서 증거로 할 수 있었던 증거는 항소법원에서도 증거로 할 수 있다."
+
+    def row(y, t):
+        return dict(id=y, day=y, rows={"cpa.364.3": dict(text=t)})
+
+    h = [row("1998", text + "<신설 1963ㆍ12ㆍ13>"), row("2001", text)]
+    assert statute(h, "364.3", "1999", "2002")
+    for t in ("", "다만 예외가 있다.", "<개정 1999>"):
+        assert not statute(
+            h + [row("2000", text.replace("있다", "없다") + t)], "364.3", "1999", "2002"
+        )
+
+
+def test_actors_and_effects_are_not_reversible():
+    from law_rag.reasoning.subsumption_match import expand
+    import re
+
+    assert re.fullmatch(
+        expand("법원이피고인에대한공소장부본이송달되지않아서"),
+        "법원이피고인에게공소장부본을송달하지않아",
+    )
+    assert not re.fullmatch(
+        expand("법원이피고인에대한공소장부본이송달되지않아서"),
+        "법원이검사에게공소장부본을송달하지않아",
+    )
+    assert not re.fullmatch(expand("@may@"), "해야한다")
+
+
+def test_public_service_cutoff_and_missing_effort():
+    f = dict(
+        relation=NOTICE.relation,
+        holding=NOTICE.holding,
+        conditions=[(e.axis, True) for e in NOTICE.elements],
+    )
+    t = "제1심 공판절차 중 법정형이 10년 이하의 금고인 Z죄로 공소제기된 피고인에 대한 송달불능보고서가 접수된 때부터 6개월이 지나도록 기타 필요한 조치를 취하였음에도 피고인의 소재를 확인할 수 없는 경우 피고인에 대한 송달은 공시송달의 방법에 의한다."
+    assert apply(t, NOTICE, f)["ceiling_years"] == 10
+    for old, new in [
+        ("10년", "11년"),
+        ("6개월", "5개월"),
+        ("제1심", "항소심"),
+        ("필요한 조치를", ""),
+    ]:
+        assert not apply(t.replace(old, new), NOTICE, f)
