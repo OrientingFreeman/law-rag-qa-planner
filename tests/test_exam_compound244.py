@@ -97,3 +97,56 @@ def test_242_date_and_conflict_block_join():
     j.add("a", True, [{"day": "2018-01-01"}])
     j.add("a", False, [{"day": "2018-01-02"}])
     assert not j.conclude(atom("a"))
+
+
+from law_rag.reasoning.compound_history import (
+    EDITIONS,
+    EFFECTIVE,
+    EXCLUSION,
+    exclusion,
+    FORMER,
+    KIND,
+    DUTY,
+    SWITCH,
+    penalty_history,
+    distinction,
+)
+
+
+def test_243_enactment_is_local_and_preserves_other_collisions():
+    pins = {k: v[-1] for k, v in EDITIONS.items()}
+    rows = {"cpa.308-2.0": dict(text=EXCLUSION)}
+    h = [
+        dict(day=EFFECTIVE, id=k, rows=rows if v[2] == "일부개정" else {})
+        for k, v in EDITIONS.items()
+    ]
+
+    def verify(chain):
+        return exclusion(chain, "2008-10-23", "2020-09-26", pins)
+
+    assert verify(h)
+    assert not verify(h[:-1])
+    assert not verify(h + [dict(day=EFFECTIVE, id="other", rows=rows)])
+    assert not verify(h + [dict(day="2010-03-01", id="later", rows={})])
+    assert not exclusion(h, "2007-01-01", "2009-01-01", pins)
+
+
+def test_243_amendment_requires_both_successor_provisions():
+    def snapshot(day, **terms):
+        return dict(
+            day=day, id=day, rows={"cpa.457-2." + k: dict(text=t) for k, t in terms.items()}
+        )
+
+    old = snapshot("2015-01-01", **{"0": FORMER})
+    new = snapshot(SWITCH, **{"1": KIND, "2": DUTY})
+    assert penalty_history(book({}, history=[old, new]), "2016-01-01")
+    for gap in (snapshot(SWITCH, **{"1": KIND}), snapshot("2017-12-01", **{"0": "다른 조항"})):
+        assert not penalty_history(book({}, history=[old, gap, new]), "2016-01-01")
+
+
+def test_243_changes_are_not_factual_distinctions():
+    b = SimpleNamespace(
+        tl=SimpleNamespace(docs={"a": {}, "b": {}}),
+        alerts={"a": [("b", "a", "body", None, "change_review")]},
+    )
+    assert not distinction(b, "a")
