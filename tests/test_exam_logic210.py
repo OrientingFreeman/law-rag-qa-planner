@@ -98,3 +98,35 @@ def test_208_resolve_relative_parts_items_and_keep_parent():
 def test_208_ambiguous_or_incomplete_list_is_held():
     b = book({"cpa.1.0": "다음 각호. 1. 갑 3. 병"})
     assert not b.resolve("제1조제1호")
+
+
+from law_rag.reasoning.logic_modal import modal
+
+
+@pytest.mark.parametrize(
+    "a,b,value",
+    [
+        ("할 의무가 없는 것은 아니다", "해야 한다", True),
+        ("할 수 없는 것은 아니다", "할 수 있다", True),
+        ("해야 한다", "할 의무가 없다", False),
+        ("할 수 없다", "할 의무가 없다", None),
+        ("할 수 없다", "할 수 있다", False),
+        ("하여야 하는 것은 아니다", "하여야 한다", False),
+    ],
+)
+def test_209_force_pairs(a, b, value):
+    base = "법원은 기록을 송부"
+    assert modal(base + a).compare(modal(base + b)) is value
+
+
+def test_209_never_reverse_direction_or_drop_exception():
+    x = modal("신청이 있는 경우에만 허가할 수 있다.")
+    assert x.compare(modal("신청이 있는 경우에는 허가할 수 있다.")) is None
+    assert x.compare(modal("신청이 있는 경우에만 허가할 수 없다.")) is None
+    assert (
+        modal("허가할 수 있다. 다만, 이의가 있는 경우에는 그러하지 아니하다.").compare(
+            modal("허가할 수 있다.")
+        )
+        is None
+    )
+    assert modal("허가하지 아니할 수 없다.") is None
