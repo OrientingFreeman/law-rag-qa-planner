@@ -291,3 +291,93 @@ def test_226_retrial_requires_both_conditions():
     assert deadline(q, h, b, {})[1]
     assert not deadline(q.replace("확정되었고", "선고되었고"), h, b, {})
     assert not deadline(q, h, b.replace("전까지", "이후에"), {})
+
+
+from law_rag.reasoning.meaning_review import Reviewer
+from tools.run_structure226 import STAGES, DATA, LOCK, base, code, read
+from law_rag.reasoning.doctrine_lineage import Timeline
+
+
+def test_226_context_and_future_do_not_supply_evidence():
+    r = dict(
+        law="005988",
+        id="sample",
+        day="2016-01-01",
+        rows={"7.0": "법원은 해당 서류를 송부해야 한다."},
+    )
+
+    def review(day):
+        return Reviewer(Timeline({}, day, [], {}), {"x": r}, [dict(day="2015-01-01")], {})
+
+    q = r["rows"]["7.0"]
+    assert not review("2015-12-31").review(q, "")[0]
+    engine = review("2016-01-01")
+    assert not engine.review(q, "다른 사례")[0]
+    first = engine.review(q, "")[0]
+    assert first and not engine.review(q.replace("법원", "검사"), "")[0]
+    assert first == engine.review(q, "")[0]
+
+
+def test_226_anchored_evidence_requires_independent_issue_and_history():
+    t = "법원이이미적법한방법으로심리를종결한뒤에공판의심리를재개하여피고인의증인신청에따라증인신문을해야하는것은아니다"
+    doc = dict(
+        day="2015-01-01",
+        ref="2014도1",
+        kind="판결",
+        refs="",
+        summary="",
+        issue="증인신청과증인신문의필요여부(소극)",
+        body="【이 유】 재량인 것이고 " + t + ". 다음 판단이다.",
+        articles="",
+    )
+    v = dict(
+        id="test",
+        day="2013-01-01",
+        law="001671",
+        rows={k: dict(text="예시") for k in ("cpa.294.1", "cpa.295.0", "cpa.305.0")},
+    )
+
+    def engine(warnings, case):
+        return Reviewer(Timeline({"p": case}, "2017-01-01", [], warnings), {"l": v}, [v], {})
+
+    assert engine({}, doc).review(t, "")[0]
+    assert not engine({"2014도1": "2016-01-01"}, doc).review(t, "")[0]
+    for case in (
+        dict(doc, issue=""),
+        dict(doc, body=doc["body"] + t + "."),
+        dict(doc, kind="전원합의체"),
+    ):
+        assert not engine({}, case).review(t, "")[0]
+
+
+def test_226_locked_results_and_denominators():
+    lock = read(LOCK)
+    scores = read(DATA / "exam_structure226_scores.json")
+    assert lock["code"] == code() and lock["role"] == "development" and lock["version"] == 226
+    assert lock["baseline"] == digest(read(base.LOCK))
+    assert scores["lock"] == digest(lock)
+    assert (
+        set(lock["predictions"])
+        == set(scores["years"])
+        == set(scores["diagnostics"])
+        == {"2019", "2020"}
+    )
+    assert scores["overall"]["220"] == read(DATA / "exam_extract220_scores.json")["overall"]["215"]
+    assert scores["transitions"]["220-226"] == dict(added=16, lost=0, reversed=0, shared=89)
+    for year, d in scores["diagnostics"].items():
+        entry = d["entry"]
+        assert sum(entry["first"].values()) == sum(d["status"].values()) == entry["total"]
+        assert sum(d["remaining"].values()) + d["stats"]["provable"] == entry["total"]
+        assert sum(d["methods"].values()) == d["stats"]["provable"]
+        a, b = (scores["years"][year][s] for s in ("220", "226"))
+        assert b["confirmed"] - a["confirmed"] == d["stats"]["provable"]
+        assert b["answered"] - a["answered"] == d["stats"]["closable"]
+    for stage in STAGES:
+        s = scores["overall"][stage]
+        gaps = s["unresolved_per_question"]
+        assert s["answered"] <= gaps["0"]
+        assert s["questions"] == sum(gaps.values()) == 40
+        assert s["confirmed"] + sum(int(n) * k for n, k in gaps.items()) == 159
+        assert s["conflicts"] == 0
+    assert s["answered"] == s["correct"] == 14
+    assert s["confirmed"] == s["agreement"]["correct"] == 105
