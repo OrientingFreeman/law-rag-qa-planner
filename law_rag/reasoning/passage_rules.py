@@ -45,7 +45,7 @@ def extract(doc, parts, q):
         summary = by_number(parts, "summary", issue.number)
         title = readings(issue.raw(doc))
         anchors = grams(title, 3) & words
-        if len(anchors) < 2 or not cite or not articles(readings(cite.raw(doc))):
+        if len(anchors) < 2 or (not cite and doc["articles"].strip()):
             continue
         if doc["summary"].strip() and not summary:
             continue
@@ -55,6 +55,9 @@ def extract(doc, parts, q):
             if p.role != "doctrine" and not (p.role == "application" and summary):
                 continue
             s = readings(p.raw(doc))
+            source = cite or p
+            if not articles(readings(source.raw(doc))):
+                continue
             if not EFFECT.search(s) or len(grams(s, 3) & anchors) < 2:
                 continue
             if (
@@ -68,7 +71,7 @@ def extract(doc, parts, q):
                 prev = readings(body[start - 1].raw(doc))
                 if not (
                     body[start - 1].role == "citation"
-                    or articles(prev) & articles(readings(cite.raw(doc)))
+                    or articles(prev) & articles(readings(source.raw(doc)))
                 ):
                     break
                 start -= 1
@@ -84,4 +87,6 @@ def extract(doc, parts, q):
                     for m in regex.finditer(readings(r.raw(doc)))
                 )
 
-            yield Candidate(issue, cite, summary, window, p.number, markers(GUARD), markers(LIMIT))
+            yield Candidate(
+                issue, source, summary, window, p.number, markers(GUARD), markers(LIMIT)
+            )

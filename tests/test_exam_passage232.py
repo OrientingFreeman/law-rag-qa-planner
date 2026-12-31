@@ -96,3 +96,55 @@ def test_230_boundaries_and_exceptions():
         dict(d, body="【이유】 원심은 신청한 경우 보강증거가 된다고 하였다."),
     ):
         assert not list(extract(bad, partition(bad), q))
+
+
+from law_rag.reasoning.passage_review import Review
+from law_rag.reasoning.passage_continuity import continuous
+from law_rag.reasoning.doctrine_lineage import Timeline
+
+
+def edition(date="2009-01-01", s="규정"):
+    return dict(day=date, id=date, rows={"cpa.452.0": dict(text=s)})
+
+
+def test_231_history_ties_and_reversions():
+    verify = lambda history: continuous(history, "452.0", "2010-01-01", "2019-03-01")
+    assert verify([edition()])
+    for date in ["2009-01-01", "2015-01-01"]:
+        assert not verify([edition(), edition(date, "변경"), edition("2018-01-01")])
+    assert not verify([edition("2015-01-01")])
+
+
+def service():
+    return case(
+        "약식명령은 그 재판서를 피고인에게 송달함으로써 효력이 발생하고 변호인이 있는 경우라도 반드시 변호인에게 약식명령 등본을 송달해야 하는 것은 아니다.",
+        issue="반드시 변호인에게 약식명령 등본을 송달해야 하는지 여부(소극)",
+        refs="형사소송법 제452조",
+    )
+
+
+def test_231_scope_polarity_and_authority():
+    s = "변호인이 있는 경우에는 변호인에게 약식명령 등본을 송달해야 "
+    d = service()
+
+    def run(t, doc=d, extra=None):
+        tl = Timeline({"a": doc, **(extra or {})}, "2019-01-01", [], {})
+        return Review(tl, [edition()]).review(query(t), ["a"])[0]
+
+    for end, result in [("한다", False), ("하는 것은 아니다", True)]:
+        (p,) = run(s + end)
+        assert p["truth"] is result and p["trace"][0]["evidence"]["spans"]
+    for t in (
+        s + "할 수 있다",
+        s + "한다. 다만 예외가 있다.",
+        s.replace("변호인에게", "검사에게") + "한다",
+    ):
+        assert not run(t)
+    for bad in (
+        dict(d, body=d["body"] + " 다만 예외가 있다."),
+        dict(d, body=d["body"].replace("아니다", "맞다")),
+        dict(d, articles="형사소송법 제453조"),
+    ):
+        assert not run(s + "한다", bad)
+    opposite = dict(d, ref="2008도1", issue=d["issue"].replace("소극", "적극"))
+    assert not run(s + "한다", extra={"b": opposite})
