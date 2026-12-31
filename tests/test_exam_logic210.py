@@ -11,3 +11,27 @@ def test_205_tracks_raw_positions_even_on_review():
     assert [q[i:j] for i, j, k in a["markers"]] == ["전항", "경우", "또는"]
     with pytest.raises(ValueError):
         diagnose(q + "!!", "", d)
+
+
+from law_rag.reasoning.logic_tree import expression, parse_tree
+
+
+def test_206_nested_and_or_and_not_require_every_atom():
+    tree = expression("(신청이있다또는동의가있다)그리고이의가없다")
+    assert tree.op == "and" and tree.parts[0].op == "or"
+    facts = {"신청이있다": True, "이의가있다": False}
+    assert tree.evaluate(facts) is None
+    assert tree.evaluate(dict(facts, 동의가있다=False)) is True
+    assert tree.evaluate(dict(facts, 동의가있다=False, 이의가있다=True)) is False
+    with pytest.raises(ValueError):
+        expression("신청이있다또는동의가있다그리고이의가없다")
+
+
+def test_206_nested_scope_and_lists():
+    t = parse_tree(
+        "신청이 있거나 동의가 있는 경우에는 기간이 지난 경우에만 법원은 기록을 송부해야 한다."
+    )
+    assert t.op == "if" and t.parts[0].op == "or" and t.parts[1].op == "only_if"
+    assert parse_tree("검사 또는 변호인은 신청할 수 있다.").op == "atom"
+    assert parse_tree("신청이 있는 경우에는") is None
+    assert parse_tree("‘구속된 때에는 법원은 석방해야 한다.") is None
