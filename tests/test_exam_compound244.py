@@ -183,3 +183,26 @@ def test_244_reject_tampered_binding():
     paths[0]["trace"][0]["hash"] = "altered"
     with pytest.raises(ValueError):
         verify(paths, "claim", "2019-01-01")
+
+
+def test_244_frozen_accounting():
+    from tools.run_compound244 import code, base, read, DATA, LOCK, STAGES
+    from law_rag.reasoning.exam_live import digest
+
+    lock = read(LOCK)
+    report = read(DATA / "exam_compound244_scores.json")
+    assert lock["code"] == code() and lock["baseline"] == digest(read(base.LOCK))
+    assert lock["role"] == "development" and set(lock["predictions"]) == {"2019", "2020"}
+    assert report["lock"] == digest(lock)
+    for s in STAGES:
+        row = report["overall"][s]
+        missing = row["unresolved_per_question"]
+        assert row["answered"] == missing["0"]
+        assert sum(int(n) * v for n, v in missing.items()) == row["claims"] - row["confirmed"]
+        for field in ("answered", "confirmed", "correct", "questions", "claims"):
+            assert row[field] == sum(y[s][field] for y in report["years"].values())
+    for r in report["diagnostics"].values():
+        assert sum(r["entry"].values()) == sum(r["status"].values())
+        assert r["entry"]["held"] == r["status"]["held"]
+    for change in report["transitions"].values():
+        assert not change["lost"] and not change["reversed"]
