@@ -88,3 +88,26 @@ def test_probe_does_not_score_abstention_as_reversal():
     engine = SimpleNamespace(review=lambda q, keys: ([], {}))
     stats = probes(engine, [(raw, [], path)])["by_kind"]
     assert stats["drop"]["pass"] == 1 and stats["effect"]["abstain"] == 1
+
+
+from law_rag.reasoning.reuse_audit import scan, overlap, audit
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from tools.score_joint190 import summarize",
+        "x=case['gold']",
+        "r=entry.choice_index",
+        "x='keys.html'",
+        "import tools.score_joint190",
+    ],
+)
+def test_leak_guard(source):
+    with pytest.raises(ValueError):
+        scan(source)
+
+
+def test_literality_does_not_double_count():
+    assert overlap("가나다라마바사아자차", {"가나다라마바사아", "다라마바사아자차"}) == 1
+    assert audit(["가 나 다", "가나다"])["duplicates"] == 1
