@@ -45,3 +45,49 @@ def test_item_guard_cannot_be_lost():
     assert not list(law(s.replace("2.", "3."), items=True).rules())
     assert not list(law(s.replace("어느 하나", "모두"), items=True).rules())
     assert not list(law(s, items=True, caution=True).rules())
+
+
+from types import SimpleNamespace
+from law_rag.reasoning.ground262_notes import annotate
+
+
+def source():
+    return dict(
+        author="테스트",
+        issued="2012-01-01",
+        chapters={"1": "서론"},
+        data=dict(
+            schema_version="0.1.0",
+            manifest=dict(
+                document_id="local",
+                title="예제",
+                edition="2",
+                source_type="authored_fixture",
+                rights_status="authored",
+                page_start=1,
+                page_end=1,
+            ),
+            pages=[
+                dict(
+                    page_number=1,
+                    printed_page_label="17",
+                    text="통설은 이 제도의 취지를 설명한다. 헌재 2009헌바1 판례를 검토한다. 필자는 원칙을 강조한다. 가상절차란 자료를 검토하는 절차를 말한다.",
+                )
+            ],
+        ),
+    )
+
+
+def test_annotation_attribution_and_date():
+    t = SimpleNamespace(day="2019-01-01", docs={}, held=set())
+    b = SimpleNamespace(tl=t, day=t.day, titles={})
+    refs = {"cc": dict(ref="2009헌바1", day="2011-01-01")}
+    rows = annotate(b, {}, refs, [source()])
+    assert rows[0]["roles"] == ["theory"] and "purpose" in rows[0]["facets"]
+    assert rows[1]["targets"] == ["cc"] and rows[2]["roles"] == ["author"]
+    assert rows[-1]["definition"] and rows[-1]["printed"] == "17"
+    assert all(n["role"] == "review_only" and "truth" not in n for n in rows)
+    assert not annotate(b, {}, refs, [dict(source(), issued="2010-01-01")])[1]["targets"]
+    for bad in [dict(source(), chapters={}), dict(source(), issued="2021-01-01")]:
+        with pytest.raises(ValueError):
+            annotate(b, {}, refs, [bad])
