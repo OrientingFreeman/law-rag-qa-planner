@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 import re
-from .auto298_text import normalize, WHEN, DEPENDENT, APPLICATION
+from .auto298_text import normalize, DEPENDENT, APPLICATION
 from .exam_claims import ROLES
 from .exam_doctrine import DANGER
 
