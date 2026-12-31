@@ -241,3 +241,30 @@ def test_cannot_score_unregistered_code(tmp_path, monkeypatch):
     monkeypatch.setattr(s, "contrast", lambda *a: pytest.fail("opened scores"))
     with pytest.raises(ValueError, match="unregistered"):
         s.score(tmp_path, tmp_path)
+
+
+def test_registered_replay_totals():
+    from tools.run_ground262 import LOCK, DATA, code, base, read
+
+    lock = read(LOCK)
+    r = read(DATA / "exam_ground262_scores.json")
+    assert r["lock"] == digest(lock) and lock["code"] == code()
+    assert lock["role"] == "development" and lock["baseline"] == digest(read(base.LOCK))
+    assert set(lock["predictions"]) == set(r["years"]) == {"2019", "2020"}
+    assert r["overall"]["256"] == read(DATA / "exam_semantics256_scores.json")["overall"]["256"]
+    change = r["transitions"]["256-262"]
+    assert change["lost"] == change["reversed"] == 0
+    assert change["added"] == r["new_agreement"]["correct"]
+    for year, diag in r["diagnostics"].items():
+        before, after = (r["years"][year][s] for s in ("256", "262"))
+        assert after["answered"] == after["unresolved_per_question"]["0"]
+        assert after["claims"] - before["confirmed"] == sum(diag["status"].values())
+        assert after["confirmed"] - before["confirmed"] == diag["status"].get("proved", 0)
+        assert not diag["controls"]["unsafe"]
+        assert diag["controls"]["rules"] == diag["controls"]["reapplied"]
+    counts = r["contrast"]
+    for field, total in counts["all"].items():
+        assert total == sum(row.get(field, 0) for k, row in counts.items() if k != "all")
+    total = counts["all"]
+    assert total["count"] == total["correct"] + total["safe_hold"] + total["unresolved"]
+    assert counts["actor"]["count"] + counts["time"]["count"] == total["safe_hold"]
