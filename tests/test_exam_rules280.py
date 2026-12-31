@@ -30,3 +30,23 @@ def test_distinguish_concepts():
     assert topic("책임무능력과 당사자능력") == "standing"
     assert topic("책임능력과 소송능력") == ""
     assert topic("국민참여재판, 수임제한") == ""
+
+
+def test_source_cutoff_and_majority():
+    from law_rag.reasoning.rules280_sources import Passage, witness
+    from law_rag.reasoning.exam_live import digest
+
+    def find(s, day="2020-01-01", altered=False):
+        doc = dict(day="2019-01-01", ref="test", body="【이 유】" + s, issue="쟁점")
+        p = Passage("id", digest(doc), "쟁점", ("사실", "효과"), "rule", True)
+        if altered:
+            doc["body"] += "!"
+        return witness(p, doc, day)
+
+    s = "사실과 효과. 이 판결에는 반대의견"
+    assert find(s)["predicate"] == "rule"
+    assert not find(s, "2018-01-01")
+    assert not find(s, altered=True)
+    assert not find("이 판결에는 반대의견 사실과 효과")
+    assert not find("사실. 효과. 이 판결에는")
+    assert not find("사실\n효과. 이 판결에는")
