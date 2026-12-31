@@ -84,3 +84,32 @@ def scoped(text):
         return Scope(base, tuple(exceptions))
     except (ValueError, RecursionError):
         return
+
+
+def explicit_application(rule, target):
+    """Match explicit assumptions, including negative ones, to all relevant provisos."""
+    if not rule.exceptions or target.exceptions or target.base.op != "if":
+        return
+    facts = {}
+    node = target.base
+    while node.op == "if":
+        guard, node = node.parts
+        for literal in guard.parts if guard.op == "and" else [guard]:
+            value = literal.op != "not"
+            term = literal if value else literal.parts[0]
+            if term.op != "atom" or not re.fullmatch("[가-힣]+[이가]있는", term.text):
+                return
+            if term.text in facts:
+                return
+            facts[term.text] = value
+
+    # Every stated assumption must actually be consulted by the source rule.
+    class Used(dict):
+        def get(self, key, default=None):
+            used.add(key)
+            return super().get(key, default)
+
+    used = set()
+    effect = rule.applicable(Used(facts))
+    if effect == node and set(facts) == used:
+        return facts

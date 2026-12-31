@@ -130,3 +130,118 @@ def test_209_never_reverse_direction_or_drop_exception():
         is None
     )
     assert modal("허가하지 아니할 수 없다.") is None
+
+
+from types import SimpleNamespace
+from law_rag.reasoning.logic_engine import Engine
+from law_rag.reasoning.logic_scope import explicit_application
+from law_rag.reasoning.rebuttal_search import Passage
+
+
+def engine(*texts):
+    b = book({f"cpa.{i}.0": t for i, t in enumerate(texts, 1)})
+    units = [
+        Passage(
+            k, v["text"], "test", k.split(".")[1], "2019-01-01", "statute", digest(["test", k, v])
+        )
+        for k, v in b.rows.items()
+    ]
+    return Engine(b, SimpleNamespace(day="2019-02-01", docs={}), [], {}, units)
+
+
+def test_210_explicit_guards_must_be_used_and_consistent():
+    source = scoped(
+        "신청이 있는 경우에는 송부할 수 있다. 다만, 이의가 있는 경우에는 송부할 수 없다."
+    )
+    assert explicit_application(source, scoped("신청이 있고 이의가 없는 경우에는 송부할 수 있다."))
+    assert explicit_application(source, scoped("신청이 있고 이의가 있는 경우에는 송부할 수 없다."))
+    for s in ("신청이 있는", "이의가 없는", "신청이 있고 동의가 있는", "신청이 있고 신청이 없는"):
+        assert not explicit_application(source, scoped(s + " 경우에는 송부할 수 있다."))
+
+
+def test_210_all_operands_required_including_negative():
+    first = "법원은 신청할 수 있다"
+    second = "법원은 송부할 수 없다"
+    opposite = "법원은 송부할 수 있다"
+    for op, truth in [("또는", True), ("그리고", False)]:
+        text = first + op + opposite
+        for sources in [(first,), (first, second, opposite)]:
+            paths = engine(*sources).proofs(text, scoped(text))
+            assert not any(paths.values())
+        paths = engine(first, second).proofs(text, scoped(text))
+        assert paths[209][0]["truth"] is truth
+        assert paths[209][0]["components"] == [True, False]
+
+
+def test_210_review_and_context_are_not_bypassed():
+    q = "법원은 신청할 수 있다."
+    e = engine(q)
+    for ctx, held in [("", True), ("신청이 있다.", False)]:
+        d = dict(text=digest(q), held=held, reason="scope", axes=[], nearest=None, claim="x")
+        assert e.inspect(q, ctx, d)[1] == {}
+
+
+def test_210_delegation_requires_all_links_and_identical_scope():
+    from law_rag.reasoning.logic_links import delegation
+
+    rows = {
+        "cpa.69.0": "본법에서 구속이라 함은 구인과 구금을 포함한다.",
+        "cpa.73.0": "피고인을 소환함에는 소환장을, 구인 또는 구금함에는 구속영장을 발부하여야 한다.",
+        "cpa.8.0": "피고인에 대하여 설명하고 기회를 준 후가 아니면 구속할 수 없다. 다만, 피고인이 도망한 경우에는 그러하지 아니하다.",
+        "cpa.9.0": "법원은 합의부원으로 하여금 제8조의 절차를 이행하게 할 수 있다.",
+    }
+    q = "법원은 피고인에 대한 구속영장을 발부함에 있어서, 피고인에게 설명하고 기회를 주는 것을 합의부원으로 하여금 이행하게 할 수 있다."
+    assert delegation(book(rows), q)[0]["truth"]
+    assert delegation(book(rows), q.replace("있다", "없다"))[0]["truth"] is False
+    for k in rows:
+        assert not delegation(book({a: b for a, b in rows.items() if a != k}), q)
+    for a, b in [
+        ("피고인", "피의자"),
+        ("합의부원", "법원직원"),
+        ("할 수 있다", "하여야 한다"),
+        ("설명하고", ""),
+    ]:
+        assert not delegation(book(rows), q.replace(a, b))
+
+
+def test_210_quoted_definition_needs_both_limbs_and_stable_history(monkeypatch):
+    from law_rag.reasoning import logic_links as links
+
+    b = book({"cpa.10.1": "변호인을 선정하여야 한다. 1. 신청이 있는 때 2. 동의가 있는 때"})
+    b.rows["cpa.10.1"]["title"] = "국선변호인"
+    quote = "형사소송법제10조제1항제1호의‘신청이있는때’라고함은"
+    item = SimpleNamespace(
+        standalone=True,
+        text=quote
+        + "원래제도의취지등에비추어볼때본인이신청한경우를의미하고대리인이신청하고있거나다른사람이서명한경우는이에해당하지않는다",
+        trace=lambda: dict(id="test", hash="d"),
+    )
+    doc = dict(summary=quote, articles="형사소송법제10조제1항제1호", ref="x", day="2018-01-01")
+    timeline = SimpleNamespace(day="2019-02-01", docs={"test": doc}, held=set())
+    monkeypatch.setattr(links, "extract", lambda k, d: [item])
+    monkeypatch.setattr(links, "verify", lambda x, d: x.trace())
+    monkeypatch.setattr(links, "bench", lambda d: "panel")
+    q = "형사소송법제10조제1항의국선변호인선정사유중제1호에서정한‘신청이있는때’라고함은본인이신청한경우를의미하고대리인이신청하고있는경우는이에해당하지않는다"
+
+    def check(text, history):
+        return links.item_meaning(
+            b, timeline, history, {"cpa.10.1": dict(day="2017-01-01", edition="test")}, text
+        )
+
+    assert check(q, [b.edition])[0]["components"] == [True, True]
+    assert not check(q.replace("본인", "가족"), [b.edition])
+    assert not check(q.replace("대리인", "신청인"), [b.edition])
+    assert not check(q, [dict(day="2018-11-01", rows={}, id="changed"), b.edition])
+    timeline.held.add("x")
+    assert not check(q, [b.edition])
+
+
+def test_210_unregistered_run_cannot_open_keys(monkeypatch, tmp_path):
+    from tools import score_logic210 as grade
+
+    monkeypatch.setattr(grade, "LOCK", tmp_path / "lock")
+    (tmp_path / "lock").write_text("{}")
+    (tmp_path / "lock210").write_text("{}")
+    monkeypatch.setattr(grade, "batch", lambda *_: pytest.fail("key access"))
+    with pytest.raises(ValueError):
+        grade.score(tmp_path, tmp_path)

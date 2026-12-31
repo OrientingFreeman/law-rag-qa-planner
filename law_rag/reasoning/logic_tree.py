@@ -63,9 +63,11 @@ BOUNDARY = re.compile(
 ENDS = re.compile(r"(?:있다|없다|한다|않는다|된다|이다|아니다|받는다|진다|하다|친다|생긴다)$")
 
 
-def atom(s):
+def atom(s, depth=0):
+    if depth > 8:
+        raise ValueError("nested negation")
     if s.startswith("아니다(") and s.endswith(")"):
-        return Node("not", (expression(s[4:-1]),))
+        return Node("not", (expression(s[4:-1], depth + 1),))
     for suffix, positive in (
         ("없다", "있다"),
         ("없는", "있는"),
@@ -111,7 +113,7 @@ def expression(s, depth=0, *, guard=False):
             "or" if m[0].endswith("거나") else "and",
             (atom(lhs + ending), expression(rhs, depth + 1, guard=True)),
         )
-    return atom(s)
+    return atom(s, depth)
 
 
 def clause(s, depth=0):

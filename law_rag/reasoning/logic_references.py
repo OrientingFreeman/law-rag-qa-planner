@@ -137,6 +137,7 @@ class Book:
             if link and link.key != key:
                 out.append(
                     dict(
+                        origin=key,
                         span=m.span(),
                         kind="mutatis_mutandis" if "준용" in raw else "reference",
                         target=link.trace(),
