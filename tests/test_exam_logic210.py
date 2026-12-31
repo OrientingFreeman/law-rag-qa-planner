@@ -35,3 +35,30 @@ def test_206_nested_scope_and_lists():
     assert parse_tree("검사 또는 변호인은 신청할 수 있다.").op == "atom"
     assert parse_tree("신청이 있는 경우에는") is None
     assert parse_tree("‘구속된 때에는 법원은 석방해야 한다.") is None
+
+
+from law_rag.reasoning.logic_scope import scoped
+
+
+def test_207_exception_and_explicit_nested_exception():
+    s = "신청이 있는 경우에는 송부할 수 있다. 다만, 이의가 있는 경우에는 그러하지 아니하다."
+    r = scoped(s)
+    assert r.applicable({"신청이있는": True}) is None
+    assert r.applicable({"신청이있는": True, "이의가있는": True}) is None
+    assert r.applicable({"신청이있는": True, "이의가있는": False}).text == "송부할수있다"
+    assert scoped(s + " 다만, 승인이 있는 경우에는 송부해야 한다.") is None
+    r = scoped(s + " 다만, 그 경우에도 승인이 있는 경우에는 송부해야 한다.")
+    for a, b, c, want in [
+        (True, True, True, "송부해야한다"),
+        (True, False, True, "송부할수있다"),
+        (False, True, True, None),
+        (True, True, False, None),
+    ]:
+        x = r.applicable({"신청이있는": a, "이의가있는": b, "승인이있는": c})
+        assert (x.text if x else None) == want
+
+
+def test_207_special_circumstances_and_necessity():
+    r = scoped("특별한 사정이 없는 한, 제출해야 한다.")
+    assert r.applicable({}) is None and r.applicable({"특별한사정이있는": False})
+    assert scoped("신청이 있는 경우에만 제출할 수 있다.").applicable({"신청이있는": True}) is None
