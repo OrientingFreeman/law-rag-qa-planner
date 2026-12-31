@@ -150,3 +150,36 @@ def test_243_changes_are_not_factual_distinctions():
         alerts={"a": [("b", "a", "body", None, "change_review")]},
     )
     assert not distinction(b, "a")
+
+
+from law_rag.reasoning.compound_review import evaluate, grouped
+
+
+def test_244_grouped_claim_requires_all_operands_and_guard():
+    b = book(
+        {
+            "94.0": "피고인은 법원에 구속된 피고인의 보석을 청구할 수 있다.",
+            "96.0": "법원은 제95조의 규정에 불구하고 상당한 이유가 있는 때에는 직권 또는 제94조에 규정한 자의 청구에 의하여 결정으로 보석을 허가할 수 있다.",
+        }
+    )
+    a = "법원은 직권에 의하여 결정으로 보석을 허가할 수 있다"
+    c = "법원은 보석청구권자의 청구에 의하여 결정으로 보석을 허가할 수 있다"
+    (p,) = grouped(b, a + " 그리고 아니다(" + c + ")")
+    assert p["truth"] is False and len(p["derivation"]["trace"]) == 2
+    assert not grouped(b, a + " 또는 법원이 결정한다")
+    for state in ("held", "blocked", "veto"):
+        assert evaluate(b, a, {}, state) == ([], [])
+
+
+def test_244_reject_tampered_binding():
+    from tools.run_compound244 import verify
+
+    j = Join("claim", "2019-01-01", "test")
+    j.add("a", True, [dict(day="2018-12-31", id="one", hash="original")])
+    paths = j.conclude(atom("a"))
+    verify(paths, "claim", "2019-01-01")
+    with pytest.raises(ValueError):
+        verify(paths, "changed", "2019-01-01")
+    paths[0]["trace"][0]["hash"] = "altered"
+    with pytest.raises(ValueError):
+        verify(paths, "claim", "2019-01-01")
