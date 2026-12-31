@@ -223,3 +223,55 @@ def test_unregistered(tmp_path, monkeypatch):
     monkeypatch.setattr(score, "LOCK", path)
     with pytest.raises((KeyError, ValueError)):
         score.validate(tmp_path, tmp_path)
+
+
+@pytest.mark.parametrize("block", ["", "transition", "caution", "future"])
+def test_restore_only_with_continuous_record(block):
+    ref = "형사소송법 제100조 제1항 제1호"
+    sentence = ref + "에 따라 검사는 가상문서를 지정된 기관에 제출할 수 있다."
+    doc = dict(
+        ref="2015도100",
+        day="2015-03-02",
+        kind="판결",
+        body="【이 유】\n" + sentence,
+        articles=ref,
+        issue="",
+        summary=sentence,
+        refs="",
+    )
+    text = "다음 각 호의 가상 규정. 1. 서면 제출. 다만 별도 예외가 있다. 2. 구술 요구."
+    history = [
+        dict(
+            id="first",
+            day="2010-01-01",
+            rows={"cpa.100.1": dict(text=text, caution=False)},
+        )
+    ]
+    source = run.Index(
+        run.core.Book(run.core.Timeline({"p10000": doc}, DAY, [], {}), history)
+    )
+    base = run.Linked(source, run.Aligned(source), {})
+    start = "2021-01-01" if block == "future" else "2010-01-01"
+    row = dict(text=text, transition=block == "transition", caution=block == "caution")
+    laws = expand({}, [Edition("cpa", start, "first", {"100.1": row})], DAY)
+    restored, hits = restore(source, base, laws)
+    idx = Bridge(base, restored, laws)
+    q = Query(sentence, DAY)
+    assert not base.prove(q)[0]
+    assert hits["linked"]["accepted"] == int(not block)
+    assert restored.status["accepted"] - base.status["accepted"] == int(not block)
+    paths, _ = idx.prove(q)
+    assert bool(paths) == (not block)
+    if paths:
+        assert paths[0]["truth"] and paths[0]["trace"][1]["history"]
+        doc["refs"] = "changed"
+        with pytest.raises(ValueError):
+            idx.prove(q)
+
+
+def test_no_answer_access_on_wrong_code(tmp_path, monkeypatch):
+    monkeypatch.setattr(score, "key_marks", lambda *_: pytest.fail("opened answers"))
+    monkeypatch.setattr(score, "code", lambda: "different")
+    (tmp_path / "lock328").write_bytes(run.LOCK.read_bytes())
+    with pytest.raises(ValueError, match="unregistered"):
+        score.score(tmp_path, tmp_path, tmp_path)
