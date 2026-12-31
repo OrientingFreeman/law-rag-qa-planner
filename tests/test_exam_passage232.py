@@ -204,3 +204,26 @@ def test_232_grammar_consumes_guards(name, premise, yes, no, guard):
     assert a.assertion(premise + yes)[0] and not a.assertion(premise + no)[0]
     assert not a.assertion(premise.replace(guard, "") + yes)
     assert not a.assertion(premise + yes + "고볼수없다")
+
+
+def test_232_frozen_report():
+    from tools.run_passage232 import DATA, LOCK, base, read, code
+    from tools.score_passage232 import RELEVANCE
+
+    lock = read(LOCK)
+    report = read(DATA / "exam_passage232_scores.json")
+    assert lock["code"] == code() and lock["baseline"] == digest(read(base.LOCK))
+    assert report["lock"] == digest(lock) and lock["role"] == "development"
+    assert digest(read(DATA / "exam_passage232_relevance.json")) == RELEVANCE
+    assert set(lock["searches"]) == set(lock["predictions"]) == {"2019", "2020"}
+    for name, data in report["overall"].items():
+        assert data["answered"] == data["unresolved_per_question"]["0"]
+        for field in ("correct", "answered", "confirmed", "claims", "questions"):
+            assert data[field] == sum(row[name][field] for row in report["years"].values())
+    delta = report["transitions"]["226-232"]
+    assert delta["lost"] == delta["reversed"] == 0
+    assert delta["added"] == sum(
+        item["counts"]["proved"] for item in report["diagnostics"].values()
+    )
+    for hits in report["retrieval"]["hits"].values():
+        assert hits["1"] <= hits["5"] <= hits["20"] <= report["retrieval"]["references"]
