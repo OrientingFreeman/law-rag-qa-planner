@@ -1,0 +1,40 @@
+from types import SimpleNamespace
+import pytest
+from law_rag.reasoning.reuse_rules import Registry, signature
+
+CLAUSE = "형사소송법 제123조 제1항에 따라 특별한 사정이 없는 한 당사자는 서류를 열람할 수 있다"
+
+
+def sandbox(text=CLAUSE):
+    doc = dict(
+        day="2010-01-01",
+        ref="2010도123",
+        kind="판결",
+        issue="열람 허용 여부(적극)",
+        summary=text + ".",
+        body="【이유】 " + text + ".",
+    )
+    tl = SimpleNamespace(docs={"p1": doc}, held=set())
+    return SimpleNamespace(
+        tl=tl, titles={"p1": doc["issue"]}, alerts={}, dispositions={}, law=lambda k, **kw: None
+    )
+
+
+def test_signature_preserves_guard():
+    assert signature("할수없다면할수있다") == ("할수없다면", True)
+    assert signature("할수있어야한다")[1] is None
+
+
+def test_whole_holding():
+    b = sandbox()
+    b.law = lambda k, p, since: dict(id=k, day=since, hash="test")
+    r = Registry(b)
+    assert r.prove(CLAUSE)[0]["truth"]
+    assert not r.prove(CLAUSE.replace("있다", "없다"))[0]["truth"]
+    assert not r.prove(CLAUSE.replace("특별한 사정이 없는 한", ""))
+    b.alerts["p1"] = True
+    assert not r.prove(CLAUSE)
+    b.alerts.clear()
+    b.tl.docs["p1"]["body"] += "!"
+    with pytest.raises(ValueError):
+        r.prove(CLAUSE)
