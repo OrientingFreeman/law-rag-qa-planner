@@ -218,3 +218,35 @@ def test_score_requires_sealed_predictions(tmp_path, monkeypatch):
     monkeypatch.setattr(s, "batch", lambda *a: pytest.fail("opened scoring material too soon"))
     with pytest.raises(ValueError, match="unregistered"):
         s.score(tmp_path, tmp_path)
+
+
+def test_250_registered_accounting():
+    from tools.run_reuse250 import LOCK, DATA, base, code
+
+    lock = read(LOCK)
+    result = read(DATA / "exam_reuse250_scores.json")
+    assert lock["code"] == code() and lock["role"] == "development"
+    assert lock["baseline"] == digest(read(base.LOCK))
+    assert result["lock"] == digest(lock)
+    assert (
+        set(lock["predictions"])
+        == set(lock["rankings"])
+        == set(result["years"])
+        == {"2019", "2020"}
+    )
+    assert result["overall"]["244"] == read(DATA / "exam_compound244_scores.json")["overall"]["244"]
+    new = result["overall"]["250"]
+    assert new["claims"] == lock["audit"]["claims"]
+    assert new["answered"] == new["unresolved_per_question"]["0"]
+    assert new["claims"] - new["confirmed"] == sum(
+        int(k) * n for k, n in new["unresolved_per_question"].items()
+    )
+    assert all(not t["lost"] and not t["reversed"] for t in result["transitions"].values())
+    for row in result["diagnostics"].values():
+        probe = row["perturbations"]
+        assert probe["seeds"] == row["standalone"]["bm25"]
+        assert probe["pairs"] == sum(sum(v.values()) for v in probe["by_kind"].values())
+        assert row["sources"]["usable"] <= row["sources"]["rules"]
+    r = result["retrieval"]
+    for hits in r["hits"].values():
+        assert 0 <= hits["1"] <= hits["5"] <= hits["20"] <= r["references"] <= r["queries"]
