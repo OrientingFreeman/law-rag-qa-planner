@@ -130,3 +130,79 @@ def test_constitutional_link_needs_continuity():
     assert link(b, d, r) is None
     with pytest.raises(ValueError):
         link(b, dict(d, reasons=""), r)
+
+
+from law_rag.reasoning.ground262_apply import Apply, principle
+from law_rag.reasoning.ground262_cases import constitutional
+
+
+def test_fact_application():
+    raw = "다음 각 호의 어느 하나에 해당하는 경우에 신청이 없는 때에는 법원은 기록을 교부하여야 한다. 1. 사건이 종결된 때 2. 자료가 도착한 때"
+    g = Graph(book({"cpa.1.1": dict(text=raw, items=True)}), {})
+    engine = Apply(g)
+    head = "사건이 종결되었다. 신청이 없다. 이 경우 "
+    effect = "법원은 기록을 교부할 의무가 있다."
+    paths = engine.review(head + effect)
+    assert paths[0]["truth"] and len(paths[0]["facts"]) == 2 and paths[0]["trace"][0]["item"] == 1
+    assert engine.review(head + effect.replace("있다", "없다"))[0]["truth"] is False
+    for prefix in (
+        "",
+        "사건이 종결되었다. ",
+        head.replace("없다", "있다"),
+        head.replace("종결", "취소"),
+    ):
+        assert not engine.review(prefix + effect)
+    assert not engine.review(head + effect.replace("법원", "검사"))
+    g.nodes["cpa.1.1"] = "different"
+    with pytest.raises(ValueError):
+        engine.review(head + effect)
+
+
+def test_disjunction_and_all_grounds():
+    r = Rule(
+        "witness", "조사관", ("수사담당조사관", "대리인또는당사자", "질문권"), "평등의원칙", ()
+    )
+    s = "형사소송구조상조사관은당사자가아닌제3자의지위에있으며조사관의증언에대해대리인또는당사자는질문권을보장받고있으므로수사담당조사관의증인적격을인정해도평등의원칙에반한다"
+    assert principle(s, r) is False
+    assert principle(s.replace("반한다", "반하지않는다"), r) is True
+    for a, b in [
+        ("또는", "및"),
+        ("질문권", "열람권"),
+        ("제3자", "제4자"),
+        ("당사자", "피고인"),
+        ("평등", "비례"),
+    ]:
+        assert principle(s.replace(a, b), r) is None
+
+
+def test_hierarchy_direction():
+    r = Rule("primary", "가상법", ("전체에걸쳐",), "직권주의", ())
+    stem = "가상법은전체에걸쳐기본적으로"
+    assert principle(stem + "당사자주의구조를취하고있고직권주의를가미한것으로이해된다", r) is False
+    assert principle(stem + "직권주의구조를취하고있고당사자주의를가미한것으로이해된다", r) is None
+    assert principle(stem + "직권주의구조를취하고있다", r) is True
+    assert principle(stem.replace("전체", "일부") + "당사자주의구조를취하고있다", r) is None
+
+
+def test_dual_basis_needs_both_parts():
+    r = Rule("basis", "검토할권리", ("신청인의이익",), "모두의이익", ())
+    text = "검토할권리는주로신청인의이익을보호하기위해인정된기본권이지만모두의이익에도근거가있다"
+    assert principle(text, r) is True
+    assert principle(text.replace("있다", "없다"), r) is False
+    assert principle(text.replace("모두", "기관"), r) is None
+
+
+def test_scoped_extraction_must_exclude_dissent_and_arguments():
+    from tools.prepare_ground262 import extract
+
+    raw = """<input id="detcSeq" value="7" />[전원재판부 2000헌바1, 2001. 1. 2.]
+    <h4 id="yo">【결정요지】</h4><p class="pty4">근거입니다.재판관 가의 반대의견 다른내용</p>
+    <p class="pty4_dep1">1.청구인의 주장</p><p class="pty4_dep1">2. 판단</p>
+    <p class="pty4_dep1">결정 이유</p><p class="pty4_dep1">3.결론</p>
+    <p class="pty4_dep1">4.반대의견</p>"""
+    d = extract(raw, "7")
+    assert d["reasons"] == "결정이유" and d["summary"] == "근거입니다."
+    with pytest.raises(ValueError):
+        extract(raw, "8")
+    with pytest.raises(ValueError):
+        extract(raw.replace("판단", "주장"), "7")

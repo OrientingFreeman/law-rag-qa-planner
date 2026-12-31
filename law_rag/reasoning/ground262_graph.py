@@ -36,6 +36,7 @@ class Graph:
     def __init__(self, book, decisions, sources=()):
         self.day = book.day
         self.nodes = {}
+        self.primary_sources = {}
         self.rules = {}
         self.edges = defaultdict(set)
         self.review = defaultdict(set)
@@ -80,6 +81,7 @@ class Graph:
         for t in r.authority:
             self.edges[key].add(("supported_by", t["id"]))
             self.nodes.setdefault(t["id"], t.get("document", t["hash"]))
+            self.primary_sources[t["id"]] = self.nodes[t["id"]]
 
     def validate(self, key):
         r = self.rules[key]
@@ -87,7 +89,8 @@ class Graph:
             key != r.identity()
             or (r.kind, r.subject) in self.blocked
             or any(
-                ("supported_by", t["id"]) not in self.edges[key] or t["id"] not in self.nodes
+                ("supported_by", t["id"]) not in self.edges[key]
+                or self.nodes.get(t["id"]) != self.primary_sources[t["id"]]
                 for t in r.authority
             )
             or any(
