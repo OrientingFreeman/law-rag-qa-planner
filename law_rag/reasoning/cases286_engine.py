@@ -40,6 +40,6 @@ class Cases(Application):
                 core, stop=stop, paths=dict(groups, application=[*groups["application"], *paths])
             )
         check, log = super().decide(q, core, extra)
-        if info["stop"] == "unproved_scope" and log["stop"] == "unresolved":
-            log["diagnosis"] = "unproved_scope"
+        if info["stop"] in ("unproved_scope", "ambiguous_use") and log["stop"] == "unresolved":
+            log["diagnosis"] = info["stop"]
         return check, dict(log, case_review=info)

@@ -17,6 +17,19 @@ RECORD = Passage(
     "utterance_as_act",
     True,
 )
+STATEMENT = Passage(
+    "p165432",
+    "b8c51f50031cedaaffd6fce59bc7530ff081374a302fe3b4cc9f992c468499c1",
+    "녹음테이프",
+    (
+        "피고인의진술내용을증거로사용하기위해서는",
+        "형사소송법제313조제1항단서",
+        "그작성자인상대방의진술",
+        "진술한대로녹음된것임이증명",
+        "특히신빙할수있는상태",
+    ),
+    "statement_for_truth",
+)
 SOUND = "ee53fbbc129b6b1a85ae128026e658b402c1a75debc7b07c7a30540eff0d6ce9"
 NOISE = Passage(
     "p184525",
@@ -58,7 +71,6 @@ class Encounter:
     recorder: str
     listener: str
     origin: str
-    purpose: str = "threat_as_act"
 
 
 def bind(context, day):
@@ -121,7 +133,7 @@ def evidence(book, q):
         return [], dict(stop="context")
     d, v = encounter.speaker, encounter.recorder
     text = clean(q.text).removesuffix(".")
-    intro = rf"녹음파일에(?:있는|담긴){d}의진술을(?:증거로함에있어서는|증거로쓰려면)"
+    intro = rf"녹음파일에(?:있는|담긴){d}의진술을(?:(?P<use>발언의존재자체를|진술내용의진실성을)증명하기위해)?(?:증거로함에있어서는|증거로쓰려면)"
     provenance = rf"공판준비또는공판기일에서{v}의진술에(?:의하여|따라)녹음파일에있는진술내용이{d}[이가]진술한대로녹음된것임이"
     reliability = r"그진술이특히신빙할수있는상태하에서행하여진것임이"
     claim = re.fullmatch(
@@ -133,17 +145,25 @@ def evidence(book, q):
         text,
     )
     if claim:
-        # The threat constitutes the alleged act itself. This affects only
-        # article 313 prerequisites, never copy integrity.
+        # Neither the alleged offence nor the recorded words resolve the
+        # evidentiary purpose. Keep alternative readings out of the vote.
         support = [
             source(book, RECORD),
+            source(book, STATEMENT),
             book.law("313.1", "피고인의진술을기재한서류.{0,95}특히신빙"),
         ]
+        if not all(support):
+            return [], dict(stop="authority")
+        if not claim["use"]:
+            return [], dict(
+                stop="ambiguous_use", alternatives=["utterance", "truth"], sources=support
+            )
+        hearsay = claim["use"] == "진술내용의진실성을"
         leaves = [
-            ("creator_requirement", claim[1] == "증명될필요가없고", support),
-            ("reliability_requirement", claim[2] == "인정될필요가없다", support),
+            ("creator_requirement", (claim[2] == "증명되고") == hearsay, support),
+            ("reliability_requirement", (claim[3] == "인정되어야한다") == hearsay, support),
         ]
-        method = "recording_purpose"
+        method = "statement_content" if hearsay else "utterance_as_act"
     else:
         law = r"통신비밀보호법(?:에서보호하는|상)타인간의‘?대화’?에"
         voice = rf"{v}의‘악’하는비명소리는" + law

@@ -17,7 +17,11 @@ def grade_variants(run):
     for v in run["variants"].values():
         group = v["group"]
         parent = baseline[v["parent"]]
-        if group.endswith("_guard"):
+        if group in ("act_required", "content_optional", "act_optional", "content_required"):
+            kind, expected = "explicit_purpose", group in ("act_optional", "content_required")
+        elif group.endswith("_guard") or (
+            parent is None and group in ("time", "rename", "rewrite", "medium")
+        ):
             kind, expected = "guard", None
         else:
             if parent is None:

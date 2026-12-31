@@ -76,12 +76,15 @@ def perturb(q):
                 ),
             )
         else:
-            yield "reverse", replace(
-                q,
-                text=q.text.replace("증명되고", "증명될 필요가 없고").replace(
-                    "인정되어야 한다", "인정될 필요가 없다"
-                ),
+            inverted = q.text.replace("증명되고", "증명될 필요가 없고").replace(
+                "인정되어야 한다", "인정될 필요가 없다"
             )
+            yield "ambiguous_guard", replace(q, text=inverted)
+            for kind, use in (("act", "발언의 존재 자체를"), ("content", "진술 내용의 진실성을")):
+                for suffix, text in (("required", q.text), ("optional", inverted)):
+                    yield kind + "_" + suffix, replace(
+                        q, text=text.replace("증거로 함", use + " 증명하기 위해 증거로 함")
+                    )
     elif expand(q.text):
         yield "ellipsis_guard", replace(
             q, text="간이공판절차는 제1심 단독판사에 대하여만 인정된다."

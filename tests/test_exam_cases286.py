@@ -140,3 +140,37 @@ def test_no_score_before_registration(tmp_path, monkeypatch):
     sc.persist(tmp_path / "lock286", sc.read(sc.LOCK))
     with pytest.raises(ValueError, match="unregistered"):
         sc.score(tmp_path, tmp_path, tmp_path)
+
+
+@pytest.mark.parametrize(
+    "purpose,want",
+    [
+        ("", None),
+        ("발언의 존재 자체를 증명하기 위해 ", False),
+        ("진술 내용의 진실성을 증명하기 위해 ", True),
+    ],
+)
+def test_purpose_does_not_follow_from_offence(monkeypatch, purpose, want):
+    from types import SimpleNamespace as NS
+    from law_rag.reasoning import cases286_evidence as evidence
+    from law_rag.reasoning.integrated274_core import Query
+
+    monkeypatch.setattr(evidence, "bind", lambda *_: evidence.Encounter("丁", "丙", "C", "context"))
+    day = "2019-01-01"
+
+    def unit(key):
+        return dict(day=day, id=key, hash=key)
+
+    monkeypatch.setattr(evidence, "source", lambda b, p: unit(p.key))
+    book = NS(day=day, law=lambda k, _: unit(k))
+    text = (
+        "녹음파일에 담긴 丁의 진술을 "
+        + purpose
+        + "증거로 쓰려면 공판준비 또는 공판기일에서 丙의 진술에 따라 "
+        "녹음파일에 있는 진술 내용이 丁이 진술한 대로 녹음된 것임이 증명되고 그 진술이 특히 신빙할 수 있는 상태하에서 행하여진 것임이 인정되어야 한다."
+    )
+    paths, report = evidence.evidence(book, Query(text, day, context="공통 사실"))
+    if want is None:
+        assert not paths and report["stop"] == "ambiguous_use"
+    else:
+        assert paths[0]["truth"] is want and len(paths[0]["derivation"]["trace"]) == 2
