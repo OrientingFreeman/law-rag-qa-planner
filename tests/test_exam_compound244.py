@@ -60,3 +60,40 @@ def test_241_no_default_when_exception_unknown():
     assert r.value and "section3" in r.evidence
     conflict = Provision(True, ("other",), atom("eligible"), (other, restore))
     assert not resolve("grant", "s", conflict, rows + [p("restored", True), p("restored", False)])
+
+
+from types import SimpleNamespace
+from law_rag.reasoning.compound_sources import Book, Join
+from law_rag.reasoning.compound_relations import review
+
+
+def book(rows, docs=None, history=None, edges=()):
+    tl = SimpleNamespace(day="2020-01-01", docs=docs or {}, edges=edges, held=set())
+    edition = dict(
+        id="law", day="2019-01-01", rows={"cpa." + k: dict(text=v) for k, v in rows.items()}
+    )
+    return Book(tl, history or [edition])
+
+
+def test_242_joint_statute_projection_retains_condition_and_both_routes():
+    laws = {
+        "94.0": "피고인은 법원에 구속된 피고인의 보석을 청구할 수 있다.",
+        "96.0": "법원은 제95조의 규정에 불구하고 상당한 이유가 있는 때에는 직권 또는 제94조에 규정한 자의 청구에 의하여 결정으로 보석을 허가할 수 있다.",
+    }
+    s = "법원은 상당한 이유가 있는 때에는 보석청구권자의 청구 또는 직권에 의하여 결정으로 보석을 허가할 수 있다."
+    (p,) = review(book(laws), s)
+    assert p["truth"] and set(p["ids"]) == {"cpa.94.0", "cpa.96.0"}
+    assert "grant_with_sufficient_grounds" in p["derivation"]["trace"]
+    assert not review(book({"96.0": laws["96.0"]}), s)
+    for replacement in ["반드시", "상당한 이유가 없는 때에도", "언제나"]:
+        assert not review(book(laws), s.replace("상당한 이유가 있는 때에는", replacement))
+    assert not review(book(laws), s.replace("할 수 있다", "해야 한다"))
+
+
+def test_242_date_and_conflict_block_join():
+    j = Join("claim", "2019-01-01", "test")
+    with pytest.raises(ValueError):
+        j.add("a", True, [{"day": "2020-01-01"}])
+    j.add("a", True, [{"day": "2018-01-01"}])
+    j.add("a", False, [{"day": "2018-01-02"}])
+    assert not j.conclude(atom("a"))
