@@ -211,3 +211,42 @@ def test_215_distinguish_successful_retrieval_from_proof():
     proofs, a = e.inspect(Q.replace("법원은", "피고인은"))
     assert a["candidates"] and not proofs and a["result"] == "unmatched"
     assert a["candidates"][0]["differences"]["actor"]["missing"] == ["피고인"]
+
+
+def test_215_published_development_counts():
+    from tools.run_ratio215 import LOCK, DATA, read, base, STAGES, code, digest, PIN, HISTORY
+
+    lock = read(LOCK)
+    scores = read(DATA / "exam_ratio215_scores.json")
+    assert lock["version"] == 215 and lock["role"] == "development"
+    assert lock["court"] == PIN and lock["history"] == HISTORY
+    assert lock["baseline"] == digest(read(base.LOCK)) and lock["code"] == code()
+    assert scores["lock"] == digest(lock)
+    assert (
+        set(lock["predictions"])
+        == set(scores["years"])
+        == set(scores["diagnostics"])
+        == {"2019", "2020"}
+    )
+    assert scores["overall"]["210"] == read(DATA / "exam_logic210_scores.json")["overall"]["210"]
+    assert scores["transitions"]["210-215"] == dict(added=4, shared=85, lost=0, reversed=0)
+    for y, detail in scores["diagnostics"].items():
+        d = detail["counts"]
+        old, final = (scores["years"][y][s] for s in ["210", "215"])
+        assert d["held"] + d["searched"] == d["total"] == old["claims"] - old["confirmed"]
+        assert d["searched"] >= d["retrieved"] >= d["rule_in_shortlist"]
+        assert d["searched"] >= d["framed"] >= d["aligned"] >= d["confirmed"]
+        assert final["confirmed"] - old["confirmed"] == d["confirmed"]
+        assert sum(detail["index"]["eligible"].values()) == sum(detail["index"]["groups"].values())
+    for stage in STAGES:
+        a = scores["overall"][str(stage)]
+        gaps = a["unresolved_per_question"]
+        assert a["answered"] <= gaps.get("0", 0)
+        assert a["questions"] == sum(gaps.values()) == 40
+        assert (
+            a["claims"] == a["confirmed"] + sum(int(n) * count for n, count in gaps.items()) == 159
+        )
+        for key in ["confirmed", "correct", "answered", "claims", "questions"]:
+            assert a[key] == sum(r[str(stage)][key] for r in scores["years"].values())
+    assert a["confirmed"] == a["agreement"]["correct"] == 89
+    assert a["correct"] == a["answered"] == 8

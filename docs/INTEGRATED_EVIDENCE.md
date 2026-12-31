@@ -110,6 +110,8 @@ python3 -m tools.review_integrated_evidence audit questions.jsonl concepts.jsonl
 
 ## 서버에서 작업 브랜치 검증
 
+[211~215단계](EXAM_RATIO215.md)의 판례 원문 위치, 필수 요건, 법령 연혁, 반대 근거와 채점 전 예측 해시도 검사한다.
+
 [205~210단계](EXAM_LOGIC210.md)의 중첩 조건, 명시적 예외, 법령 참조, 양태, 근거 충돌과 개발 시험의 예측·채점 해시도 검사한다.
 
 [195~204단계](EXAM_INFERENCE204.md)의 적용 범위와 예외, 다단계 증명, 모델 제안의 한계, 개발 시험의 예측·집계 해시와 문항별 완전 입증 조건도 검사한다.
