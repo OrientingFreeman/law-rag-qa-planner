@@ -91,6 +91,10 @@ def rights(book, q):
         )
         return paths, dict(info, stop="proved" if paths else "authority")
     paths = complete(
-        q, "jury_process", Formula(atom(key)), [(key, value, sources)], effect=key
+        q,
+        "appeal_form" if key == "oral_in_court" else "jury_process",
+        Formula(atom(key)),
+        [(key, value, sources)],
+        effect=key,
     )
     return paths, dict(stop="proved" if paths else "authority")

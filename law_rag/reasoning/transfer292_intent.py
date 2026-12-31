@@ -80,7 +80,7 @@ def timing(book, q, m):
     value = (m["sign"] == "있다") == (m["when"] == "전까지")
     paths = complete(
         q,
-        "victim_capacity",
+        "declaration_deadline",
         Formula(atom("within_limit")),
         [("within_limit", value, sources)],
         frame=m.groupdict(),

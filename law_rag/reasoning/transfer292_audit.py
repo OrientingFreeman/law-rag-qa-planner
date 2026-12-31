@@ -41,7 +41,7 @@ later_instance_cutoff linked_period list_override listed_document listed_duty
 mandatory_counsel participation_limit particulars prior_paragraph_list
 prisoner_retrial required_written_form revocation_by_agreement separate_witness
 suspension trial_jurisdiction stage_scope continued_evidence victim_capacity
-jury_process
+jury_process appeal_form declaration_deadline
 """.split())
 FAMILIES = ("statute", "precedent", "application", "registered", "specialized")
 ARMS = {k: frozenset([k]) for k in FAMILIES}
