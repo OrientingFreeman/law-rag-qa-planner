@@ -71,3 +71,20 @@ def test_rerank_union_and_ties():
     assert ranks["bm25"] == ["b", "a"]
     with pytest.raises(ValueError):
         order(ranks, dict(scores, extra=0.9))
+
+
+from law_rag.reasoning.reuse_probes import probes, variants
+
+
+def test_probe_does_not_score_abstention_as_reversal():
+    raw = "피고인이할수있다"
+    path = dict(
+        method="appeal_evidence",
+        truth=True,
+        assertion=dict(effect=(4, 9), positive=True, slots=[("actor", (0, 4), "")]),
+    )
+    pairs = list(variants(raw, path))
+    assert ("effect", "피고인이할수없다", False) in pairs
+    engine = SimpleNamespace(review=lambda q, keys: ([], {}))
+    stats = probes(engine, [(raw, [], path)])["by_kind"]
+    assert stats["drop"]["pass"] == 1 and stats["effect"]["abstain"] == 1
