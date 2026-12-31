@@ -14,9 +14,11 @@ MARKERS = {
     "limit": r"원칙적으로|절대로|언제나|반드시|한해서|오직|전혀|에한정하여",
     "alternative": r"또는|거나|혹은",
     "coordinate": r"그러나|이지만|되지만|지만,|하고,|되고,|없고,|있고,|아니하고,|않고,",
-    "negative": r"없[는어었을지]|않[는은아았을지]|아니[한하였면]|못하|금지",
     "time": r"즉시|지체없이|[0-9]+(?:시간|일|월|년)(?:이내|이후|이전|전|후)?|때까지|하기까지|동안에는",
 }
+NEGATIVE = re.compile(
+    r"없(?=[는어었을지으다곤고])|않(?=[는은아았을지으다고])|아니[한하였면]|못하|금지"
+)
 TOKEN = re.compile("|".join(f"(?P<{name}>{expr})" for name, expr in MARKERS.items()))
 CUT = {"if", "concession", "only_if", "coordinate"}
 ANAPHOR = re.compile(
@@ -83,7 +85,8 @@ def structure(raw):
         or s.startswith(("다만", "그런데", "그러나", "따라서"))
     ):
         return
-    marks = []
+    # Polarity can overlap an antecedent marker, e.g. 없으면.
+    marks = [("negative", m.start(), m.end(), m[0]) for m in NEGATIVE.finditer(s)]
     segments = []
     pos = 0
     for m in TOKEN.finditer(s):
@@ -94,6 +97,7 @@ def structure(raw):
                 return
             segments.append((name, pos, m.end(), digest(x.stem[pos : m.end()])))
             pos = m.end()
+    marks.sort(key=lambda item: (item[1], item[2], item[0]))
     if not x.stem[pos:].strip(","):
         return
     segments.append(("main", pos, len(s), digest(x.stem[pos:])))

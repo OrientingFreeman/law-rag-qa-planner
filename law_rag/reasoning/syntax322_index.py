@@ -4,6 +4,7 @@ from collections import defaultdict, Counter
 from dataclasses import dataclass
 import re
 from .exam_live import digest
+from .auto298_apply import Automatic
 from .integrated274_core import Query
 from .integrated274_proof import validate
 from .meaning_norm import proof
@@ -109,7 +110,20 @@ class StandardIndex:
 
     def prove(self, q):
         prior, why = self.linked.prove(q)
+        if q.topic:
+            return prior, why  # category uses a distinct channel
         paths, state = self.compare(q)
         if why == "disputed":
             return [], "disputed"
         return prior + paths, ("proved" if prior or paths else state)
+
+
+class SyntaxEngine(Automatic):
+    """Use the same producer exclusions, conflicts and application vetoes as 316."""
+
+    def mask(self, q, packet):
+        result = super().mask(q, packet)
+        if q.topic and "category" in result["paths"]:
+            paths, _ = self.registry.compare(q)
+            result["paths"]["category"].extend(paths)
+        return result
