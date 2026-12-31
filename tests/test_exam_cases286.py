@@ -28,3 +28,11 @@ def test_relation_not_score():
     assert "target" in compare(clinic(hospital="Y병원")).changed
     assert not compare(clinic() + " 단, 별건이다")
     assert not compare(clinic().replace("丙은", "甲은"))
+
+
+def test_shared_course_requires_operator_clinic_and_period():
+    from law_rag.reasoning.cases286_identity import grounds, compare
+
+    assert grounds(compare(clinic()))[0] is True
+    for s in (clinic(owner="乙"), clinic(hospital="X병원"), clinic(date="2017. 3. 2.")):
+        assert grounds(compare(s)) is None
