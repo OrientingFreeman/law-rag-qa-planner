@@ -226,3 +226,29 @@ def test_controls_end_to_end_with_stub_sources(monkeypatch):
     monkeypatch.setattr("law_rag.reasoning.rules280_apply.extract", bound)
     checks = controls(day, challenge(Application(NS(day=day))))
     assert sum(x["pass"] for x in checks.values()) == 32
+
+
+def test_registered_independent_replay():
+    from tools.run_rules280 import read, LOCK, DATA, code, digest, base
+
+    lock = read(LOCK)
+    result = read(DATA / "exam_rules280_scores.json")
+    assert lock["code"] == code() and lock["inputs"] == read(base.LOCK)["inputs"]
+    assert set(lock["predictions"]) == {"2019", "2020"} and lock["role"] == "development"
+    assert result["lock"] == digest(lock) and result["baseline"] == digest(read(base.LOCK))
+    assert result["transitions"] == dict(shared=146, added=4, lost=0, reversed=0)
+    m = result["overall"]["280"]
+    assert (m["questions"], m["answered"], m["correct"], m["claims"], m["confirmed"]) == (
+        40,
+        35,
+        35,
+        159,
+        150,
+    )
+    assert sum(x["count"] for x in result["gaps"]) == 13
+    for year in lock["predictions"]:
+        groups = result["controls"][year]
+        assert groups == {
+            k: {"pass": 11 if k == "guard" else 7}
+            for k in ("plain", "rewrite", "opposite", "guard")
+        }
