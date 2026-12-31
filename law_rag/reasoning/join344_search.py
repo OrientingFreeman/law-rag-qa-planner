@@ -11,7 +11,7 @@ from .align304_sections import restore
 from .cite310_resolve import resolve
 
 
-def expand(primary, wide, neighbors):
+def expand(primary, wide, neighbors, bundle=()):
     # Round robin among seed sources. Add lexical fallbacks only after edges.
     chosen = dict.fromkeys(primary)
     if (
@@ -20,6 +20,9 @@ def expand(primary, wide, neighbors):
         or len(set(wide)) != len(wide)
     ):
         raise ValueError("bad baseline")
+    # Reserve at most half the extra budget for one explicit paragraph dependency.
+    if len(bundle) <= 6:
+        chosen.update(dict.fromkeys(bundle))
     for depth in range(max(map(len, neighbors), default=0)):
         for group in neighbors:
             if depth < len(group):
@@ -90,9 +93,26 @@ class Links:
             (linked & self.catalog) - {key}, key=lambda k: (-values.get(k, 0), k)
         )
 
+    def bundle(self, primary, groups):
+        if not primary or not primary[0].startswith("cpa."):
+            return ()
+        seed = primary[0]
+        source = self.book.current["rows"][seed]
+        if not re.search(r"전[0-9]*항", compact(source["text"])):
+            return ()
+        family = seed.split(".")[1]
+        keys = set(self.article[family])
+        for k in groups[0]:
+            if k in self.edges[seed] and k.startswith("cpa."):
+                row = compact(self.book.current["rows"][k]["text"])
+                if re.search(r"제[0-9]+항", row):
+                    keys.update(self.article[k.split(".")[1]])
+        return sorted(keys - set(primary))
+
     def search(self, index, q):
         values = scores(index.search, q)
         wide = tuple(nsmallest(24, values, key=lambda k: (-values[k], k)))
         primary = wide[:12]
-        linked = expand(primary, wide, [self.neighbors(k, values) for k in primary])
+        groups = [self.neighbors(k, values) for k in primary]
+        linked = expand(primary, wide, groups, self.bundle(primary, groups))
         return wide, linked

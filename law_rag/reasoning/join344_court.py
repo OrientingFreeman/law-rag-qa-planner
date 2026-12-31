@@ -36,7 +36,7 @@ def forms(sentence, law):
         if "관련된때에는" not in law or not law.endswith("다른사건까지관할할수있다"):
             return
         for action in ("병합심리", "병합되어심리"):
-            for join in ("되었지만", "된이상"):
+            for join in ("계속되었지만", "계속된이상"):
                 for condition in ("면", "하더라도"):
                     start = m[2] + join + m[3] + action + m[4] + condition + m[5]
                     for ending, sign in (
