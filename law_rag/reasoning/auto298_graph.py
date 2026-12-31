@@ -87,13 +87,24 @@ class Graph:
             or any(k in ADVERSE for k, _ in edges)
         ):
             return "review", []
-        if OPINION.search(doc["summary"]):
+        if OPINION.search(doc["summary"]) or re.search(
+            "반대의견|다수의견|별개의견|보충의견", doc["summary"]
+        ):
             return "opinion", []
         trace = certify(rule, doc)
         if not trace:
             return "summary", []
         refs = references(doc["articles"], trace["item"])
         if not refs:
+            return "references", []
+        # A rule cannot silently depend on a different or unlisted article.
+        for a, sub, n in ARTICLE.findall(rule.frame.stem):
+            article = a + ("-" + sub if sub else "")
+            if not any(
+                x == article and (not n or not para or para == n) for x, para in refs
+            ):
+                return "references", []
+        if re.search(r"(?:형법|소송규칙|특례법|민법|헌법)제", rule.frame.stem):
             return "references", []
         laws = legislation(book, refs, rule.day)
         if not laws:

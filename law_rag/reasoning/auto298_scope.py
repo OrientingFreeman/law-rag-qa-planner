@@ -52,7 +52,9 @@ def extract(key, doc):
     """Only the reasons are visible to this stage, including during blind probes."""
     rows = paragraphs(doc)
     for i, row in enumerate(rows):
-        if row.kind != "principle":
+        if row.kind != "principle" or re.search(
+            "단서에따라|달리정한|단서에서|전단에서|후단에서", row.text
+        ):
             continue
         if i + 1 < len(rows):
             nxt = rows[i + 1]
