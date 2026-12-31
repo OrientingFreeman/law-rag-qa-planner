@@ -87,7 +87,10 @@ def scan(text, offset=0):
         ):
             law = "unknown"
         a, b = positions[i], positions[m.end() - 1] + 1
-        role = ROLE.search(s[pos : pos + 14])
+        next_start = START.search(s, pos)
+        role = ROLE.search(
+            s[pos : min(pos + 14, next_start.start() if next_start else len(s))]
+        )
         rel = role[0] if role else "citation"
         old = s[max(0, i - 1) : i] == "구" or bool(HISTORIC.search(s))
         ref = Unit(
