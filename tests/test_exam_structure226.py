@@ -196,3 +196,60 @@ def test_225_proviso_overrides_general_permission():
     assert not objection(q.replace("법원", "검사"), units)
     del units["cpa.295.0"]
     assert not objection(q, units)
+
+
+from law_rag.reasoning.meaning_patterns import echo, single_ground, deadline, definition
+from law_rag.reasoning.meaning_review import current
+from law_rag.reasoning.meaning_scope import parallel_limits, indivisible
+
+
+def test_225_court_echo_needs_a_complete_operative_statement():
+    q = "법원이이미적법한방법으로심리를종결한뒤에공판의심리를재개하여피고인의증인신청에따라증인신문을해야하는것은아니다"
+    h = "증인신청과증인신문의필요여부(소극)"
+    b = "재량인것이고" + q + "."
+    assert echo(q, h, b, {})[1]
+    for changed in (b.replace("피고인", "검사"), b[:-1] + "고주장하였다.", b + "다만예외가있다."):
+        assert not echo(q, h, changed, {})
+    assert not echo(q, "", b, {})
+
+
+def test_225_history_fails_on_reversion_and_same_day_uncertainty():
+    def row(day, text):
+        return dict(day=day, id=day, rows={"x": dict(text=text)})
+
+    u = {"x": unit("x", "신청 할 수 있다.")}
+    h = [row("2010-01-01", "신청할 수 있다."), row("2016-01-01", "신청할 수 있다.")]
+
+    def link(v):
+        return current("x", "2012-01-01", "2019-01-01", u, v, {})
+
+    assert link(h) and not link(h[1:])
+    for day in ["2010-01-01", "2013-01-01"]:
+        assert not link(h + [row(day, "신청하지 못한다.")])
+
+
+def test_225_sole_ground_requires_identical_parties_and_limited_condition():
+    h = "수사기관의일방적인처분과피고인또는피의자의접견교통을금지할수있는지여부(소극)"
+    b = "피고인또는피의자와접견.신체구속을당한사람이그변호인을신뢰하였다는등의사정만으로그변호인의신체구속을당한사람과의접견교통을금지하는것이정당화될수는없다."
+    q = "구속피의자가변호인을신뢰하였다는사정만으로수사기관이그변호인의구속피의자와의접견교통을금지하는것은정당화될수없다"
+    assert single_ground(q, h, b, {})[1]
+    assert not single_ground(q.replace("없다", "있다"), h, b, {})[1]
+    for v in (
+        q.replace("사정만으로", "사정으로"),
+        q.replace("신뢰", "의심"),
+        q.replace("피의자와", "피고인과"),
+    ):
+        assert not single_ground(v, h, b, {})
+
+
+def test_225_scope_relation_is_directional():
+    h = "상상적경합의관계에있는갑죄와을죄중을죄의공소시효가완성된경우갑죄의공소시효까지완성된것으로볼수있는지여부(소극)"
+    b = "공소시효를적용함에있어서는각죄마다따로따져야할것인바자료를제출한경우에성립하는갑죄와을죄는상상적경합의관계에있으므로을죄의공소시효가완성되었다고하여그죄와상상적경합관계에있는갑죄의공소시효까지완성되는것은아니다"
+    q = "자료를제출한행위가갑죄와을죄의상상적경합이되는경우을죄의공소시효가완성되면갑죄의공소시효도완성된다"
+    assert parallel_limits(q, h, b, {})[1] is False
+    for v in (
+        q.replace("되면갑", "되면을"),
+        q.replace("상상적", "실체적"),
+        q.replace("제출", "제작"),
+    ):
+        assert not parallel_limits(v, h, b, {})
