@@ -32,3 +32,44 @@ def test_rank_keeps_lexical_and_rejects_future():
     docs["29"]["day"] = "2021-01-01"
     with pytest.raises(ValueError):
         rank(q, rows, docs, "2020-01-01")
+
+
+from law_rag.reasoning.subsumption_rules import Element, Schema, extract
+
+
+def fixture():
+    return dict(
+        issue="대리의 효력",
+        summary="[다수의견] 신청은 무효이다. [반대의견] 유효하다.",
+        kind="전원합의체 판결",
+        day="2019-01-01",
+        body="【이 유】 대리인이 신청한 경우이다. 신청은 무효이다. 주문과 같이 판결한다. 반대의견 신청은 유효하다.",
+    )
+
+
+def spec():
+    return Schema(
+        "validity",
+        "대리의효력",
+        "22.0",
+        (Element("actor", "대리인이", "대리인이"), Element("act", "신청하면", "신청한경우")),
+        "신청은무효이다",
+        False,
+        "유효하다",
+        "무효이다",
+        "신청은무효이다",
+    )
+
+
+def test_majority_needs_both_sections_and_a_delimiter():
+    d = fixture()
+    frame = extract(d, spec())
+    assert frame["majority"] and len(frame["conditions"]) == 2
+    for s, t in [
+        ("신청은 무효이다", "신청은 유효하다"),
+        ("주문과 같이", ""),
+        ("대리인이", "피고인이"),
+        ("주문과", "다만 특별한 사정은 예외이다. 주문과"),
+    ]:
+        assert not extract(dict(d, body=d["body"].replace(s, t)), spec())
+    assert not extract(dict(d, summary="[반대의견] 신청은 무효이다."), spec())
