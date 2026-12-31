@@ -12,7 +12,7 @@ from law_rag.reasoning.exam_live import digest
 from law_rag.reasoning.integrated274_core import Query
 from law_rag.reasoning.integrated274_routes import plan
 from law_rag.reasoning.meaning_norm import proof
-from tools.run_auto298 import core
+from tools.run_auto298 import LOCK, core
 from tools.probes_auto298 import unique_questions, probe_sign, licensed
 from tools.score_auto298 import grade_issues, validate
 
@@ -217,5 +217,9 @@ def test_masking_and_grading():
 
 def test_unregistered_run(tmp_path):
     (tmp_path / "lock298").write_text("{}")
-    with pytest.raises((ValueError, FileNotFoundError)):
+    with pytest.raises(ValueError, match="unregistered run"):
+        validate(tmp_path, tmp_path)
+    (tmp_path / "lock298").write_bytes(LOCK.read_bytes())
+    (tmp_path / "audit298").write_text("{}")
+    with pytest.raises(ValueError):
         validate(tmp_path, tmp_path)
