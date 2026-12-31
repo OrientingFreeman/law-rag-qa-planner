@@ -153,3 +153,50 @@ def test_public_service_cutoff_and_missing_effort():
         ("필요한 조치를", ""),
     ]:
         assert not apply(t.replace(old, new), NOTICE, f)
+
+
+def test_238_counterfactual_on_different_wording():
+    sc = next(a for a in CATALOG if a.relation == "victim_autonomy")
+    s = "반의사불벌죄에서 피해자는 의사능력이 있으면 피고인에 대한 처벌을 원하지 않는다는 의사표시를 혼자서 "
+    assert match(s + "하는 것이 가능하다.", sc)["positive"]
+    assert not match(s + "하지 못한다.", sc)["positive"]
+    assert not match(s.replace("있으면", "없어도") + "할 수 있다.", sc)
+    assert not match(s.replace("피해자는", "피해자의 친족은") + "할 수 있다.", sc)
+
+
+def test_238_lower_court_statement_is_not_confirmation():
+    d = dict(
+        fixture(),
+        kind="판결",
+        summary="",
+        body="【이 유】 원심은 대리인이 신청한 경우라고 보았다. 신청은 무효이다.",
+    )
+    assert not extract(d, replace(spec(), summary=""))
+    assert not extract(d, replace(spec(), summary="", mode="affirmed"))
+
+
+def test_238_replay_lock_and_accounting():
+    from tools.run_subsumption238 import DATA, LOCK, read, base, code, STAGES
+
+    lock = read(LOCK)
+    report = read(DATA / "exam_subsumption238_scores.json")
+    assert lock["baseline"] == digest(read(base.LOCK)) and lock["code"] == code()
+    assert lock["role"] == "development" and report["lock"] == digest(lock)
+    assert set(lock["searches"]) == set(lock["predictions"]) == {"2019", "2020"}
+    for stage in STAGES:
+        r = report["overall"][stage]
+        assert r["answered"] == r["unresolved_per_question"]["0"]
+        assert (
+            sum(int(k) * v for k, v in r["unresolved_per_question"].items())
+            == r["claims"] - r["confirmed"]
+        )
+        assert r["correct"] == sum(y[stage]["correct"] for y in report["years"].values())
+    change = report["transitions"]["232-238"]
+    assert change["lost"] == change["reversed"] == 0
+    assert change["added"] == sum(
+        x["status"].get("proved", 0) for x in report["diagnostics"].values()
+    )
+    for x in report["diagnostics"].values():
+        assert sum(x["entry"].values()) == sum(x["status"].values())
+        for name in ("held", "blocked", "veto"):
+            assert x["entry"].get(name) == x["status"].get(name)
