@@ -2,7 +2,7 @@
 
 import re
 from .exam_live import digest
-from .syntax322_korean import compact, ACTOR, particle
+from .syntax322_korean import compact, ACTOR
 
 NUMBER = re.compile(r"(?:^|\s)(\d+)[.]\s+")
 BLOCK = re.compile(
@@ -31,7 +31,7 @@ def licensed(book, key):
         or row.get("caution")
         or row.get("transition")
         or not key.startswith("cpa.")
-        or BLOCK.search(text(row["text"]))
+        or BLOCK.search(text(NUMBER.split(row["text"])[0]))
     ):
         return
     unit = book.law(key[4:], r".+")
@@ -56,7 +56,11 @@ def numbered(row):
         text(raw[n.end() : marks[i + 1].start() if i + 1 < len(marks) else None])
         for i, n in enumerate(marks)
     ]
-    if not all(values) or len(set(values)) != len(values):
+    if (
+        any(BLOCK.search(v) for v in values)
+        or not all(values)
+        or len(set(values)) != len(values)
+    ):
         return
     for i, value in enumerate(values):
         if (
