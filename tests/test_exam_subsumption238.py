@@ -73,3 +73,23 @@ def test_majority_needs_both_sections_and_a_delimiter():
     ]:
         assert not extract(dict(d, body=d["body"].replace(s, t)), spec())
     assert not extract(dict(d, summary="[반대의견] 신청은 무효이다."), spec())
+
+
+from dataclasses import replace
+from law_rag.reasoning.subsumption_match import match
+
+
+def test_slot_scoped_negation_and_ambiguity():
+    a = replace(spec(), positive="@valid@", negative="@void@")
+    s = "대리인이 신청하면 "
+    assert match(s + "효력이 인정된다.", a)["positive"]
+    assert not match(s + "효력이 없다.", a)["positive"]
+    for t in (
+        "효력이 없을 수 있다",
+        "유효하다고 볼 수 없다",
+        "반드시 유효하다",
+        "무효이다. 예외가 있다",
+    ):
+        assert not match(s + t, a)
+    assert not match(s + "유효하다", replace(a, negative="@valid@"))
+    assert not match("신청하면 유효하다", a)
