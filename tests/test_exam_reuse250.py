@@ -59,3 +59,15 @@ def test_same_page_review(end, status):
     assert compare(r, dict(note, status="ocr_review"), line) == "ocr_review"
     with pytest.raises(ValueError):
         compare(r, note, line + "!")
+
+
+from tools.rank_reuse250 import order
+
+
+def test_rerank_union_and_ties():
+    ranks = dict(bm25=["b", "a"], dense=["c", "b"])
+    scores = dict(b=0.3, a=0.3, c=0.9)
+    assert order(ranks, scores)["legal"] == ["c", "a", "b"]
+    assert ranks["bm25"] == ["b", "a"]
+    with pytest.raises(ValueError):
+        order(ranks, dict(scores, extra=0.9))
