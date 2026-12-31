@@ -1,5 +1,15 @@
+from types import SimpleNamespace
+
 import pytest
+
+from law_rag.reasoning.exam_live import digest
+from law_rag.reasoning.ground262_apply import Apply, principle
+from law_rag.reasoning.ground262_cases import Rule
+from law_rag.reasoning.ground262_cases import constitutional
 from law_rag.reasoning.ground262_cases import split, shared, compact
+from law_rag.reasoning.ground262_graph import Graph, link
+from law_rag.reasoning.ground262_notes import annotate
+from law_rag.reasoning.ground262_statutes import parse
 
 
 def test_quoted_and_nested():
@@ -15,10 +25,6 @@ def test_shared_excludes_ambiguous():
     assert shared("c", doc, p)[0]["kind"] == "의무"
     for bad in ("지원은재량", "지원은의무지원은의무", ""):
         assert not shared("c", dict(doc, reasons=bad), p)
-
-
-from law_rag.reasoning.ground262_statutes import parse
-from law_rag.reasoning.exam_live import digest
 
 
 def law(raw, **extra):
@@ -45,10 +51,6 @@ def test_item_guard_cannot_be_lost():
     assert not list(law(s.replace("2.", "3."), items=True).rules())
     assert not list(law(s.replace("어느 하나", "모두"), items=True).rules())
     assert not list(law(s, items=True, caution=True).rules())
-
-
-from types import SimpleNamespace
-from law_rag.reasoning.ground262_notes import annotate
 
 
 def source():
@@ -93,10 +95,6 @@ def test_annotation_attribution_and_date():
             annotate(b, {}, refs, [bad])
 
 
-from law_rag.reasoning.ground262_graph import Graph, link
-from law_rag.reasoning.ground262_cases import Rule
-
-
 def book(rows=None):
     t = SimpleNamespace(day="2020-01-01", docs={}, held=set())
     return SimpleNamespace(
@@ -130,10 +128,6 @@ def test_constitutional_link_needs_continuity():
     assert link(b, d, r) is None
     with pytest.raises(ValueError):
         link(b, dict(d, reasons=""), r)
-
-
-from law_rag.reasoning.ground262_apply import Apply, principle
-from law_rag.reasoning.ground262_cases import constitutional
 
 
 def test_fact_application():
@@ -206,3 +200,44 @@ def test_scoped_extraction_must_exclude_dissent_and_arguments():
         extract(raw, "8")
     with pytest.raises(ValueError):
         extract(raw.replace("판단", "주장"), "7")
+
+
+def test_other_acts_are_not_local_links():
+    p = law("형법 제12조 및 제14조를 준용한다.")
+    assert p.references == ("unresolved.12.0", "unresolved.14.0")
+    assert not list(p.rules())
+
+
+def test_embedded_sentence_end():
+    from law_rag.reasoning.ground262_apply import sentences
+
+    assert list(sentences("‘기록이다.’라고썼다.결정이다")) == ["‘기록이다.’라고썼다", "결정이다"]
+
+
+def test_application_requires_subject_and_direction():
+    from tools.score_ground262 import applications
+
+    data = {"x": ("evaluation", "a", "modal", "premise", "claim", "entailment")}
+    good = dict(query=digest("claim"), citations=["a"], value=True)
+    for change, status in [
+        ({}, "correct"),
+        (dict(citations=["b"]), "different_source"),
+        (dict(value=False), "reversed"),
+        (dict(value=None, citations=[]), "unresolved"),
+    ]:
+        assert applications(data, {"x": dict(good, **change)})["all"][status] == 1
+    for bad in [{}, {"x": dict(good, value=1)}, {"x": dict(good, query="other")}]:
+        with pytest.raises(ValueError):
+            applications(data, bad)
+
+
+def test_cannot_score_unregistered_code(tmp_path, monkeypatch):
+    from tools import score_ground262 as s
+
+    lock = dict(role="development", version=262, code="stale", baseline=digest(s.read(s.base.LOCK)))
+    monkeypatch.setattr(s, "LOCK", tmp_path / "registered")
+    s.persist(s.LOCK, lock)
+    s.persist(tmp_path / "lock262", lock)
+    monkeypatch.setattr(s, "contrast", lambda *a: pytest.fail("opened scores"))
+    with pytest.raises(ValueError, match="unregistered"):
+        s.score(tmp_path, tmp_path)

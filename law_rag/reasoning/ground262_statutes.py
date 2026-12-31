@@ -86,9 +86,14 @@ def parse(key, row, trace):
         compact(body[m.end() : markers[i + 1].start() if i + 1 < len(markers) else None])
         for i, m in enumerate(markers)
     )
+    # A mixed citation may change the referent of every subsequent article.
+    external = re.search(
+        r"「(?!형사소송법」)|(?:형법|민사소송법|헌법|규칙|특례법|특별법)\s*제", raw
+    )
+    prefix = "unresolved." if external else "cpa."
     refs = tuple(
         dict.fromkeys(
-            "cpa." + a + ("-" + b if b else "") + "." + (p or "0")
+            prefix + a + ("-" + b if b else "") + "." + (p or "0")
             for a, b, p in REFERENCE.findall(raw)
         )
     )

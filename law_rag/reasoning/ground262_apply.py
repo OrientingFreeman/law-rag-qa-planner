@@ -3,9 +3,9 @@
 from collections import defaultdict
 import re
 from .exam_live import digest
-from .ground262_cases import compact
 from .meaning_norm import proof
 from .semantics256_normal import normalize
+from .meaning_clauses import clauses
 from .semantics256_alignment import align, term
 
 # These patterns describe the grammatical roles. Fill all legal nouns at run time.
@@ -89,6 +89,16 @@ def scenario(r):
     return facts
 
 
+def sentences(value):
+    protected = [span for clause in clauses(value) for span in clause.embedded]
+    start = 0
+    for m in re.finditer(r"(?<=다)[.。]", value):
+        if not any(a.start <= m.start() < a.end for a in protected):
+            yield value[start : m.start()]
+            start = m.end()
+    yield value[start:]
+
+
 class Apply:
     def __init__(self, graph):
         self.graph = graph
@@ -113,7 +123,7 @@ class Apply:
 
     def review(self, text):
         value = normalize(text).value
-        parts = re.split(r"(?<=다)[.。]", value)
+        parts = list(sentences(value))
         facts = tuple(parts[:-1])
         effect = parts[-1].removeprefix("이경우") if facts else value
         if not effect:
@@ -147,7 +157,11 @@ class Apply:
             add(key, truth, "facts" if facts else "whole", match.trace())
         if not facts:
             for key in self.principles:
-                add(key, principle(compact(value), self.graph.rules[key]), "principle")
+                add(
+                    key,
+                    principle(re.sub(r"(?<!\d),|,(?!\d)", "", value), self.graph.rules[key]),
+                    "principle",
+                )
         if len({p["truth"] for p in paths}) > 1:
             return []
         return sorted(paths, key=digest)
