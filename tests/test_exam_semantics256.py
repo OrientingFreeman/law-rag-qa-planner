@@ -148,3 +148,40 @@ def test_legacy_endings_do_not_swallow_conditions():
         align("기술적으로 분석할 수 있다.", "기술적으로 분석하는 것이 가능하다.").relation
         == "neutral"
     )
+
+
+from tools.challenge_semantics256 import authored
+from tools.probe_semantics256 import matrix, FILES, REVISION
+from tools.pairs_semantics256 import variants
+
+
+def test_separate_pairs():
+    rows = list(authored())
+    assert len({digest(r[3:5]) for r in rows}) == len(rows) == 36
+    assert all(r[0] == "authored" and r[3] != r[4] for r in rows)
+    probes = list(variants("법원은 7일 이내에 결정문을 교부하여야 한다."))
+    assert {row[0] for row in probes} == {
+        "condition",
+        "actor",
+        "time",
+        "modal",
+        "alternate",
+        "reverse",
+        "exception",
+    }
+
+
+def test_no_annotation_or_classifier_vote():
+    row = next(authored())
+    k = digest(row[3:5])
+
+    def predict(r, label):
+        return matrix({k: r}, dict(model=REVISION, files=FILES, labels={k: label}))[k]
+
+    a = predict(row, "contradiction")
+    b = predict(("other", "x", "time", row[3], row[4], "neutral"), "neutral")
+    assert a["structured"] == b["structured"] == "entailment"
+    with pytest.raises(ValueError):
+        predict(row, None)
+    with pytest.raises(ValueError):
+        predict(row[:3] + ("tampered",) + row[4:], "neutral")
