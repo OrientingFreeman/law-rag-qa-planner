@@ -125,3 +125,60 @@ def test_218_deduplicate_without_mixing_claims_and_cases():
     assert config("2b")["weights"] != config("9b")["weights"]
     with pytest.raises(ValueError):
         list(candidates({}, dict(batch="other")))
+
+
+from law_rag.reasoning.extract_verify import inspect as inspect_claim
+from law_rag.reasoning.ratio_review import Index
+from law_rag.reasoning.doctrine_lineage import Timeline
+from law_rag.reasoning.logic_references import Book
+
+
+def check(q=EXAMPLE, other=None, changes=False, ctx="", role=None, tamper=False):
+    d = court_doc(EXAMPLE)
+    tl = Timeline({"p": d, **(other or {})}, "2019-01-01", [], {})
+    ed = dict(day="2014-01-01", id="v", rows={"cpa.1.0": dict(text="규정")})
+    history = [ed] + ([dict(ed, rows={}, day="2017-01-01")] if changes else [])
+    engine = Index(tl, history, Book(ed, tl.day))
+    (src,) = source_rows("p", d)
+    if tamper:
+        src["link"]["reasons"] = [0, 2]
+    claim = document(q, "claim", role) if role else deterministic(q, "claim")
+    return inspect_claim(engine, src, q, ctx, claim, deterministic(EXAMPLE, "holding"))[0]
+
+
+def test_219_full_scope_can_bridge_only_ordinary_condition():
+    q = EXAMPLE.replace("경우에는", "경우")
+    for s, want in [(q, True), (q.replace("있다", "없다"), False)]:
+        (p,) = check(s)
+        assert p["truth"] is want and p["query"] == digest([s, ""])
+        assert len(p["trace"]) == 2 and p["ids"] == ["p:0", "cpa.1.0"]
+    assert not check(ctx="별도 조건")
+    for r in ([2, 1], [0, 2], [4, 2], [1, 5], [1, 3]):
+        assert not check(role=r)
+    with pytest.raises(ValueError):
+        check(tamper=True)
+
+
+@pytest.mark.parametrize(
+    "a,b",
+    [
+        ("경우에는", "경우에만"),
+        ("있는", "없는"),
+        ("경우에는", "경우에도"),
+        ("신청인", "피고인"),
+        ("법원", "검사"),
+        ("문서", "기록"),
+        ("할 수 있다", "해야 한다"),
+        ("경우에는 ", "경우에는"),
+        ("있다.", "있다. 다만, 허가가 필요하다."),
+    ],
+)
+def test_219_material_edits_are_not_proofs(a, b):
+    assert not check(EXAMPLE.replace(a, b))
+
+
+def test_219_history_and_unranked_counterevidence():
+    assert not check(changes=True)
+    opposite = EXAMPLE.replace("있다", "없다").replace("경우에는", "경우")
+    assert not check(other={"n": dict(court_doc(opposite), ref="2015도3", body="미확인")})
+    assert not check(other={"n": dict(court_doc(opposite), ref="2015도3")})
