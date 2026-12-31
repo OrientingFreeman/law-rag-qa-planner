@@ -59,7 +59,11 @@ class Fresh:
         self.relations = Relations(graph)
         self.expansion = Expansion(book.tl, Authorities(day, laws, {}, {}, {}))
         self.reasoner = Reasoner(graph, book.tl, book.history)
-        statutes = Statutes(book.current, day)
+        edition = max(
+            (v for v in laws.values() if v["law"] == "001671" and v["day"] <= day),
+            key=lambda v: v["day"],
+        )
+        statutes = Statutes(edition, day)
         self.logic = Engine(statutes, book.tl, book.history, notes, dated({}, {}, laws, day))
         self.ratio = Index(book.tl, book.history, statutes)
         self.semantic = Reviewer(book)

@@ -23,3 +23,17 @@ def test_observations_protect_quotes():
     assert len(s.facts) == 1 and s.facts[0].events == ("진술",)
     with pytest.raises(ValueError):
         Scene("甲은 ‘진술하였다.")
+
+
+def test_guard_states():
+    from law_rag.reasoning.trial268_match import status, atom
+
+    yes = atom("피고인이구속되었다")
+    no = atom("피고인은구속되지않았다")
+    assert status(yes, [atom("피고인은구속됐다")]) == "met"
+    assert status(yes, [no]) == "failed"
+    assert status(yes, []) == "missing"
+    assert status(yes, [], {"custody"}) == "dependent"
+    assert status(yes, [yes, no]) == "conflict"
+    assert atom("피고인에게는변호인이없다") == atom("변호인이없다")
+    assert atom("피의자에게는변호인이없다") != atom("변호인이없다")
