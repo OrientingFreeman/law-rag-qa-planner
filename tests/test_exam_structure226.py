@@ -110,3 +110,89 @@ def test_224_no_inversion_of_exception():
         )
         is None
     )
+
+
+from law_rag.reasoning.meaning_norm import Unit, statutes, Norms, projected, exclusion, objection
+from tools.prepare_structure226 import decode, SOURCES
+
+
+def unit(k, t):
+    return Unit(k, t, "fixture", "2016-01-01")
+
+
+def test_225_dated_paragraph_and_references():
+    def version(day):
+        return dict(
+            law="005988",
+            day=day,
+            rows={"1.0": "법원은 기록을 제출해야 한다.", "2.0": "전항의 신청은 허용된다."},
+            id="r",
+        )
+
+    old = version("2016-01-01")
+    assert not statutes([old], "2015-01-01")
+    with pytest.raises(ValueError):
+        statutes([old, old], "2017-01-01")
+    units = statutes([old], "2019-01-01")
+    assert not list(Norms(units).match(old["rows"]["2.0"]))
+    assert list(Norms(units).match(old["rows"]["1.0"]))[0][1] == 222
+    with pytest.raises((ValueError, KeyError)):
+        decode(SOURCES[0], b"<html></html>")
+
+
+def test_225_timing_and_item_not_interchangeable():
+    u = unit(
+        "r.x",
+        "상소 중의 사건에 관한 피고인의 구속, 보석, 구속집행정지의 결정은 소송기록이 도달하기까지는 원심법원이 이를 하여야 한다.",
+    )
+    s = "상소 중의 사건에 관한 피고인 구속의 결정은 소송기록이 도달하기까지는 원심법원이 해야 한다."
+    assert projected(s, u)["truth"]
+    for q in (
+        s.replace("구속", "이송"),
+        s.replace("원심", "상소"),
+        s.replace("도달하기까지는", "도달하면"),
+        s.replace("해야 한다", "할 수 있다"),
+    ):
+        assert not projected(q, u)
+
+
+def test_225_exclusion_is_explicit_and_exact():
+    u = {
+        "cpa.310.0": unit(
+            "cpa.310.0",
+            "피고인의 자백이 그 피고인에게 불이익한 유일의 증거인 때에는 이를 유죄의 증거로 하지 못한다.",
+        ),
+        "summary.10": unit(
+            "summary.10",
+            "제10조(증거능력) 즉결심판절차에 있어서는 형사소송법 제310조, 제312조제3항 및 제313조의 규정은 적용하지 아니한다.",
+        ),
+    }
+    q = "형사소송법 제310조는 즉결심판절차에 적용된다."
+    assert (
+        exclusion(q, u)["truth"] is False
+        and exclusion(q.replace("적용된다", "적용되지 않는다"), u)["truth"]
+    )
+    assert not exclusion(q.replace("310", "311"), u)
+    assert not exclusion(
+        q, dict(u, **{"summary.10": unit("x", u["summary.10"].text.replace("310조", "310조제2항"))})
+    )
+
+
+def test_225_proviso_overrides_general_permission():
+    r = "법 제296조제1항의 규정에 의한 이의신청은 법령의 위반이 있거나 상당하지 아니함을 이유로 하여 이를 할 수 있다. 다만, 법 제295조의 규정에 의한 결정에 대한 이의신청은 법령의 위반이 있음을 이유로 하여서만 이를 할 수 있다."
+    units = {
+        "r.135-2.0": unit("r.135-2.0", r),
+        "cpa.296.1": unit(
+            "cpa.296.1", "검사, 피고인 또는 변호인은 증거조사에 관하여 이의신청을 할 수 있다."
+        ),
+        "cpa.295.0": unit(
+            "cpa.295.0",
+            "법원은 제294조 및 제294조의2의 증거신청에 대하여 결정을 하여야 하며 직권으로 증거조사를 할 수 있다.",
+        ),
+    }
+    q = "검사, 피고인 또는 변호인은 증거신청에 대한 법원의 결정에 대하여 법령의 위반이 있는 경우에 이의신청을 할 수 있다."
+    assert objection(q, units)["truth"]
+    assert not objection(q.replace("있는", "있거나 상당하지 아니한"), units)["truth"]
+    assert not objection(q.replace("법원", "검사"), units)
+    del units["cpa.295.0"]
+    assert not objection(q, units)
