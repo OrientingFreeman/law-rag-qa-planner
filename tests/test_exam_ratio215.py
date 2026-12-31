@@ -7,6 +7,7 @@ def case(text, body=None):
         day="2015-01-01",
         ref="2014도1",
         kind="판결",
+        refs="",
         summary=text,
         body="【이 유】" + (body or text),
         articles="형사소송법 제1조",
@@ -96,3 +97,76 @@ def test_213_appeal_duration_and_direction():
     assert differences(f, proposition(q.replace("피고인만", "검사만"))) == ["actor"]
     assert differences(f, proposition(q.replace("항소심", "상고심"))) == ["phase"]
     assert differences(f, proposition(q.replace("동일한", "낮은"))) != []
+
+
+from law_rag.reasoning.logic_references import Book
+from law_rag.reasoning.doctrine_lineage import Timeline
+from law_rag.reasoning.ratio_review import Index
+
+
+def edition(day="2014-01-01", text="현행 규정"):
+    return dict(day=day, id=day, rows={"cpa.1.0": dict(text=text, caution=False, items=False)})
+
+
+def engine(docs, history=None, warnings=None):
+    t = Timeline(docs, "2019-01-01", [], warnings or {})
+    ed = edition()
+    return Index(t, history or [ed], Book(ed, t.day))
+
+
+Q = "신청이 있는 경우에는 법원은 신청인에게 해당 문서를 송부할 수 있다."
+N = Q.replace("있다", "없다")
+
+
+def test_214_every_rule_checked_even_outside_top_k():
+    docs = {"p": case(Q), "n": dict(case(N), ref="2014도2")}
+    e = engine(docs)
+    for limit in (0, 1, 10):
+        results, a = e.inspect(Q, limit=limit)
+        assert not results and a["result"] == "counterevidence" and a["matched"] == 2
+    for q in [Q, N]:
+        results, a = engine({"p": case(Q)}).inspect(q, limit=0)
+        assert results[0]["truth"] is (q == Q)
+        assert a["accepted"] == 1 and not a["candidates"]
+
+
+def test_214_temporal_holds_and_changed_law():
+    src = {"p": case(Q)}
+    for history in (
+        [edition("2016-01-01")],
+        [edition(), edition("2016-01-01", "개정"), edition("2017-01-01")],
+        [edition(), edition(text="다른 내용")],
+    ):
+        assert not engine(src, history).inspect(Q)[0]
+    assert not engine(src, warnings={"2014도1": "2018-01-01"}).inspect(Q)[0]
+    assert not engine({"p": dict(case(Q), day="2021-01-01")}).inspect(Q)[0]
+    assert not engine({"p": case(Q), "n": dict(case(N), day="2015-02-01")}).inspect(Q)[0]
+
+
+def test_214_later_distinction_or_unbound_context_blocks_proof():
+    later = dict(
+        case("대법원 2014도1 판결은 사안이 달라 적용하기에 적절하지 않다."),
+        day="2018-01-01",
+        ref="2018도2",
+    )
+    e = engine({"p": case(Q), "new": later})
+    assert e.inspect(Q)[1]["blocked"]
+    assert engine({"p": case(Q)}).inspect(Q, "기타 조건")[0] == []
+
+
+def test_214_endpoint_keeps_each_condition_and_its_authority():
+    text = "검사가 신청한 경우에는 법원의 별도 결정으로 정해진 처분이 허용된다."
+    d = case("[1] 다른 규정이다. [2] " + text, "다른 규정이다. " + text)
+    d["articles"] = "[1] 민법 제2조 / [2] 형사소송법 제1조"
+    (rule,) = compile_case("p", d)
+    assert rule.target == "cpa.1.0" and rule.frame.issue == "terminal"
+    assert match(text.replace("허용된다", "허용되지 않는다"), "", rule)[0]["truth"] is False
+    assert match(text.replace("경우에는", "경우에만"), "", rule)[0] is None
+    assert not list(compile_case("p", dict(d, articles="[1] 형사소송법 제1조 / [2] 민법 제2조")))
+
+
+def test_214_opposite_summary_without_a_verified_body_only_vetoes():
+    opposite = dict(case(N, "원문 대조 불가."), ref="2015도3")
+    result, a = engine({"p": case(Q), "other": opposite}).inspect(Q, limit=0)
+    assert not result and a["blocked"] == [("other", "opposite_summary")]
+    assert not engine({"other": opposite}).inspect(N)[0]

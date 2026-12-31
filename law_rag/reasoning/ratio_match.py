@@ -1,7 +1,7 @@
 """One proposition, its fact frame, and full-scope authority comparisons."""
 
 import re
-from .ratio_scope import frame, direct
+from .ratio_scope import frame, direct, endpoint
 from .doctrine_frames import readings
 from .exam_live import digest
 
@@ -67,7 +67,7 @@ def proposition(text):
             comparison="중하지않음" if m[3] == "중하지않더라도" else "중함",
             base="원판결",
         )
-    return direct(s)
+    return direct(s) or endpoint(s)
 
 
 def differences(a, b):

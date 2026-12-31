@@ -150,18 +150,22 @@ def direct(text):
 def compile_case(key, doc):
     if not doc["summary"] or "형사소송법" not in doc["articles"]:
         return
-    body = reasons(doc)
-    if not body:
-        return
+    body = None
     for n, raw in sections(doc["summary"]):
         p = readings(raw)
         if len(p) > 2000 or not p.endswith("다") or DANGER.search(p):
             continue
         rules = list(typed(p))
         # No arbitrary bridge to one of several possible authorities.
-        single = re.fullmatch(r"형사소송법제(\d+)조(?:제(\d+)항)?", readings(doc["articles"]))
-        if single and (simple := direct(p)):
-            rules.append((p, f"cpa.{single[1]}.{single[2] or '0'}", simple))
+        target = citation(doc, n)
+        if target and (simple := direct(p) or endpoint(p)):
+            rules.append((p, target, simple))
+        if not rules:
+            continue
+        if body is None:
+            body = reasons(doc)
+            if not body:
+                return
         for anchor, target, f in rules:
             # In a general conditional about the lower court, the role is material.
             # It is not a finding about the particular lower court judgment.
@@ -171,7 +175,10 @@ def compile_case(key, doc):
             if FACT.search(checked):
                 continue
             _, a, para = target.split(".")
-            if not re.search("제" + a + r"조(?!의\d)", readings(doc["articles"])):
+            if not re.search(
+                "제" + (a.replace("-", "조의") if "-" in a else a + r"조(?!의\d)"),
+                readings(doc["articles"]),
+            ):
                 continue
             item = bind(key, doc, n, p, anchor, body)
             if item:
@@ -183,3 +190,63 @@ def verify_rule(rule, doc):
     if rule not in compile_case(rule.location.source, doc):
         raise ValueError("unbound interpretation")
     return dict(trace, rule=rule.fingerprint(), rationale=rule.rationale)
+
+
+ENDPOINTS = {
+    "membership": ("에해당한다", "에해당하지않는다"),
+    "effect": ("효력이있다", "효력이없다"),
+    "admissible": ("증거능력이있다", "증거능력이없다"),
+    "necessary": ("필요가있다", "필요가없다"),
+    "lawful": ("적법하다", "위법하다"),
+    "allowed": ("허용된다", "허용되지않는다"),
+    "recognized": ("인정된다", "인정되지않는다"),
+    "valid": ("유효하다", "무효이다"),
+    "possible": ("될수있다", "될수없다"),
+    "determination": ("라고볼수있다", "라고볼수없다"),
+}
+BOUNDARY = re.compile(
+    "경우에는|때에는|라면|다면|경우에도|없는한|경우에만|때에만|한이상|하면서도|하더라도"
+)
+
+
+def endpoint(text):
+    """Conservative full-antecedent index. No weakening or substituted party."""
+    if (
+        not 24 <= len(text) <= 520
+        or FACT.search(text)
+        or BACK.search(text)
+        or DANGER.search(text)
+        or re.search(
+            "사례|사안|[.]|다만|그러나|원심|이경우|그경우|전항|각호|해당여부|반드시|무조건|위와같|기록에|판시|주장|변경전",
+            text,
+        )
+    ):
+        return
+    for name, ends in ENDPOINTS.items():
+        for idx, end in enumerate(ends):
+            if not text.endswith(end):
+                continue
+            core = text[: -len(end)]
+            marks = list(BOUNDARY.finditer(core))
+            pos = marks[-1].end() if marks else 0
+            if not core[pos:] or core.endswith(("아니", "않", "못", "일부만")):
+                return
+            if re.search("있고|없고|있으나|없으나|하면서|하지만|거나|또는|것이아니라", core[pos:]):
+                return
+            axes = dict(predicate=core[pos:], effect=name)
+            if pos:
+                axes["condition"] = core[:pos]
+            return frame("terminal", idx == 0, **axes)
+
+
+def citation(doc, number):
+    # Korean Supreme Court metadata separates issue-specific references with slashes.
+    items = list(sections(doc["articles"]))
+    part = dict(items).get(number)
+    if part is None and len(items) == 1 and items[0][0] == 0:
+        part = items[0][1]
+    if not part:
+        return
+    m = re.fullmatch(r"형사소송법제(\d+)조(?:의(\d+))?(?:제(\d+)항)?", readings(part.rstrip(" /")))
+    if m:
+        return "cpa." + m[1] + ("-" + m[2] if m[2] else "") + "." + (m[3] or "0")
