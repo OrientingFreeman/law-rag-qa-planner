@@ -130,3 +130,38 @@ def test_signed_chain_blocks_cycles_and_opposite_premises():
     ]:
         with pytest.raises(ValueError):
             check_steps(steps, {"s"})
+
+
+def test_project_requires_every_independent_proof():
+    from law_rag.reasoning.integrated274_isolation import project, isolated
+
+    layout = Split(
+        "single",
+        tuple("abcd"),
+        tuple("ABCD"),
+        tuple(tuple(i == j for i in range(4)) for j in range(4)),
+    )
+    data = dict(day="2020-01-01", claim="A", context="공통 사실")
+    q = isolated("옳은 것은? ㄱ. A ㄴ. B", layout, data)
+    assert q.context == data["context"] and q.text == "A"
+    checks = [
+        dict(
+            claim=c,
+            label=l,
+            state="TRUE" if c == "B" else "FALSE",
+            proofs=[dict(truth=c == "B", ids=["s"], hashes=["h"], trace=[dict(id="s")])],
+        )
+        for c, l in zip(layout.claims, layout.labels)
+    ]
+    assert project(layout, checks) == 2
+    for field in (
+        dict(proofs=[]),
+        dict(review=True),
+        dict(state="CONFLICT"),
+        dict(state="UNKNOWN"),
+    ):
+        assert project(layout, [dict(checks[0], **field), *checks[1:]]) is None
+    with pytest.raises(ValueError):
+        project(layout, [checks[0], *checks[:-1]])
+    with pytest.raises(ValueError):
+        project(layout, checks[:-1])
