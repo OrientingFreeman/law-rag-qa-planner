@@ -58,3 +58,30 @@ def test_preserve_exceptions_and_quoted_content():
     assert "열람할의무가있다" in normalize(s).value
     assert "없는한" in normalize(s).value
     assert normalize("의무가 없다").value != normalize("할 수 없다").value
+
+
+from law_rag.reasoning.semantics256_alignment import align, resolve
+
+
+@pytest.mark.parametrize(
+    "other,result",
+    [
+        ("법원은 7일 이내에 서류를 교부할 의무가 있다.", "entailment"),
+        ("법원은 7일 이내에 서류를 교부할 의무가 없다.", "contradiction"),
+        ("법원은 7일 이내에 서류를 교부할 수 있다.", "neutral"),
+        ("검사는 7일 이내에 서류를 교부해야 한다.", "neutral"),
+        ("법원은 8일 이내에 서류를 교부해야 한다.", "neutral"),
+        ("법원은 7일 이내에 기록을 교부해야 한다.", "neutral"),
+        ("법원은 특별한 사정이 없는 한 7일 이내에 서류를 교부해야 한다.", "conditional"),
+        ("법원은 7일 이내에 서류만을 교부하여야 한다.", "neutral"),
+    ],
+)
+def test_same_scope(other, result):
+    assert align("법원은 7일 이내에 서류를 교부하여야 한다.", other).relation == result
+
+
+def test_conflicting_authorities():
+    assert resolve(["contradiction", "entailment", "entailment"]) == "conflict"
+    assert resolve([]) == "neutral"
+    with pytest.raises(ValueError):
+        resolve(["True"])
