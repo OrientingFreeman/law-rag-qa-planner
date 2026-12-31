@@ -211,3 +211,28 @@ def test_no_unsealed_scoring(tmp_path, monkeypatch):
     monkeypatch.setattr(s, "contrast", lambda *a: pytest.fail("opened held scores"))
     with pytest.raises(ValueError, match="unregistered"):
         s.score(tmp_path, tmp_path)
+
+
+def test_registered_results():
+    from tools.run_semantics256 import LOCK, DATA, code, base, read
+
+    lock = read(LOCK)
+    result = read(DATA / "exam_semantics256_scores.json")
+    assert result["lock"] == digest(lock)
+    assert lock["code"] == code() and lock["baseline"] == digest(read(base.LOCK))
+    assert lock["role"] == "development" and set(lock["predictions"]) == {"2019", "2020"}
+    before = read(DATA / "exam_reuse250_scores.json")
+    assert result["overall"]["250"] == before["overall"]["250"]
+    for year, detail in result["diagnostics"].items():
+        row = result["years"][year]["256"]
+        assert row["claims"] == sum(detail["direct"].values())
+        assert row["answered"] == row["unresolved_per_question"]["0"]
+        r = detail["regression"]
+        assert r["pairs"] == before["diagnostics"][year]["perturbations"]["pairs"]
+        assert r["pairs"] == sum(sum(c.values()) for c in r["by_kind"].values())
+    assert result["contrast"]["evaluation"]["all"]["pairs"] >= 300
+    for rows in result["contrast"].values():
+        for key, total in rows["all"].items():
+            assert total == sum(row[key] for name, row in rows.items() if name != "all")
+        assert not rows["all"]["structured_unsafe"]
+        assert not rows["all"]["structured_reversal"]
