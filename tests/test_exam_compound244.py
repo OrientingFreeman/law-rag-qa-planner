@@ -40,3 +40,23 @@ def test_240_no_converse_or_vacuous_entailment():
     assert decide(rule, "other", rows) is None
     assert decide(rule, "same", [p("a", False), p("b", True)]) is None
     assert not decide(Formula(either(a, b)), "same", [p("a", True)])
+
+
+from law_rag.reasoning.compound_exceptions import Provision, resolve
+
+
+def test_241_no_default_when_exception_unknown():
+    p = lambda k, v: Support(k, v, (k,), "s")
+    restore = Provision(True, ("section3",), atom("restored"))
+    other = Provision(False, ("section2",), atom("excluded"), (restore,))
+    general = Provision(True, ("section1",), atom("eligible"), (other,))
+    rows = [p("eligible", True)]
+    assert not resolve("grant", "s", general, rows)
+    assert resolve("grant", "s", general, rows + [p("excluded", False)]).value
+    rows.append(p("excluded", True))
+    assert not resolve("grant", "s", general, rows)
+    assert not resolve("grant", "s", general, rows + [p("restored", False)]).value
+    r = resolve("grant", "s", general, rows + [p("restored", True)])
+    assert r.value and "section3" in r.evidence
+    conflict = Provision(True, ("other",), atom("eligible"), (other, restore))
+    assert not resolve("grant", "s", conflict, rows + [p("restored", True), p("restored", False)])
