@@ -36,3 +36,23 @@ def test_shared_course_requires_operator_clinic_and_period():
     assert grounds(compare(clinic()))[0] is True
     for s in (clinic(owner="乙"), clinic(hospital="X병원"), clinic(date="2017. 3. 2.")):
         assert grounds(compare(s)) is None
+
+
+def test_no_partial_or_misbound_evidence():
+    from law_rag.reasoning.cases286_evidence import complete, Formula, both, atom
+    from law_rag.reasoning.integrated274_core import Query
+    from law_rag.reasoning.integrated274_proof import validate
+
+    q = Query("진술", "2016-02-03", context="공통 사실")
+    form = Formula(both(atom("act"), atom("record")))
+    unit = dict(id="s", hash="h", day="2015-01-01")
+    a = ("act", False, [unit])
+    b = ("record", True, [unit])
+    assert not complete(q, "test", form, [a])
+    assert not complete(q, "test", form, [a, b, ("act", True, [unit])])
+    assert not complete(q, "test", form, [a, ("record", True, [])])
+    p = complete(q, "test", form, [a, b])[0]
+    assert p["truth"] is False
+    validate(q, p)
+    with pytest.raises(ValueError):
+        validate(Query(q.text, q.day, context="다른 사실"), p)
