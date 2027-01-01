@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Keep common evidence checks and run all exam suites in one isolated environment.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+rev=$(git rev-parse --verify --end-of-options "${1:-HEAD}^{commit}")
+git show "$rev:tools/test_evidence_server.sh" | bash -s -- "$rev"
+(
+    scratch=$(mktemp -d)
+    trap 'rm -rf -- "$scratch"' EXIT
+    mkdir "$scratch/src"
+    git archive "$rev" | tar -xf - -C "$scratch/src"
+    cd "$scratch/src"
+    unset PYTHONPATH PYTHONHOME PYTEST_ADDOPTS PYTEST_PLUGINS
+    export LAW_RAG_ENV_FILE=/dev/null LAW_RAG_LLM_PROVIDER=deterministic
+    export PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONNOUSERSITE=1
+    python3 -m venv "$scratch/venv"
+    py="$scratch/venv/bin/python"
+    "$py" -m pip --disable-pip-version-check install -q 'pytest>=8,<10' 'python-dotenv>=1,<2'
+    "$py" -m pytest -q -rs tests/test_exam_*.py
+)
+printf 'PASS 427-432 %s\n' "$rev"
