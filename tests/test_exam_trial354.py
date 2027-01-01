@@ -1,7 +1,6 @@
 """349-354. Synthetic claims and dated sources only. No papers or keys."""
 
 from types import SimpleNamespace as NS
-from pathlib import Path
 import pytest
 
 from tools import prepare_trial354 as prep, run_trial354 as run, score_trial354 as score
@@ -56,7 +55,7 @@ def book(changed=False):
     )
 
 
-def test_gate():
+def test_gate(tmp_path):
     with pytest.raises(ValueError):
         prep.paper(b"missing")
     with pytest.raises(ValueError):
@@ -64,7 +63,7 @@ def test_gate():
     with pytest.raises(ValueError):
         list(prep.requests([ROW, ROW], prep.DAY))
     with pytest.raises(ValueError):
-        run.run(None, None, None, Path("/tmp"), 2018)
+        run.run(None, None, None, tmp_path, 2018)
 
 
 def test_isolation():
@@ -176,3 +175,44 @@ def test_registered(tmp_path):
     run.persist(tmp_path / "lock354", dict(lock, transfer=2020))
     with pytest.raises(ValueError, match="unregistered"):
         score.validate(tmp_path, tmp_path)
+
+
+def test_stop_alignment():
+    from tools.report_transfer_stops import breakdown
+
+    group = list(prep.requests([ROW], prep.DAY))[0][1]
+    checks = [
+        dict(label=label, claim=key, query=q.key, state="UNKNOWN", stop="unresolved")
+        for label, key, q in group
+    ]
+    record = dict(
+        paper=prep.digest([ROW]),
+        info=dict(day=prep.DAY),
+        records=dict(standalone=[dict(checks=checks)]),
+    )
+    result = breakdown([ROW], prep.DAY, record)
+    assert result["stops"] == {"unresolved": 4}
+    assert sum(result["unresolved_syntax"].values()) == 4
+    checks.reverse()
+    with pytest.raises(ValueError, match="proposition"):
+        breakdown([ROW], prep.DAY, record)
+
+
+def test_published_totals_match_frozen_inputs():
+    data = run.span.DATA
+    scores = run.core.read(data / "exam_trial354_scores.json")
+    stops = run.core.read(data / "exam_trial354_stops.json")
+    assert scores["lock"] == stops["lock"] == run.digest(run.core.read(run.LOCK))
+    for year in run.YEARS:
+        arm = scores["years"][str(year)]["standalone"]
+        reasons = stops["years"][str(year)]
+        assert sum(reasons["stops"].values()) == arm["claims"]
+        assert reasons["stops"].get("proved", 0) == arm["confirmed"]
+        assert (
+            sum(reasons["unresolved_syntax"].values()) == reasons["stops"]["unresolved"]
+        )
+        assert arm["answered"] <= arm["unresolved_per_question"].get("0", 0)
+    assert sum(scores["barriers"].values()) == 38
+    assert (
+        sum(scores["recovered"].values()) <= scores["transitions"]["reduced"]["added"]
+    )
