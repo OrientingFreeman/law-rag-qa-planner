@@ -1,0 +1,206 @@
+{
+  "2014": {
+    "added_signed_leaves": {
+      "class.false": 1,
+      "scope.false": 1
+    },
+    "condition_cohort": {
+      "confirmed": 2,
+      "parsed": 10,
+      "segmented": 36,
+      "total": 37
+    },
+    "condition_features": {
+      "alternative": 4,
+      "even": 8,
+      "multiple_actors": 2,
+      "multiple_effects": 2,
+      "negative_premise": 10,
+      "nested": 11,
+      "only": 1,
+      "ordinary": 31,
+      "sequence": 4,
+      "time": 10
+    },
+    "condition_stops": {
+      "different_effect": 1,
+      "no_effect": 26,
+      "no_eligible_source": 6,
+      "no_frame": 1,
+      "no_hit": 1
+    },
+    "distance": {
+      "0": 4,
+      "1": 1,
+      "2": 1,
+      "3": 7,
+      "4": 6,
+      "6": 1
+    },
+    "held_after_proof": {},
+    "leaf_candidates": {
+      "allowed": 33,
+      "class": 23,
+      "duty": 7,
+      "later_only_single": 78,
+      "permission": 282,
+      "prior_dismissal": 78,
+      "scope": 103
+    },
+    "leaf_outcomes": {
+      "allowed.no_eligible_source": 1,
+      "class.bound": 1,
+      "class.no_eligible_source": 1,
+      "class.no_hit": 1,
+      "duty.no_eligible_source": 1,
+      "later_only_single.no_eligible_source": 1,
+      "permission.different_effect": 1,
+      "permission.no_eligible_source": 1,
+      "prior_dismissal.no_eligible_source": 1,
+      "scope.bound": 1,
+      "scope.no_eligible_source": 1
+    },
+    "leaf_screens": {
+      "different_effect": 8,
+      "different_issue": 329,
+      "opportunity": 1,
+      "review": 57,
+      "sections": 208,
+      "separate_acts": 1
+    },
+    "near_complete": {
+      "ordered+unsupported": 1,
+      "unsupported": 1
+    },
+    "near_markers": {
+      "nominal_or_passive": 2,
+      "other": 1,
+      "reference": 1
+    },
+    "pending_by_category": {
+      "missing": 1,
+      "no_eligible_source": 8,
+      "no_hit": 6,
+      "ordered": 7,
+      "scope": 4,
+      "temporal": 1,
+      "unsupported": 27
+    },
+    "pending_claims": 54,
+    "pending_markers": {
+      "classification": 15,
+      "condition": 35,
+      "nominal": 28,
+      "passive": 14
+    },
+    "pending_questions": 16,
+    "questions": 20,
+    "remaining_in_improved_questions": {
+      "2": 1,
+      "3": 1
+    },
+    "unparsed_condition_features": {
+      "alternative": 3,
+      "corroboration": 3,
+      "even": 5,
+      "excluded_expression": 14,
+      "multiple_actors": 2,
+      "multiple_effects": 2,
+      "negative_premise": 7,
+      "nested": 8,
+      "ordinary": 23,
+      "other_ending": 16,
+      "proof_burden": 3,
+      "sequence": 2,
+      "time": 7
+    }
+  },
+  "2019": {
+    "added_signed_leaves": {},
+    "condition_cohort": {},
+    "condition_features": {},
+    "condition_stops": {},
+    "distance": {
+      "0": 19,
+      "1": 1
+    },
+    "held_after_proof": {},
+    "leaf_candidates": {},
+    "leaf_outcomes": {},
+    "leaf_screens": {},
+    "near_complete": {
+      "scope": 1
+    },
+    "near_markers": {
+      "alternatives": 1,
+      "named_scenario": 1,
+      "nominal_or_passive": 1,
+      "reference": 1
+    },
+    "pending_by_category": {
+      "scope": 1
+    },
+    "pending_claims": 1,
+    "pending_markers": {
+      "nominal": 1,
+      "passive": 1
+    },
+    "pending_questions": 1,
+    "questions": 20,
+    "remaining_in_improved_questions": {},
+    "unparsed_condition_features": {}
+  },
+  "2020": {
+    "added_signed_leaves": {},
+    "condition_cohort": {
+      "segmented": 1,
+      "total": 1
+    },
+    "condition_features": {
+      "even": 1,
+      "negative_premise": 1,
+      "nested": 1,
+      "ordinary": 1,
+      "sequence": 1,
+      "time": 1
+    },
+    "condition_stops": {
+      "no_effect": 1
+    },
+    "distance": {
+      "0": 19,
+      "1": 1
+    },
+    "held_after_proof": {},
+    "leaf_candidates": {},
+    "leaf_outcomes": {},
+    "leaf_screens": {},
+    "near_complete": {
+      "unsupported": 1
+    },
+    "near_markers": {
+      "multiple_guards": 1,
+      "nominal_or_passive": 1
+    },
+    "pending_by_category": {
+      "unsupported": 1
+    },
+    "pending_claims": 1,
+    "pending_markers": {
+      "condition": 1,
+      "nominal": 1
+    },
+    "pending_questions": 1,
+    "questions": 20,
+    "remaining_in_improved_questions": {},
+    "unparsed_condition_features": {
+      "even": 1,
+      "excluded_expression": 1,
+      "negative_premise": 1,
+      "nested": 1,
+      "ordinary": 1,
+      "sequence": 1,
+      "time": 1
+    }
+  }
+}
