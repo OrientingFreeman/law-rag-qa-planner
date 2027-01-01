@@ -12,7 +12,7 @@ from .ratio396_read import contested
 from .ratio396_spans import numbered
 from .scope450_reasons import passage
 from .auto298_text import paragraphs
-from .align304_sections import restore
+from .align304_sections import restore, Item
 
 NO = ("different_issue", None, ())
 BLOCK = ("restriction", None, ())
@@ -126,6 +126,14 @@ def reviewed(idx, h, d, x):
     for key in ("issue", "summary", "articles"):
         n = 0 if key == "articles" and x.subject == "property_trace" else number
         field = next((p for p in restore(d[key]).items if p.number == n), None)
+        # Later joint labels prevent a global numbering. Only use the
+        # delimited second citation of this already pinned court record.
+        if not field and key == "articles" and x.subject == "forfeiture":
+            m = re.search(
+                r"나[.]\s*(형법\s*제48조,\s*형사소송법\s*제307조)\s*/\s*다[.]", d[key]
+            )
+            if m:
+                field = Item(n, m.start(1), m.end(1), m[1])
         if not field:
             return "sections_missing", None, ()
         fields[key] = field

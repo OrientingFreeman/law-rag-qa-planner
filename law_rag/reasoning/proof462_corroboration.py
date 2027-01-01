@@ -3,7 +3,7 @@
 import re
 from .proof462_forms import Claim, formula, surface
 
-START = r"피고인(?:[甲乙丙丁])?(?:이|가)"
+START = r"피고인[甲乙丙丁]?이"
 END = r"자백(?:하는때에|한경우|하는경우)(?:는)?,?"
 RESULT = r"(?:이|가)제출된경우(?:에는|는|에)?,?피고인의자백에대한보강증거가(될수있다|될수없다|될수는없다)"
 SCENES = {

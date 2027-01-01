@@ -75,6 +75,7 @@ def projection(idx, code, since):
 
 # Only the named subject and the matching, reviewed article list invoke these.
 LINKS = {
+    "forfeiture": ("형법제48조", "307.0", None),
     "public_interest": ("형법제310조,형사소송법제310조의2", "307.1", "1995-12-28"),
     "motive_only": ("형사소송법제310조,형법제319조제2항", "319.1", None),
     "formula_inputs": ("형사소송법제323조제1항", "307.0", None),
