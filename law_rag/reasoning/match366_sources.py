@@ -22,7 +22,7 @@ def statute(book, key, parse):
 def dependencies(book, doc, item, frame):
     # Identify the actual paragraph rather than projecting a change to an
     # unrelated provision or an earlier summary item onto this issue.
-    cited = references_for(doc["articles"], item.number)
+    cited = references_for(doc["articles"], item.number).rstrip(" /")
     refs = references(cited, 0)
     issue = surface(references_for(doc["issue"], item.number))
     if not refs or not issue:
