@@ -30,7 +30,7 @@ def read(raw):
 
 def referral(idx, since):
     pair = statute(idx, "cpa.65.0")
-    if not pair or not "2009-10-08" <= idx.book.day < "2021-01-01":
+    if not pair or not "2014-07-01" <= idx.book.day < "2021-01-01":
         return
     chain = [v for v in idx.laws.get("cpa", ()) if v.day <= idx.book.day]
     start = max((v.day for v in chain if v.day <= since), default=None)
@@ -105,7 +105,7 @@ def check(idx, h, x):
             return s.startswith(
                 NEW
                 + "는바(형사소송법제65조,민사소송법제182조),"
-                + note[len(NEW + "다.") :]
+                + note[len(NEW + "다.따라서") :]
                 + "(대법원"
             ) and s.endswith("결정참조)")
 
@@ -123,7 +123,7 @@ def check(idx, h, x):
     )
 
 
-def paired(checks, x):
+def paired(checks):
     # Both historical effect and current addressee must be verified.
     if any(s == "restriction" for s, _, _ in checks):
         return checks
