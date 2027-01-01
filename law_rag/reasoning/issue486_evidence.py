@@ -16,6 +16,14 @@ SUBMIT = {
 WRITING = {
     "cpa.313.1": "전2조의규정이외에피고인또는피고인이아닌자가작성한진술서나그진술을기재한서류로서그작성자또는진술자의자필이거나그서명또는날인이있는것은공판준비나공판기일에서의그작성자또는진술자의진술에의하여그성립의진정함이증명된때에는증거로할수있다.단,피고인의진술을기재한서류는공판준비또는공판기일에서의그작성자의진술에의하여그성립의진정함이증명되고그진술이특히신빙할수있는상태하에서행하여진때에한하여피고인의공판준비또는공판기일에서의진술에불구하고증거로할수있다"
 }
+# Act 14179 applies to new prosecutions. Only the shared handwritten
+# statement predicate is used. Refuse case-specific or digital inquiries.
+MEDIA = "(피고인또는피고인아닌자가작성하였거나진술한내용이포함된문자·사진·영상등의정보로서컴퓨터용디스크,그밖에이와비슷한정보저장매체에저장된것을포함한다.이하이조에서같다)"
+AMENDED = {
+    "cpa.313.1": WRITING["cpa.313.1"].replace(
+        "있는것은공판", "있는것" + MEDIA + "은공판"
+    )
+}
 PENAL = "형법제41조제9호,제48조제2항,제49조"
 
 
@@ -43,7 +51,7 @@ def document(idx, x):
     if x.subject == "authorship":
         # Preserve the statutory manner of establishing authenticity. This
         # says nothing about the truth of the writing or its trustworthiness.
-        expected.update(WRITING)
+        expected.update(AMENDED if idx.book.day >= "2016-05-29" else WRITING)
     elif x.subject != "document" or x.action != "bearer":
         return NO
     laws = provisions(idx, expected)
