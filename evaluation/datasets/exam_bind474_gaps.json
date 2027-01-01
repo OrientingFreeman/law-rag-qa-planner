@@ -1,0 +1,246 @@
+{
+  "2014": {
+    "added_by_reading": {
+      "absence": 1,
+      "blanket": 1,
+      "lending": 1
+    },
+    "added_signed_leaves": {
+      "bearer.false": 1,
+      "concurrence.true": 1,
+      "permission.false": 1,
+      "reach.true": 1
+    },
+    "checked_subjects": {
+      "absence.bearer.bound": 1,
+      "ideal.reach.bound": 1,
+      "lending.concurrence.bound": 1,
+      "unqualified.permission.bound": 1
+    },
+    "completed_requiring_sole_proof": {
+      "absence": 1,
+      "blanket": 1,
+      "lending": 0
+    },
+    "condition_cohort": {
+      "confirmed": 3,
+      "parsed": 3,
+      "segmented": 28,
+      "total": 28
+    },
+    "condition_features": {
+      "alternative": 3,
+      "even": 7,
+      "multiple_actors": 2,
+      "multiple_effects": 2,
+      "negative_premise": 8,
+      "nested": 6,
+      "only": 1,
+      "ordinary": 23,
+      "sequence": 3,
+      "time": 7
+    },
+    "condition_stops": {
+      "no_effect": 25
+    },
+    "distance": {
+      "0": 7,
+      "2": 2,
+      "3": 6,
+      "4": 4,
+      "6": 1
+    },
+    "held_after_proof": {},
+    "leaf_candidates": {
+      "bearer": 147,
+      "concurrence": 1,
+      "permission": 1,
+      "reach": 31
+    },
+    "leaf_outcomes": {
+      "bearer.bound": 1,
+      "concurrence.bound": 1,
+      "permission.bound": 1,
+      "reach.bound": 1
+    },
+    "leaf_screens": {
+      "conditional_relation": 1,
+      "counterexample": 1,
+      "ideal": 1,
+      "majority_application": 2,
+      "other": 170,
+      "review": 5
+    },
+    "near_complete": {
+      "no_hit+unsupported": 1,
+      "unsupported+unsupported": 1
+    },
+    "near_markers": {
+      "multiple_guards": 1,
+      "nominal_or_passive": 1,
+      "reference": 1,
+      "restriction": 2,
+      "temporal": 1
+    },
+    "pending_by_category": {
+      "missing": 1,
+      "no_eligible_source": 12,
+      "no_hit": 7,
+      "scope": 4,
+      "unsupported": 20
+    },
+    "pending_claims": 44,
+    "pending_markers": {
+      "classification": 13,
+      "condition": 25,
+      "nominal": 23,
+      "passive": 8
+    },
+    "pending_questions": 13,
+    "prior_distance_by_claim": {
+      "1.proved": 2,
+      "2.pending": 2,
+      "3.pending": 20,
+      "3.proved": 1,
+      "4.pending": 16,
+      "6.pending": 6
+    },
+    "prior_near_still_pending": {
+      "unsupported.no_hit": 1,
+      "unsupported.unsupported": 1
+    },
+    "question_transitions": {
+      "0->0": 5,
+      "1->0": 2,
+      "2->2": 1,
+      "3->2": 1,
+      "3->3": 6,
+      "4->4": 4,
+      "6->6": 1
+    },
+    "questions": 20,
+    "remaining_in_improved_questions": {
+      "0": 2,
+      "2": 1
+    },
+    "unparsed_condition_features": {
+      "alternative": 3,
+      "concession": 2,
+      "court": 1,
+      "law_name": 2,
+      "people": 4,
+      "restriction": 1,
+      "shared_predicate": 1,
+      "unresolved_marker": 1
+    }
+  },
+  "2019": {
+    "added_by_reading": {},
+    "added_signed_leaves": {},
+    "checked_subjects": {},
+    "completed_requiring_sole_proof": {},
+    "condition_cohort": {},
+    "condition_features": {},
+    "condition_stops": {},
+    "distance": {
+      "0": 19,
+      "1": 1
+    },
+    "held_after_proof": {},
+    "leaf_candidates": {},
+    "leaf_outcomes": {},
+    "leaf_screens": {},
+    "near_complete": {
+      "scope": 1
+    },
+    "near_markers": {
+      "alternatives": 1,
+      "named_scenario": 1,
+      "nominal_or_passive": 1,
+      "reference": 1
+    },
+    "pending_by_category": {
+      "scope": 1
+    },
+    "pending_claims": 1,
+    "pending_markers": {
+      "nominal": 1,
+      "passive": 1
+    },
+    "pending_questions": 1,
+    "prior_distance_by_claim": {
+      "1.pending": 1
+    },
+    "prior_near_still_pending": {
+      "scope.scope": 1
+    },
+    "question_transitions": {
+      "0->0": 19,
+      "1->1": 1
+    },
+    "questions": 20,
+    "remaining_in_improved_questions": {},
+    "unparsed_condition_features": {}
+  },
+  "2020": {
+    "added_by_reading": {},
+    "added_signed_leaves": {},
+    "checked_subjects": {},
+    "completed_requiring_sole_proof": {},
+    "condition_cohort": {
+      "segmented": 1,
+      "total": 1
+    },
+    "condition_features": {
+      "even": 1,
+      "negative_premise": 1,
+      "nested": 1,
+      "ordinary": 1,
+      "sequence": 1,
+      "time": 1
+    },
+    "condition_stops": {
+      "no_effect": 1
+    },
+    "distance": {
+      "0": 19,
+      "1": 1
+    },
+    "held_after_proof": {},
+    "leaf_candidates": {},
+    "leaf_outcomes": {},
+    "leaf_screens": {},
+    "near_complete": {
+      "unsupported": 1
+    },
+    "near_markers": {
+      "multiple_guards": 1,
+      "nominal_or_passive": 1
+    },
+    "pending_by_category": {
+      "unsupported": 1
+    },
+    "pending_claims": 1,
+    "pending_markers": {
+      "condition": 1,
+      "nominal": 1
+    },
+    "pending_questions": 1,
+    "prior_distance_by_claim": {
+      "1.pending": 1
+    },
+    "prior_near_still_pending": {
+      "unsupported.unsupported": 1
+    },
+    "question_transitions": {
+      "0->0": 19,
+      "1->1": 1
+    },
+    "questions": 20,
+    "remaining_in_improved_questions": {},
+    "unparsed_condition_features": {
+      "concession": 1,
+      "law_name": 1
+    }
+  }
+}
