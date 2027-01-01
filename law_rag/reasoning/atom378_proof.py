@@ -9,7 +9,7 @@ from .atom378_sources import current, digest, compile_row
 from .atom378_plan import plan
 
 
-def establish(book, facts, request):
+def establish(book, facts, request, index):
     rows = []
     for leaf in request.atoms:
         votes = {}
@@ -19,7 +19,7 @@ def establish(book, facts, request):
             # The final unit is the licensing clause. Recompile it, including
             # all references, before accepting a cached match.
             k = units[-1]["id"]
-            data = current(book, k)
+            data = current(book, k, index)
             if not data or not any(
                 a.key == leaf.key and a.sign == sign and evidence == units
                 for a, evidence in compile_row(book, k, *data)
@@ -43,7 +43,7 @@ def establish(book, facts, request):
     return rows
 
 
-def resolve(q, book, facts):
+def resolve(q, book, facts, index=None):
     if q.day != book.day or not q.text.strip():
         raise ValueError("invalid date or empty proposition")
     if q.context or q.topic or q.goal or q.hold:
@@ -51,7 +51,7 @@ def resolve(q, book, facts):
     request = plan(q.text)
     if not request:
         return "unsupported", None, [], None
-    rows = establish(book, facts, request)
+    rows = establish(book, facts, request, index)
     if any(status == "conflict" for status, _, _ in rows):
         return "conflict", request, rows, None
     if any(status != "proved" for status, _, _ in rows):

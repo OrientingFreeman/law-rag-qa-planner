@@ -35,7 +35,7 @@ KIN = r"(?:배우자|직계친족|형제자매|친구|대리인)"
 HEARING = re.compile(
     rf"범죄로인(?:해|하여)사망한피해자의({KIN})[이가]피해자진술을신청하는경우(?:에는)?,?"
     r"(법원|검사)[은는]법률이정한예외사유에해당하지않는한(그를)증인으로"
-    r"신문(?:하여야하지만|해야하지만|하여야하며),?(처벌에관한의견|피해의정도및결과)을"
+    r"신문(?:하여야하지만|해야하지만|하여야하며),?(처벌에관한의견|피해의정도및결과)[을를]"
     r"(진술하게할수는없다|진술하게할수없다|진술할기회를주어야한다)"
 )
 OVERRIDE = re.compile(
@@ -54,6 +54,21 @@ def predicate_atom(guards, p):
     )
 
 
+# Preserve the shared topic for both remedies. Never infer that a bar on
+# one remedy creates a right to another.
+REMEDY = r"(?:이의신청|항고|즉시항고|상소|항소|상고|재항고|재심청구)"
+TOPIC = r"(?P<topic>[가-힣]{3,60}(?:사항|결정|판결|처분))에대(?:하여|해서)는"
+PAIR = re.compile(
+    TOPIC
+    + rf"(다시)?({REMEDY})[을를]할수(?:는)?(없으나|있으나),?({REMEDY})[은는](허용된다|허용되지않는다)"
+)
+SINGLE = re.compile(TOPIC + rf"(다시)?({REMEDY})[을를]할수(없다|있다)")
+
+
+def remedy(m):
+    return Atom("remedy", (m[1], bool(m[2]), m[3]), m[4].startswith("있"))
+
+
 def plan(raw):
     s = surface(raw)
     if not s or len(s) > 1200:
@@ -65,6 +80,12 @@ def plan(raw):
             return Plan(
                 "predicate", atoms, recovered=tuple(x for p in ps for x in p.inherited)
             )
+    if (m := PAIR.fullmatch(s)) and m[3] != m[5]:
+        return Plan(
+            "remedies",
+            (remedy(m), Atom("remedy", (m[1], False, m[5]), m[6] == "허용된다")),
+            recovered=("topic",),
+        )
     if m := FORMS.fullmatch(s):
         acts = re.split("와|과|,|및", m[1])
         if len(set(acts)) != len(acts) or m[2] == m[3]:

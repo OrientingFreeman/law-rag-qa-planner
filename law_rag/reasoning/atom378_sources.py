@@ -2,7 +2,9 @@
 
 from collections import defaultdict
 import re
-from .atom378_plan import Atom, predicate_atom, surface
+from .atom378_plan import Atom, predicate_atom, surface, SINGLE, remedy
+from .bridge328_index import current as edition
+from .route372_scope import statute
 from .atom378_guards import clauses
 from .scope338_links import paragraph
 from .syntax322_index import usable
@@ -44,7 +46,11 @@ def items(raw):
     return surface(parts[0]) + ".", tuple(map(surface, parts[2::2]))
 
 
-def current(book, key):
+def current(book, key, index=None):
+    if key.startswith("rules."):
+        if index is None or index.book is not book:
+            return
+        return statute(index, key)
     pair = paragraph(book, key)
     if not pair:
         return
@@ -66,6 +72,10 @@ def link(book, key, n):
 def compile_row(book, key, row, u):
     raw = row["text"]
     s = surface(raw)
+    if usable(row) and (m := SINGLE.fullmatch(s)):
+        yield remedy(m), (u,)
+    if key.startswith("rules."):
+        return
     if row.get("items"):
         head, values = items(raw)
         if m := LIST.fullmatch(head):
@@ -128,10 +138,16 @@ def compile_row(book, key, row, u):
                 yield Atom("opportunity", scope + (subject,)), (parent[1], u)
 
 
-def catalog(book):
+def catalog(book, index=None):
     facts = defaultdict(list)
     for k in sorted(book.current["rows"]):
         if k.startswith("cpa.") and (data := current(book, k)):
             for atom, units in compile_row(book, k, *data):
                 facts[atom.key].append((atom.sign, units))
+    if index is not None and (v := edition(index.laws, "rules", book.day)):
+        for name in sorted(v.rows):
+            key = "rules." + name
+            if data := current(book, key, index):
+                for atom, units in compile_row(book, key, *data):
+                    facts[atom.key].append((atom.sign, units))
     return dict(facts)
