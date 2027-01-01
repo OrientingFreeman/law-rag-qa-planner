@@ -7,10 +7,10 @@ from .match366_frame import surface
 
 ROLE = re.compile(rf"(?P<role>{ACTOR})[은는이가]")
 # A positive list prevents a silent carry across a new subject or a modifier.
-OBJECT = r"(?:기록|서류|증거|증거물|조서|신청서|통지서|결정서|공소장|서면|영장|의견서|문서|판결서|자료)"
-VERB = r"(?:제출|반환|송달|보관|교부|통지|작성|기재|열람|등사|보존|조사|확인|검토|압수|폐기|공개|고지)"
+OBJECT = r"(?:피고인|증인|관할|공판기일|피의자|기록|서류|증거|증거물|조서|신청서|통지서|결정서|공소장|서면|영장|의견서|문서|판결서|자료)"
+VERB = r"(?:지정|소환|신문|제출|반환|송달|보관|교부|통지|작성|기재|열람|등사|보존|조사|확인|검토|압수|폐기|공개|고지)"
 PREDICATE = re.compile(
-    rf"(?:(?P<actor>{ACTOR})[은는이가])?(?:(?P<object>{OBJECT})[을를]|(?P<ref>이를))?"
+    rf"(?:(?P<actor>{ACTOR})[은는이가])?(?P<modifier>직권으로)?(?:(?P<object>{OBJECT})[을를]|(?P<ref>이를))?"
     rf"(?P<verb>{VERB})(?P<mode>할수있다|할수없다|하여야한다|해야한다|할필요가없다|할의무가없다)"
 )
 
@@ -19,6 +19,7 @@ PREDICATE = re.compile(
 class Predicate:
     actor: str
     target: str
+    modifier: str
     verb: str
     mode: str
     sign: bool
@@ -40,7 +41,11 @@ def resolve(raw, prior=None):
     if not obj:
         # A change of actor requires an explicit object. No inference from
         # potential antecedents in conditions, surrounding claims or a stem.
-        if not prior or actor != prior.actor:
+        if (
+            not prior
+            or actor != prior.actor
+            or (m["ref"] and prior.target in {"피고인", "피의자", "증인"})
+        ):
             return
         obj = prior.target
         recovered.append("pronoun" if m["ref"] else "object")
@@ -48,6 +53,7 @@ def resolve(raw, prior=None):
     return Predicate(
         actor,
         obj,
+        m["modifier"] or "",
         m["verb"],
         "permission" if mode.startswith("할수") else "duty",
         mode in ("할수있다", "해야한다", "하여야한다"),

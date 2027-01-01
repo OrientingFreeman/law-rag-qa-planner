@@ -33,7 +33,7 @@ FORMS = re.compile(
 )
 KIN = r"(?:배우자|직계친족|형제자매|친구|대리인)"
 HEARING = re.compile(
-    rf"범죄로인(?:해|하여)사망한피해자의({KIN})이?피해자진술을신청하는경우(?:에는)?,?"
+    rf"범죄로인(?:해|하여)사망한피해자의({KIN})[이가]피해자진술을신청하는경우(?:에는)?,?"
     r"(법원|검사)[은는]법률이정한예외사유에해당하지않는한(그를)증인으로"
     r"신문(?:하여야하지만|해야하지만|하여야하며),?(처벌에관한의견|피해의정도및결과)을"
     r"(진술하게할수는없다|진술하게할수없다|진술할기회를주어야한다)"
@@ -49,7 +49,9 @@ REASONS = re.compile(
 
 
 def predicate_atom(guards, p):
-    return Atom("predicate", (guards, p.actor, p.target, p.verb, p.mode), p.sign)
+    return Atom(
+        "predicate", (guards, p.actor, p.target, p.modifier, p.verb, p.mode), p.sign
+    )
 
 
 def plan(raw):

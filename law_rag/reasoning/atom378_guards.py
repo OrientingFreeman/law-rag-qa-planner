@@ -72,6 +72,14 @@ def clauses(raw):
     if not first:
         return
     guards, parts[0] = first
+    # A topic introduced before the local condition owns the predicate,
+    # not the actor explicitly named inside that condition.
+    role = ROLE.match(parts[0])
+    if not guards and role and role[0][-1] in "은는":
+        inner = prefix(parts[0][role.end() :])
+        if inner and inner[0]:
+            guards, body = inner
+            parts[0] = role[0] + body
     predicates = []
     for part in parts:
         # Propagating a prefix to a new explicit actor is ambiguous.
