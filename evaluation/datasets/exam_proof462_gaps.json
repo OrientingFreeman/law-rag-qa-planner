@@ -1,0 +1,254 @@
+{
+  "2014": {
+    "added_signed_leaves": {
+      "bearer.false": 1,
+      "possible_support.false": 1,
+      "possible_support.true": 2,
+      "standard.true": 1
+    },
+    "condition_cohort": {
+      "confirmed": 4,
+      "parsed": 11,
+      "segmented": 34,
+      "total": 35
+    },
+    "condition_features": {
+      "alternative": 4,
+      "even": 8,
+      "multiple_actors": 2,
+      "multiple_effects": 2,
+      "negative_premise": 9,
+      "nested": 10,
+      "only": 1,
+      "ordinary": 29,
+      "sequence": 3,
+      "time": 9
+    },
+    "condition_stops": {
+      "distinct_requirement": 1,
+      "no_effect": 24,
+      "no_eligible_source": 3,
+      "no_hit": 1,
+      "partial": 1,
+      "sections_missing": 1
+    },
+    "distance": {
+      "0": 5,
+      "1": 1,
+      "2": 1,
+      "3": 7,
+      "4": 5,
+      "6": 1
+    },
+    "held_after_proof": {},
+    "leaf_candidates": {
+      "bearer": 111,
+      "challenge": 1,
+      "class": 0,
+      "permission": 14,
+      "possible_support": 105,
+      "repair": 1,
+      "standard": 111,
+      "violation": 1
+    },
+    "leaf_outcomes": {
+      "bearer.bound": 1,
+      "bearer.distinct_requirement": 1,
+      "bearer.unallocated": 2,
+      "challenge.no_eligible_source": 1,
+      "class.no_hit": 1,
+      "permission.sections_missing": 1,
+      "possible_support.bound": 3,
+      "repair.no_eligible_source": 1,
+      "standard.bound": 2,
+      "standard.continuity": 1,
+      "standard.distinct_requirement": 1,
+      "violation.no_eligible_source": 1
+    },
+    "leaf_screens": {
+      "continuity": 1,
+      "different_issue": 306,
+      "distinct_requirement": 2,
+      "formula_inputs": 1,
+      "motive_only": 1,
+      "observed_absence": 1,
+      "property_trace": 1,
+      "public_interest": 2,
+      "review": 23,
+      "sections_missing": 4,
+      "unallocated": 2
+    },
+    "near_complete": {
+      "no_eligible_source+unsupported": 1,
+      "unsupported": 1
+    },
+    "near_markers": {
+      "nominal_or_passive": 2,
+      "other": 1,
+      "reference": 1
+    },
+    "pending_by_category": {
+      "burden": 3,
+      "missing": 1,
+      "no_eligible_source": 11,
+      "no_hit": 6,
+      "scope": 4,
+      "terminal": 5,
+      "unsupported": 20
+    },
+    "pending_claims": 50,
+    "pending_markers": {
+      "classification": 14,
+      "condition": 31,
+      "nominal": 25,
+      "passive": 11
+    },
+    "pending_questions": 15,
+    "previous_unparsed_cohort": {
+      "confirmed": 3,
+      "parsed": 8,
+      "parsed_but_pending": 5,
+      "previously_unparsed": 26,
+      "still_unparsed": 18
+    },
+    "previous_unparsed_stops": {
+      "excluded_or_exception": 11,
+      "joined_or_alternative": 4,
+      "short_or_compound": 1,
+      "unknown_ending": 2
+    },
+    "proof_subjects": {
+      "authorship.bearer.distinct_requirement": 1,
+      "authorship.standard.distinct_requirement": 1,
+      "forfeiture.bearer.unallocated": 1,
+      "forfeiture.standard.continuity": 1,
+      "formula_inputs.bearer.unallocated": 1,
+      "formula_inputs.standard.bound": 1,
+      "motive_only.possible_support.bound": 1,
+      "observed_absence.possible_support.bound": 1,
+      "property_trace.possible_support.bound": 1,
+      "public_interest.bearer.bound": 1,
+      "public_interest.standard.bound": 1
+    },
+    "questions": 20,
+    "remaining_in_improved_questions": {
+      "0": 1,
+      "3": 1
+    },
+    "unparsed_condition_features": {
+      "alternative": 4,
+      "even": 5,
+      "excluded_expression": 11,
+      "multiple_actors": 2,
+      "multiple_effects": 2,
+      "negative_premise": 7,
+      "nested": 5,
+      "only": 1,
+      "ordinary": 20,
+      "other_ending": 14,
+      "proof_burden": 1,
+      "sequence": 2,
+      "time": 6
+    }
+  },
+  "2019": {
+    "added_signed_leaves": {},
+    "condition_cohort": {},
+    "condition_features": {},
+    "condition_stops": {},
+    "distance": {
+      "0": 19,
+      "1": 1
+    },
+    "held_after_proof": {},
+    "leaf_candidates": {},
+    "leaf_outcomes": {},
+    "leaf_screens": {},
+    "near_complete": {
+      "scope": 1
+    },
+    "near_markers": {
+      "alternatives": 1,
+      "named_scenario": 1,
+      "nominal_or_passive": 1,
+      "reference": 1
+    },
+    "pending_by_category": {
+      "scope": 1
+    },
+    "pending_claims": 1,
+    "pending_markers": {
+      "nominal": 1,
+      "passive": 1
+    },
+    "pending_questions": 1,
+    "previous_unparsed_cohort": {},
+    "previous_unparsed_stops": {},
+    "proof_subjects": {},
+    "questions": 20,
+    "remaining_in_improved_questions": {},
+    "unparsed_condition_features": {}
+  },
+  "2020": {
+    "added_signed_leaves": {},
+    "condition_cohort": {
+      "segmented": 1,
+      "total": 1
+    },
+    "condition_features": {
+      "even": 1,
+      "negative_premise": 1,
+      "nested": 1,
+      "ordinary": 1,
+      "sequence": 1,
+      "time": 1
+    },
+    "condition_stops": {
+      "no_effect": 1
+    },
+    "distance": {
+      "0": 19,
+      "1": 1
+    },
+    "held_after_proof": {},
+    "leaf_candidates": {},
+    "leaf_outcomes": {},
+    "leaf_screens": {},
+    "near_complete": {
+      "unsupported": 1
+    },
+    "near_markers": {
+      "multiple_guards": 1,
+      "nominal_or_passive": 1
+    },
+    "pending_by_category": {
+      "unsupported": 1
+    },
+    "pending_claims": 1,
+    "pending_markers": {
+      "condition": 1,
+      "nominal": 1
+    },
+    "pending_questions": 1,
+    "previous_unparsed_cohort": {
+      "previously_unparsed": 1,
+      "still_unparsed": 1
+    },
+    "previous_unparsed_stops": {
+      "excluded_or_exception": 1
+    },
+    "proof_subjects": {},
+    "questions": 20,
+    "remaining_in_improved_questions": {},
+    "unparsed_condition_features": {
+      "even": 1,
+      "excluded_expression": 1,
+      "negative_premise": 1,
+      "nested": 1,
+      "ordinary": 1,
+      "other_ending": 1,
+      "sequence": 1,
+      "time": 1
+    }
+  }
+}
