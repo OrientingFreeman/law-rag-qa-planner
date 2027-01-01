@@ -204,3 +204,34 @@ def test_refuse_copy_as_reverse(tmp_path):
     run.persist(tmp_path / "port2014", dict(year=2014))
     with pytest.raises(ValueError, match="different replay"):
         freeze.register(tmp_path, tmp_path)
+
+
+@pytest.mark.parametrize(
+    "direction,first", [("허용되는", True), ("허용되지 않는", False)]
+)
+def test_goal_layout_applies_after_independent_decisions(direction, first):
+    row = [
+        f"공소사실에 관하여 공소장 변경이 {direction} 것은?",
+        "가의 경우",
+        "나의 경우",
+        "다의 경우",
+        "라의 경우",
+    ]
+    before, original = next(run.tasks([row], DAY))
+    task, group = next(freeze.projection_groups([row], DAY))
+    assert original == group and all(
+        q.goal == "공소장변경이 허용된다" for _, _, q in group
+    )
+    assert not before.layout.patterns
+    checks = []
+    for i, (label, key, q) in enumerate(group):
+        sign = (i == 2) == first
+        path = proof(q.text, "test", sign, [dict(id="synthetic", day=DAY, hash="x")])
+        checks.append(
+            dict(
+                label=label, claim=key, state="TRUE" if sign else "FALSE", proofs=[path]
+            )
+        )
+    assert run.base.project(task.layout, checks) == 3
+    checks[0].update(state="UNKNOWN", proofs=[])
+    assert run.base.project(task.layout, checks) is None

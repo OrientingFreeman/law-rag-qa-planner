@@ -1,6 +1,7 @@
 """360. Freeze paired full, reduced and standalone replays before reading answer tables."""
 
 import argparse
+from dataclasses import replace
 from pathlib import Path
 from hashlib import sha256
 
@@ -60,6 +61,15 @@ def conclude(app, q, packet):
     return c, log["stop"]
 
 
+def projection_groups(rows, day):
+    """Use the same effective layout as Query.parse, keeping each dated query intact."""
+    for row, (task, group) in zip(rows, tasks(rows, day), strict=True):
+        layout, goal = source.base.assignment(row[0], task.layout)
+        if any(q.goal != goal for _, _, q in group):
+            raise ValueError("projection differs from the isolated task")
+        yield replace(task, layout=layout), group
+
+
 def evaluate(groups, app, answers):
     def infer(q):
         return conclude(app, q, None if answers is None else answers[q.key])
@@ -86,7 +96,7 @@ def run(folder, pool, root, out, year, backwards=False):
     private(out)
     day = DAYS[year]
     rows = paper(pool, root, year)
-    groups = list(tasks(rows, day))
+    groups = list(projection_groups(rows, day))
     packet = core.read(root / "port" / f"channels{year}")
     if (
         packet["code"] != source.code()

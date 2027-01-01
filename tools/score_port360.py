@@ -10,7 +10,7 @@ from .freeze_port360 import (
     code,
     core,
     digest,
-    tasks,
+    projection_groups,
     persist,
     private,
     source,
@@ -104,7 +104,7 @@ def score(folder, root, out, external):
             }
         if digest(rows) != run["paper"]:
             raise ValueError("changed rows")
-        groups = list(tasks(rows, DAYS[y]))
+        groups = list(projection_groups(rows, DAYS[y]))
         keys = key_marks(raw, len(rows))
         metrics[str(y)] = {
             name: summarize(rows, groups, run["records"][name], keys) for name in ARMS
