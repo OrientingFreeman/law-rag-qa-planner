@@ -56,7 +56,7 @@ def legislation(idx, x):
         if surface(row["text"]) != RULES[key]:
             return "restriction", None, ()
         units.append(
-            dict(unit, scope=asdict(x.scope), limit=limit, classification=observed)
+            dict(unit, procedure=asdict(x.scope), limit=limit, classification=observed)
         )
     return "statutory", x.compare(observed), tuple(units)
 
@@ -73,6 +73,7 @@ def retrieve(idx, x):
         queries += [sentence(replace(x, value=v)) for v in ("자유로운", "엄격한")]
     else:
         queries += [sentence(replace(x, value=v)) for v in ("검사", "피고인")]
+        queries.append(sentence(x).removesuffix("있다") + "없다")
     pool = {}
     for query in sorted(set(queries)):
         for h in idx.sections.rank(query, frozenset()):
@@ -126,9 +127,9 @@ def holding(idx, h, x):
     found = [p for p in clauses(d) if p.kind == "principle" and p.text == s]
     if len(found) != 1:
         return "restriction", None, ()
-    state, refs = verify(idx, fields["articles"].raw, d["day"], constitution)
+    _, refs = verify(idx, fields["articles"].raw, d["day"], constitution)
     if not refs:
-        return state, None, ()
+        return "restriction", None, ()
     (p,) = found
     unit = dict(
         id=h.key,
