@@ -10,8 +10,6 @@ PRE = "1만5천환이하의벌금에처한다."
 POST = "500만원이하의벌금에처한다."
 OLD_HOME = "사람의주거,간수하는저택,건조물이나선박또는점유하는방실에침입한자는3년이하의징역또는"
 NEW_HOME = "사람의주거,관리하는건조물,선박이나항공기또는점유하는방실에침입한자는3년이하의징역또는"
-SPOUSE = "전항의죄는배우자의고소가있어야논한다.단"
-LIMIT = "배우자가간통을종용또는유서한때에는고소할수없다."
 
 
 def expected(day, code):
@@ -20,8 +18,7 @@ def expected(day, code):
         return (OLD_HOME if old else NEW_HOME) + (PRE if old else POST)
     if code == "307.1":
         return OFFENSE + (PRE if old else POST)
-    if code == "241.2":
-        return SPOUSE + ("," if day >= "2005-07-29" else "") + LIMIT
+
     if code == "307.0":
         return "사실의인정은증거에의하여야한다."
     raise ValueError("unknown projection")
@@ -29,7 +26,7 @@ def expected(day, code):
 
 def projection(idx, code, since):
     end = idx.book.day
-    if since > end or (code == "241.2" and end >= "2015-02-26"):
+    if since > end:
         return
     family = "cpa" if code == "307.0" else "criminal"
     editions = [v for v in idx.laws.get(family, ()) if v.day <= end]
@@ -40,7 +37,14 @@ def projection(idx, code, since):
     for v in sorted(editions, key=lambda v: (v.day, v.source)):
         if v.day < start:
             continue
-        key = "307.1" if family == "cpa" and v.day >= "2007-12-21" else code
+        key = "307.1" if family == "cpa" and "307.1" in v.rows else code
+        if (
+            family == "cpa"
+            and key == "307.0"
+            and v.day >= "2007-12-21"
+            and (v.day != "2008-01-01" or v.source not in {"l67506", "l79087"})
+        ):
+            return
         r = v.rows.get(key)
         if (
             v.law != family
@@ -72,14 +76,61 @@ def projection(idx, code, since):
 # Only the named subject and the matching, reviewed article list invoke these.
 LINKS = {
     "public_interest": ("형법제310조,형사소송법제310조의2", "307.1", "1995-12-28"),
-    "observed_absence": ("형사소송법제310조,형법제241조제1항", "241.2", None),
     "motive_only": ("형사소송법제310조,형법제319조제2항", "319.1", None),
     "formula_inputs": ("형사소송법제323조제1항", "307.0", None),
     "charge": ("형사소송법제308조", "307.0", None),
 }
 
 
+# Six old snapshots now include a retrospective 2009헌바17 notice.
+# Only this reviewed history may be used, only as historical context
+# for corroboration. No conclusion about liability under art. 241.
+HISTORY_241 = "91898a02725d8b03bff2bed08a0ed10d0bd634497b786992376ee6d193449646"
+
+
+def historical_context(idx, since):
+    if not since == "1983-05-10" or not since <= idx.book.day < "2015-02-26":
+        return ()
+    chain = [
+        v for v in idx.laws.get("criminal", ()) if "1975-03-25" <= v.day <= idx.book.day
+    ]
+    if not chain or any(
+        v.law != "criminal"
+        or v.partial
+        or not all(k in v.rows for k in ("241.1", "241.2"))
+        for v in chain
+    ):
+        return ()
+    records = sorted(
+        (v.day, v.source, v.partial, digest(v.rows["241.1"]), digest(v.rows["241.2"]))
+        for v in chain
+    )
+    if digest(records) != HISTORY_241:
+        return ()
+    v = max(chain, key=lambda v: (v.day, v.source))
+    return tuple(
+        dict(
+            id="criminal." + k,
+            day=v.day,
+            source=v.source,
+            hash=digest(v.rows[k]["text"]),
+            since=since,
+            history=HISTORY_241,
+            limit="historical_context_only",
+            notice="2009헌바17",
+        )
+        for k in ("241.1", "241.2")
+    )
+
+
 def references(idx, subject, raw, since):
+    if subject == "observed_absence":
+        status, units = verify(idx, "형사소송법제310조", since, constitution)
+        context = historical_context(idx, since)
+        if units and context:
+            return "verified", (*units, *context)
+        return "continuity", ()
+
     if subject not in LINKS:
         return verify(idx, raw, since, constitution)
     text, code, anchor = LINKS[subject]
