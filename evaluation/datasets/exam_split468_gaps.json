@@ -1,0 +1,326 @@
+{
+  "2014": {
+    "added_signed_leaves": {
+      "prior_validity.true": 1,
+      "reach.true": 1,
+      "remedy.false": 1,
+      "transfer.true": 1
+    },
+    "condition_cohort": {
+      "confirmed": 3,
+      "parsed": 12,
+      "segmented": 31,
+      "total": 31
+    },
+    "condition_features": {
+      "alternative": 4,
+      "even": 8,
+      "multiple_actors": 2,
+      "multiple_effects": 2,
+      "negative_premise": 9,
+      "nested": 7,
+      "only": 1,
+      "ordinary": 26,
+      "sequence": 3,
+      "time": 8
+    },
+    "condition_stops": {
+      "different_guard": 1,
+      "different_route": 1,
+      "held_opinion": 1,
+      "narrower_facts": 1,
+      "no_effect": 19,
+      "no_eligible_source": 1,
+      "partial": 3,
+      "special_statute_pending": 1
+    },
+    "distance": {
+      "0": 5,
+      "1": 2,
+      "2": 1,
+      "3": 7,
+      "4": 4,
+      "6": 1
+    },
+    "held_after_proof": {},
+    "leaf_candidates": {
+      "applies": 6,
+      "bearer": 4,
+      "concurrence": 57,
+      "grounds": 2,
+      "interest": 14,
+      "last_fact_finding": 6,
+      "nature": 14,
+      "prior_validity": 5,
+      "reach": 46,
+      "remedy": 5,
+      "transfer": 18,
+      "unlawful": 5,
+      "violation": 6,
+      "\uace0\uc9c0:\uc0c1\uc18c\ud560\uae30\uac04": 1,
+      "\uace0\uc9c0:\uc0c1\uc18c\ud560\ubc95\uc6d0": 1
+    },
+    "leaf_outcomes": {
+      "applies.held_opinion": 1,
+      "bearer.no_eligible_source": 1,
+      "concurrence.special_statute_pending": 1,
+      "grounds.bound": 1,
+      "grounds.impact_unresolved": 1,
+      "interest.separate_property": 1,
+      "last_fact_finding.different_route": 1,
+      "nature.separate_property": 1,
+      "prior_validity.bound": 1,
+      "reach.bound": 3,
+      "remedy.bound": 1,
+      "transfer.bound": 1,
+      "unlawful.narrower_facts": 1,
+      "unlawful.special_statute_pending": 1,
+      "violation.held_opinion": 1,
+      "\uace0\uc9c0:\uc0c1\uc18c\ud560\uae30\uac04.different_guard": 1,
+      "\uace0\uc9c0:\uc0c1\uc18c\ud560\ubc95\uc6d0.different_guard": 1
+    },
+    "leaf_screens": {
+      "different_guard": 2,
+      "different_route": 1,
+      "enumerated": 1,
+      "exhibition": 1,
+      "held_opinion": 2,
+      "ideal": 1,
+      "impact_unresolved": 1,
+      "inseparable": 1,
+      "narrower_facts": 1,
+      "other": 156,
+      "retention": 1,
+      "review": 16,
+      "separate_property": 2,
+      "special_statute_pending": 2,
+      "statutory_reach": 1,
+      "void_from_start": 1
+    },
+    "near_complete": {
+      "defense": 1,
+      "no_hit+unsupported": 1,
+      "unsupported": 1
+    },
+    "near_markers": {
+      "multiple_guards": 1,
+      "nominal_or_passive": 3,
+      "reference": 2,
+      "restriction": 1
+    },
+    "pending_by_category": {
+      "cutoff": 1,
+      "defense": 1,
+      "exhibition": 1,
+      "inducement": 1,
+      "joint_notice": 1,
+      "lending": 1,
+      "no_eligible_source": 12,
+      "no_hit": 5,
+      "publicity": 1,
+      "recording": 1,
+      "review_grounds": 1,
+      "scope": 4,
+      "unsupported": 17
+    },
+    "pending_claims": 47,
+    "pending_markers": {
+      "classification": 13,
+      "condition": 28,
+      "nominal": 23,
+      "passive": 8
+    },
+    "pending_questions": 15,
+    "previous_unparsed_cohort": {
+      "confirmed": 2,
+      "parsed": 11,
+      "parsed_but_pending": 9,
+      "previously_unparsed": 18,
+      "still_unparsed": 7
+    },
+    "previous_unparsed_stops": {
+      "excluded_or_exception": 4,
+      "joined_or_alternative": 1,
+      "short_or_compound": 1,
+      "unknown_ending": 1
+    },
+    "prior_pending": {
+      "different_guard": 1,
+      "different_route": 1,
+      "held_opinion": 1,
+      "narrower_facts": 1,
+      "no_eligible_source": 1,
+      "partial": 3,
+      "special_statute_pending": 1,
+      "unresolved_marker": 1,
+      "unsupported": 6
+    },
+    "prior_transitions": {
+      "excluded_or_exception.parsed": 6,
+      "excluded_or_exception.proved": 1,
+      "excluded_or_exception.unsupported": 4,
+      "joined_or_alternative.parsed": 2,
+      "joined_or_alternative.proved": 1,
+      "joined_or_alternative.unsupported": 1,
+      "short_or_compound.unsupported": 1,
+      "unknown_ending.parsed": 1,
+      "unknown_ending.unsupported": 1
+    },
+    "question_transitions": {
+      "0->0": 5,
+      "1->1": 1,
+      "2->1": 1,
+      "3->2": 1,
+      "3->3": 6,
+      "4->3": 1,
+      "4->4": 4,
+      "6->6": 1
+    },
+    "questions": 20,
+    "remaining_in_improved_questions": {
+      "1": 1,
+      "2": 1,
+      "3": 1
+    },
+    "split_subjects": {
+      "absence.bearer.no_eligible_source": 1,
+      "appeal_dismissal.last_fact_finding.different_route": 1,
+      "exhibition.interest.separate_property": 1,
+      "exhibition.nature.separate_property": 1,
+      "exhibition.reach.bound": 1,
+      "filing.applies.held_opinion": 1,
+      "filing.violation.held_opinion": 1,
+      "ideal.reach.bound": 1,
+      "inseparable.reach.bound": 1,
+      "inseparable.transfer.bound": 1,
+      "intercept.unlawful.special_statute_pending": 1,
+      "lending.concurrence.special_statute_pending": 1,
+      "notice.\uace0\uc9c0:\uc0c1\uc18c\ud560\uae30\uac04.different_guard": 1,
+      "notice.\uace0\uc9c0:\uc0c1\uc18c\ud560\ubc95\uc6d0.different_guard": 1,
+      "private_inducement.unlawful.narrower_facts": 1,
+      "retention.prior_validity.bound": 1,
+      "void_from_start.remedy.bound": 1,
+      "\uc0c1\uace0.grounds.impact_unresolved": 1,
+      "\ud56d\uc18c.grounds.bound": 1
+    },
+    "unparsed_condition_features": {
+      "alternative": 2,
+      "concession": 2,
+      "court": 1,
+      "law_name": 3,
+      "people": 1,
+      "restriction": 1,
+      "unresolved_marker": 1
+    }
+  },
+  "2019": {
+    "added_signed_leaves": {},
+    "condition_cohort": {},
+    "condition_features": {},
+    "condition_stops": {},
+    "distance": {
+      "0": 19,
+      "1": 1
+    },
+    "held_after_proof": {},
+    "leaf_candidates": {},
+    "leaf_outcomes": {},
+    "leaf_screens": {},
+    "near_complete": {
+      "scope": 1
+    },
+    "near_markers": {
+      "alternatives": 1,
+      "named_scenario": 1,
+      "nominal_or_passive": 1,
+      "reference": 1
+    },
+    "pending_by_category": {
+      "scope": 1
+    },
+    "pending_claims": 1,
+    "pending_markers": {
+      "nominal": 1,
+      "passive": 1
+    },
+    "pending_questions": 1,
+    "previous_unparsed_cohort": {},
+    "previous_unparsed_stops": {},
+    "prior_pending": {},
+    "prior_transitions": {},
+    "question_transitions": {
+      "0->0": 19,
+      "1->1": 1
+    },
+    "questions": 20,
+    "remaining_in_improved_questions": {},
+    "split_subjects": {},
+    "unparsed_condition_features": {}
+  },
+  "2020": {
+    "added_signed_leaves": {},
+    "condition_cohort": {
+      "segmented": 1,
+      "total": 1
+    },
+    "condition_features": {
+      "even": 1,
+      "negative_premise": 1,
+      "nested": 1,
+      "ordinary": 1,
+      "sequence": 1,
+      "time": 1
+    },
+    "condition_stops": {
+      "no_effect": 1
+    },
+    "distance": {
+      "0": 19,
+      "1": 1
+    },
+    "held_after_proof": {},
+    "leaf_candidates": {},
+    "leaf_outcomes": {},
+    "leaf_screens": {},
+    "near_complete": {
+      "unsupported": 1
+    },
+    "near_markers": {
+      "multiple_guards": 1,
+      "nominal_or_passive": 1
+    },
+    "pending_by_category": {
+      "unsupported": 1
+    },
+    "pending_claims": 1,
+    "pending_markers": {
+      "condition": 1,
+      "nominal": 1
+    },
+    "pending_questions": 1,
+    "previous_unparsed_cohort": {
+      "previously_unparsed": 1,
+      "still_unparsed": 1
+    },
+    "previous_unparsed_stops": {
+      "excluded_or_exception": 1
+    },
+    "prior_pending": {
+      "unsupported": 1
+    },
+    "prior_transitions": {
+      "excluded_or_exception.unsupported": 1
+    },
+    "question_transitions": {
+      "0->0": 19,
+      "1->1": 1
+    },
+    "questions": 20,
+    "remaining_in_improved_questions": {},
+    "split_subjects": {},
+    "unparsed_condition_features": {
+      "concession": 1,
+      "law_name": 1
+    }
+  }
+}
