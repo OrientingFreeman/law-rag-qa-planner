@@ -1,0 +1,160 @@
+{
+  "2014": {
+    "affected_focus": {
+      "multiple_actors": 3,
+      "nested": 4,
+      "no_outer_condition": 1,
+      "outer_condition": 13,
+      "premise_negative": 6,
+      "restricted": 3,
+      "result_negative": 3,
+      "time": 7
+    },
+    "clause_candidates": {
+      "crosscheck": 2,
+      "other_holding": 48,
+      "other_law": 1,
+      "review": 9,
+      "sections": 13,
+      "statute": 1
+    },
+    "clause_states": {
+      "missing": 1,
+      "no_eligible_source": 9,
+      "no_hit": 7,
+      "scope": 4,
+      "unsupported": 45
+    },
+    "complex_markers": {
+      "citation": 4,
+      "latin_labels": 1,
+      "parentheses": 1,
+      "participants": 6
+    },
+    "complex_questions": {
+      "citation": 4,
+      "latin_labels": 1,
+      "parentheses": 1,
+      "participants": 3
+    },
+    "joint": {
+      "missing+no_eligible_source+unsupported": 1,
+      "no_eligible_source+no_hit": 1,
+      "no_eligible_source+no_hit+unsupported": 2,
+      "no_eligible_source+unsupported": 7,
+      "no_hit+unsupported": 2,
+      "partial+unsupported": 1,
+      "scope": 1,
+      "unsupported": 5
+    },
+    "pending": 20,
+    "pending_focus": {
+      "linked_after_guard": 3,
+      "linked_before_guard": 5,
+      "no_outer_condition": 1,
+      "protected_or_complex": 11,
+      "untyped_result": 5
+    },
+    "pending_signals": {
+      "multiple_actors": 3,
+      "nested": 8,
+      "no_outer_condition": 1,
+      "outer_condition": 24,
+      "premise_negative": 7,
+      "restricted": 3,
+      "result_negative": 4,
+      "time": 8
+    },
+    "questions": 20,
+    "remaining_in_improved_questions": {
+      "3": 1
+    },
+    "unparsed_combinations": {
+      "classification+condition": 1,
+      "classification+condition+nominal": 2,
+      "classification+condition+nominal+passive": 1,
+      "classification+passive": 1,
+      "condition": 6,
+      "condition+nominal": 7,
+      "condition+nominal+passive": 6,
+      "condition+passive": 2,
+      "necessary+nominal+passive": 1,
+      "nominal": 3,
+      "none": 5
+    },
+    "unparsed_outer_condition_questions": 13,
+    "unsupported_markers": {
+      "alternatives": 9,
+      "joined_predicates": 7,
+      "multiple_guards": 6,
+      "named_scenario": 7,
+      "nominal_or_passive": 21,
+      "other": 3,
+      "quoted_or_cited": 4,
+      "reference": 4,
+      "restriction": 4,
+      "temporal": 8
+    }
+  },
+  "2019": {
+    "affected_focus": {},
+    "clause_candidates": {},
+    "clause_states": {
+      "scope": 1
+    },
+    "complex_markers": {},
+    "complex_questions": {},
+    "joint": {
+      "scope": 1
+    },
+    "pending": 1,
+    "pending_focus": {},
+    "pending_signals": {},
+    "questions": 20,
+    "remaining_in_improved_questions": {},
+    "unparsed_combinations": {},
+    "unparsed_outer_condition_questions": 0,
+    "unsupported_markers": {}
+  },
+  "2020": {
+    "affected_focus": {
+      "nested": 1,
+      "outer_condition": 1,
+      "premise_negative": 1,
+      "time": 1
+    },
+    "clause_candidates": {},
+    "clause_states": {
+      "unsupported": 1
+    },
+    "complex_markers": {
+      "citation": 1
+    },
+    "complex_questions": {
+      "citation": 1
+    },
+    "joint": {
+      "unsupported": 1
+    },
+    "pending": 1,
+    "pending_focus": {
+      "protected_or_complex": 1
+    },
+    "pending_signals": {
+      "nested": 1,
+      "outer_condition": 1,
+      "premise_negative": 1,
+      "time": 1
+    },
+    "questions": 20,
+    "remaining_in_improved_questions": {},
+    "unparsed_combinations": {
+      "condition+nominal": 1
+    },
+    "unparsed_outer_condition_questions": 1,
+    "unsupported_markers": {
+      "multiple_guards": 1,
+      "nominal_or_passive": 1
+    }
+  }
+}
