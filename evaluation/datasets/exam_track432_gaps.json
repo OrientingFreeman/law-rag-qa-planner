@@ -1,0 +1,107 @@
+{
+  "2014": {
+    "distance": {
+      "0": 1,
+      "2": 4,
+      "3": 6,
+      "4": 8,
+      "6": 1
+    },
+    "leaf_candidates": {
+      "jury": 22,
+      "ordinary": 7,
+      "standard": 16,
+      "\uac70\uc99d\ucc45\uc784": 13
+    },
+    "leaf_outcomes": {
+      "jury.bound": 1,
+      "ordinary.bound": 1,
+      "standard.no_eligible_source": 3,
+      "\uac70\uc99d\ucc45\uc784.no_eligible_source": 3
+    },
+    "leaf_screens": {
+      "inapplicable": 6,
+      "indexed_law": 23,
+      "other": 24,
+      "review": 7,
+      "sections": 4,
+      "statutory": 2
+    },
+    "near_complete": {
+      "no_eligible_source+unsupported": 2,
+      "partial+unsupported": 1,
+      "unsupported+unsupported": 1
+    },
+    "near_markers": {
+      "alternatives": 2,
+      "joined_predicates": 2,
+      "multiple_guards": 1,
+      "nominal_or_passive": 3,
+      "other": 1,
+      "temporal": 1
+    },
+    "pending_by_category": {
+      "missing": 1,
+      "no_eligible_source": 18,
+      "no_hit": 7,
+      "partial": 1,
+      "proof_burden": 3,
+      "scope": 4,
+      "unsupported": 30
+    },
+    "pending_claims": 64,
+    "pending_questions": 19,
+    "questions": 20,
+    "remaining_in_improved_questions": {
+      "0": 1
+    }
+  },
+  "2019": {
+    "distance": {
+      "0": 19,
+      "1": 1
+    },
+    "leaf_candidates": {},
+    "leaf_outcomes": {},
+    "leaf_screens": {},
+    "near_complete": {
+      "scope": 1
+    },
+    "near_markers": {
+      "alternatives": 1,
+      "named_scenario": 1,
+      "nominal_or_passive": 1,
+      "reference": 1
+    },
+    "pending_by_category": {
+      "scope": 1
+    },
+    "pending_claims": 1,
+    "pending_questions": 1,
+    "questions": 20,
+    "remaining_in_improved_questions": {}
+  },
+  "2020": {
+    "distance": {
+      "0": 19,
+      "1": 1
+    },
+    "leaf_candidates": {},
+    "leaf_outcomes": {},
+    "leaf_screens": {},
+    "near_complete": {
+      "unsupported": 1
+    },
+    "near_markers": {
+      "multiple_guards": 1,
+      "nominal_or_passive": 1
+    },
+    "pending_by_category": {
+      "unsupported": 1
+    },
+    "pending_claims": 1,
+    "pending_questions": 1,
+    "questions": 20,
+    "remaining_in_improved_questions": {}
+  }
+}
