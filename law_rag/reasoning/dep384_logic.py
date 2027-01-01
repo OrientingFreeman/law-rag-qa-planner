@@ -44,7 +44,7 @@ UNSAFE = re.compile(
     r"다만|예외|불구하|전항|전조|준용|[甲乙丙丁A-Z]|[“”‘’「」!?;①-⑳]|제\d+조|이사건|원심|판시와같|별개의견|이하같|반대의견|단서"
 )
 COMPLEX = re.compile(
-    r"거나|또는|및|아니면|이면서도|하였으나|있으나|없으나|이지만|필요는없고|수도있고|그리고|그러나|반면|다\."
+    r"되나|하지만|하나,|하며|하고,|면서도|거나|또는|및|아니면|하였으나|있으나|없으나|이지만|필요는없고|수도있고|그리고|그러나|반면|다\."
 )
 BLOCK_SIGN = re.compile(
     r"오직|만을|한하여|한정|경우에만|때에만|항상|반드시|무조건|모두|각각|전부|외에는|라하더라도|하지않|아니|금지|없|못|부정|불허|만이|서만|가장"
@@ -163,7 +163,12 @@ def compile_text(raw, *, authority=False):
     parts = []
     pos = 0
     for m in joins:
-        parts.append(s[pos : m.start()] + (m["suffix"] or "") + "다")
+        stem = m["suffix"] or ""
+        if stem.endswith("하"):
+            stem = stem[:-1] + "한"
+        elif stem.endswith("되"):
+            stem = stem[:-1] + "된"
+        parts.append(s[pos : m.start()] + stem + "다")
         pos = m.end()
     parts.append(s[pos:])
     if any(not p or p.startswith(("그", "이를", "또한", "그러한")) for p in parts):
