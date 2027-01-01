@@ -12,9 +12,9 @@ REQUEST = re.compile(
     r"(?P=act)에관한(?P=recipient)의결정에대하여는불복할수(있다|없다)"
 )
 ATTEND = re.compile(
-    r"(?:(?P<front>[가-힣]{1,12}기일)에)?법원은필요하다고인정하는(?:경우|때에는)"
+    r"(?:(?P<front>(?:공판준비|공판|심문|심리|변론|증거조사|선고)기일)에)?법원은필요하다고인정하는(?:경우|때에는)"
     r"(?P<party>피고인|증인|감정인)을소환할수있으며,(?P=party)[은는]법원의소환이없는때에도"
-    r"(?:(?P<back>[가-힣]{1,12}기일)에)?출석할수(있다|없다)"
+    r"(?:(?P<back>(?:공판준비|공판|심문|심리|변론|증거조사|선고)기일)에)?출석할수(있다|없다)"
 )
 ORIGIN = re.compile(
     r"항소법원이피고인에게소송기록접수통지를함에있어(?P<count>[2-9])회에걸쳐그통지서를"
@@ -31,6 +31,8 @@ SPLIT = re.compile(
 
 def parse(raw, *, authority=False):
     s = surface(raw)
+    if re.search(r"^(?:다만|예외적으로|언제나|항상|다음날부터|무조건|원칙적으로)", s):
+        return
     if m := REQUEST.fullmatch(s):
         parties = tuple(sorted(re.split(",|또는", m["who"])))
         if len(set(parties)) != len(parties):
