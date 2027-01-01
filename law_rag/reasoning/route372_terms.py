@@ -36,8 +36,12 @@ FAMILIES = (
 )
 NAMES = {name: family[0] for family in FAMILIES for name in family}
 TERMS = re.compile("|".join(sorted(NAMES, key=lambda s: (-len(s), s))))
-ACTOR = re.compile("재판장|항소법원|법원|검사|피고인|피의자|변호인|피해자|법관|배심원|경찰관|증인")
-GUARD = re.compile(r"다만|한하여|서만|에도불구하고|마다|즉시|직권|언제나|이내|이후|이전|없이|제외|\d+(?:일|월|년|회)")
+ACTOR = re.compile(
+    "재판장|항소법원|법원|검사|피고인|피의자|변호인|피해자|법관|배심원|경찰관|증인"
+)
+GUARD = re.compile(
+    r"다만|한하여|서만|에도불구하고|마다|즉시|직권|언제나|이내|이후|이전|없이|제외|\d+(?:일|월|년|회)"
+)
 EFFECT = re.compile(
     r"(?P<permission>할수|허용|금지)|(?P<duty>하여야|해야|의무|필요)|"
     r"(?P<validity>효력|무효|유효)|(?P<status>인정|해당|성립)|(?P<lawful>위법|적법)"
