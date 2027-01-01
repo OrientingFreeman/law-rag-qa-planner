@@ -1,0 +1,135 @@
+{
+  "2014": {
+    "distance": {
+      "0": 2,
+      "2": 3,
+      "3": 6,
+      "4": 8,
+      "6": 1
+    },
+    "held_after_proof": {
+      "stay.review": 1
+    },
+    "leaf_candidates": {
+      "appeal": 1,
+      "deemed_absent": 15,
+      "dismiss_for_omission": 23,
+      "explain": 153,
+      "general_stay": 1,
+      "immediate": 1,
+      "repeat": 1,
+      "separate_reasons": 36,
+      "standard": 40,
+      "sufficient": 2,
+      "summary_stay": 1,
+      "\uac70\uc99d\ucc45\uc784": 43
+    },
+    "leaf_outcomes": {
+      "appeal.appeal_scope": 1,
+      "deemed_absent.bound": 1,
+      "dismiss_for_omission.bound": 1,
+      "explain.bound": 1,
+      "general_stay.bound": 1,
+      "immediate.cross_reference": 1,
+      "repeat.bound": 1,
+      "separate_reasons.bound": 1,
+      "standard.no_eligible_source": 3,
+      "sufficient.minimum_only": 1,
+      "summary_stay.bound": 1,
+      "\uac70\uc99d\ucc45\uc784.no_eligible_source": 3
+    },
+    "leaf_screens": {
+      "appeal_scope": 1,
+      "continuity": 2,
+      "cross_reference": 1,
+      "different_subject_or_effect": 66,
+      "judgment": 4,
+      "law_only": 3,
+      "minimum_only": 1,
+      "other": 167,
+      "review": 17,
+      "sections": 52,
+      "statutory": 3
+    },
+    "near_complete": {
+      "evidence_summary+no_eligible_source": 1,
+      "objection+timing": 1,
+      "unsupported+unsupported": 1
+    },
+    "near_markers": {
+      "alternatives": 1,
+      "joined_predicates": 2,
+      "multiple_guards": 1,
+      "nominal_or_passive": 3,
+      "temporal": 1
+    },
+    "pending_by_category": {
+      "evidence_summary": 1,
+      "missing": 1,
+      "no_eligible_source": 16,
+      "no_hit": 7,
+      "objection": 1,
+      "proof_burden": 3,
+      "scope": 4,
+      "stay": 1,
+      "timing": 1,
+      "unsupported": 27
+    },
+    "pending_claims": 62,
+    "pending_questions": 18,
+    "questions": 20,
+    "remaining_in_improved_questions": {
+      "0": 1
+    }
+  },
+  "2019": {
+    "distance": {
+      "0": 19,
+      "1": 1
+    },
+    "held_after_proof": {},
+    "leaf_candidates": {},
+    "leaf_outcomes": {},
+    "leaf_screens": {},
+    "near_complete": {
+      "scope": 1
+    },
+    "near_markers": {
+      "alternatives": 1,
+      "named_scenario": 1,
+      "nominal_or_passive": 1,
+      "reference": 1
+    },
+    "pending_by_category": {
+      "scope": 1
+    },
+    "pending_claims": 1,
+    "pending_questions": 1,
+    "questions": 20,
+    "remaining_in_improved_questions": {}
+  },
+  "2020": {
+    "distance": {
+      "0": 19,
+      "1": 1
+    },
+    "held_after_proof": {},
+    "leaf_candidates": {},
+    "leaf_outcomes": {},
+    "leaf_screens": {},
+    "near_complete": {
+      "unsupported": 1
+    },
+    "near_markers": {
+      "multiple_guards": 1,
+      "nominal_or_passive": 1
+    },
+    "pending_by_category": {
+      "unsupported": 1
+    },
+    "pending_claims": 1,
+    "pending_questions": 1,
+    "questions": 20,
+    "remaining_in_improved_questions": {}
+  }
+}
