@@ -126,6 +126,8 @@ def check(idx, h, x):
     if not d:
         return NO
     if contested(d, idx, h.key):
+        if x.subject == "filing" and d["ref"] == "2006도1427":
+            return "held_opinion", None, ()
         return "review", None, ()
     if x.subject == "appeal_dismissal" and d["ref"] == "93도836":
         return "different_route", None, ()

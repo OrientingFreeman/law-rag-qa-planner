@@ -1,7 +1,8 @@
 """465. Resolve the operator only after each independent claim is proved."""
 
 import re
-from .split468_roles import Leaf, formula, Formula, situation
+from .split468_roles import Leaf, formula, situation
+from .dep384_logic import Formula
 from .split468_scope import inspect
 from .review444_roles import notice
 

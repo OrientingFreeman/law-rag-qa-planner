@@ -3,7 +3,6 @@
 from dataclasses import dataclass
 import re
 from .effect438_forms import formula
-from .dep384_logic import Formula
 
 
 @dataclass(frozen=True)
