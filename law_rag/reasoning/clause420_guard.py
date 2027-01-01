@@ -46,7 +46,15 @@ def outcome(guards, s):
             "경우|한때|더라도|한하여|그러나|하므로|있으며|하여야하고|으로서만", x.body
         )
     ):
-        return Conditional(guards, ("surface", x.body, x.family), x.sign, x.invertible)
+        return Conditional(
+            guards,
+            ("surface", x.body, x.family),
+            x.sign,
+            x.invertible
+            and not re.search(
+                "하고|다고|않고|거나|아니|부족|때문|없어|한후|따라|와|및", x.body
+            ),
+        )
 
 
 def read(raw):
