@@ -77,3 +77,13 @@ def test_missing_scope_and_tamper():
     assert replace(c, pin=digest(d)).bind(db)
     with pytest.raises(ValueError):
         overlay(q, dict(query="different"), "scope", None)
+
+
+def test_case_replay():
+    from tools import series_context
+    from pathlib import Path
+
+    for n in range(546, LAST + 1, 6):
+        assert read(path(n))["seal"]["adapter"] == digest(
+            Path(series_context.__file__).read_text()
+        )
