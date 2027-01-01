@@ -1,0 +1,108 @@
+{
+  "2014": {
+    "near_complete": {
+      "no_eligible_source+unsupported": 2,
+      "partial+unsupported": 1,
+      "unsupported": 1,
+      "unsupported+unsupported": 1
+    },
+    "only_scene_questions": 2,
+    "other_baseline": {
+      "missing": 1,
+      "no_eligible_source": 18,
+      "no_hit": 5,
+      "partial": 1,
+      "unsupported": 28
+    },
+    "overlap": {
+      "empty_search+other+untyped_consequence": 2,
+      "hearsay+statement_record+unresolved": 1,
+      "other": 15,
+      "other+untyped_consequence": 1,
+      "separate_context": 1
+    },
+    "pending_alignment": {
+      "mapped": 8,
+      "unmapped": 4
+    },
+    "pending_questions": 20,
+    "pending_scene_causes": {
+      "empty_search": 2,
+      "hearsay": 1,
+      "separate_context": 4,
+      "statement_record": 1,
+      "unresolved": 1,
+      "untyped_consequence": 3
+    },
+    "pending_scenes": 12,
+    "questions": 20,
+    "remaining_in_improved_questions": {
+      "3": 1
+    },
+    "scene_candidates": {
+      "hearsay": 22,
+      "statement_record": 16,
+      "unparsed": 5,
+      "unresolved": 25
+    },
+    "scene_questions": 5,
+    "unsupported_markers": {
+      "alternatives": 9,
+      "joined_predicates": 7,
+      "multiple_guards": 2,
+      "nominal_or_passive": 15,
+      "other": 3,
+      "quoted_or_cited": 3,
+      "reference": 3,
+      "restriction": 4,
+      "temporal": 5
+    }
+  },
+  "2019": {
+    "near_complete": {
+      "scene_separate_context": 1
+    },
+    "only_scene_questions": 1,
+    "other_baseline": {},
+    "overlap": {
+      "separate_context": 1
+    },
+    "pending_alignment": {
+      "unmapped": 1
+    },
+    "pending_questions": 1,
+    "pending_scene_causes": {
+      "separate_context": 1
+    },
+    "pending_scenes": 1,
+    "questions": 20,
+    "remaining_in_improved_questions": {},
+    "scene_candidates": {},
+    "scene_questions": 1,
+    "unsupported_markers": {}
+  },
+  "2020": {
+    "near_complete": {
+      "unsupported": 1
+    },
+    "only_scene_questions": 0,
+    "other_baseline": {
+      "unsupported": 1
+    },
+    "overlap": {
+      "other": 1
+    },
+    "pending_alignment": {},
+    "pending_questions": 1,
+    "pending_scene_causes": {},
+    "pending_scenes": 0,
+    "questions": 20,
+    "remaining_in_improved_questions": {},
+    "scene_candidates": {},
+    "scene_questions": 0,
+    "unsupported_markers": {
+      "multiple_guards": 1,
+      "nominal_or_passive": 1
+    }
+  }
+}
