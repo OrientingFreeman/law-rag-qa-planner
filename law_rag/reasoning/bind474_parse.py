@@ -44,7 +44,7 @@ def read(raw):
                         "permission",
                         "unqualified",
                         "yes",
-                        "고발의대리",
+                        "고발의대리는허용되는지여부",
                         ("no_express_grant",),
                     ),
                 )
@@ -57,7 +57,7 @@ def read(raw):
                     "permission",
                     x.guard,
                     "yes" if x.positive else "no",
-                    x.guard + "의대리",
+                    x.guard + "의대리는허용되는지여부",
                 ),
             )
     f = previous(raw)
