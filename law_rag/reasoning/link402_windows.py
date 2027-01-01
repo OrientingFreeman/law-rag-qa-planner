@@ -91,7 +91,7 @@ def passage(doc, items, ids):
     optional = OPTIONAL.fullmatch(dismissal(note))
     if (
         window
-        and {"cpa.318.2", "cpa.365.0", "cpa.458.2"} <= ids
+        and {"cpa.318.2", "cpa.365.1", "cpa.365.2", "cpa.458.2"} <= ids
         and issue.startswith("제1심에서증거동의간주후증거조사를완료한이상,")
         and issue.endswith("증거능력이상실되는지여부(소극)")
     ):
