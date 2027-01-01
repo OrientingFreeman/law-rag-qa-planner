@@ -87,3 +87,39 @@ def test_case_replay():
         assert read(path(n))["seal"]["adapter"] == digest(
             Path(series_context.__file__).read_text()
         )
+
+
+def test_signed_overlay_and_conflicts():
+    from law_rag.reasoning.series_522 import PROBES
+    from law_rag.reasoning.series_564 import Extension
+    from law_rag.reasoning.meaning_norm import proof
+
+    s, a, *_ = PROBES[0]
+    q = Query(s + a, "2014-07-26")
+    raw = "현행범인은 누구든지 영장 없이 체포할 수 있다."
+    unit = dict(id="cpa.212.0", day=q.day, hash=digest(raw))
+    db = SimpleNamespace(day=q.day, laws={"cpa.212.0": (dict(text=raw), unit)})
+
+    def decide(state, proofs, stop):
+        pair = (dict(state=state, proofs=proofs, review=False), dict(stop=stop))
+        primary = SimpleNamespace(decide=lambda *args: pair)
+        return Extension(primary, db).decide(q, None, None)
+
+    answer, log = decide("UNKNOWN", [], "unresolved")
+    assert answer["state"] == "TRUE" and log["stop"] == "proved"
+    other = proof(q.text, "opposite", False, [unit])
+    assert decide("FALSE", [other], "proved")[0]["state"] == "CONFLICT"
+    original = dict(query=q.key, state="UNKNOWN", proofs=[], review=True, stop="review")
+    assert overlay(q, original, "proved", answer["proofs"][0]) == original
+
+
+def test_exhibit_scope_is_local():
+    from law_rag.reasoning.series_546 import facts
+
+    text = "경찰관이 매출전표를 근거로 거래명의자에 대한 정보를 취득하기 위해서는 영장을 발부받아야 함에도 불구하고 영장 없이 공문서에 의하여 금융회사로부터 甲의 인적사항 등 정보를 제공받아 확인한 후 甲을 긴급체포하였다."
+    q = Query("甲의 인적사항 등 정보는 증거능력이 있다.", "2014-07-26", text)
+    assert facts(q)[0] == "transaction"
+    assert facts(replace(q, text=q.text.replace("甲", "乙"))) is None
+    assert facts(replace(q, context=text.replace("甲을", "乙을"))) is None
+    assert facts(replace(q, context=text.replace("영장 없이", "영장을 받아"))) is None
+    assert facts(replace(q, text="진술서는 증거능력이 있다.")) is None
