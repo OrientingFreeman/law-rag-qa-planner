@@ -129,8 +129,42 @@ def check(idx, h, kind, x):
     if kind not in RULES:
         return "scope", None, ()
     title, rule, required, refs = RULES[kind]
-    if not re.fullmatch(title, surface(fields["issue"].raw)):
+    issue = surface(fields["issue"].raw)
+    if (
+        kind == "brief"
+        and issue.endswith("(적극)")
+        and re.fullmatch(title, issue[:-4] + "(소극)")
+    ):
+        return "restriction", None, ()
+    if not re.fullmatch(title, issue):
         return "other", None, ()
+    # A narrower ruling concerns a filing with only an abstract complaint.
+    # Check the actual disposition and its dated references, but do not
+    # generalize it to every deficient brief or treat it as contrary authority.
+    if (
+        kind == "brief"
+        and surface(fields["articles"].raw).rstrip("/")
+        == "형사소송법제361조의3제1항,제361조의4제1항"
+    ):
+        note = surface(fields["summary"].raw)
+        narrow = "추상적으로제1심판결이부당하다고만기재함으로써"
+        normalized = (
+            note.replace(narrow, "")
+            .replace("항소인또는변호인", "항소인이나변호인")
+            .replace("그법제", "같은법제")
+            .replace("있으므로항소인", "있으므로,항소인")
+        )
+        if note.count(narrow) != 1 or not BRIEF.fullmatch(normalized):
+            return "restriction", None, ()
+        confirmations = [
+            p
+            for p in paragraphs(d)
+            if surface(d["body"][p.start : p.end]) == "그러나" + note + "고할것이다"
+        ]
+        if len(confirmations) != 1:
+            return "restriction", None, ()
+        state, units = verify(idx, fields["articles"].raw, d["day"], constitution)
+        return "narrower_facts" if units else state, None, ()
     if surface(fields["articles"].raw) != required or not rule.fullmatch(
         surface(fields["summary"].raw)
     ):
