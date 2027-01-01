@@ -214,6 +214,16 @@ def probes(idx):
             "removed": body,
             "exception": s + ". 다만, 특별한 사정이 있는 경우에는 제외한다.",
         }
+        variants["time"] = first.body + root + "에는다음날" + body
+        for source, target in (
+            ("법원은", "검사는"),
+            ("검사는", "법원은"),
+            ("피고인은", "변호인은"),
+            ("변호인은", "피고인은"),
+        ):
+            if source in s:
+                variants["actor"] = s.replace(source, target, 1)
+                break
         for mode, t in variants.items():
             p = idx.generic456.evaluate(Query(t, idx.book.day))[-1]
             used = bool(p and key in p["ids"])

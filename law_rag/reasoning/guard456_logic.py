@@ -31,7 +31,7 @@ UNSAFE = re.compile(
     r"[.();甲乙丙丁A-Z「」]|사례|사항중|뿐만|라하여|이상으로|경우에따라|다만|반드시|원칙|불구|단서|제외|예외|한정|추정|간주|(?:^|,)단,|제\d+조"
 )
 CUT = re.compile(
-    r"(?P<that>그)?(?P<source>[가-힣]{2,25}의(?:발령|선고|확정|송달)시)를기준으로하여그전의(?P<subject>[가-힣]{2,16})에대하여는(?P<first>[가-힣]{2,16})(?:을|를)(?:하여야하고|하고),?그이후의(?P=subject)에대(?:하여서|해서)만(?P<second>[가-힣0-9]{2,30})(?:하여야한다|해야한다|하여야할것이다)"
+    r"(?P<that>그)?(?P<source>[가-힣]{2,25}의(?:발령|선고|확정|송달)시)를기준으로하여그전의(?P<subject>[가-힣]{2,16})에대하여는(?P<first>[가-힣]{2,16})을(?:하여야하고|하고),?그이후의(?P=subject)에대(?:하여서|해서)만(?P<second>[가-힣0-9]{2,30})(?:하여야한다|해야한다|하여야할것이다)"
 )
 
 
@@ -64,6 +64,9 @@ def read(raw):
     if pair := temporal(f):
         return pair
     s = f.tail
+    # A failed time partition is not a single concluding duty.
+    if re.search(r"기준으로|그전의|그이후의|(?:을|를)하고|해서만|하여서만", s):
+        return
     if (
         JOINED.search(s)
         or ALTERNATIVES.search(s)

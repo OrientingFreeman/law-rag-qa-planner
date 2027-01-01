@@ -10,7 +10,7 @@ from .align304_sections import restore
 
 
 def heading(raw, day):
-    m = re.fullmatch(r"(.+\.)(?:<개정\s*([0-9.,ㆍ\s]+)>)?", raw.strip())
+    m = re.fullmatch(r"([^<>]+\.)(?:\s*<개정\s*([0-9.,ㆍ\s]+)>)?", raw.strip())
     if not m:
         return
     if m[2]:
