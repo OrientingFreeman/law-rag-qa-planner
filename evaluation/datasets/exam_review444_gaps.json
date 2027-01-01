@@ -1,0 +1,122 @@
+{
+  "2014": {
+    "distance": {
+      "0": 2,
+      "1": 1,
+      "2": 2,
+      "3": 7,
+      "4": 7,
+      "6": 1
+    },
+    "held_after_proof": {},
+    "leaf_candidates": {
+      "explain": 153,
+      "immediate": 1,
+      "sufficient": 11,
+      "\uac70\uc99d\ucc45\uc784": 17,
+      "\uace0\uc9c0:\uc0c1\uc18c\ud560\uae30\uac04": 1,
+      "\uace0\uc9c0:\uc0c1\uc18c\ud560\ubc95\uc6d0": 1
+    },
+    "leaf_outcomes": {
+      "explain.bound": 1,
+      "immediate.bound": 1,
+      "sufficient.sufficiency_continuity": 1,
+      "\uac70\uc99d\ucc45\uc784.no_eligible_source": 1,
+      "\uace0\uc9c0:\uc0c1\uc18c\ud560\uae30\uac04.different_condition": 1,
+      "\uace0\uc9c0:\uc0c1\uc18c\ud560\ubc95\uc6d0.different_condition": 1
+    },
+    "leaf_screens": {
+      "different_condition": 2,
+      "different_subject_or_effect": 17,
+      "historical_reference": 1,
+      "judgment": 1,
+      "minimum_only": 1,
+      "other": 121,
+      "review": 6,
+      "sections": 34,
+      "sufficiency_continuity": 1
+    },
+    "near_complete": {
+      "evidence_summary+no_eligible_source": 1,
+      "partial": 1,
+      "unsupported+unsupported": 1
+    },
+    "near_markers": {
+      "joined_predicates": 2,
+      "multiple_guards": 1,
+      "nominal_or_passive": 3
+    },
+    "pending_by_category": {
+      "defense": 1,
+      "evidence_summary": 1,
+      "no_eligible_source": 16,
+      "no_hit": 7,
+      "notice": 1,
+      "partial": 1,
+      "scope": 4,
+      "unsupported": 29
+    },
+    "pending_claims": 60,
+    "pending_questions": 18,
+    "questions": 20,
+    "recovered_review": {
+      "stay": 1
+    },
+    "remaining_in_improved_questions": {
+      "1": 1,
+      "3": 1
+    }
+  },
+  "2019": {
+    "distance": {
+      "0": 19,
+      "1": 1
+    },
+    "held_after_proof": {},
+    "leaf_candidates": {},
+    "leaf_outcomes": {},
+    "leaf_screens": {},
+    "near_complete": {
+      "scope": 1
+    },
+    "near_markers": {
+      "alternatives": 1,
+      "named_scenario": 1,
+      "nominal_or_passive": 1,
+      "reference": 1
+    },
+    "pending_by_category": {
+      "scope": 1
+    },
+    "pending_claims": 1,
+    "pending_questions": 1,
+    "questions": 20,
+    "recovered_review": {},
+    "remaining_in_improved_questions": {}
+  },
+  "2020": {
+    "distance": {
+      "0": 19,
+      "1": 1
+    },
+    "held_after_proof": {},
+    "leaf_candidates": {},
+    "leaf_outcomes": {},
+    "leaf_screens": {},
+    "near_complete": {
+      "unsupported": 1
+    },
+    "near_markers": {
+      "multiple_guards": 1,
+      "nominal_or_passive": 1
+    },
+    "pending_by_category": {
+      "unsupported": 1
+    },
+    "pending_claims": 1,
+    "pending_questions": 1,
+    "questions": 20,
+    "recovered_review": {},
+    "remaining_in_improved_questions": {}
+  }
+}
