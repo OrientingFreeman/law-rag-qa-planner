@@ -88,6 +88,10 @@ def measure(root, cls=Reader, extension=None, live=False):
         **diagnose(reader, runs["direct"], packets),
         paths={k: score(root, packets, v) for k, v in runs.items()},
     )
+    if reader.stage >= 612:
+        result["requirements"] = Counter(
+            v.get("requirements", {}).get("operator", "outside") for v in log.values()
+        )
     if digest(runs) != seal:
         raise ValueError("changed predictions")
     return result
@@ -96,4 +100,8 @@ def measure(root, cls=Reader, extension=None, live=False):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
-    save(measure(p.parse_args().root))
+    p.add_argument("--stage", type=int, default=606, choices=(606, 612))
+    a = p.parse_args()
+    if a.stage == 612:
+        from law_rag.reasoning.meaning612 import Reader
+    save(measure(a.root, Reader))
