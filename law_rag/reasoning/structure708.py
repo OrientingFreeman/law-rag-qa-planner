@@ -24,3 +24,32 @@ def route(text):
         if any("topic_only" in p.issues for p in g.extract_claim(text))
         else "other"
     )
+
+
+@dataclass(frozen=True)
+class View:
+    flat: str
+    index: tuple[int, ...]
+
+    def original(self, a, b):
+        if not 0 <= a < b <= len(self.index):
+            raise ValueError("invalid boundary")
+        return self.index[a], self.index[b - 1] + 1
+
+
+def surface(text):
+    pairs = {"(": ")", "[": "]", "「": "」", "“": "”", "‘": "’", "『": "』", "〈": "〉"}
+    stack = []
+    letters = []
+    indices = []
+    for i, ch in enumerate(text):
+        if ch.isspace():
+            continue
+        if ch in pairs:
+            stack.append(pairs[ch])
+        letters.append("■" if stack else ch)
+        indices.append(i)
+        if ch in pairs.values() and (not stack or stack.pop() != ch):
+            return None
+    if not stack:
+        return View("".join(letters), tuple(indices))

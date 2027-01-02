@@ -208,12 +208,22 @@ def triage(root, split="dev"):
     return dict(Counter(st.route(t) for t in dev(root, split)))
 
 
+def syntax(root):
+    c = Counter()
+    for t in dev(root):
+        if st.route(t) not in {"other", "topic"}:
+            continue
+        v = st.surface(t)
+        c["unbalanced" if v is None else "masked" if "■" in v.flat else "plain"] += 1
+    return dict(c)
+
+
 # Current checkpoint
-STAGE = 663
+STAGE = 664
 
 
 def measure(root):
-    return triage(root)
+    return syntax(root)
 
 
 if __name__ == "__main__":

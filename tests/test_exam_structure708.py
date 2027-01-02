@@ -13,3 +13,13 @@ from law_rag.reasoning import structure708 as st
 def test_order():
     assert st.route("주문과 같이 판결한다.") == "order"
     assert st.route("절차를 개시한다.") != "order"
+
+
+def test_positions():
+    t = "가 (나 ‘라’)  다."
+    v = st.surface(t)
+    assert "나" not in v.flat and v.original(0, 1) == (0, 1)
+    assert t[slice(*v.original(len(v.flat) - 2, len(v.flat) - 1))] == "다"
+    assert st.surface("[(])") is None
+    with pytest.raises(ValueError):
+        v.original(2, 1)
