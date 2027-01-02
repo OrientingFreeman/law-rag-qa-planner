@@ -1,3 +1,4 @@
 {
-  "659": {"claim_missing": 430, "effect_identity": 1, "guard_identity": 111, "incomplete": 538, "law_missing": 938, "scope": 262}
+  "659": {"claim_missing": 430, "effect_identity": 1, "guard_identity": 111, "incomplete": 538, "law_missing": 938, "scope": 262},
+  "660": {"check": {"pairs": 231, "sources": 102, "texts": 174}, "dev": {"pairs": 707, "sources": 324, "texts": 516}}
 }

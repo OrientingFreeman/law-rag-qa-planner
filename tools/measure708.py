@@ -96,12 +96,61 @@ def rows(root):
     return data
 
 
+from .direct_exam_probe import selection
+
+
+def partition(data):
+    """Keep source aliases, identical passages and direct references together."""
+    _, plan = selection()
+    parent = {}
+
+    def find(x):
+        parent.setdefault(x, x)
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def join(a, b):
+        x, y = sorted((find(a), find(b)))
+        parent[y] = x
+
+    group = []
+    for r in data:
+        for o in r["options"]:
+            key = o["key"]
+            for token in (o["doc"], o["ref"], digest(eng.compact(o["text"]))):
+                if token:
+                    join(key, token)
+            if o["reason"] == "law_missing":
+                group.append(o)
+    seen = {find(k) for k in plan}
+    splits = {"dev": [], "check": []}
+    for o in group:
+        family = find(o["key"])
+        splits[
+            "dev" if family in seen or int(digest(family)[:8], 16) % 4 else "check"
+        ].append(o)
+    return splits
+
+
+def partition_counts(data):
+    return {
+        k: dict(
+            pairs=len(v),
+            sources=len({x["key"] for x in v}),
+            texts=len({x["text"] for x in v}),
+        )
+        for k, v in partition(data).items()
+    }
+
+
 # Current checkpoint
-STAGE = 659
+STAGE = 660
 
 
 def measure(root):
-    return baseline(rows(root))
+    return partition_counts(rows(root))
 
 
 if __name__ == "__main__":
