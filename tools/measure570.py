@@ -4,7 +4,7 @@ from collections import Counter
 from pathlib import Path
 from hashlib import sha256
 import json
-import sys
+import argparse
 from law_rag.reasoning.auto570 import Reader, digest
 from law_rag.reasoning.integrated274_core import Query
 from .prepare_reasoning import extract
@@ -73,15 +73,34 @@ def relevance(log, reader):
     labels = json.loads((DATA / "exam_passage232_relevance.json").read_bytes())
     if digest(labels) != RELEVANCE or not labels.keys() <= log.keys():
         raise ValueError("reference mismatch")
-    return dict(
+
+    def status(i, k):
+        if k not in reader.docs:
+            return "absent"
+        if k not in log[i]["hits"]:
+            return "below_cutoff"
+        if not reader.docs[k]["summary"]:
+            return "missing_summary"
+        if not reader.rules[k]:
+            return "no_aligned_sentence"
+        if k not in log[i]["eligible"]:
+            return "guarded"
+        return "retrieved_with_rule"
+
+    scores = dict(
         references=len(labels),
         present=sum(k in reader.docs for k in labels.values()),
         hits={
             str(n): sum(k in log[i]["hits"][:n] for i, k in labels.items())
             for n in (1, 5, 20)
         },
-        with_eligible_sentence=sum(k in log[i]["eligible"] for i, k in labels.items()),
+        with_eligible_sentence=sum(
+            k in log[i]["eligible"] and k in log[i]["hits"] for i, k in labels.items()
+        ),
     )
+    if reader.stage >= 582:
+        scores["breakdown"] = Counter(status(i, k) for i, k in labels.items())
+    return scores
 
 
 def probes(reader):
@@ -134,10 +153,17 @@ def measure(root, cls, download=False):
 
 
 if __name__ == "__main__":
-    cls = Reader
-    if "--576" in sys.argv:
-        from law_rag.reasoning.auto576 import Reader as cls
-    report = measure(Path(sys.argv[1]), cls, "--download" in sys.argv)
+    from law_rag.reasoning.auto576 import Reader as Scope
+    from law_rag.reasoning.auto582 import Reader as Hybrid
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("--download", action="store_true")
+    stages = parser.add_mutually_exclusive_group()
+    stages.add_argument("--576", dest="reader", action="store_const", const=Scope)
+    stages.add_argument("--582", dest="reader", action="store_const", const=Hybrid)
+    args = parser.parse_args()
+    report = measure(args.root, args.reader or Reader, args.download)
     print(json.dumps(report, ensure_ascii=False))
     (DATA / f"exam_auto{report['stage']}.json").write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n"
