@@ -46,5 +46,6 @@
   "703": {"claim_missing": 429, "effect_identity": 1, "equal_compact": 1, "guard_identity": 134, "incomplete": 561, "law_missing": 857, "scope": 294, "unchanged_context_hold": 15, "verbatim": 1},
   "704": {"identity": {"correct": 1, "hold": 242}, "seal": "6215b6801847b6882b9cccc46417d60c5173a2521516a94b6b429e25471c7fae"},
   "705": {"accepted": 0, "mutations": 11, "valid": 1},
-  "706": {"check": {"explicit": 6, "history": 11, "order": 8, "other": 57, "quotation": 9, "rationale_only": 32, "topic": 89, "unique": 174, "unresolved": 108}, "dev": {"argument": 2, "explicit": 8, "history": 38, "order": 31, "other": 141, "quotation": 19, "rationale_only": 87, "topic": 285, "unique": 516, "unresolved": 331}}
+  "706": {"check": {"explicit": 6, "history": 11, "order": 8, "other": 57, "quotation": 9, "rationale_only": 32, "topic": 89, "unique": 174, "unresolved": 108}, "dev": {"argument": 2, "explicit": 8, "history": 38, "order": 31, "other": 141, "quotation": 19, "rationale_only": 87, "topic": 285, "unique": 516, "unresolved": 331}},
+  "707": {"counts": {"redundant": 1}, "scores": {"reader630": {"correct": 1, "hold": 242}, "with_identity": {"correct": 1, "hold": 242}}, "seal": "d6960cf9253347d117826670daa5344f97cb404d8a23e6e09f256404b2ab905c"}
 }

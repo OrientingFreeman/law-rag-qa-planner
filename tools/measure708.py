@@ -875,12 +875,47 @@ def check_partition(root):
     return stats
 
 
+def incremental(root):
+    reader, packets = inputs(root, Reader)
+    grouped = [
+        q for _, _, groups in packets for _, group in groups for _, _, q in group
+    ]
+    before = []
+    after = []
+    metadata = Counter()
+    data = []
+    for query, (r, proofs) in zip(grouped, verify_pool(root), strict=True):
+        if r["claim"] != query.text:
+            raise ValueError("misaligned inputs")
+        data.append(r)
+        result, _ = reader.decide(query)
+        for proof in result["proofs"]:
+            reader.verify(query, proof)
+        value = {"TRUE": True, "FALSE": False}.get(result["state"])
+        before.append(value)
+        if proofs:
+            if value is True:
+                metadata["redundant"] += 1
+            elif result["state"] == "UNKNOWN" and not result["review"]:
+                value = True
+                metadata["new"] += 1
+            else:
+                metadata["conflict_or_review"] += 1
+        after.append(value)
+    frozen = dict(reader630=before, with_identity=after)
+    return dict(
+        seal=digest(frozen),
+        counts=metadata,
+        scores=evaluate(frozen, labels(root, data)),
+    )
+
+
 # Current checkpoint
-STAGE = 706
+STAGE = 707
 
 
 def measure(root):
-    return check_partition(root)
+    return incremental(root)
 
 
 if __name__ == "__main__":
