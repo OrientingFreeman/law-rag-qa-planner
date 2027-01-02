@@ -703,12 +703,36 @@ def selection_stats(root):
     return dict(c)
 
 
+from .measure658 import infer, labels, evaluate
+
+
+def predict(root, entries):
+    jobs = {}
+    for i, (r, items) in enumerate(entries):
+        for arm, choices in (("before", r["options"]), ("after", items)):
+            if choices:
+                jobs[arm, i] = choices[0]["text"], r["claim"]
+    values = infer(jobs, root / "nli", root)
+    return {
+        arm: [values.get((arm, i)) for i in range(len(entries))]
+        for arm in ("before", "after")
+    }
+
+
+def model_report(root):
+    entries = list(chosen(root))
+    frozen = predict(root, entries)
+    seal = digest(frozen)
+    gold = labels(root, [r for r, _ in entries])
+    return dict(seal=seal, scores=evaluate(frozen, gold))
+
+
 # Current checkpoint
-STAGE = 699
+STAGE = 700
 
 
 def measure(root):
-    return selection_stats(root)
+    return model_report(root)
 
 
 if __name__ == "__main__":
