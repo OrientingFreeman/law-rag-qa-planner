@@ -1,0 +1,1077 @@
+{
+  "baseline": "53f7e786b0061b689ee93a4eafce64b5bcca1d8bda3c91bbf99b6dea7c06ffd5",
+  "changes_to_combined": {
+    "all_eligible": {
+      "gained": 38,
+      "kept": 1,
+      "unresolved": 204
+    },
+    "combined624": {
+      "gained": 5,
+      "kept": 34,
+      "unresolved": 204
+    },
+    "combined630": {
+      "kept": 39,
+      "unresolved": 204
+    },
+    "direct": {
+      "gained": 38,
+      "kept": 1,
+      "unresolved": 204
+    },
+    "no_series": {
+      "gained": 29,
+      "kept": 10,
+      "unresolved": 204
+    },
+    "rebuilt": {
+      "gained": 1,
+      "kept": 38,
+      "unresolved": 204
+    },
+    "series_only": {
+      "gained": 10,
+      "kept": 29,
+      "unresolved": 204
+    },
+    "statutes": {
+      "gained": 30,
+      "kept": 9,
+      "unresolved": 204
+    },
+    "strict630": {
+      "gained": 25,
+      "kept": 14,
+      "unresolved": 204
+    }
+  },
+  "clones": [
+    [
+      "bind474_index:99:scan",
+      "issue486_index:102:scan",
+      "reach480_index:102:scan"
+    ]
+  ],
+  "court_stops_on_unresolved": {
+    "different_predicate": 75,
+    "guarded": 83,
+    "no_modality": 32,
+    "no_rule": 1,
+    "scope": 13
+  },
+  "eligible": {
+    "2014": {
+      "documents": 835,
+      "rules": 1103
+    },
+    "2019": {
+      "documents": 996,
+      "rules": 1339
+    },
+    "2020": {
+      "documents": 1035,
+      "rules": 1414
+    }
+  },
+  "methods": {
+    "aligned_attendance": 1,
+    "aligned_request": 1,
+    "aligned_single+guarded_rule+routed_whole+statute624": 1,
+    "auto630": 1,
+    "canonical_structure": 1,
+    "guarded_rule": 1,
+    "guarded_rule+statute624": 3,
+    "routed_alternatives": 1,
+    "series_arrest_need": 1,
+    "series_bail_route": 1,
+    "series_both": 1,
+    "series_both_corrections": 1,
+    "series_camera": 1,
+    "series_coexist": 1,
+    "series_combined_notice": 1,
+    "series_hearsay_exception": 1,
+    "series_independent_inducement": 1,
+    "series_late_complaint": 1,
+    "series_liberty": 1,
+    "series_order": 1,
+    "series_payment_scope": 1,
+    "series_police_interception": 1,
+    "series_pre_filing": 1,
+    "series_refile": 1,
+    "series_reverse_transfer": 1,
+    "series_review_routes": 1,
+    "series_same_act": 1,
+    "series_skip_opening": 1,
+    "series_stay_joinder": 1,
+    "series_stay_judge": 1,
+    "series_stay_juror": 1,
+    "series_stay_referral": 1,
+    "series_stay_retrial": 1,
+    "series_stay_summary": 1,
+    "series_transaction": 1,
+    "series_urine": 1,
+    "series_venue_treatment_criminal": 1
+  },
+  "observed": {
+    "align304_forms": [
+      "particle"
+    ],
+    "auto298_text": [
+      "blocked",
+      "classify",
+      "normalize",
+      "paragraphs"
+    ],
+    "auto570": [
+      "Reader.__init__",
+      "Reader.decide",
+      "Reader.evaluate_hits",
+      "Rule.trace",
+      "compact",
+      "terms"
+    ],
+    "auto576": [
+      "Reader.__init__",
+      "Reader.relation",
+      "analyze",
+      "analyze.<locals>.fields",
+      "normalize"
+    ],
+    "auto582": [
+      "Reader.__init__",
+      "Reader.build_search",
+      "Reader.lexical",
+      "Reader.rank",
+      "Reader.search",
+      "coverage",
+      "features",
+      "request",
+      "topics"
+    ],
+    "auto588": [
+      "Reader.__init__",
+      "Reader.active",
+      "changes",
+      "direct"
+    ],
+    "auto594": [
+      "Reader.__init__",
+      "Reader.candidates",
+      "Reader.decide",
+      "Reader.extract_rules",
+      "Reader.extract_rules.<locals>.short",
+      "Reader.relation",
+      "canonical",
+      "key",
+      "propositions"
+    ],
+    "auto600": [
+      "Integrated.__init__",
+      "Integrated.decide",
+      "Reader.verify"
+    ],
+    "bridge328_index": [
+      "Bridge.__init__",
+      "Bridge.bridge",
+      "Bridge.compare",
+      "Bridge.insert",
+      "Bridge.verify",
+      "current",
+      "projections",
+      "statute"
+    ],
+    "bridge328_template": [
+      "Template.trace",
+      "bind_roles",
+      "bind_roles.<locals>.restore_particle",
+      "bind_roles.<locals>.substitute",
+      "members",
+      "template"
+    ],
+    "compound_signed": [
+      "Support.__post_init__",
+      "decide"
+    ],
+    "compound_sources": [
+      "Join.__init__",
+      "Join.add",
+      "Join.conclude"
+    ],
+    "compound_tree": [
+      "Formula.__post_init__",
+      "Formula.fingerprint",
+      "atom",
+      "both",
+      "either",
+      "leaves"
+    ],
+    "doctrine_frames": [
+      "readings"
+    ],
+    "doctrine_lineage": [
+      "Timeline.__init__",
+      "bench",
+      "relation"
+    ],
+    "exam_all_claims": [
+      "complete"
+    ],
+    "exam_application": [
+      "common"
+    ],
+    "exam_auto": [
+      "normal"
+    ],
+    "exam_case_transfer": [
+      "allegations",
+      "observations"
+    ],
+    "exam_commentary": [
+      "requested"
+    ],
+    "exam_composite": [
+      "patterns",
+      "split"
+    ],
+    "exam_decisions": [
+      "category",
+      "layout_for",
+      "shared_case"
+    ],
+    "exam_elements": [
+      "Elements.fingerprint",
+      "elements"
+    ],
+    "exam_evaluation": [
+      "digest"
+    ],
+    "exam_generalization": [
+      "remove_heading"
+    ],
+    "exam_independent": [
+      "truth"
+    ],
+    "exam_modality": [
+      "predicate",
+      "standard"
+    ],
+    "exam_ranker": [
+      "polarity"
+    ],
+    "exam_reviewed": [
+      "compact"
+    ],
+    "extract_schema": [
+      "span"
+    ],
+    "integrated274_core": [
+      "Query.key",
+      "Query.parse"
+    ],
+    "integrated274_isolation": [
+      "isolated",
+      "project"
+    ],
+    "integrated274_proof": [
+      "check_steps",
+      "node",
+      "validate",
+      "verify_derivation"
+    ],
+    "link334_statute": [
+      "text"
+    ],
+    "logic_tree": [
+      "Node.evaluate",
+      "clean"
+    ],
+    "match366_frame": [
+      "Effect.identity",
+      "Frame.identity",
+      "Frame.stamp",
+      "compare",
+      "single",
+      "surface"
+    ],
+    "match366_index": [
+      "derive"
+    ],
+    "match366_language": [
+      "parse"
+    ],
+    "match366_sources": [
+      "statute"
+    ],
+    "meaning606": [
+      "Reader.__init__",
+      "Reader.candidates",
+      "Reader.decide",
+      "Reader.relation",
+      "Reader.verify",
+      "compare",
+      "parse",
+      "wording"
+    ],
+    "meaning612": [
+      "Reader.__init__",
+      "Reader.candidates",
+      "Reader.decide",
+      "Reader.relation",
+      "assess",
+      "compile_rule"
+    ],
+    "meaning618": [
+      "Reader.evaluate_hits",
+      "Reader.verify",
+      "events",
+      "project",
+      "project.<locals>.expand",
+      "project.<locals>.expand.<locals>.sub"
+    ],
+    "meaning_atom": [
+      "terminal"
+    ],
+    "meaning_norm": [
+      "proof"
+    ],
+    "passage_query": [
+      "articles",
+      "concepts"
+    ],
+    "port360_matrix": [
+      "parse"
+    ],
+    "port360_tasks": [
+      "Task.statement",
+      "combinations",
+      "task"
+    ],
+    "replay630": [
+      "Book.__init__",
+      "Book.law",
+      "Reader.__init__",
+      "Reader.rank",
+      "Reader.supports_context",
+      "Rebuilt.__init__",
+      "Rebuilt.decide",
+      "Rebuilt.paths"
+    ],
+    "route372_scope": [
+      "Rule.sign",
+      "alternative",
+      "clean",
+      "limit",
+      "locations",
+      "parse",
+      "readings",
+      "statute"
+    ],
+    "scope338_links": [
+      "paragraph"
+    ],
+    "scope338_logic": [
+      "conjunction"
+    ],
+    "series": [
+      "Court.bind",
+      "Law.bind",
+      "Reader.__init__",
+      "Reader.evaluate",
+      "Rule.parse",
+      "Rule.prove",
+      "releases"
+    ],
+    "series_498": [
+      "correction"
+    ],
+    "series_504": [
+      "duty",
+      "notify"
+    ],
+    "series_510": [
+      "Review.bind",
+      "venue"
+    ],
+    "series_522": [
+      "illegal"
+    ],
+    "series_528": [
+      "process",
+      "review"
+    ],
+    "series_546": [
+      "context",
+      "facts"
+    ],
+    "series_552": [
+      "spoken"
+    ],
+    "series_564": [
+      "Extension.__init__",
+      "Extension.decide"
+    ],
+    "statute624": [
+      "Statutes.__init__",
+      "Statutes.decide",
+      "select"
+    ],
+    "syntax322_context": [
+      "Bound.trace",
+      "complete"
+    ],
+    "syntax322_index": [
+      "StandardIndex.__init__",
+      "StandardIndex.add",
+      "StandardIndex.compare",
+      "StandardIndex.validate_source",
+      "usable"
+    ],
+    "syntax322_korean": [
+      "Surface.text",
+      "compact",
+      "read",
+      "voice"
+    ],
+    "syntax322_scope": [
+      "Structure.key",
+      "Structure.trace",
+      "outside",
+      "structure"
+    ],
+    "syntax322_standard": [
+      "Reading.trace",
+      "analyze",
+      "transition"
+    ],
+    "trial268_review": [
+      "assignment",
+      "render"
+    ]
+  },
+  "removing_cutoff": {
+    "kept": 1,
+    "unresolved": 242
+  },
+  "rules": {
+    "contexts": 2,
+    "expires": {
+      "2015-02-25": 1,
+      "2015-12-31": 3,
+      "2017-08-03": 1,
+      "2020-12-31": 38
+    },
+    "strict": 9,
+    "total": 43
+  },
+  "scores": {
+    "all_eligible": {
+      "2014": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "2019": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "2020": [
+        1,
+        1,
+        0,
+        0
+      ]
+    },
+    "combined624": {
+      "2014": [
+        29,
+        29,
+        2,
+        2
+      ],
+      "2019": [
+        2,
+        2,
+        0,
+        0
+      ],
+      "2020": [
+        3,
+        3,
+        0,
+        0
+      ]
+    },
+    "combined630": {
+      "2014": [
+        32,
+        32,
+        2,
+        2
+      ],
+      "2019": [
+        4,
+        4,
+        0,
+        0
+      ],
+      "2020": [
+        3,
+        3,
+        0,
+        0
+      ]
+    },
+    "direct": {
+      "2014": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "2019": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "2020": [
+        1,
+        1,
+        0,
+        0
+      ]
+    },
+    "no_series": {
+      "2014": [
+        3,
+        3,
+        0,
+        0
+      ],
+      "2019": [
+        4,
+        4,
+        0,
+        0
+      ],
+      "2020": [
+        3,
+        3,
+        0,
+        0
+      ]
+    },
+    "rebuilt": {
+      "2014": [
+        32,
+        32,
+        2,
+        2
+      ],
+      "2019": [
+        4,
+        4,
+        0,
+        0
+      ],
+      "2020": [
+        2,
+        2,
+        0,
+        0
+      ]
+    },
+    "series_only": {
+      "2014": [
+        29,
+        29,
+        2,
+        2
+      ],
+      "2019": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "2020": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "statutes": {
+      "2014": [
+        3,
+        3,
+        0,
+        0
+      ],
+      "2019": [
+        4,
+        4,
+        0,
+        0
+      ],
+      "2020": [
+        2,
+        2,
+        0,
+        0
+      ]
+    },
+    "strict630": {
+      "2014": [
+        7,
+        7,
+        0,
+        0
+      ],
+      "2019": [
+        4,
+        4,
+        0,
+        0
+      ],
+      "2020": [
+        3,
+        3,
+        0,
+        0
+      ]
+    }
+  },
+  "seal": "b09dc7efc262e13a0e3c87b864be939d9e8f670895143f57000babe9065d4cb8",
+  "unobserved": [
+    "__init__",
+    "agreement",
+    "agreement_choices",
+    "align304_apply",
+    "align304_context",
+    "align304_logic",
+    "align304_match",
+    "align304_sections",
+    "appeal",
+    "appeal_choices",
+    "atom378_guards",
+    "atom378_index",
+    "atom378_plan",
+    "atom378_proof",
+    "atom378_roles",
+    "atom378_sources",
+    "atom378_syntax",
+    "auto298_apply",
+    "auto298_frame",
+    "auto298_graph",
+    "auto298_scope",
+    "bind474_agency",
+    "bind474_burden",
+    "bind474_index",
+    "bind474_parse",
+    "bind474_sources",
+    "bridge328_history",
+    "bridge328_holdings",
+    "bridge328_peers",
+    "cases286_compare",
+    "cases286_engine",
+    "cases286_events",
+    "cases286_evidence",
+    "cases286_identity",
+    "cases286_scope",
+    "cite310_bind",
+    "cite310_history",
+    "cite310_index",
+    "cite310_laws",
+    "cite310_resolve",
+    "cite310_text",
+    "clause420_appeal",
+    "clause420_guard",
+    "clause420_index",
+    "clause420_scope",
+    "clause420_split",
+    "compound_exceptions",
+    "compound_history",
+    "compound_relations",
+    "compound_review",
+    "confession",
+    "confession_choices",
+    "consistency_checker",
+    "court",
+    "court_choices",
+    "custody",
+    "custody_choices",
+    "dep384_audit",
+    "dep384_events",
+    "dep384_index",
+    "dep384_logic",
+    "dep384_morph",
+    "dep384_sources",
+    "doctrine_expansion",
+    "doctrine_projection",
+    "doctrine_topics",
+    "effect438_burden",
+    "effect438_forms",
+    "effect438_index",
+    "effect438_reasons",
+    "effect438_remedy",
+    "evidence_choices",
+    "evidence_panel",
+    "evidence_review",
+    "exam_adversarial",
+    "exam_alignment",
+    "exam_analogies",
+    "exam_articles",
+    "exam_asof",
+    "exam_authorities",
+    "exam_authority_catalog",
+    "exam_authority_graph",
+    "exam_authority_review",
+    "exam_authority_scope",
+    "exam_auto_spans",
+    "exam_balanced_search",
+    "exam_budget",
+    "exam_cascade",
+    "exam_case_application",
+    "exam_case_llm",
+    "exam_case_rules",
+    "exam_case_time",
+    "exam_cases",
+    "exam_chains",
+    "exam_claim_audit",
+    "exam_claims",
+    "exam_clock",
+    "exam_commentary_audit",
+    "exam_conditions",
+    "exam_contradictions",
+    "exam_contrast",
+    "exam_coverage",
+    "exam_deliberate",
+    "exam_diagnostics",
+    "exam_doctrine",
+    "exam_doctrine_index",
+    "exam_editions",
+    "exam_effect_graph",
+    "exam_embeddings",
+    "exam_entailment",
+    "exam_equivalence",
+    "exam_evidence_frames",
+    "exam_excerpts",
+    "exam_fact_bindings",
+    "exam_facts",
+    "exam_failures",
+    "exam_grounded_search",
+    "exam_guard_proof",
+    "exam_guards",
+    "exam_history",
+    "exam_holding_patterns",
+    "exam_holdings",
+    "exam_hybrid",
+    "exam_implications",
+    "exam_issue_inference",
+    "exam_issue_retry",
+    "exam_issue_search",
+    "exam_judge_trials",
+    "exam_juror",
+    "exam_knowledge",
+    "exam_library",
+    "exam_lineage",
+    "exam_links",
+    "exam_live",
+    "exam_live_grounding",
+    "exam_llm",
+    "exam_llm_binding",
+    "exam_llm_model",
+    "exam_match",
+    "exam_metrics",
+    "exam_multisearch",
+    "exam_mutations",
+    "exam_nli_audit",
+    "exam_nli_model",
+    "exam_norms",
+    "exam_opinion_links",
+    "exam_opposition",
+    "exam_pair_rank",
+    "exam_panel",
+    "exam_parallels",
+    "exam_precedent_sources",
+    "exam_precedents",
+    "exam_procedural_rules",
+    "exam_projections",
+    "exam_proof_run",
+    "exam_propositions",
+    "exam_provisions",
+    "exam_queries",
+    "exam_readiness_audit",
+    "exam_readings",
+    "exam_reason_binding",
+    "exam_reason_catalog",
+    "exam_recording",
+    "exam_refutation",
+    "exam_relevance",
+    "exam_remote",
+    "exam_requirement_alignment",
+    "exam_retrieval",
+    "exam_roles",
+    "exam_router",
+    "exam_rules",
+    "exam_scope",
+    "exam_scope_pairs",
+    "exam_scope_review",
+    "exam_scoped_semantics",
+    "exam_search",
+    "exam_selection",
+    "exam_semantic",
+    "exam_sources",
+    "exam_staged_review",
+    "exam_structure",
+    "exam_subsumption",
+    "exam_synthesis",
+    "exam_timeline",
+    "exam_transfer",
+    "exam_transfer_model",
+    "exam_transfer_probe",
+    "exam_trial_metrics",
+    "exam_trial_models",
+    "exam_variants",
+    "exam_verification",
+    "exclusion",
+    "exclusion_choices",
+    "extract_local",
+    "extract_verify",
+    "failure_analyzer",
+    "gap390_audit",
+    "gap390_index",
+    "gap390_retrieve",
+    "gap390_scope",
+    "gap390_screen",
+    "gen408_audit",
+    "gen408_degree",
+    "gen408_index",
+    "gen408_search",
+    "gen408_sources",
+    "ground262_apply",
+    "ground262_cases",
+    "ground262_graph",
+    "ground262_notes",
+    "ground262_statutes",
+    "guard456_authority",
+    "guard456_frame",
+    "guard456_history",
+    "guard456_index",
+    "guard456_logic",
+    "hearsay",
+    "hearsay_choices",
+    "hearsay_documents",
+    "inference_advice",
+    "inference_appeal",
+    "inference_audit",
+    "inference_concepts",
+    "inference_engine",
+    "inference_facts",
+    "inference_language",
+    "inference_proof",
+    "inference_rules",
+    "integrated274_routes",
+    "integrated_choices",
+    "integrated_evidence",
+    "interview_choices",
+    "investigation",
+    "investigation_choices",
+    "issue486_evidence",
+    "issue486_history",
+    "issue486_index",
+    "issue486_parse",
+    "issue486_sources",
+    "join344_audit",
+    "join344_court",
+    "join344_exposure",
+    "join344_index",
+    "join344_law",
+    "join344_search",
+    "joint_atoms",
+    "joint_meaning",
+    "joint_proofs",
+    "joint_relations",
+    "judgment",
+    "judgment_choices",
+    "label_balance",
+    "law_graph",
+    "legal_argument_graph",
+    "legal_logic",
+    "legal_schema",
+    "legal_strategy",
+    "link334_audit",
+    "link334_court",
+    "link334_index",
+    "link334_search",
+    "link402_audit",
+    "link402_cite",
+    "link402_index",
+    "link402_quote",
+    "link402_windows",
+    "logic_audit",
+    "logic_engine",
+    "logic_links",
+    "logic_modal",
+    "logic_references",
+    "logic_scope",
+    "meaning_audit",
+    "meaning_clauses",
+    "meaning_frame",
+    "meaning_patterns",
+    "meaning_review",
+    "meaning_scope",
+    "model_isolation",
+    "multi_path",
+    "ocr_audit",
+    "ocr_corrections",
+    "ocr_review",
+    "passage_continuity",
+    "passage_links",
+    "passage_rank",
+    "passage_review",
+    "passage_rules",
+    "passage_sections",
+    "pdf_import",
+    "port360_calendar",
+    "principles",
+    "principles_choices",
+    "printed_page_decisions",
+    "procedure",
+    "procedure_choices",
+    "proof462_authority",
+    "proof462_burden",
+    "proof462_corroboration",
+    "proof462_forms",
+    "proof462_history",
+    "proof462_index",
+    "propose316_concepts",
+    "propose316_engine",
+    "propose316_extract",
+    "propose316_gate",
+    "propose316_local",
+    "propose316_match",
+    "propose316_plan",
+    "prosecution",
+    "prosecution_choices",
+    "ratio396_audit",
+    "ratio396_index",
+    "ratio396_laws",
+    "ratio396_read",
+    "ratio396_spans",
+    "ratio_match",
+    "ratio_review",
+    "ratio_scope",
+    "ratio_sections",
+    "reach480_dismissal",
+    "reach480_index",
+    "reach480_order",
+    "reach480_parse",
+    "reach480_sources",
+    "reasoning_quality",
+    "rebuttal",
+    "rebuttal_alignment",
+    "rebuttal_search",
+    "residual_choices",
+    "reuse_audit",
+    "reuse_crosscheck",
+    "reuse_probes",
+    "reuse_rules",
+    "review444_degree",
+    "review444_gate",
+    "review444_history",
+    "review444_index",
+    "review444_roles",
+    "role414_audit",
+    "role414_conditions",
+    "role414_index",
+    "role414_sources",
+    "role414_voice",
+    "route372_audit",
+    "route372_court",
+    "route372_index",
+    "route372_rank",
+    "route372_terms",
+    "rule_frame",
+    "rule_graph",
+    "rule_logic",
+    "rule_registry",
+    "rule_sources",
+    "rules280_alignment",
+    "rules280_apply",
+    "rules280_audit",
+    "rules280_concepts",
+    "rules280_sources",
+    "scenario_simulation",
+    "scene426_events",
+    "scene426_evidence",
+    "scene426_index",
+    "scene426_people",
+    "scene426_source",
+    "scope338_audit",
+    "scope338_index",
+    "scope338_rank",
+    "scope450_agency",
+    "scope450_appeal",
+    "scope450_history",
+    "scope450_index",
+    "scope450_reasons",
+    "scope450_service",
+    "search_seizure",
+    "search_seizure_choices",
+    "semantics256_alignment",
+    "semantics256_frame",
+    "semantics256_normal",
+    "semantics256_review",
+    "series_492",
+    "series_516",
+    "series_534",
+    "series_540",
+    "series_558",
+    "span348_archive",
+    "span348_audit",
+    "span348_controls",
+    "span348_forms",
+    "span348_index",
+    "span348_rank",
+    "special",
+    "special_choices",
+    "split468_index",
+    "split468_parse",
+    "split468_roles",
+    "split468_scope",
+    "split468_sources",
+    "subsumption_audit",
+    "subsumption_catalog",
+    "subsumption_engine",
+    "subsumption_match",
+    "subsumption_rank",
+    "subsumption_rules",
+    "syntax322_audit",
+    "track432_index",
+    "track432_modal",
+    "track432_parse",
+    "track432_scope",
+    "track432_sources",
+    "transfer292_audit",
+    "transfer292_engine",
+    "transfer292_intent",
+    "transfer292_purpose",
+    "transfer292_rights",
+    "transfer292_stage",
+    "transfer_audit",
+    "trial",
+    "trial268_chain",
+    "trial268_facts",
+    "trial268_fresh",
+    "trial268_match",
+    "trial354_audit",
+    "trial354_index",
+    "trial_choices"
+  ]
+}
