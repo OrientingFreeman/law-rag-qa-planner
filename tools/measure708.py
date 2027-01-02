@@ -309,12 +309,38 @@ def paired(root, extract):
     return lambda t, side: material[t, side]
 
 
+def tokens(root):
+    from law_rag.reasoning.semantic650 import Morphology
+
+    private(root)
+    texts = [t for t, _, _ in annotations(root)]
+    path = root / "kiwi708.json"
+    if not path.exists():
+        morph = Morphology()
+        table = {t: morph.features(t) for t in texts}
+        with path.open("x") as f:
+            json.dump(table, f, ensure_ascii=False)
+    table = json.loads(path.read_bytes())
+    if set(texts) != table.keys():
+        raise ValueError("unbound tokens")
+    return table
+
+
+def endings(root):
+    tag_counts = Counter()
+    for t, features in tokens(root).items():
+        for w, tag, a, b in features:
+            if tag == "EC":
+                tag_counts[w] += 1
+    return dict(tag_counts.most_common(12))
+
+
 # Current checkpoint
-STAGE = 676
+STAGE = 677
 
 
 def measure(root):
-    return compare_slots(root, paired(root, st.shared))
+    return endings(root)
 
 
 if __name__ == "__main__":
