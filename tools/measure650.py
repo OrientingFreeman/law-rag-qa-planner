@@ -133,3 +133,16 @@ def evaluate_matrix(items, gold, scores):
         raise ValueError("unaligned scores")
     it = iter(scores)
     return measure(items, gold, lambda q, bank: next(it))
+
+
+def role_audit(items, matrix, morph):
+    _, bank = bank_for(items)
+    values = [sem.roles(morph.features(q)) for q, _ in items]
+    coverage = {
+        group: sum(bool(getattr(v, group)) for v in values)
+        for group in ("agents", "actions", "objects")
+    }
+    coverage["complete"] = sum(
+        bool(v.agents and v.actions and v.objects) for v in values
+    )
+    return coverage, sem.adjust(items, bank, matrix, morph)

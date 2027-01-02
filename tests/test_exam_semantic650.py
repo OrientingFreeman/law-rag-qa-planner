@@ -41,3 +41,25 @@ def test_retrieval_excludes_ownership_and_metadata():
     assert owners == [0]
     assert set(vars(bank[0])) == {"start", "end", "text"}
     assert s.dice(set(), set()) == 0
+
+
+def test_roles_are_not_bags_of_words():
+    def features(agent, obj):
+        return s.roles(
+            [
+                (word, tag, 0, 1)
+                for word, tag in [
+                    (agent, "NNG"),
+                    ("가", "JKS"),
+                    (obj, "NNG"),
+                    ("를", "JKO"),
+                    ("신문", "NNG"),
+                    ("하", "XSV"),
+                ]
+            ]
+        )
+
+    x = features("검사", "피고인")
+    y = features("피고인", "검사")
+    assert x.agents == {"검사"} and x.objects == {"피고인"} and x.actions == {"신문"}
+    assert s.role_score(x, y) < s.role_score(x, x)

@@ -170,3 +170,48 @@ def retrieval(items, bank, model, morph):
         "dense": dense,
         "fusion": (char + word + dense) / 3,
     }
+
+
+@dataclass(frozen=True)
+class Roles:
+    agents: frozenset
+    actions: frozenset
+    objects: frozenset
+
+
+def roles(tokens):
+    agents, actions, objects = set(), set(), set()
+    for (word, tag, _, _), (w, t, _, _) in zip(tokens, tokens[1:]):
+        if tag in ("NNG", "NNP"):
+            if t == "JKS" or (t == "JX" and w in ("은", "는")):
+                agents.add(word)
+            if t == "JKO":
+                objects.add(word)
+            if t in ("XSV", "XSA"):
+                actions.add(word)
+        if tag == "VV" and word not in {"하", "되", "있", "없", "관하", "대하"}:
+            actions.add(word)
+    return Roles(frozenset(agents), frozenset(actions), frozenset(objects))
+
+
+def role_score(a, b):
+    def feature(left, right):
+        if not left or not right:
+            return 0
+        return 1 if left <= right else 0 if left & right else -1
+
+    return (
+        0.03 * feature(a.agents, b.agents)
+        + 0.05 * feature(a.actions, b.actions)
+        + 0.03 * feature(a.objects, b.objects)
+    )
+
+
+def adjust(items, bank, base, morph):
+    evidence = [roles(morph.features(p.text)) for p in bank]
+    out = base.copy()
+    for i, (q, _) in enumerate(items):
+        query = roles(morph.features(q))
+        for j, b in enumerate(evidence):
+            out[i, j] += role_score(query, b)
+    return out
