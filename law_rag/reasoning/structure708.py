@@ -200,3 +200,39 @@ def shared(t, side, other):
         if (a, b) not in spans["guards"] and compact(t[a:b]) in common:
             spans["guards"].append((a, b))
     return spans
+
+
+def boundaries(tokens):
+    for word, tag, a, b in tokens:
+        if tag == "EC" and word in {
+            "고",
+            "어서",
+            "며",
+            "으며",
+            "거나",
+            "므로",
+            "으므로",
+            "더라도",
+            "다면",
+            "면",
+        }:
+            yield b
+
+
+def refined(text, side, tokens):
+    spans = filtered(text, side)
+    view = surface(text)
+    if not view:
+        return spans
+    visible = {i for i, c in zip(view.index, view.flat) if c != "■"}
+    cuts = sorted(set(boundaries(tokens)) & {i + 1 for i in visible})
+    guards = []
+    for a, b in spans["guards"]:
+        i = a
+        for j in cuts:
+            if i < j < b and min(len(compact(text[i:j])), len(compact(text[j:b]))) >= 5:
+                guards.append(trim(text, i, j))
+                i = j
+        guards.append(trim(text, i, b))
+    spans["guards"] = guards
+    return spans

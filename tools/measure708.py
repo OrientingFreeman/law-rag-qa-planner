@@ -321,7 +321,11 @@ def tokens(root):
         with path.open("x") as f:
             json.dump(table, f, ensure_ascii=False)
     table = json.loads(path.read_bytes())
-    if set(texts) != table.keys():
+    if (
+        digest(table)
+        != "1ae690363c8b304ae9e246bcd5ddbb21c995bd2e8e6748f8effcf3d0637d3c3b"
+        or set(texts) != table.keys()
+    ):
         raise ValueError("unbound tokens")
     return table
 
@@ -335,12 +339,17 @@ def endings(root):
     return dict(tag_counts.most_common(12))
 
 
+def morph_score(root):
+    table = tokens(root)
+    return compare_slots(root, lambda t, side: st.refined(t, side, table[t]))
+
+
 # Current checkpoint
-STAGE = 677
+STAGE = 678
 
 
 def measure(root):
-    return endings(root)
+    return morph_score(root)
 
 
 if __name__ == "__main__":
