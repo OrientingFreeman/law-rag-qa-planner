@@ -348,3 +348,14 @@ def clean(q, options):
 def fused(q, options):
     pool = [o for o in options if not set(o["flags"]) - {"reference"}]
     return sorted(pool, key=lambda o: -(o["score"] + 0.15 / (1 + o["rank"])))[:10]
+
+
+def ranked(q, options):
+    def score(o):
+        links = supported(q, o["text"])
+        share = sum(len(compact(q[slice(*a)])) for a, _ in links) / max(
+            len(compact(q)), 1
+        )
+        return o["score"] + 0.15 / (1 + o["rank"]) + 0.35 * share
+
+    return sorted(fused(q, options), key=score, reverse=True)

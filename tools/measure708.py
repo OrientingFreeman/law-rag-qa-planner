@@ -674,11 +674,11 @@ def located(root, rank):
 
 
 # Current checkpoint
-STAGE = 697
+STAGE = 698
 
 
 def measure(root):
-    return located(root, st.fused)
+    return located(root, st.ranked)
 
 
 if __name__ == "__main__":
