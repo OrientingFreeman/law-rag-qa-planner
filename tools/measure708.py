@@ -781,12 +781,44 @@ def proof_counts(root):
     return dict(c)
 
 
+def verify_pool(root):
+    docs, h = sources(root)
+    for r, options in chosen(root):
+        q = r["claim"]
+        proofs = []
+        for o in options:
+            if o["text"] != q:
+                continue
+            # Require independent 658 active eligibility at these exact coordinates.
+            for active in r["options"]:
+                if not active["active"]:
+                    continue
+                if not all(o[k] == active[k] for k in ("doc", "key", "start", "text")):
+                    continue
+                d = docs[o["key"]]
+                if not d["day"] <= r["day"] < h.get(d["ref"], "9999-12-31"):
+                    continue
+                trace = st.identify(q, d, o["start"])
+                if trace and trace.replay(q, d):
+                    proofs.append((trace, d))
+        yield r, proofs
+
+
+def literal_report(root):
+    answers = list(verify_pool(root))
+    scores = [True if pp else None for _, pp in answers]
+    return dict(
+        seal=digest(scores),
+        **evaluate({"identity": scores}, labels(root, [r for r, _ in answers])),
+    )
+
+
 # Current checkpoint
-STAGE = 703
+STAGE = 704
 
 
 def measure(root):
-    return proof_counts(root)
+    return literal_report(root)
 
 
 if __name__ == "__main__":

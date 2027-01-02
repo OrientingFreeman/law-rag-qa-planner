@@ -359,3 +359,31 @@ def ranked(q, options):
         return o["score"] + 0.15 / (1 + o["rank"]) + 0.35 * share
 
     return sorted(fused(q, options), key=score, reverse=True)
+
+
+@dataclass(frozen=True)
+class Identity:
+    key: str
+    document: str
+    start: int
+    end: int
+    statement: str
+
+    def replay(self, q, doc):
+        return (
+            type(self.start) is int
+            and type(self.end) is int
+            and self == identify(q, doc, self.start)
+        )
+
+
+def identify(q, doc, start):
+    """Textual identity only. The caller independently checks time and eligibility."""
+    from .evidence658 import warnings
+
+    if type(start) is not int or not q or route(q) not in {"topic", "other"}:
+        return
+    body = doc["body"]
+    for p in passages(body):
+        if p.start == start and q == p.text and not any(warnings(body, p)):
+            return Identity(doc["key"], p.document, p.start, p.end, digest(q))

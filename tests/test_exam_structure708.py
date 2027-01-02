@@ -79,3 +79,13 @@ def test_bounded_passages():
     for n, expected in [(700, 1), (1100, 0)]:
         t = "【이유】 " + "가" * n + "라고 한다."
         assert len(list(st.passages(t))) == expected
+
+
+def test_identity_requires_complete_exact_text_and_source():
+    q = "본인이 신청한 경우 서면을 제출할 수 있다."
+    doc = {"key": "a", "body": "【이유】 " + q}
+    p = st.identify(q, doc, 5)
+    assert p and p.replay(q, doc)
+    assert not p.replay(q.replace("있다", "없다"), doc)
+    assert not p.replay(q, dict(doc, key="b"))
+    assert not st.identify(q, dict(doc, body=doc["body"] + " 다만 예외가 있다."), 5)
