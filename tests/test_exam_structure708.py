@@ -34,3 +34,8 @@ def test_reason_has_no_proof_status():
     t = "기한이 지났으므로 신청을 허용할 수 없다."
     assert st.segments(t, "rules", support=True)["guards"]
     assert not st.segments(t, "rules")["guards"]
+
+
+def test_iou():
+    assert study.iou((1, 4), (0, 6)) == 0.5
+    assert study.iou((0, 2), (2, 4)) == 0

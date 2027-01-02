@@ -253,12 +253,32 @@ def support_metrics(root):
     return annotated(root, lambda t, s: st.segments(t, s, support=True))
 
 
+def iou(x, y):
+    a, b = x
+    i, j = y
+    return max(0, min(b, j) - max(a, i)) / max(1, max(b, j) - min(a, i))
+
+
+def quality(root, extract=None):
+    if extract is None:
+        extract = lambda t, s: st.segments(t, s, support=True)
+    sums = defaultdict(list)
+    for t, s, labels in annotations(root):
+        z = extract(t, s)
+        for tag, targets in labels.items():
+            for target in targets:
+                sums[s + "_" + tag].append(
+                    max((iou(target, c) for c in z[tag]), default=0)
+                )
+    return {k: round(sum(v) / len(v), 4) for k, v in sums.items()}
+
+
 # Current checkpoint
-STAGE = 669
+STAGE = 670
 
 
 def measure(root):
-    return support_metrics(root)
+    return quality(root)
 
 
 if __name__ == "__main__":
