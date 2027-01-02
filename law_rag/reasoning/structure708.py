@@ -203,7 +203,20 @@ def shared(t, side, other):
 
 
 def boundaries(tokens):
-    for word, tag, a, b in tokens:
+    for idx, (word, tag, a, b) in enumerate(tokens):
+        if (
+            idx
+            and word in {"후", "이후", "당시", "전", "때", "직후"}
+            and tokens[idx - 1][1] == "ETM"
+        ):
+            yield b
+        if (
+            word == "도"
+            and idx >= 2
+            and tokens[idx - 1][0] == "에"
+            and tokens[idx - 2][1] == "ETN"
+        ):
+            yield b
         if tag == "EC" and word in {
             "고",
             "어서",

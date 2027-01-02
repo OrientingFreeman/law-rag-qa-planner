@@ -49,3 +49,8 @@ def test_split_protects_nested_and_numeric():
 def test_citation_does_not_shift_text():
     t = " 따라서 신청을 허용한다(관련 결정 참조)."
     assert t[slice(*st.trim(t, 0, len(t)))] == "신청을 허용한다"
+
+
+def test_temporal_marker_needs_modifier():
+    assert list(st.boundaries([("후", "NNG", 0, 1)])) == []
+    assert list(st.boundaries([("는", "ETM", 1, 2), ("때", "NNB", 3, 4)])) == [4]
