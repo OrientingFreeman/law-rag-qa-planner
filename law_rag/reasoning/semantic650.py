@@ -1,6 +1,11 @@
 """Candidate retrieval and inference from Korean judicial reasons. No answer fields."""
 
 from dataclasses import dataclass
+from .rule_logic import Term, Rule, Clause
+from . import grounded640
+from .grounded640 import _PARTIES
+from .meaning606 import ARTICLE
+from functools import lru_cache
 import re
 
 from .auto570 import REASONS, OTHER, terms, compact, digest
@@ -12,8 +17,11 @@ class Span:
     start: int
     end: int
     text: str
+    document: str = ""
 
     def verify(self, body):
+        if self.document and self.document != digest(body):
+            raise ValueError("wrong document")
         if not (
             0 <= self.start < self.end <= len(body)
             and body[self.start : self.end] == self.text
@@ -35,7 +43,7 @@ def passages(body):
         if not 12 <= len(t) <= 650 or not t.endswith("다.") or OTHER.search(t):
             continue
         start = marker.end() + match.start() + len(match[0]) - len(match[0].lstrip())
-        yield Span(start, start + len(t), t).verify(body)
+        yield Span(start, start + len(t), t, digest(body)).verify(body)
 
 
 def dice(a, b):
@@ -50,9 +58,6 @@ def lexical(q, bank):
 def vote(text):
     a = terminal(text)
     return a.positive if a else None
-
-
-from functools import lru_cache
 
 
 @dataclass(frozen=True)
@@ -305,9 +310,6 @@ def agree(proposal, model_value):
         return model_value
 
 
-from .meaning606 import ARTICLE
-from .grounded640 import _PARTIES
-
 _LIMIT = re.compile(r"다만|제외|한하여|예외|한해|불구하고|때에만|경우에만|아닌한")
 _NUM = re.compile(r"제?\d+(?:일|시간|년|회|심|개월|월|조|항|호)")
 
@@ -343,3 +345,29 @@ def checks(q, p, body, morph):
         and agents.objects <= evidence.objects,
         "actions": agents.actions <= evidence.actions,
     }
+
+
+def integrate(q, body, ranked, morph):
+    """Inspect every aligned candidate. Return a review suggestion and a separate proof."""
+    target = issue(q)
+    if not target:
+        return None, None
+    votes = set()
+    proofs = set()
+    for span, score in ranked:
+        p = propose(q, [(span, score)])
+        if not p:
+            continue
+        flags = checks(q, p, body, morph)
+        required = Term("and", tuple(Term("fact", (k,)) for k in flags))
+        decision = Rule(p.family, (Clause(required, "+" if p.value else "-"),)).apply(
+            flags
+        )
+        if decision is None:
+            continue
+        votes.add(decision == "+")
+        certificate = grounded640.prove(target.statement, span.text)
+        if certificate and grounded640.replay(certificate, target.statement, span.text):
+            proofs.add(certificate.value)
+    suggestion = next(iter(votes)) if len(votes) == 1 else None
+    return suggestion, suggestion if proofs == votes else None

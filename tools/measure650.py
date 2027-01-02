@@ -251,3 +251,29 @@ def verify_rows(items, rows, outputs, morph):
                 arms["veto"].append(value)
                 arms["both"].append(both)
     return arms, dict(audit)
+
+
+def integration(items, rows, morph):
+    owners = {p: body for _, body in items for p in sem.passages(body)}
+    suggestions = []
+    proofs = []
+    controls = []
+    for q, b, own, other in rows:
+        x, y = sem.integrate(q, b, own, morph)
+        suggestions.append(x)
+        proofs.append(y)
+        controls.append(sem.integrate(q, owners[other[0][0]], other, morph))
+    return (
+        suggestions,
+        proofs,
+        dict(
+            off_source=sum(a is not None for a, b in controls),
+            off_proof=sum(b is not None for a, b in controls),
+        ),
+    )
+
+
+def eligible_for_exam(review):
+    """Set before validation. Independent proofs are mandatory for every submitted claim."""
+    proof = review["proof"]
+    return proof["correct"] > 0 and proof["incorrect"] == 0 and review["off_proof"] == 0

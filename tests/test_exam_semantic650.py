@@ -39,7 +39,7 @@ def test_retrieval_excludes_ownership_and_metadata():
 
     owners, bank = bank_for([("질문", "【이유】 신청이 있으면 심리를 진행할 수 있다.")])
     assert owners == [0]
-    assert set(vars(bank[0])) == {"start", "end", "text"}
+    assert set(vars(bank[0])) == {"start", "end", "text", "document"}
     assert s.dice(set(), set()) == 0
 
 
@@ -117,3 +117,35 @@ def test_span_and_effect_replay_veto():
         s.checks(q, replace(p, value=False), body, morph)
     with pytest.raises(ValueError):
         s.checks(q, p, " " + body, morph)
+
+
+def test_logic_cannot_replace_a_missing_proof():
+    from types import SimpleNamespace
+
+    morph = SimpleNamespace(
+        words=lambda t: {"신청", "검사", "법원"}, features=lambda t: []
+    )
+    q = "검사가 신청한 경우 법원은 심리할 수 있는지"
+    b = "【이유】 검사가 신청한 경우 법원은 심리할 수 있다."
+
+    def evaluate(body):
+        return s.integrate(q, body, [(p, 1.0) for p in s.passages(body)], morph)
+
+    assert evaluate(b) == (True, True)
+    assert evaluate(b.replace("신청한", "서면으로 신청한")) == (True, None)
+    assert evaluate(b + " 검사가 신청한 경우 법원은 심리할 수 없다.") == (None, None)
+    assert evaluate(b.replace("검사", "증인")) == (None, None)
+
+
+def test_model_consensus_does_not_open_exam():
+    from tools.measure650 import eligible_for_exam
+
+    assert not eligible_for_exam(
+        {"proof": {"correct": 0, "incorrect": 0}, "off_proof": 0}
+    )
+    assert not eligible_for_exam(
+        {"proof": {"correct": 3, "incorrect": 1}, "off_proof": 0}
+    )
+    assert not eligible_for_exam(
+        {"proof": {"correct": 3, "incorrect": 0}, "off_proof": 1}
+    )
