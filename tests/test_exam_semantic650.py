@@ -24,3 +24,11 @@ def test_source_boundary():
     (p,) = s.passages(body)
     assert p.verify(body).text.startswith("기한")
     assert s.vote(p.text) is True
+
+
+def test_preserve_force_and_polarity():
+    assert s.issue("신청할 수 있는지").family == "permission"
+    assert s.issue("신청할 수 있는지").statement == "신청할 수 있다."
+    assert s.issue("신청할 수 없는지").sign is False
+    assert s.issue("신청해야 하는지").family == "duty"
+    assert not s.issue("신청 관련 쟁점")

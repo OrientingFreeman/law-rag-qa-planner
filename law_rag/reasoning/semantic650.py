@@ -50,3 +50,91 @@ def lexical(q, bank):
 def vote(text):
     a = terminal(text)
     return a.positive if a else None
+
+
+from functools import lru_cache
+
+
+@dataclass(frozen=True)
+class Issue:
+    family: str
+    statement: str
+    sign: bool
+
+
+# Map questions to affirmative propositions, retaining their original scope.
+_ENDINGS = (
+    ("permission", "수있는지", "수있다"),
+    ("permission", "수없는지", "수없다"),
+    ("duty", "야하는지", "야한다"),
+    ("membership", "해당하는지", "해당한다"),
+    ("membership", "해당되는지", "해당된다"),
+    ("recognition", "인정되는지", "인정된다"),
+    ("application", "적용되는지", "적용된다"),
+    ("allowed", "허용되는지", "허용된다"),
+    ("lawfulness", "위법한지", "위법하다"),
+    ("lawfulness", "적법한지", "적법하다"),
+    ("breach", "위배되는지", "위배된다"),
+    ("breach", "위반하는지", "위반한다"),
+    ("impact", "미치는지", "미친다"),
+    ("definition", "것인지", "것이다"),
+)
+
+
+def issue(q):
+    q = q.strip().rstrip("?.")
+    simple = compact(q)
+    for family, end, suffix in _ENDINGS:
+        if simple.endswith(end):
+            stem = q
+            for _ in end:
+                stem = stem.rstrip()[:-1]
+            if not stem.strip():
+                return
+            return Issue(
+                family,
+                stem + suffix.replace("수있", "수 있").replace("수없", "수 없") + ".",
+                end not in ("수없는지", "위법한지"),
+            )
+    return None
+
+
+class Morphology:
+    def __init__(self):
+        from kiwipiepy import Kiwi
+
+        self.kiwi = Kiwi(num_workers=1)
+        self.features = lru_cache(maxsize=8192)(self._features)
+
+    def _features(self, text):
+        return tuple(
+            (t.form, t.tag, t.start, t.start + t.len) for t in self.kiwi.tokenize(text)
+        )
+
+    def words(self, text):
+        return {
+            w
+            for w, tag, _, _ in self.features(text)
+            if tag in ("NNG", "NNP", "VV", "VA", "SN", "XR", "SL")
+            and w
+            not in (
+                "경우",
+                "것",
+                "관련",
+                "사건",
+                "관하",
+                "대하",
+                "하",
+                "있",
+                "없",
+                "되",
+            )
+        }
+
+
+def concept_ranker(morph):
+    def rank(q, bank):
+        key = morph.words(q)
+        return [dice(key, morph.words(p.text)) for p in bank]
+
+    return rank
