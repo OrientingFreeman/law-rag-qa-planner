@@ -35,3 +35,18 @@ def test_review_is_dated_and_expansion_is_bounded():
     assert not e.choose("신청서", docs, [])
     with pytest.raises(ValueError):
         e.expand(" " + body, x.span)
+
+
+def test_explicit_roles():
+    a = e.frames("검사가 영장을 청구하였다.")
+    assert a and a == e.frames("영장이 검사에 의해 청구되었다.")
+    assert not e.frames("영장이 청구되었다.")
+    assert a != e.frames("피고인이 영장을 청구하였다.")
+
+
+def test_qualifications():
+    s = "원심은 이를 인정할 수 있다고 판단하였다."
+    assert set(e.warnings(s + " 다만 예외가 있다.", e.Span(0, len(s), s))) == {
+        "report",
+        "qualification",
+    }

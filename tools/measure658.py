@@ -193,3 +193,36 @@ def diagnose(root, work):
             if eng.expand(docs[p.key]["body"], p.span) != p.span:
                 summary[mode + "_expanded"] += 1
     return dict(summary)
+
+
+def options(r, docs, h):
+    q = r["claim"]
+    ranked = eng.pool(q, docs, available(r, docs, h))
+    clean = list(eng.screened(q, docs, ranked))
+    return dict(lexical=eng.best(ranked), screened=eng.best(clean))
+
+
+def variants(root, work):
+    docs, h = sources(root)
+    rows = cases(work)
+    return rows, docs, [options(r, docs, h) for r in rows]
+
+
+def signals(root, work):
+    rows, docs, results = variants(root, work)
+    summary = {}
+    for mode in results[0]:
+        c = Counter()
+        for r, arms in zip(rows, results, strict=True):
+            q = r["claim"]
+            x = arms[mode]
+            c["frames_query"] += int(bool(eng.frames(q)))
+            if x is None:
+                continue
+            c["spans"] += 1
+            c["changed"] += int(x != arms["lexical"])
+            c.update(eng.warnings(docs[x.key]["body"], x.span))
+            c["frames_source"] += int(bool(eng.frames(x.span.text)))
+            c["proposals"] += int(bool(sem.propose(q, [(x.span, x.score)])))
+        summary[mode] = dict(c)
+    return summary
