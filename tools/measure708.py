@@ -250,7 +250,7 @@ def frame_metrics(root):
 
 
 # Current checkpoint
-STAGE = 666
+STAGE = 667
 
 
 def measure(root):
