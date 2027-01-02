@@ -12,7 +12,7 @@ class Reader(Scoped):
         validate(q, proof)
         if (
             proof.get("request") != q.key
-            or proof.get("method") != "auto600"
+            or proof.get("method") != f"auto{self.stage}"
             or len(proof["trace"]) != 1
         ):
             raise ValueError("foreign or detached decision")

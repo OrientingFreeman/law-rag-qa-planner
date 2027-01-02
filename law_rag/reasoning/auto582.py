@@ -64,6 +64,9 @@ class Reader(Prior):
 
     def __init__(self, docs):
         super().__init__(docs)
+        self.build_search()
+
+    def build_search(self):
         self.days = sorted(d["day"] for d in self.docs.values())
         self.index = defaultdict(list)
         self.info = {}

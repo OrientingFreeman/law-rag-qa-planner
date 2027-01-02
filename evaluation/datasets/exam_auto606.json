@@ -1,0 +1,136 @@
+{
+  "forms": {
+    "admissible": 7,
+    "allowed": 8,
+    "application": 6,
+    "definition": 5,
+    "duty": 26,
+    "force": 4,
+    "lawful": 2,
+    "literal": 90,
+    "membership": 20,
+    "need": 1,
+    "permission": 48,
+    "possible": 11,
+    "recognition": 6,
+    "valid": 2,
+    "violation": 7
+  },
+  "live": false,
+  "paths": {
+    "direct": {
+      "2014": {
+        "agreement": {
+          "abstained": 84,
+          "accuracy": null,
+          "compared": 0,
+          "correct": 0,
+          "correct_over_labelled": 0.0,
+          "coverage": 0.0,
+          "error_rate": null,
+          "incorrect": 0,
+          "labelled": 84
+        },
+        "answered": 0,
+        "claims": 84,
+        "confirmed": 0,
+        "conflicts": 0,
+        "correct": 0,
+        "percent": 0.0,
+        "questions": 20,
+        "stops": {
+          "no_rule": 1,
+          "scope": 4,
+          "unaligned": 79
+        },
+        "unresolved_per_question": {
+          "4": 17,
+          "5": 2,
+          "6": 1
+        }
+      },
+      "2019": {
+        "agreement": {
+          "abstained": 79,
+          "accuracy": null,
+          "compared": 0,
+          "correct": 0,
+          "correct_over_labelled": 0.0,
+          "coverage": 0.0,
+          "error_rate": null,
+          "incorrect": 0,
+          "labelled": 79
+        },
+        "answered": 0,
+        "claims": 79,
+        "confirmed": 0,
+        "conflicts": 0,
+        "correct": 0,
+        "percent": 0.0,
+        "questions": 20,
+        "stops": {
+          "scope": 11,
+          "unaligned": 68
+        },
+        "unresolved_per_question": {
+          "3": 1,
+          "4": 19
+        }
+      },
+      "2020": {
+        "agreement": {
+          "abstained": 79,
+          "accuracy": 100.0,
+          "compared": 1,
+          "correct": 1,
+          "correct_over_labelled": 1.25,
+          "coverage": 1.25,
+          "error_rate": 0.0,
+          "incorrect": 0,
+          "labelled": 80
+        },
+        "answered": 0,
+        "claims": 80,
+        "confirmed": 1,
+        "conflicts": 0,
+        "correct": 0,
+        "percent": 0.0,
+        "questions": 20,
+        "stops": {
+          "proved": 1,
+          "unaligned": 79
+        },
+        "unresolved_per_question": {
+          "3": 1,
+          "4": 19
+        }
+      }
+    }
+  },
+  "ranks": "ea760e99b31166681ececfaf8748dd91c391bbcb705395bedc05fca888b23ffb",
+  "retrieval": {
+    "breakdown": {
+      "absent": 2,
+      "no_rule": 13,
+      "with_rule": 4,
+      "without_summary_with_rule": 7
+    },
+    "hits": {
+      "1": 16,
+      "20": 24,
+      "5": 24
+    },
+    "references": 26
+  },
+  "seal": "0d4d38431e4ca9784f1cf5d0484f7144271b6027ac2ba67f19f5edb6f1c44fd4",
+  "source": "2a3485bee7a3642e1bd806d1666b4c8d63719126c7d1104043c00bcd6e355409",
+  "stage": 606,
+  "stops": {
+    "different_predicate": 85,
+    "guarded": 103,
+    "no_modality": 38,
+    "no_rule": 1,
+    "proved": 1,
+    "scope": 15
+  }
+}
