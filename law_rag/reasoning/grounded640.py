@@ -364,3 +364,39 @@ def search(q, sources):
     if len({p.value for p in proofs}) != 1:
         return ()
     return tuple(proofs)
+
+
+@dataclass(frozen=True)
+class Anchor:
+    claim: Part
+    law: Part
+
+
+def anchors(q, s):
+    """Locate common substrings before segmentation, independent of any gold spans.
+
+    Shared wording can be part of a denial. Never promote these to signed facts.
+    """
+    from difflib import SequenceMatcher
+
+    a, left = _compact(q)
+    b, right = _compact(s)
+    if not a or not b or len(a) * len(b) > 2_000_000:
+        return
+    for i, j, size in SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks():
+        if size < 4 or not re.search("[가-힣]{2}", a[i : i + size]):
+            continue
+        yield Anchor(
+            Part(left[i], left[i + size - 1] + 1, None),
+            Part(right[j], right[j + size - 1] + 1, None),
+        )
+
+
+def review_pairs(q, s):
+    """UI-independent source locations. Keep review separate from certificates."""
+    return {
+        "claim": digest(q),
+        "law": digest(s),
+        "anchors": tuple(anchors(q, s)),
+        "status": decide(q, s),
+    }

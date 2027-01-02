@@ -1,6 +1,7 @@
 """Private development comparison. The reader never receives annotation identifiers."""
 
 from pathlib import Path
+from dataclasses import replace
 from law_rag.reasoning import grounded640 as engine
 from .structured_exam_probe import annotations, bind, digest
 from .direct_exam_probe import sample, selection
@@ -145,9 +146,8 @@ def model_audit(root, weights):
         for a, x, y in rows
     ]
     c = Counter()
-    for tag, (a, x, y) in zip(
-        engine.inspect_links(KoreanNLI(weights), blind), rows, strict=True
-    ):
+    model = KoreanNLI(weights)
+    for tag, (a, x, y) in zip(engine.inspect_links(model, blind), rows, strict=True):
         same = a.target.concept == a.evidence.concept
         expected = "entailment" if a.target.sign == a.evidence.sign else "contradiction"
         key = "invalid" if not same else "blocked" if engine.review(a, x, y) else "kept"
@@ -160,7 +160,22 @@ def model_audit(root, weights):
                 else "consistent" if same and tag == expected else "wrong"
             )
         ] += 1
-    return dict(c)
+    # Compare with the same diagnostic when neither boundary is provided.
+    auto = []
+    for q, _, s, _ in pairs(root):
+        for claim in engine.extract_claim(q):
+            for law in engine.extract_law(s):
+                for group, x, y in zip(engine.links(claim, q, law, s), (s, q), (q, s)):
+                    auto.extend((a, x, y) for a in group if a.evidence is not None)
+    candidates = Counter(engine.inspect_links(model, auto))
+    return dict(manual=dict(c), automatic=dict(candidates))
+
+
+def without_concepts(row):
+    def spans(group):
+        return tuple(replace(x, concept="") for x in group)
+
+    return replace(row, guards=spans(row.guards), effects=spans(row.effects))
 
 
 def experiment(q, c, s, l):
@@ -171,6 +186,7 @@ def experiment(q, c, s, l):
             ("manual_claim", c, None),
             ("manual_law", None, l),
             ("automatic", None, None),
+            ("boundaries_only", without_concepts(c), without_concepts(l)),
         )
     }
 
@@ -242,6 +258,54 @@ def score_broad(root, packets, results):
     return output
 
 
+def localization(root):
+    """Directional diagnostic. Score only after anchors are emitted.
+
+    A hit requires the same aligned substring inside both annotated concepts,
+    covering at least half of each span after whitespace removal.
+    """
+    from collections import Counter
+
+    c = Counter()
+    for q, claim, s, law in pairs(root):
+        result = engine.review_pairs(q, s)
+        raw = result["anchors"]
+        c["anchors"] += len(raw)
+        c["texts"] += 1
+        good = True
+        shared = 0
+        for group in ("guards", "effects"):
+            for x in getattr(claim, group):
+                for y in getattr(law, group):
+                    if x.concept != y.concept:
+                        continue
+                    c[group] += 1
+                    shared += 1
+
+                    def covered(a):
+                        # Restrict the common substring to simultaneous overlap.
+                        def window(atom, span, text):
+                            i = len("".join(text[: atom.start].split())) - len(
+                                "".join(text[: span.start].split())
+                            )
+                            size = len("".join(atom.quote(text).split()))
+                            return i, i + size, size
+
+                        i, u, m = window(x, a.claim, q)
+                        j, v, n = window(y, a.law, s)
+                        k = len("".join(a.claim.quote(q).split()))
+                        return min(k, u, v) - max(0, i, j) >= max(
+                            4, (max(m, n) + 1) // 2
+                        )
+
+                    if any(covered(a) for a in raw):
+                        c[group + "_localized"] += 1
+                    else:
+                        good = False
+        c["all_shared_localized"] += int(good and shared > 0)
+    return dict(c)
+
+
 def measure(root, court, weights):
     from .score_direct_exam import score_sheet, counts
     from collections import Counter
@@ -263,6 +327,7 @@ def measure(root, court, weights):
     if results.keys() != core.keys():
         raise ValueError("missing claim")
     analysis = dict(
+        localization=localization(root),
         law=coverage(inputs(root, "rules"), engine.extract_law),
         claim=coverage(inputs(root, "claims"), engine.extract_claim),
         links=correspondence(root),

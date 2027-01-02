@@ -1,0 +1,181 @@
+{
+  "analysis": {
+    "claim": {
+      "candidates": 17,
+      "effects": 23,
+      "effects_contained": 17,
+      "guards": 57,
+      "guards_contained": 56,
+      "texts": 17,
+      "with_candidate": 17
+    },
+    "law": {
+      "candidates": 18,
+      "effects": 24,
+      "effects_contained": 15,
+      "guards": 55,
+      "guards_contained": 36,
+      "texts": 17,
+      "with_candidate": 14
+    },
+    "links": {
+      "effects": 23,
+      "effects_available": 20,
+      "effects_correct": 19,
+      "effects_linked": 22,
+      "guards": 55,
+      "guards_available": 51,
+      "guards_correct": 51,
+      "guards_high_wrong": 2,
+      "guards_linked": 53
+    },
+    "localization": {
+      "all_shared_localized": 2,
+      "anchors": 84,
+      "effects": 20,
+      "effects_localized": 12,
+      "guards": 51,
+      "guards_localized": 27,
+      "texts": 17
+    },
+    "model": {
+      "automatic": {
+        "contradiction": 2,
+        "entailment": 10,
+        "unknown": 45
+      },
+      "manual": {
+        "blocked_consistent": 3,
+        "blocked_unknown": 10,
+        "invalid_unknown": 5,
+        "kept_consistent": 50,
+        "kept_unknown": 7
+      }
+    },
+    "safety": {
+      "article": 2,
+      "invalid_blocked": 3,
+      "invalid_kept": 2,
+      "modality": 3,
+      "nested": 4,
+      "role": 8,
+      "scope": 2,
+      "time": 1,
+      "valid_blocked": 13,
+      "valid_kept": 57
+    }
+  },
+  "arms": {
+    "automatic": {
+      "abstained": 17,
+      "correct": 0,
+      "false_correct": 0,
+      "incorrect": 0,
+      "negative": 0,
+      "positive": 0,
+      "reasons": {
+        "ambiguous": 3,
+        "guard_identity": 4,
+        "incomplete": 4,
+        "law_missing": 3,
+        "scope": 3
+      },
+      "true_correct": 0
+    },
+    "boundaries_only": {
+      "abstained": 17,
+      "correct": 0,
+      "false_correct": 0,
+      "incorrect": 0,
+      "negative": 0,
+      "positive": 0,
+      "reasons": {
+        "guard_identity": 9,
+        "scope": 8
+      },
+      "true_correct": 0
+    },
+    "manual_both": {
+      "abstained": 6,
+      "correct": 11,
+      "false_correct": 3,
+      "incorrect": 0,
+      "negative": 3,
+      "positive": 8,
+      "reasons": {
+        "effect_identity": 3,
+        "guard_unmet": 3,
+        "matched": 11
+      },
+      "true_correct": 8
+    },
+    "manual_claim": {
+      "abstained": 17,
+      "correct": 0,
+      "false_correct": 0,
+      "incorrect": 0,
+      "negative": 0,
+      "positive": 0,
+      "reasons": {
+        "ambiguous": 3,
+        "guard_identity": 5,
+        "incomplete": 2,
+        "law_missing": 3,
+        "scope": 4
+      },
+      "true_correct": 0
+    },
+    "manual_law": {
+      "abstained": 17,
+      "correct": 0,
+      "false_correct": 0,
+      "incorrect": 0,
+      "negative": 0,
+      "positive": 0,
+      "reasons": {
+        "guard_identity": 6,
+        "incomplete": 7,
+        "scope": 4
+      },
+      "true_correct": 0
+    }
+  },
+  "development": {
+    "2014": {
+      "abstained": 84,
+      "both_candidate": 61,
+      "claim_candidate": 62,
+      "claim_ready": 35,
+      "context_hold": 4,
+      "correct": 0,
+      "has_source": 79,
+      "incorrect": 0,
+      "total": 84,
+      "unscorable": 0
+    },
+    "2019": {
+      "abstained": 79,
+      "both_candidate": 58,
+      "claim_candidate": 58,
+      "claim_ready": 34,
+      "context_hold": 11,
+      "correct": 0,
+      "has_source": 68,
+      "incorrect": 0,
+      "total": 79,
+      "unscorable": 0
+    },
+    "2020": {
+      "abstained": 80,
+      "both_candidate": 65,
+      "claim_candidate": 65,
+      "claim_ready": 34,
+      "correct": 0,
+      "has_source": 80,
+      "incorrect": 0,
+      "total": 80,
+      "unscorable": 0
+    }
+  },
+  "seal": "7542944caf511de9fde948f53e87d7692fda9c0980e2e381e315d1850073f9a9"
+}

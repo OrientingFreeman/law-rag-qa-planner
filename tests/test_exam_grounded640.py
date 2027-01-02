@@ -117,3 +117,58 @@ def test_pool_is_order_independent_and_conflicts_hold():
     assert not g.search(q, [opposite, q])
     assert not g.search(q, [q, opposite])
     assert not g.search(q, [])
+
+
+def test_anchors_are_review_only_and_do_not_assign_polarity():
+    q = "기한 안에 접수한 서면은 허용된다."
+    s = "기한안에 접수한 서면은 허용되지 않는다."
+    review = g.review_pairs(q, s)
+    assert review["status"].value is None and review["anchors"]
+    for a in review["anchors"]:
+        assert g.form(a.claim, q) == g.form(a.law, s)
+        assert a.claim.sign is None and a.law.sign is None
+    assert not list(g.anchors("", ""))
+    assert not list(g.anchors("가" * 3000, "가" * 3000))
+
+
+def test_only_manual_pair_can_use_human_concepts():
+    from tools.measure640 import experiment
+
+    q = "긴급할 때 심리한다."
+    s = "긴급하면 재판한다."
+
+    def reading(t):
+        return g.Reading(
+            g.digest(t),
+            (g.Part(0, 2, True, "긴급"),),
+            (g.Part(6, len(t), True, "심리"),),
+        )
+
+    arms = experiment(q, reading(q), s, reading(s))
+    assert arms["manual_both"].value is True
+    assert arms["boundaries_only"].value is None
+    assert arms["automatic"] == g.decide(q, s)
+
+
+def test_measured_coverage_is_not_accuracy():
+    import json
+    from tools.direct_exam_probe import DATA
+
+    result = json.loads((DATA / "exam_grounded640.json").read_bytes())
+    assert len(result["seal"]) == 64
+    for score in result["arms"].values():
+        assert score["correct"] + score["incorrect"] + score["abstained"] == 17
+        assert sum(score["reasons"].values()) == 17
+    assert result["arms"]["manual_both"]["correct"] == 11
+    years = result["development"]
+    assert set(years) == {"2014", "2019", "2020"}
+    assert sum(v["total"] for v in years.values()) == 243
+    assert sum(v["both_candidate"] for v in years.values()) == 184
+    assert sum(v["abstained"] for v in years.values()) == 243
+    a = result["analysis"]
+    assert (
+        sum(a["model"]["manual"].values())
+        == a["links"]["effects_linked"] + a["links"]["guards_linked"]
+    )
+    assert a["localization"]["guards"] == a["links"]["guards_available"]
+    assert a["localization"]["effects"] == a["links"]["effects_available"]
