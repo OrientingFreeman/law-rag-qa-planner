@@ -57,3 +57,13 @@ def test_broader_is_not_equal_or_sibling():
     assert 0 < e.coverage({"상소"}, {"항소"}) < 1
     assert e.coverage({"항소"}, {"상고"}) == 0
     assert e.coverage(set(), set()) == 0
+
+
+def test_scoring_does_not_count_unknown_or_neutral():
+    from tools.measure658 import evaluate
+
+    assert evaluate({"x": [False, None, True, False]}, [False, True, None, True]) == {
+        "x": dict(correct=1, wrong=1, hold=1, unscorable=1)
+    }
+    with pytest.raises(ValueError):
+        evaluate({"x": []}, [False])

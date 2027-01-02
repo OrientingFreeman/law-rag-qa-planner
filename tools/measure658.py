@@ -241,3 +241,88 @@ def signals(root, work):
             c["proposals"] += int(bool(sem.propose(q, [(x.span, x.score)])))
         summary[mode] = dict(c)
     return summary
+
+
+def labels(root, rows):
+    from .score_port360 import implied_labels, key_marks
+    from .measure570 import pages
+
+    table = {}
+    for y, raw, groups in pages(root, False):
+        keys = key_marks((root / f"{y}.html").read_bytes(), len(raw))
+        for row, (task, g), key in zip(raw, groups, keys, strict=True):
+            for (_, _, q), label in zip(
+                g, implied_labels(row, task.layout, key), strict=True
+            ):
+                k = y, q.text
+                if k in table and label != table[k]:
+                    raise ValueError("ambiguous scoring")
+                table[k] = label
+    return [table[r["year"], r["claim"]] for r in rows]
+
+
+def evaluate(frozen, gold):
+    return {
+        mode: dict(
+            Counter(
+                (
+                    "unscorable"
+                    if b is None
+                    else "hold" if a is None else "correct" if a is b else "wrong"
+                )
+                for a, b in zip(values, gold, strict=True)
+            )
+        )
+        for mode, values in frozen.items()
+    }
+
+
+def infer(jobs, weights, work):
+    from law_rag.reasoning.exam_nli_model import KoreanNLI, REVISION
+
+    order = sorted(set(jobs.values()), key=lambda pair: (sum(map(len, pair)), pair))
+    pin = digest([REVISION, order])
+    path = work / (pin + ".json")
+    if not path.exists():
+        print("KLUE pairs", len(order), flush=True)
+        data = KoreanNLI(weights).predict(order)
+        with path.open("x") as f:
+            json.dump(dict(results=data, seal=digest([pin, data])), f)
+    obj = json.loads(path.read_bytes())
+    if digest([pin, obj["results"]]) != obj["seal"]:
+        raise ValueError("unbound inference")
+    lookup = dict(zip(order, obj["results"], strict=True))
+    return {k: sem.rating(lookup[j]) for k, j in jobs.items()}
+
+
+def compare(root, work, weights):
+    rows, docs, results = variants(root, work)
+    jobs = {}
+    for i, (r, arms) in enumerate(zip(rows, results, strict=True)):
+        q = r["claim"]
+        jobs[i, "rejected"] = r["quote"], q
+        for arm, c in arms.items():
+            if not c:
+                continue
+            body = docs[c.key]["body"]
+            jobs[i, arm] = c.span.verify(body).text, q
+            if arm == "hybrid":
+                jobs[i, "expanded"] = eng.expand(body, c.span).text, q
+    values = infer(jobs, weights, work)
+    frozen = {
+        mode: [values.get((i, mode)) for i in range(len(rows))]
+        for mode in sorted({m for _, m in jobs})
+    }
+    for mode in results[0]:
+        agreements = []
+        for r, arms, v in zip(rows, results, frozen[mode], strict=True):
+            c = arms[mode]
+            p = sem.propose(r["claim"], [(c.span, c.score)]) if c else None
+            agreements.append(sem.agree(p, v))
+        frozen[mode + "_agreement"] = agreements
+    seal = digest(frozen)
+    return dict(
+        seal=seal,
+        unique_pairs=len(set(jobs.values())),
+        scores=evaluate(frozen, labels(root, rows)),
+    )
