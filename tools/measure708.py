@@ -765,12 +765,28 @@ def supported_model(root):
     )
 
 
+def proof_counts(root):
+    c = Counter()
+    for r, options in chosen(root):
+        q = r["claim"]
+        c["unchanged_context_hold"] += not options
+        for o in options:
+            t = o["text"]
+            c[g.decide(q, t).reason] += 1
+            c["verbatim"] += q == t
+            c["equal_compact"] += eng.compact(q) == eng.compact(t)
+            p = g.prove(q, t)
+            if p and g.replay(p, q, t):
+                c["replayed"] += 1
+    return dict(c)
+
+
 # Current checkpoint
-STAGE = 702
+STAGE = 703
 
 
 def measure(root):
-    return supported_model(root)
+    return proof_counts(root)
 
 
 if __name__ == "__main__":
