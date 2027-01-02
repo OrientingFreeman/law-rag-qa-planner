@@ -240,3 +240,75 @@ def inspect_links(model, rows):
             yield left["label"]
         else:
             yield "unknown"
+
+
+from .meaning_atom import terminal
+from .rule_logic import Rule, Clause, Term
+
+
+@dataclass(frozen=True)
+class Check:
+    value: bool | None
+    reason: str
+
+
+def _key(p, text, manual, effect):
+    if manual:
+        return ("concept", p.concept), p.sign
+    surface = form(p, text)
+    if effect:
+        a = terminal(surface)
+        if a:
+            return (a.family, a.stem), a.positive
+    return ("literal", surface), p.sign
+
+
+def compare(c, q, l, s):
+    c.verify(q)
+    l.verify(s)
+    if not c.complete or not l.complete:
+        return Check(None, "incomplete")
+    annotated = all(x.concept for x in c.guards + c.effects + l.guards + l.effects)
+    if not annotated and any(_SCOPE.search("".join(t.split())) for t in (q, s)):
+        return Check(None, "scope")
+
+    def index(parts, text, effect=False):
+        return dict(_key(x, text, annotated, effect) for x in parts)
+
+    facts = index(c.guards, q)
+    needs = index(l.guards, s)
+    if len(facts) != len(c.guards) or len(needs) != len(l.guards):
+        return Check(None, "duplicate_guard")
+    if not annotated and facts.keys() != needs.keys():
+        return Check(None, "guard_identity")
+    terms = []
+    for fact, sign in needs.items():
+        node = Term("fact", (fact,))
+        terms.append(node if sign else Term("not", (node,)))
+    condition = Term("and", tuple(terms))
+    actual = index(l.effects, s, True)
+    claimed = index(c.effects, q, True)
+    if len(actual) != len(l.effects) or len(claimed) != len(c.effects):
+        return Check(None, "duplicate_effect")
+    if not claimed.keys() <= actual.keys():
+        return Check(None, "effect_identity")
+    results = []
+    for key, sign in claimed.items():
+        rule = Rule(str(key), (Clause(condition, "+" if actual[key] else "-"),))
+        mode = rule.apply(facts)
+        if mode is None:
+            return Check(None, "guard_unmet")
+        results.append((mode == "+") == sign)
+    return Check(all(results), "matched")
+
+
+def decide(q, s, *, claim=None, law=None):
+    claims = [claim] if claim else list(extract_claim(q))
+    laws = [law] if law else list(extract_law(s))
+    if not claims:
+        return Check(None, "claim_missing")
+    if not laws:
+        return Check(None, "law_missing")
+    if len(claims) != 1 or len(laws) != 1:
+        return Check(None, "ambiguous")
+    return compare(claims[0], q, laws[0], s)

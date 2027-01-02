@@ -81,3 +81,13 @@ def test_bidirectional_nli_is_only_a_hint():
     model.predict = lambda jobs: [{"label": "entailment"}] * 2
     assert list(g.inspect_links(model, rows)) == ["entailment"]
     assert g.review(*rows[0]) == ("role",)
+
+
+def test_single_proposition_comparison():
+    t = "검사가 청구한 경우 법원은 심리할 수 있다."
+    assert g.decide(t, t).value is True
+    assert g.decide(t.replace("있다", "없다"), t).value is False
+    assert g.decide(t.replace("검사", "증인"), t).value is None
+    assert g.decide(t, t + " " + t.replace("있다", "없다")).value is None
+    assert g.decide(t.replace("심리", "진행"), t).value is None
+    assert g.decide(t.replace("경우", "경우에만"), t).value is None

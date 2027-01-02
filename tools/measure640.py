@@ -161,3 +161,15 @@ def model_audit(root, weights):
             )
         ] += 1
     return dict(c)
+
+
+def experiment(q, c, s, l):
+    return {
+        name: engine.decide(q, s, claim=a, law=b)
+        for name, a, b in (
+            ("manual_both", c, l),
+            ("manual_claim", c, None),
+            ("manual_law", None, l),
+            ("automatic", None, None),
+        )
+    }
