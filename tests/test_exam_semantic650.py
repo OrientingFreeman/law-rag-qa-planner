@@ -149,3 +149,37 @@ def test_model_consensus_does_not_open_exam():
     assert not eligible_for_exam(
         {"proof": {"correct": 3, "incorrect": 0}, "off_proof": 1}
     )
+
+
+def test_identical_fragment_in_other_body_is_not_same_evidence():
+    import pytest
+
+    t = "【이유】 검사가 신청할 수 있다."
+    (p,) = s.passages(t)
+    with pytest.raises(ValueError):
+        p.verify(t + " 다음 문장이다.")
+
+
+def test_similar_headings_stay_together_and_controls_are_separate():
+    groups = partitions(
+        [
+            ("제1심에서 검사의 항고가 허용되는지", "case1", "A"),
+            ("제1심에서 검사의 항고가 허용되는지에 관하여", "case2", "B"),
+            ("형벌과 절차의 관계", "case2", "C"),
+        ]
+    )
+    assert len(set(groups)) == 1
+    from tools.measure650 import pools
+
+    items = [
+        ("가", "【이유】 신청이 있는 경우 법원은 허가할 수 있다."),
+        ("나", "【이유】 신청이 없는 경우 법원은 허가할 수 없다."),
+    ]
+
+    class Scores:
+        def __getitem__(self, index):
+            return float(index[0] == index[1])
+
+    for q, body, own, other in pools(items, Scores()):
+        assert own[0][0].document == s.digest(body)
+        assert other[0][0].document != s.digest(body)

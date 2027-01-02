@@ -1,0 +1,505 @@
+{
+  "development": {
+    "audit": {
+      "other_actions": 33,
+      "other_articles": 15,
+      "other_exception": 5,
+      "other_numbers": 27,
+      "other_parties": 20,
+      "other_roles": 34,
+      "other_terms": 31,
+      "own_actions": 19,
+      "own_articles": 11,
+      "own_both": 1,
+      "own_exception": 3,
+      "own_kept": 2,
+      "own_numbers": 15,
+      "own_parties": 12,
+      "own_roles": 20,
+      "own_terms": 13
+    },
+    "families": {
+      "allowed": 3,
+      "application": 9,
+      "breach": 3,
+      "definition": 5,
+      "duty": 10,
+      "impact": 9,
+      "lawfulness": 5,
+      "membership": 21,
+      "permission": 67,
+      "unknown": 58
+    },
+    "filtered": {
+      "both": {
+        "abstained": 189,
+        "correct": 1,
+        "false_correct": 1,
+        "incorrect": 0,
+        "negative": 1,
+        "positive": 0,
+        "seal": "071b0ad4522083df49546e2e2c1e3dfd13c220a055cc3a4b381c9f41ee471011",
+        "true_correct": 0
+      },
+      "veto": {
+        "abstained": 188,
+        "correct": 2,
+        "false_correct": 2,
+        "incorrect": 0,
+        "negative": 2,
+        "positive": 0,
+        "seal": "e9c2906d98fd05c927cb941135b2b5050038fb2ded758a95aadbedd9108f6e4a",
+        "true_correct": 0
+      }
+    },
+    "integration": {
+      "off_proof": 0,
+      "off_source": 0,
+      "proof": {
+        "abstained": 190,
+        "correct": 0,
+        "false_correct": 0,
+        "incorrect": 0,
+        "negative": 0,
+        "positive": 0,
+        "seal": "ea3a087f8ac761ca54dd6ff7a5ecfe7a7066189a369cde48388af317fc002ff9",
+        "true_correct": 0
+      },
+      "suggestions": {
+        "abstained": 188,
+        "correct": 2,
+        "false_correct": 2,
+        "incorrect": 0,
+        "negative": 2,
+        "positive": 0,
+        "seal": "e9c2906d98fd05c927cb941135b2b5050038fb2ded758a95aadbedd9108f6e4a",
+        "true_correct": 0
+      }
+    },
+    "lexical": {
+      "baseline": {
+        "abstained": 150,
+        "correct": 27,
+        "false_correct": 22,
+        "incorrect": 13,
+        "negative": 32,
+        "positive": 8,
+        "true_correct": 5
+      },
+      "majority": 126,
+      "n": 190,
+      "seal": "ba4eef14a4445d471c49705e965b6832e094b76cce3e64b78dc7fe0311a82392",
+      "sentences": 992,
+      "top1": 126,
+      "top5": 166
+    },
+    "morphology": {
+      "baseline": {
+        "abstained": 155,
+        "correct": 22,
+        "false_correct": 19,
+        "incorrect": 13,
+        "negative": 29,
+        "positive": 6,
+        "true_correct": 3
+      },
+      "majority": 126,
+      "n": 190,
+      "seal": "b1e0d850eda58c368e392adde27673888b81c4c372cb10ff235d8f23b005ab1a",
+      "sentences": 992,
+      "top1": 117,
+      "top5": 157
+    },
+    "n": 190,
+    "nli": {
+      "consensus": {
+        "abstained": 184,
+        "correct": 6,
+        "false_correct": 4,
+        "incorrect": 0,
+        "negative": 4,
+        "positive": 2,
+        "seal": "494596125cc633ae71c6347b8c4d873be6ffaba88ab59f91ca5e431d7f04cfed",
+        "true_correct": 2
+      },
+      "off_source": 2,
+      "top": {
+        "abstained": 133,
+        "correct": 44,
+        "false_correct": 31,
+        "incorrect": 13,
+        "negative": 35,
+        "positive": 22,
+        "seal": "338ed911858ec9f162c80e03ff8a11cf8dd176435869d5e38cb8beca37f0d811",
+        "true_correct": 13
+      },
+      "typed": {
+        "abstained": 182,
+        "correct": 6,
+        "false_correct": 4,
+        "incorrect": 2,
+        "negative": 4,
+        "positive": 4,
+        "seal": "2de296f67108f0f0641e1759efbbedbd20dcd84050ae6aff1015ee8c763f2566",
+        "true_correct": 2
+      }
+    },
+    "other": 38,
+    "relation": {
+      "abstained": 160,
+      "correct": 23,
+      "false_correct": 17,
+      "incorrect": 7,
+      "negative": 21,
+      "positive": 9,
+      "seal": "c58a3f3045b8a9436b607f3b165e69e33b57e90e18bed8a2e66cd0c8f0ecf4db",
+      "true_correct": 6
+    },
+    "reranked": {
+      "baseline": {
+        "abstained": 147,
+        "correct": 29,
+        "false_correct": 23,
+        "incorrect": 14,
+        "negative": 33,
+        "positive": 10,
+        "true_correct": 6
+      },
+      "majority": 126,
+      "n": 190,
+      "seal": "317466bf9b8de645b60de52782d38e25144b5ce5e3c594471a5dfa1cd1f6c55a",
+      "sentences": 992,
+      "top1": 148,
+      "top5": 170
+    },
+    "retrieval": {
+      "char_idf": {
+        "baseline": {
+          "abstained": 147,
+          "correct": 27,
+          "false_correct": 22,
+          "incorrect": 16,
+          "negative": 34,
+          "positive": 9,
+          "true_correct": 5
+        },
+        "majority": 126,
+        "n": 190,
+        "seal": "7a872f48565a76e212cc624b57153039d79d29e50e955defebe97752f26f2467",
+        "sentences": 992,
+        "top1": 148,
+        "top5": 176
+      },
+      "dense": {
+        "baseline": {
+          "abstained": 149,
+          "correct": 27,
+          "false_correct": 24,
+          "incorrect": 14,
+          "negative": 36,
+          "positive": 5,
+          "true_correct": 3
+        },
+        "majority": 126,
+        "n": 190,
+        "seal": "1ec4bca5487fbc3e750b1543da9a5fb0125695721f9e7687c778fec61c178e89",
+        "sentences": 992,
+        "top1": 59,
+        "top5": 89
+      },
+      "fusion": {
+        "baseline": {
+          "abstained": 149,
+          "correct": 25,
+          "false_correct": 20,
+          "incorrect": 16,
+          "negative": 34,
+          "positive": 7,
+          "true_correct": 5
+        },
+        "majority": 126,
+        "n": 190,
+        "seal": "5173599e50d9b9001f6c14b9649a8b808de427eaea64dde4ab4e3915a98cbcad",
+        "sentences": 992,
+        "top1": 141,
+        "top5": 171
+      },
+      "terms_idf": {
+        "baseline": {
+          "abstained": 150,
+          "correct": 26,
+          "false_correct": 22,
+          "incorrect": 14,
+          "negative": 34,
+          "positive": 6,
+          "true_correct": 4
+        },
+        "majority": 126,
+        "n": 190,
+        "seal": "d68f18c3be7f11d96239782e9bfe407cfb44fd78b1f474dba32a56003456a589",
+        "sentences": 992,
+        "top1": 133,
+        "top5": 171
+      }
+    },
+    "roles": {
+      "actions": 175,
+      "agents": 142,
+      "complete": 86,
+      "objects": 122
+    },
+    "seal": "8eeca49739f9ee17770e1d000c177e97a0a0ee621b0686e54cae82f94c37e313"
+  },
+  "validation": {
+    "audit": {
+      "other_actions": 10,
+      "other_articles": 10,
+      "other_both": 1,
+      "other_exception": 2,
+      "other_kept": 1,
+      "other_numbers": 9,
+      "other_parties": 10,
+      "other_roles": 12,
+      "other_terms": 11,
+      "own_actions": 5,
+      "own_articles": 6,
+      "own_both": 2,
+      "own_exception": 2,
+      "own_kept": 2,
+      "own_numbers": 6,
+      "own_parties": 4,
+      "own_roles": 4,
+      "own_terms": 3
+    },
+    "families": {
+      "allowed": 2,
+      "application": 2,
+      "breach": 3,
+      "duty": 4,
+      "impact": 1,
+      "lawfulness": 2,
+      "membership": 15,
+      "permission": 12,
+      "unknown": 24
+    },
+    "filtered": {
+      "both": {
+        "abstained": 63,
+        "correct": 2,
+        "false_correct": 2,
+        "incorrect": 0,
+        "negative": 2,
+        "positive": 0,
+        "seal": "7ae30f0a5840ce188c8c52cfac3acb92044e3f905db2c6d3b24d64144037f070",
+        "true_correct": 0
+      },
+      "veto": {
+        "abstained": 63,
+        "correct": 2,
+        "false_correct": 2,
+        "incorrect": 0,
+        "negative": 2,
+        "positive": 0,
+        "seal": "7ae30f0a5840ce188c8c52cfac3acb92044e3f905db2c6d3b24d64144037f070",
+        "true_correct": 0
+      }
+    },
+    "integration": {
+      "off_proof": 0,
+      "off_source": 1,
+      "proof": {
+        "abstained": 65,
+        "correct": 0,
+        "false_correct": 0,
+        "incorrect": 0,
+        "negative": 0,
+        "positive": 0,
+        "seal": "1d759aa88d55d0e0ab2c05a65c84861086266be50395452c12387f6f4316ca60",
+        "true_correct": 0
+      },
+      "suggestions": {
+        "abstained": 63,
+        "correct": 2,
+        "false_correct": 2,
+        "incorrect": 0,
+        "negative": 2,
+        "positive": 0,
+        "seal": "7ae30f0a5840ce188c8c52cfac3acb92044e3f905db2c6d3b24d64144037f070",
+        "true_correct": 0
+      }
+    },
+    "lexical": {
+      "baseline": {
+        "abstained": 49,
+        "correct": 12,
+        "false_correct": 8,
+        "incorrect": 4,
+        "negative": 10,
+        "positive": 6,
+        "true_correct": 4
+      },
+      "majority": 48,
+      "n": 65,
+      "seal": "ca8b9b1d57b5da8604a8cb6ef31489b96813a207713f1c97ce4d40ac3fcdf612",
+      "sentences": 332,
+      "top1": 44,
+      "top5": 57
+    },
+    "morphology": {
+      "baseline": {
+        "abstained": 52,
+        "correct": 10,
+        "false_correct": 7,
+        "incorrect": 3,
+        "negative": 9,
+        "positive": 4,
+        "true_correct": 3
+      },
+      "majority": 48,
+      "n": 65,
+      "seal": "9a585149360d8e1a26c026c6747574dd31cc24bd3ebcc254c55731ae101c3041",
+      "sentences": 332,
+      "top1": 46,
+      "top5": 57
+    },
+    "n": 65,
+    "nli": {
+      "consensus": {
+        "abstained": 59,
+        "correct": 6,
+        "false_correct": 3,
+        "incorrect": 0,
+        "negative": 3,
+        "positive": 3,
+        "seal": "7b90677ca6cce3ca01d6ebc10ba659180c153fc8690fcb6e5dcca3c98892f646",
+        "true_correct": 3
+      },
+      "off_source": 2,
+      "top": {
+        "abstained": 46,
+        "correct": 18,
+        "false_correct": 13,
+        "incorrect": 1,
+        "negative": 13,
+        "positive": 6,
+        "seal": "145e9402266e45d7f591d28b4f8e205b47e0a5e65ffc351c11368a235ff6c1b7",
+        "true_correct": 5
+      },
+      "typed": {
+        "abstained": 59,
+        "correct": 6,
+        "false_correct": 3,
+        "incorrect": 0,
+        "negative": 3,
+        "positive": 3,
+        "seal": "7b90677ca6cce3ca01d6ebc10ba659180c153fc8690fcb6e5dcca3c98892f646",
+        "true_correct": 3
+      }
+    },
+    "other": 13,
+    "relation": {
+      "abstained": 55,
+      "correct": 8,
+      "false_correct": 4,
+      "incorrect": 2,
+      "negative": 4,
+      "positive": 6,
+      "seal": "df7f4329bc1baa68fc12033d3ab8bf80003f1a9e82b377abc864c5e13b7a20b1",
+      "true_correct": 4
+    },
+    "reranked": {
+      "baseline": {
+        "abstained": 51,
+        "correct": 11,
+        "false_correct": 7,
+        "incorrect": 3,
+        "negative": 8,
+        "positive": 6,
+        "true_correct": 4
+      },
+      "majority": 48,
+      "n": 65,
+      "seal": "40531b7ce3ee77bbe926a45fd00a8229e5046a7184cdbb649a6c5e4ac512020c",
+      "sentences": 332,
+      "top1": 49,
+      "top5": 57
+    },
+    "retrieval": {
+      "char_idf": {
+        "baseline": {
+          "abstained": 50,
+          "correct": 11,
+          "false_correct": 7,
+          "incorrect": 4,
+          "negative": 9,
+          "positive": 6,
+          "true_correct": 4
+        },
+        "majority": 48,
+        "n": 65,
+        "seal": "09b2d7b3856a9b55d8a3212e69dc82f1dbaeffb8379df5037aa9c45215bcfe8e",
+        "sentences": 332,
+        "top1": 48,
+        "top5": 60
+      },
+      "dense": {
+        "baseline": {
+          "abstained": 51,
+          "correct": 10,
+          "false_correct": 7,
+          "incorrect": 4,
+          "negative": 9,
+          "positive": 5,
+          "true_correct": 3
+        },
+        "majority": 48,
+        "n": 65,
+        "seal": "7a14e31ed7faa2a3df88f9540dad2887e6ae39107c1a955848e18a633dbe4ac7",
+        "sentences": 332,
+        "top1": 20,
+        "top5": 34
+      },
+      "fusion": {
+        "baseline": {
+          "abstained": 49,
+          "correct": 12,
+          "false_correct": 8,
+          "incorrect": 4,
+          "negative": 10,
+          "positive": 6,
+          "true_correct": 4
+        },
+        "majority": 48,
+        "n": 65,
+        "seal": "674b76be197405e51312cc61b39077caa38ab38ff18b185f2367de996b1cd3b8",
+        "sentences": 332,
+        "top1": 51,
+        "top5": 61
+      },
+      "terms_idf": {
+        "baseline": {
+          "abstained": 51,
+          "correct": 11,
+          "false_correct": 7,
+          "incorrect": 3,
+          "negative": 9,
+          "positive": 5,
+          "true_correct": 4
+        },
+        "majority": 48,
+        "n": 65,
+        "seal": "91554d0e0adf369e38a2f9613abf0bfd7b5f85f22de7b1d14b90476baa2ba581",
+        "sentences": 332,
+        "top1": 52,
+        "top5": 62
+      }
+    },
+    "roles": {
+      "actions": 58,
+      "agents": 50,
+      "complete": 30,
+      "objects": 42
+    },
+    "seal": "278b99a48e91ed79f366b654af0d8b66f7b9fe06d1c8e72d32c2f07caae27e85"
+  }
+}

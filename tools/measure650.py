@@ -277,3 +277,72 @@ def eligible_for_exam(review):
     """Set before validation. Independent proofs are mandatory for every submitted claim."""
     proof = review["proof"]
     return proof["correct"] > 0 and proof["incorrect"] == 0 and review["off_proof"] == 0
+
+
+def benchmark(root, weights, work, split):
+    import sys
+
+    items, key = dataset(root, split)
+    # All channels run independently. No model weights or thresholds fitted here.
+    mat = vectors(items, weights / "mini", work)
+    morph = sem.Morphology()
+    scores = mat["char_idf"]
+    roles, adjusted = role_audit(items, scores, morph)
+    rows = list(pools(items, scores))
+    ratings = klue(rows, weights / "nli", work)
+    proposed = [p.value if p else None for p in selected(items, scores)]
+    other = sum(sem.propose(q, w) is not None for q, _, o, w in rows)
+    filtered, audit = verify_rows(items, rows, ratings, morph)
+    suggests, proofs, controls = integration(items, rows, morph)
+
+    def seal():
+        return digest(
+            [
+                items,
+                proposed,
+                filtered,
+                audit,
+                suggests,
+                proofs,
+                controls,
+                sorted(ratings.items()),
+                {k: digest(v.tolist()) for k, v in mat.items()},
+                digest(adjusted.tolist()),
+            ]
+        )
+
+    frozen = seal()
+    print(split, "sealed", frozen, flush=True, file=sys.stderr)
+    result = dict(
+        seal=frozen,
+        n=len(items),
+        families=Counter(
+            t.family if (t := sem.issue(q)) else "unknown" for q, _ in items
+        ),
+        lexical=measure(items, key),
+        morphology=measure(items, key, sem.concept_ranker(morph)),
+        retrieval={k: evaluate_matrix(items, key, v) for k, v in mat.items()},
+        roles=roles,
+        reranked=evaluate_matrix(items, key, adjusted),
+        relation=grade(key, proposed),
+        other=other,
+        nli=model_report(key, rows, ratings),
+        audit=audit,
+        filtered={k: grade(key, v) for k, v in filtered.items()},
+        integration=dict(
+            suggestions=grade(key, suggests), proof=grade(key, proofs), **controls
+        ),
+    )
+    if frozen != seal():
+        raise ValueError("prediction drift")
+    return result
+
+
+if __name__ == "__main__":
+    import argparse
+
+    p = argparse.ArgumentParser(description=__doc__)
+    for arg in ("root", "weights", "work"):
+        p.add_argument(arg, type=Path)
+    p.add_argument("split", choices=("development", "validation"))
+    print(json.dumps(benchmark(**vars(p.parse_args())), indent=2, sort_keys=True))
