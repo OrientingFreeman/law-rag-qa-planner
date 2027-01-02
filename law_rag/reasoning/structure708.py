@@ -278,3 +278,10 @@ def mutual(q, s, src, dst, minimum=0.0):
 
 def selective(q, s, src, dst):
     return link(q, s, src, dst, minimum=0.25)
+
+
+def anchors(q, s):
+    return [
+        ((a.claim.start, a.claim.end), (a.law.start, a.law.end))
+        for a in g.anchors(q, s)
+    ]

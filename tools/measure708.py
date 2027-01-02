@@ -387,12 +387,32 @@ def oracle_links(root, method):
     return dict(c)
 
 
+def anchor_hits(root, method):
+    c = Counter()
+    for q, claim, s, law in pairs(root):
+        anchors = method(q, s)
+        c["anchors"] += len(anchors)
+        for role in ("guards", "effects"):
+            matched = set()
+            for a, b in anchors:
+                for p in getattr(claim, role):
+                    for r in getattr(law, role):
+                        if (
+                            p.concept == r.concept
+                            and min(iou(a, (p.start, p.end)), iou(b, (r.start, r.end)))
+                            >= 0.5
+                        ):
+                            matched.add(p.concept)
+            c[role] += len(matched)
+    return dict(c)
+
+
 # Current checkpoint
-STAGE = 684
+STAGE = 685
 
 
 def measure(root):
-    return oracle_links(root, st.link)
+    return anchor_hits(root, st.anchors)
 
 
 if __name__ == "__main__":
