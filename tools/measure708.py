@@ -489,12 +489,44 @@ def retrieval(root, ranker=None):
     return dict(c)
 
 
+def rankings(root):
+    from .measure570 import pages
+    from .measure606 import RANKS
+
+    table = json.loads((root / "ranks606.json").read_bytes())
+    if digest(table) != RANKS:
+        raise ValueError("ranking drift")
+    index = {
+        q.text: table[q.key]
+        for _, _, groups in pages(root, False)
+        for _, group in groups
+        for _, _, q in group
+    }
+    return index
+
+
+def upstream(root):
+    index = rankings(root)
+    ref, _ = selection()
+    ranks = [
+        (keys.index(k) + 1 if k in keys else 21)
+        for q, keys in index.items()
+        if (k := ref.get(digest(q)))
+    ]
+    if len(ranks) != len(ref):
+        raise ValueError("incomplete ranks")
+    return dict(
+        queries=len(ranks),
+        **{f"top_{n}": sum(x <= n for x in ranks) for n in (1, 3, 10, 20)},
+    )
+
+
 # Current checkpoint
-STAGE = 690
+STAGE = 691
 
 
 def measure(root):
-    return retrieval(root)
+    return upstream(root)
 
 
 if __name__ == "__main__":
