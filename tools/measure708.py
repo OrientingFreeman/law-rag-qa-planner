@@ -407,12 +407,25 @@ def anchor_hits(root, method):
     return dict(c)
 
 
+def combined(root, method):
+    table = tokens(root)
+
+    def candidates(q, s):
+        x = st.refined(q, "claims", table[q])
+        y = st.refined(s, "rules", table[s])
+        return sorted(
+            set(method(q, s)) | {pair for k in x for pair in st.link(q, s, x[k], y[k])}
+        )
+
+    return anchor_hits(root, candidates)
+
+
 # Current checkpoint
-STAGE = 685
+STAGE = 686
 
 
 def measure(root):
-    return anchor_hits(root, st.anchors)
+    return combined(root, st.anchors)
 
 
 if __name__ == "__main__":
