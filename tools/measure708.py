@@ -345,7 +345,7 @@ def morph_score(root):
 
 
 # Current checkpoint
-STAGE = 679
+STAGE = 680
 
 
 def measure(root):

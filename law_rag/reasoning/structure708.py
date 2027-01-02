@@ -204,6 +204,8 @@ def shared(t, side, other):
 
 def boundaries(tokens):
     for idx, (word, tag, a, b) in enumerate(tokens):
+        if tag == "JKS" and idx and g._PARTIES.fullmatch(tokens[idx - 1][0]):
+            yield tokens[idx - 1][2]
         if (
             idx
             and word in {"후", "이후", "당시", "전", "때", "직후"}
@@ -238,7 +240,7 @@ def refined(text, side, tokens):
     if not view:
         return spans
     visible = {i for i, c in zip(view.index, view.flat) if c != "■"}
-    cuts = sorted(set(boundaries(tokens)) & {i + 1 for i in visible})
+    cuts = sorted(set(boundaries(tokens)) & (visible | {i + 1 for i in visible}))
     guards = []
     for a, b in spans["guards"]:
         i = a
