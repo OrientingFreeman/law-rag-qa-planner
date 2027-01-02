@@ -44,5 +44,6 @@
   "701": {"after": {"2014": {"correct": 8, "hold": 71, "wrong": 5}, "2019": {"correct": 22, "hold": 52, "wrong": 5}, "2020": {"correct": 23, "hold": 55, "wrong": 2}}, "transitions": {"correct_to_correct": 46, "correct_to_hold": 3, "hold_to_correct": 7, "hold_to_hold": 171, "hold_to_wrong": 1, "wrong_to_hold": 4, "wrong_to_wrong": 11}},
   "702": {"gated": {"correct": 53, "hold": 178, "wrong": 12}, "seal": "6d9e25ca3fc84a06cb340b218774fa32c513ac1e106e672e0f83b8b4a74b0050"},
   "703": {"claim_missing": 429, "effect_identity": 1, "equal_compact": 1, "guard_identity": 134, "incomplete": 561, "law_missing": 857, "scope": 294, "unchanged_context_hold": 15, "verbatim": 1},
-  "704": {"identity": {"correct": 1, "hold": 242}, "seal": "6215b6801847b6882b9cccc46417d60c5173a2521516a94b6b429e25471c7fae"}
+  "704": {"identity": {"correct": 1, "hold": 242}, "seal": "6215b6801847b6882b9cccc46417d60c5173a2521516a94b6b429e25471c7fae"},
+  "705": {"accepted": 0, "mutations": 11, "valid": 1}
 }

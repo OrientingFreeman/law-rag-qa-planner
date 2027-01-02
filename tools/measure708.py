@@ -813,12 +813,42 @@ def literal_report(root):
     )
 
 
+def controls(root):
+    from dataclasses import replace
+
+    c = Counter()
+    for r, proofs in verify_pool(root):
+        for p, doc in proofs:
+            q = r["claim"]
+            c["valid"] += p.replay(q, doc)
+            for text in (q[1:], q[:-1], q[:-2] + "지 않다.", "다른 주체가 " + q, q + q):
+                c["mutations"] += 1
+                c["accepted"] += p.replay(text, doc)
+            for other in (
+                dict(doc, key="other"),
+                dict(doc, body=doc["body"] + " "),
+                dict(doc, body=doc["body"].replace(q, "")),
+            ):
+                c["mutations"] += 1
+                c["accepted"] += p.replay(q, other)
+            for changed in (
+                replace(p, start=p.start + 1),
+                replace(p, end=p.end - 1),
+                replace(p, statement=""),
+            ):
+                c["mutations"] += 1
+                c["accepted"] += changed.replay(q, doc)
+    if c["accepted"]:
+        raise ValueError("unsafe identity")
+    return dict(c)
+
+
 # Current checkpoint
-STAGE = 704
+STAGE = 705
 
 
 def measure(root):
-    return literal_report(root)
+    return controls(root)
 
 
 if __name__ == "__main__":

@@ -89,3 +89,15 @@ def test_identity_requires_complete_exact_text_and_source():
     assert not p.replay(q.replace("있다", "없다"), doc)
     assert not p.replay(q, dict(doc, key="b"))
     assert not st.identify(q, dict(doc, body=doc["body"] + " 다만 예외가 있다."), 5)
+
+
+def test_no_unsupported_promotion():
+    assert (
+        st.identify(
+            "명제가 완전히 일치해야 한다.",
+            dict(key="k", body="명제가 완전히 일치해야 한다."),
+            0,
+        )
+        is None
+    )
+    assert not st.clean("", [{"flags": ["report"]}])
