@@ -1,0 +1,74 @@
+[
+  {
+    "family": "cpa",
+    "law": "001671",
+    "path": "kr/형사소송법/법률.md",
+    "day": "2014-05-14",
+    "version": "153907",
+    "commit": "002bdadab08db011f4248d71a5cdf06631c43fd6",
+    "sha256": "ac555a9a67c6e305850be0ba228a495f50c24c8da530d330b8ad50a98cc529e8"
+  },
+  {
+    "family": "jury",
+    "law": "010458",
+    "path": "kr/국민의형사재판참여에관한법률/법률.md",
+    "day": "2017-07-26",
+    "version": "195047",
+    "commit": "73b0c3bc0b3b748994360a256bfd9e21aab1e28c",
+    "sha256": "6ee212775b60c6103c42ea2f91c6e26f4171f73e1d50352d155d515becdcce69"
+  },
+  {
+    "family": "rules",
+    "law": "005988",
+    "path": "kr/형사소송규칙/대법원규칙.md",
+    "day": "2016-12-01",
+    "version": "187998",
+    "commit": "759cbc690261e089f9f0c5bd05083b2ea1289cd6",
+    "sha256": "af8b836c8d53e156c8bc646c20c6cf4feb52715eb99937d3ea180579d08eabd2"
+  },
+  {
+    "family": "jury",
+    "law": "010458",
+    "path": "kr/국민의형사재판참여에관한법률/법률.md",
+    "day": "2013-03-23",
+    "version": "136674",
+    "commit": "795e481373c850d8078de5f8539d01967e07ffdc",
+    "sha256": "8d8743dca5b40386d92414be1f4b08344906b39f93b1804bd40d21d3edea5df5"
+  },
+  {
+    "family": "rules",
+    "law": "005988",
+    "path": "kr/형사소송규칙/대법원규칙.md",
+    "day": "2020-06-26",
+    "version": "219867",
+    "commit": "a97d52a59714791b2a44afb68c2c87dd29fcb86c",
+    "sha256": "2fbd70bfdb2797ac373944c6c478a901ed117884317933dce1a00b71e0316e70"
+  },
+  {
+    "family": "cpa",
+    "law": "001671",
+    "path": "kr/형사소송법/법률.md",
+    "day": "2019-12-31",
+    "version": "213019",
+    "commit": "d8e37d2ea550bbd14567ffe21633733e024a8b63",
+    "sha256": "3cc7e6682bb10ec0d8b9948ed60bdf16c35557a53845a95b1b0db20868fff021"
+  },
+  {
+    "family": "cpa",
+    "law": "001671",
+    "path": "kr/형사소송법/법률.md",
+    "day": "2017-12-19",
+    "version": "199774",
+    "commit": "ed5340b83d329cdc9d26eef583a235c43d4d951b",
+    "sha256": "d1d75b095ba6914daadd520b725c294019c4b475a4eff96f838c869ae9b29322"
+  },
+  {
+    "family": "rules",
+    "law": "005988",
+    "path": "kr/형사소송규칙/대법원규칙.md",
+    "day": "2012-05-29",
+    "version": "125727",
+    "commit": "fac9387aadc74bda812ac6b86fc56bef4ea871fb",
+    "sha256": "d764ba7cd034b74425e314e5cdebdb8b2d5571a0748b775d5f00b21a61e12fd6"
+  }
+]
