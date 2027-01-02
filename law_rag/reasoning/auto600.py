@@ -41,7 +41,10 @@ class Integrated:
             raise ValueError("changed original request")
         if (
             q.hold
-            or q.context
+            or (
+                q.context
+                and not getattr(self.court, "supports_context", lambda _: False)(q)
+            )
             or q.goal
             or q.topic
             or old["review"]
