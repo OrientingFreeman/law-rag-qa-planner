@@ -163,3 +163,33 @@ def available(row, docs, holds):
         for key in row["hits"]
         if docs[key]["day"] <= row["day"] < holds.get(docs[key]["ref"], "9999-12-31")
     ]
+
+
+from law_rag.reasoning import evidence658 as eng
+
+
+def diagnose(root, work):
+    docs, h = sources(root)
+    rows = cases(work)
+    groups = notes_for(work, rows)
+    summary = Counter()
+    for row, t in zip(rows, groups, strict=True):
+        keys = available(row, docs, h)
+        if keys[0] != row["hits"][0]:
+            summary["restricted_first"] += 1
+        if not any(k == keys[0] for k, *_ in row["ranked"]):
+            summary["first_excluded"] += 1
+        if row["source"] != keys[0]:
+            summary["first_lost"] += 1
+        for mode in ("first", "lexical"):
+            p = eng.choose(row["claim"], docs, keys, mode)
+            if not p:
+                continue
+            summary[mode + "_available"] += 1
+            if p.key != row["source"]:
+                summary[mode + "_new_doc"] += 1
+            if p.span.text != row["quote"]:
+                summary[mode + "_new_text"] += 1
+            if eng.expand(docs[p.key]["body"], p.span) != p.span:
+                summary[mode + "_expanded"] += 1
+    return dict(summary)
