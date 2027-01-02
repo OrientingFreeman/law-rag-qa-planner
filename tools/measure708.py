@@ -461,12 +461,40 @@ def contrast(root, method):
     return dict(stats)
 
 
+def retrieval(root, ranker=None):
+    ref, plan = selection()
+    c = Counter()
+    for r in rows(root):
+        q = r["claim"]
+        k = ref.get(digest(q))
+        if not k:
+            continue
+        choices = r["options"]
+        if ranker:
+            choices = ranker(q, choices)
+        c["queries"] += 1
+        c["nonempty"] += bool(choices)
+        for n in (1, 3, 10):
+            c[f"top_{n}"] += any(o["key"] == k for o in choices[:n])
+        c["active_source"] += any(o["key"] == k and o["active"] for o in choices)
+        a, b, tag = plan[k]
+        if tag == "direct":
+            c["direct"] += 1
+            c["overlap"] += any(
+                o["key"] == k and o["start"] < b and o["start"] + len(o["text"]) > a
+                for o in choices
+            )
+    if c["queries"] != len(ref):
+        raise ValueError("lost query")
+    return dict(c)
+
+
 # Current checkpoint
-STAGE = 689
+STAGE = 690
 
 
 def measure(root):
-    return contrast(root, st.supported)
+    return retrieval(root)
 
 
 if __name__ == "__main__":
