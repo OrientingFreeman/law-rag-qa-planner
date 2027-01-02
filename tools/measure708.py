@@ -521,12 +521,66 @@ def upstream(root):
     )
 
 
+from .measure658 import sources
+
+
+def loss(root):
+    docs, h = sources(root)
+    idx = rankings(root)
+    ref, plan = selection()
+    c = Counter()
+    for r in rows(root):
+        q = r["claim"]
+        k = ref.get(digest(q))
+        if not k:
+            continue
+        a, b, tag = plan[k]
+        if k not in docs:
+            c[tag + "_missing_doc"] += 1
+            continue
+        body = docs[k]["body"]
+
+        def overlap(p):
+            return tag != "direct" or (p.start < b and p.end > a)
+
+        keys = available(dict(hits=idx[q], day=r["day"]), docs, h)
+        ps = [p for p in eng.passages(body) if overlap(p)]
+        clean = [p for p in ps if not set(eng.warnings(body, p)) - {"reference"}]
+        final = [
+            o
+            for o in r["options"]
+            if o["key"] == k
+            and (
+                tag != "direct" or (o["start"] < b and o["start"] + len(o["text"]) > a)
+            )
+        ]
+        reason = (
+            "retrieval"
+            if k not in idx[q]
+            else (
+                "date"
+                if k not in keys
+                else (
+                    "sentence"
+                    if not ps
+                    else (
+                        "attribution"
+                        if not clean
+                        else "ranking" if not final else "retained"
+                    )
+                )
+            )
+        )
+        c[tag + "_" + reason] += 1
+    return dict(c)
+
+
 # Current checkpoint
-STAGE = 691
+STAGE = 692
 
 
 def measure(root):
-    return upstream(root)
+    return loss(root)
 
 
 if __name__ == "__main__":
