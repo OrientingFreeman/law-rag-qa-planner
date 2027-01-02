@@ -727,12 +727,37 @@ def model_report(root):
     return dict(seal=seal, scores=evaluate(frozen, gold))
 
 
+def transitions(root):
+    entries = list(chosen(root))
+    frozen = predict(root, entries)
+    if (
+        digest(frozen)
+        != "b2fe2154b04db460106327e61fcb33593031ff8ff8a8fbe32e1d750459dda61e"
+    ):
+        raise ValueError("NLI drift")
+    gold = labels(root, [r for r, _ in entries])
+    c = Counter()
+    years = defaultdict(Counter)
+    for (r, _), a, b, y in zip(
+        entries, frozen["before"], frozen["after"], gold, strict=True
+    ):
+        if y is None:
+            raise ValueError("unscored")
+
+        def tag(v):
+            return "hold" if v is None else "correct" if v is y else "wrong"
+
+        c[tag(a) + "_to_" + tag(b)] += 1
+        years[r["year"]][tag(b)] += 1
+    return dict(transitions=c, after=years)
+
+
 # Current checkpoint
-STAGE = 700
+STAGE = 701
 
 
 def measure(root):
-    return model_report(root)
+    return transitions(root)
 
 
 if __name__ == "__main__":

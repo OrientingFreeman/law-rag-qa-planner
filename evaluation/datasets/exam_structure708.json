@@ -40,5 +40,6 @@
   "697": {"overlap_1": 6, "overlap_10": 11, "overlap_3": 10, "queries": 26, "source_1": 10, "source_10": 17, "source_3": 15},
   "698": {"overlap_1": 7, "overlap_10": 11, "overlap_3": 11, "queries": 26, "source_1": 11, "source_10": 17, "source_3": 16},
   "699": {"document_changed": 102, "passages": 2276, "selected": 228, "text_changed": 113, "total": 243},
-  "700": {"scores": {"after": {"correct": 53, "hold": 178, "wrong": 12}, "before": {"correct": 49, "hold": 179, "wrong": 15}}, "seal": "b2fe2154b04db460106327e61fcb33593031ff8ff8a8fbe32e1d750459dda61e"}
+  "700": {"scores": {"after": {"correct": 53, "hold": 178, "wrong": 12}, "before": {"correct": 49, "hold": 179, "wrong": 15}}, "seal": "b2fe2154b04db460106327e61fcb33593031ff8ff8a8fbe32e1d750459dda61e"},
+  "701": {"after": {"2014": {"correct": 8, "hold": 71, "wrong": 5}, "2019": {"correct": 22, "hold": 52, "wrong": 5}, "2020": {"correct": 23, "hold": 55, "wrong": 2}}, "transitions": {"correct_to_correct": 46, "correct_to_hold": 3, "hold_to_correct": 7, "hold_to_hold": 171, "hold_to_wrong": 1, "wrong_to_hold": 4, "wrong_to_wrong": 11}}
 }
