@@ -73,3 +73,9 @@ def test_citation_stop():
     spans = list(st.passages(body))
     assert spans and spans[0].text.endswith("참조).")
     assert all("별도" not in p.text for p in spans)
+
+
+def test_bounded_passages():
+    for n, expected in [(700, 1), (1100, 0)]:
+        t = "【이유】 " + "가" * n + "라고 한다."
+        assert len(list(st.passages(t))) == expected

@@ -593,7 +593,7 @@ def passage_eval(root, extract):
 
 
 # Current checkpoint
-STAGE = 693
+STAGE = 694
 
 
 def measure(root):

@@ -336,6 +336,6 @@ def passages(body):
             b = m.end()
             while a < b and body[a].isspace():
                 a += 1
-            if 12 <= b - a <= 650:
+            if 12 <= b - a <= 1024:
                 yield Span(a, b, body[a:b], doc).verify(body)
             a = b
