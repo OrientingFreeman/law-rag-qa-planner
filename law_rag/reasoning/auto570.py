@@ -118,6 +118,9 @@ class Reader:
     stage = 570
     normalize = staticmethod(compact)
 
+    def extract_rules(self, doc):
+        return extract(doc, self.normalize)
+
     def __init__(self, docs):
         self.docs = {}
         self.postings = defaultdict(list)
@@ -128,7 +131,7 @@ class Reader:
             if k in self.docs:
                 raise ValueError("duplicate source")
             self.docs[k] = d
-            self.rules[k] = tuple(extract(d, self.normalize))
+            self.rules[k] = tuple(self.extract_rules(d))
             for rule in self.rules[k]:
                 self.counts["sentences"] += 1
                 self.counts["conditions"] += bool(rule.condition)
@@ -169,7 +172,7 @@ class Reader:
         state = "UNKNOWN"
         proofs = []
         for truth, r in votes.items():
-            if r not in tuple(extract(self.docs[r.key], self.normalize)):
+            if r not in tuple(self.extract_rules(self.docs[r.key])):
                 raise ValueError("unbound source")
             t = r.trace()
             p = dict(
