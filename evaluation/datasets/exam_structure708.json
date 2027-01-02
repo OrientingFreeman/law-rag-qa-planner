@@ -34,5 +34,6 @@
   "691": {"queries": 26, "top_1": 16, "top_10": 24, "top_20": 24, "top_3": 21},
   "692": {"additional_limit_ranking": 1, "appeal_scope_retained": 1, "broader_article_retained": 1, "broader_rule_retained": 1, "different_effect_retained": 1, "direct_attribution": 5, "direct_retained": 5, "direct_sentence": 7, "edition_ranking": 1, "needs_article_missing_doc": 1, "needs_article_ranking": 1, "waiver_scope_missing_doc": 1},
   "693": {"clean": 10, "full": 11, "overlap": 16, "segments": 24},
-  "694": {"clean": 11, "full": 12, "overlap": 17, "segments": 25}
+  "694": {"clean": 11, "full": 12, "overlap": 17, "segments": 25},
+  "695": {"candidates": 11380, "fingerprint": "5f6e01111d00b4ce7ba2d231c03cf109a900573199dc1c1a6ca68bd84efbc8f4", "queries": 228}
 }

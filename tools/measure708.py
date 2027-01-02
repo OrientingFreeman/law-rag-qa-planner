@@ -592,12 +592,66 @@ def passage_eval(root, extract):
     return dict(c)
 
 
+def windows(root):
+    private(root)
+    cache = root / "windows708.json"
+    if not cache.exists():
+        idx = rankings(root)
+        docs, h = sources(root)
+
+        @lru_cache(maxsize=3000)
+        def candidates(k):
+            body = docs[k]["body"]
+            return [
+                (p, eng.terms(p.text), list(eng.warnings(body, p)))
+                for p in st.passages(body)
+            ]
+
+        table = {}
+        for r in rows(root):
+            if not r["options"]:
+                continue
+            q = r["claim"]
+            keys = available(dict(hits=idx[q], day=r["day"]), docs, h)
+            terms = eng.terms(q)
+            options = []
+            for rank, k in enumerate(keys):
+                for p, features, w in candidates(k):
+                    score = eng.dice(features, terms)
+                    if score:
+                        options.append(
+                            dict(
+                                key=k,
+                                start=p.start,
+                                text=p.text,
+                                doc=p.document,
+                                rank=rank,
+                                flags=w,
+                                score=score,
+                            )
+                        )
+            options.sort(key=lambda z: -z["score"])
+            table[q] = options[:50]
+        with cache.open("x") as f:
+            json.dump(table, f, ensure_ascii=False)
+    return json.loads(cache.read_bytes())
+
+
+def window_stats(root):
+    table = windows(root)
+    return dict(
+        queries=len(table),
+        candidates=sum(map(len, table.values())),
+        fingerprint=digest(table),
+    )
+
+
 # Current checkpoint
-STAGE = 694
+STAGE = 695
 
 
 def measure(root):
-    return passage_eval(root, st.passages)
+    return window_stats(root)
 
 
 if __name__ == "__main__":
