@@ -1,0 +1,122 @@
+"""Private blind review of 650 candidates. Publish counts only."""
+
+from collections import Counter
+from pathlib import Path
+import json
+from law_rag.reasoning import semantic650 as sem
+from law_rag.reasoning.replay630 import Reader
+from .measure606 import inputs
+from .measure650 import eligible_spans
+from .prepare_doctrine194 import private
+from .direct_exam_probe import DATA, digest
+
+
+def rebuild(root):
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from functools import lru_cache
+
+    reader, packets = inputs(root, Reader)
+
+    @lru_cache(maxsize=4096)
+    def candidates(k):
+        return eligible_spans(reader.docs[k]["body"], reader.rules[k])
+
+    rows = []
+    morph = sem.Morphology()
+    for y, _, groups in packets:
+        for _, g in groups:
+            for _, _, query in g:
+                q = query.text
+                if query.hold or query.topic or query.context or query.goal:
+                    continue
+                hits = reader.rank(query)
+                sources = [
+                    (k, p)
+                    for k in hits
+                    for rule, p in candidates(k)
+                    if reader.active(rule, query.day)
+                ]
+                if not sources:
+                    continue
+                t = TfidfVectorizer(analyzer=lambda text: sorted(sem.terms(text)))
+                X = t.fit_transform([p.text for k, p in sources])
+                sims = (X @ t.transform([q]).T).toarray().ravel()
+                j = int(sims.argmax())
+                key = sources[j][0]
+                if sims[j] <= 0 or not sem.issue(q):
+                    continue
+                own = [
+                    (p, float(v))
+                    for (k, p), v in zip(sources, sims, strict=True)
+                    if k == key
+                ]
+                prop = sem.propose(q, own)
+                if not prop:
+                    continue
+                checks = sem.checks(q, prop, reader.docs[key]["body"], morph)
+                rows.append(
+                    dict(
+                        year=y,
+                        claim=q,
+                        day=query.day,
+                        source=key,
+                        offset=prop.span.start,
+                        quote=prop.span.text,
+                        failed=[k for k, v in checks.items() if not v],
+                        ranked=[
+                            (k, p.start, p.end, float(v))
+                            for (k, p), v in zip(sources, sims, strict=True)
+                        ],
+                        hits=hits,
+                    )
+                )
+    return rows
+
+
+def verify(rows):
+    ref = json.loads((DATA / "exam_semantic650.json").read_bytes())["exam"]["stats"]
+    if len({digest(r["claim"]) for r in rows}) != 42 or len(rows) != 42:
+        raise ValueError("changed population")
+    for y, counts in ref.items():
+        group = [r for r in rows if str(r["year"]) == y]
+        veto = Counter("veto_" + key for r in group for key in r["failed"])
+        if len(group) != counts["effect_candidate"] or veto != {
+            k: v for k, v in counts.items() if k.startswith("veto_")
+        }:
+            raise ValueError("baseline drift")
+    return digest(rows)
+
+
+def prepare(root, work):
+    private(work)
+    rows = rebuild(root)
+    pin = verify(rows)
+    with (work / "cases.json").open("x") as f:
+        json.dump(rows, f, ensure_ascii=False)
+    return (
+        pin,
+        Counter(x["year"] for x in rows),
+        Counter(k for x in rows for k in x["failed"]),
+    )
+
+
+CASES = "b15dbfe0750986b1a65f58b6ee1dab5d8eeca2f190d6c2a8a2c2702eed11a29f"
+
+
+def cases(work):
+    rows = json.loads((work / "cases.json").read_bytes())
+    if verify(rows) != CASES:
+        raise ValueError("query or source changed")
+    return rows
+
+
+def bind(rows, lines):
+    notes = {}
+    if verify(rows) != CASES:
+        raise ValueError("review order changed")
+    for row, line in zip(rows, lines, strict=True):
+        tag, reason = line.strip().split(" ", 1)
+        if tag not in {"other", "partial", "direct", "context"} or not reason.strip():
+            raise ValueError("incomplete review")
+        notes[digest(row)] = dict(category=tag, reason=reason)
+    return notes
