@@ -1,0 +1,93 @@
+{
+  "controls": {
+    "missing": {
+      "hold": 1,
+      "negative": 31,
+      "positive": 5
+    },
+    "opposite": {
+      "hold": 1,
+      "negative": 33,
+      "positive": 3
+    },
+    "other_law": {
+      "hold": 8,
+      "negative": 9
+    }
+  },
+  "hypothetical": {
+    "abstained": 1,
+    "correct": 16,
+    "false_correct": 7,
+    "incorrect": 0,
+    "negative": 7,
+    "positive": 9,
+    "true_correct": 9
+  },
+  "klue": {
+    "abstained": 2,
+    "correct": 13,
+    "false_correct": 7,
+    "incorrect": 2,
+    "negative": 9,
+    "positive": 6,
+    "true_correct": 6
+  },
+  "klue_by_gap": {
+    "effect_gap": {
+      "abstained": 0,
+      "correct": 3,
+      "false_correct": 3,
+      "incorrect": 0,
+      "negative": 3,
+      "positive": 0,
+      "true_correct": 0
+    },
+    "extra_facts": {
+      "abstained": 1,
+      "correct": 1,
+      "false_correct": 0,
+      "incorrect": 0,
+      "negative": 0,
+      "positive": 1,
+      "true_correct": 1
+    },
+    "guard_gap": {
+      "abstained": 1,
+      "correct": 2,
+      "false_correct": 1,
+      "incorrect": 0,
+      "negative": 1,
+      "positive": 1,
+      "true_correct": 1
+    },
+    "same": {
+      "abstained": 0,
+      "correct": 7,
+      "false_correct": 3,
+      "incorrect": 2,
+      "negative": 5,
+      "positive": 4,
+      "true_correct": 4
+    }
+  },
+  "klue_on_holds": {
+    "abstained": 1,
+    "correct": 5,
+    "false_correct": 4,
+    "incorrect": 0,
+    "negative": 4,
+    "positive": 1,
+    "true_correct": 1
+  },
+  "logic": {
+    "abstained": 6,
+    "correct": 11,
+    "false_correct": 3,
+    "incorrect": 0,
+    "negative": 3,
+    "positive": 8,
+    "true_correct": 8
+  },
+  "seal": "561817062977fbce68abdb7b07177030c358a7c84d63797b05e00ed727c257f7"
+}

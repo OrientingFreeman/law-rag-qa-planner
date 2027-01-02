@@ -69,3 +69,37 @@ def test_blind_prompt():
     assert "secret" not in pair["direct"]
     assert pair["swapped"].replace("A 거짓 B 참", "A 참 B 거짓") == pair["direct"]
     assert law.render() != c.render()
+
+
+def test_frozen_structured_results():
+    import json
+    from tools.direct_exam_probe import DATA
+    from tools.structured_exam_probe import PINS
+
+    r = json.loads((DATA / "exam_structured_results.json").read_bytes())
+    assert r["annotations"] == PINS
+    assert r["n"] == 17 and r["true"] == 10
+    for score in r["scores"].values():
+        assert score["correct"] + score["incorrect"] + score["abstained"] == 17
+        assert score["correct"] == score["true_correct"] + score["false_correct"]
+    assert r["scores"]["structured"] == r["scores"]["pool"]
+    assert r["scores"]["structured"]["correct"] == 11
+    assert r["scores"]["structured"]["incorrect"] == 0
+    assert r["controls"]["negate"] == r["controls"]["delete"] == 37
+    assert r["controls"]["conflict"] == r["controls"]["drop_effect"] == 16
+    assert r["qwen_flips"] == 14
+
+
+def test_posthoc_is_separate():
+    import json
+    from tools.direct_exam_probe import DATA
+
+    r = json.loads((DATA / "exam_structured_results.json").read_bytes())
+    extra = json.loads((DATA / "exam_structured_posthoc.json").read_bytes())
+    assert extra["seal"] != r["seal"]
+    assert extra["logic"] == r["scores"]["structured"]
+    assert extra["klue"] == r["scores"]["klue"]
+    assert extra["hypothetical"]["incorrect"] == extra["klue_on_holds"]["incorrect"]
+    assert sum(extra["controls"]["missing"].values()) == 37
+    assert sum(extra["controls"]["opposite"].values()) == 37
+    assert sum(extra["controls"]["other_law"].values()) == 17
