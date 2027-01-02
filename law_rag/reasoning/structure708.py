@@ -285,3 +285,15 @@ def anchors(q, s):
         ((a.claim.start, a.claim.end), (a.law.start, a.law.end))
         for a in g.anchors(q, s)
     ]
+
+
+def classify(q, span, slots):
+    a, b = span
+    roles = {
+        k for k in slots for i, j in slots[k] if 2 * (min(b, j) - max(a, i)) > b - a
+    }
+    if len(roles) == 1:
+        return next(iter(roles))
+    if any(k == "effect" for k, _, _ in markers(q[a:b])):
+        return "effects"
+    return None

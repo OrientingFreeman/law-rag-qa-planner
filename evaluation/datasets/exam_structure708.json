@@ -26,5 +26,6 @@
   "683": {"effects_matched": 6, "effects_possible": 20, "effects_proposed": 9, "guards_matched": 8, "guards_possible": 51, "guards_proposed": 28},
   "684": {"effects_matched": 19, "effects_proposed": 22, "guards_matched": 51, "guards_proposed": 55},
   "685": {"anchors": 84, "effects": 7, "guards": 23},
-  "686": {"anchors": 129, "effects": 10, "guards": 27}
+  "686": {"anchors": 129, "effects": 10, "guards": 27},
+  "687": {"effects_matched": 9, "effects_proposed": 27, "guards_matched": 24, "guards_proposed": 90}
 }

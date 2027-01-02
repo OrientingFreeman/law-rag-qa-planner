@@ -420,12 +420,40 @@ def combined(root, method):
     return anchor_hits(root, candidates)
 
 
+def tagged(root, method):
+    table = tokens(root)
+    counts = Counter()
+    for q, claim, s, law in pairs(root):
+        x = st.refined(q, "claims", table[q])
+        y = st.refined(s, "rules", table[s])
+        cand = {role: set(st.link(q, s, x[role], y[role])) for role in x}
+        for a, b in method(q, s):
+            k = st.classify(q, a, x)
+            if k:
+                cand[k].add((a, b))
+        for role, proposed in cand.items():
+            counts[role + "_proposed"] += len(proposed)
+            counts[role + "_matched"] += len(
+                {
+                    p.concept
+                    for p in getattr(claim, role)
+                    for r in getattr(law, role)
+                    if p.concept == r.concept
+                    and any(
+                        min(iou(a, (p.start, p.end)), iou(b, (r.start, r.end))) >= 0.5
+                        for a, b in proposed
+                    )
+                }
+            )
+    return dict(counts)
+
+
 # Current checkpoint
-STAGE = 686
+STAGE = 687
 
 
 def measure(root):
-    return combined(root, st.anchors)
+    return tagged(root, st.anchors)
 
 
 if __name__ == "__main__":
