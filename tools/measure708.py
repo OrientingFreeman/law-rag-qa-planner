@@ -295,11 +295,11 @@ def budget(root, extract):
 
 
 # Current checkpoint
-STAGE = 672
+STAGE = 673
 
 
 def measure(root):
-    return budget(root, st.atoms)
+    return budget(root, st.trimmed)
 
 
 if __name__ == "__main__":

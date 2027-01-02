@@ -143,3 +143,26 @@ def atoms(text, side):
         k: [span for a, b in chunks for span in split(text, a, b)]
         for k, chunks in segments(text, side, support=True).items()
     }
+
+
+def trim(t, a, b):
+    sub = t[a:b]
+    left = re.match(
+        r"^[ ,，]*(?:(?:따라서|그러므로|또한|그러나|결국|한편|즉|다만)\s+)?", sub
+    ).end()
+    right = re.search(
+        r"(?:\s*\([^()]{0,250}(?:판결|결정|참조)[^()]{0,25}\))?[. ,，]*$", sub
+    ).start()
+    return a + left, a + right
+
+
+def trimmed(t, side):
+    return {
+        k: [
+            (i, j)
+            for a, b in chunks
+            for i, j in [trim(t, a, b)]
+            if len(compact(t[i:j])) >= 3
+        ]
+        for k, chunks in atoms(t, side).items()
+    }

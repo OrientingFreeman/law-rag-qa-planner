@@ -44,3 +44,8 @@ def test_iou():
 def test_split_protects_nested_and_numeric():
     t = "10,000원(단, 예외), 다른 것"
     assert len(list(st.split(t, 0, len(t)))) == 2
+
+
+def test_citation_does_not_shift_text():
+    t = " 따라서 신청을 허용한다(관련 결정 참조)."
+    assert t[slice(*st.trim(t, 0, len(t)))] == "신청을 허용한다"
