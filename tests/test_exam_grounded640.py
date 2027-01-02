@@ -50,3 +50,19 @@ def test_ties_and_missing_evidence():
     (match,) = g.align((p,), t, (), t)
     assert not match.ambiguous and match.evidence is None
     assert g.similarity("사건", "사건") > g.similarity("사건", "사건기록") > 0
+
+
+@pytest.mark.parametrize(
+    "a,b,reason",
+    [
+        ("부모의청구", "아버지의청구", "role"),
+        ("제1심", "제2심", "time"),
+        ("제2조", "제3조", "article"),
+        ("할수있다", "해야한다", "modality"),
+        ("경우에만", "경우에는", "scope"),
+        ("인정하지않을수없다", "인정한다", "nested"),
+    ],
+)
+def test_veto(a, b, reason):
+    assert reason in g.barriers(a, b)
+    assert reason in g.barriers(b, a)

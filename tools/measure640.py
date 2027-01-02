@@ -104,3 +104,22 @@ def correspondence(root):
                 ):
                     c[name + "_available"] += 1
     return dict(c)
+
+
+def safety(root):
+    from collections import Counter
+
+    c = Counter()
+    for q, claim, s, law in pairs(root):
+        for group, x, y in zip(engine.links(claim, q, law, s), (s, q), (q, s)):
+            for a in group:
+                if not a.evidence:
+                    continue
+                valid = a.target.concept == a.evidence.concept
+                reasons = engine.review(a, x, y)
+                c[
+                    ("valid" if valid else "invalid")
+                    + ("_blocked" if reasons else "_kept")
+                ] += 1
+                c.update(reasons)
+    return dict(c)

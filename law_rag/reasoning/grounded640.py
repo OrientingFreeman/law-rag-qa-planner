@@ -180,3 +180,40 @@ def links(claim, q, law, s):
         tuple(align(law.guards, s, claim.guards, q)),
         tuple(align(claim.effects, q, law.effects, s)),
     )
+
+
+from .meaning606 import ARTICLE, TIME
+
+# These features may veto a link, never establish equivalence.
+_PARTIES = re.compile(
+    r"사법경찰관|경찰관|검사|피고인|피의자|변호인|피해자|고소인|증인|감정인|대리인|법정대리인|아버지|어머니|부모|부친|모친"
+)
+_SCOPE = re.compile(
+    r"경우에만|때에만|한하여|다만|제외|불구하고|거나|또는|아니면|원칙|예외|한정|반드시|경우에한해"
+)
+_NESTED = re.compile(
+    r"(?:아니|않|못|없).*(?:아니|않|못|없)|잘못|부정할|볼수없|아닌|없이는|지장.*없|지않은채"
+)
+_MODAL = re.compile(r"할수|될수|하여야|해야|의무|필요|허용|금지")
+
+
+def barriers(a, b):
+    reasons = []
+    for name, pattern in (
+        ("role", _PARTIES),
+        ("time", TIME),
+        ("article", ARTICLE),
+        ("scope", _SCOPE),
+        ("modality", _MODAL),
+    ):
+        if pattern.findall(a) != pattern.findall(b):
+            reasons.append(name)
+    if _NESTED.search(a) or _NESTED.search(b):
+        reasons.append("nested")
+    return tuple(reasons)
+
+
+def review(link, x, y):
+    if link.evidence is None:
+        return ("tie" if link.ambiguous else "missing",)
+    return barriers(form(link.target, x), form(link.evidence, y))
