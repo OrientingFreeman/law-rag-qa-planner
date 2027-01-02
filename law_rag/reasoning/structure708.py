@@ -339,3 +339,7 @@ def passages(body):
             if 12 <= b - a <= 1024:
                 yield Span(a, b, body[a:b], doc).verify(body)
             a = b
+
+
+def clean(q, options):
+    return [o for o in options if not set(o["flags"]) - {"reference"}][:10]

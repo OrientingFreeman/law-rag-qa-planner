@@ -634,7 +634,13 @@ def windows(root):
             table[q] = options[:50]
         with cache.open("x") as f:
             json.dump(table, f, ensure_ascii=False)
-    return json.loads(cache.read_bytes())
+    records = json.loads(cache.read_bytes())
+    if (
+        digest(records)
+        != "5f6e01111d00b4ce7ba2d231c03cf109a900573199dc1c1a6ca68bd84efbc8f4"
+    ):
+        raise ValueError("stale passage cache")
+    return records
 
 
 def window_stats(root):
@@ -646,12 +652,33 @@ def window_stats(root):
     )
 
 
+def located(root, rank):
+    table = windows(root)
+    ref, plan = selection()
+    c = Counter()
+    for q, options in table.items():
+        key = ref.get(digest(q))
+        if not key:
+            continue
+        ranked = rank(q, options)
+        a, b, tag = plan[key]
+        c["queries"] += 1
+        for n in (1, 3, 10):
+            own = [o for o in ranked[:n] if o["key"] == key]
+            c["source_" + str(n)] += bool(own)
+            if tag == "direct":
+                c["overlap_" + str(n)] += any(
+                    o["start"] < b and o["start"] + len(o["text"]) > a for o in own
+                )
+    return dict(c)
+
+
 # Current checkpoint
-STAGE = 695
+STAGE = 696
 
 
 def measure(root):
-    return window_stats(root)
+    return located(root, st.clean)
 
 
 if __name__ == "__main__":
