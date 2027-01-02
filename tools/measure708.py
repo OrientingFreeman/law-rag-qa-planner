@@ -371,12 +371,28 @@ def links(root, method):
     return dict(c)
 
 
+def oracle_links(root, method):
+    c = Counter()
+    for q, claim, s, law in pairs(root):
+        for role in ("guards", "effects"):
+            left, right = (
+                {(p.start, p.end): p.concept for p in getattr(z, role)}
+                for z in (claim, law)
+            )
+            proposed = method(q, s, list(left), list(right))
+            c[role + "_proposed"] += len(proposed)
+            c[role + "_matched"] += len(
+                {left[a] for a, b in proposed if left[a] == right[b]}
+            )
+    return dict(c)
+
+
 # Current checkpoint
-STAGE = 683
+STAGE = 684
 
 
 def measure(root):
-    return links(root, st.selective)
+    return oracle_links(root, st.link)
 
 
 if __name__ == "__main__":
