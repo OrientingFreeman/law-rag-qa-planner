@@ -80,7 +80,7 @@ def baseline(rows):
 def prepare(root):
     private(root)
     rows = build(root)
-    print(baseline(rows), digest(rows))
+    baseline(rows)
     with (root / "shortlist708.json").open("x") as f:
         json.dump(rows, f, ensure_ascii=False)
 
@@ -175,7 +175,10 @@ def annotations(root):
         with path.open("x") as f:
             json.dump(records, f)
     result = json.loads(path.read_bytes())
-    if len(result) != 34:
+    if (
+        digest(result)
+        != "cca954f2d890bc58b6a4f7a9317c5c40c7433a63dcf9f994e310167377f0fd11"
+    ):
         raise ValueError("missing annotations")
     return result
 
@@ -194,12 +197,23 @@ def annotated(root, extract):
     return dict(by_side)
 
 
+from law_rag.reasoning import structure708 as st
+
+
+def dev(root, split="dev"):
+    return sorted({o["text"] for o in partition(rows(root))[split]})
+
+
+def triage(root, split="dev"):
+    return dict(Counter(st.route(t) for t in dev(root, split)))
+
+
 # Current checkpoint
-STAGE = 661
+STAGE = 662
 
 
 def measure(root):
-    return annotated(root, legacy)
+    return triage(root)
 
 
 if __name__ == "__main__":
