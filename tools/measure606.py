@@ -92,6 +92,9 @@ def measure(root, cls=Reader, extension=None, live=False):
         result["requirements"] = Counter(
             v.get("requirements", {}).get("operator", "outside") for v in log.values()
         )
+    if reader.stage >= 618:
+        result["event_mentions"] = sum(bool(v["events"]) for v in log.values())
+        result["bindings"] = Counter(v["binding"] for v in log.values())
     if digest(runs) != seal:
         raise ValueError("changed predictions")
     return result
@@ -100,8 +103,10 @@ def measure(root, cls=Reader, extension=None, live=False):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
-    p.add_argument("--stage", type=int, default=606, choices=(606, 612))
+    p.add_argument("--stage", type=int, default=606, choices=(606, 612, 618))
     a = p.parse_args()
     if a.stage == 612:
         from law_rag.reasoning.meaning612 import Reader
+    if a.stage == 618:
+        from law_rag.reasoning.meaning618 import Reader
     save(measure(a.root, Reader))

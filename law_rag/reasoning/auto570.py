@@ -160,7 +160,9 @@ class Reader:
 
     def decide(self, q):
         date.fromisoformat(q.day)
-        hits = self.rank(q)
+        return self.evaluate_hits(q, self.rank(q))
+
+    def evaluate_hits(self, q, hits):
         blocked = bool(q.hold or q.context or q.goal or q.topic)
         rules = list(self.candidates(q, hits))
         votes = {}
