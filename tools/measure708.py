@@ -752,12 +752,25 @@ def transitions(root):
     return dict(transitions=c, after=years)
 
 
+def supported_model(root):
+    entries = list(chosen(root))
+    frozen = predict(root, entries)
+    votes = [
+        v if options and st.supported(r["claim"], options[0]["text"]) else None
+        for (r, options), v in zip(entries, frozen["after"], strict=True)
+    ]
+    pin = digest(votes)
+    return dict(
+        seal=pin, **evaluate({"gated": votes}, labels(root, [r for r, _ in entries]))
+    )
+
+
 # Current checkpoint
-STAGE = 701
+STAGE = 702
 
 
 def measure(root):
-    return transitions(root)
+    return supported_model(root)
 
 
 if __name__ == "__main__":
