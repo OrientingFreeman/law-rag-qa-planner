@@ -19,3 +19,13 @@ def test_bound_text():
     ]:
         with pytest.raises(ValueError):
             x.quote(t)
+
+
+def test_law_candidates_are_bound_to_each_sentence():
+    t = "신청이 있는 경우에는 할 수 있다. 의견이 있는 경우에는 할 수 없다(선행 판결 참조)."
+    rows = list(g.extract_law(t))
+    assert len(rows) == 2
+    assert [x.effects[0].sign for x in rows] == [True, False]
+    assert all(x.verify(t) for x in rows)
+    assert "참조" not in rows[-1].effects[0].quote(t)
+    assert not list(g.extract_law("단순한 사정의 나열이다."))
