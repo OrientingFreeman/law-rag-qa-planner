@@ -51,7 +51,7 @@ class Rule:
         )
 
 
-def extract(doc):
+def extract(doc, normalize=compact):
     """Only reason sentences corroborated in the summary. Preserve source offsets."""
     body = doc["body"]
     head = REASONS.search(body)
@@ -61,7 +61,7 @@ def extract(doc):
     pin = digest(doc)
     end = OTHER.search(body, head.end())
     split = bool(end or OTHER.search(doc["summary"]))
-    summary = compact(doc["summary"])
+    summary = normalize(doc["summary"])
     # Don't treat a following proviso as an independent rule, or lose it by
     # splitting at the preceding full stop.
     for line in re.compile(r"[^\n]+").finditer(
@@ -73,7 +73,7 @@ def extract(doc):
         )
         for piece in re.finditer(r".+?다\.(?=\s|$)", paragraph):
             text = re.sub(r"^\s*(?:(?:\d+|[가-하])\.|\(\d+\))\s*", "", piece[0]).strip()
-            if len(text) < 16 or compact(text) not in summary:
+            if len(text) < 16 or normalize(text) not in summary:
                 continue
             pos = line.start() + piece.end() - len(text)
             if body[pos : pos + len(text)] != text:
@@ -116,6 +116,7 @@ class Reader:
     """Lexical baseline. Retrieval can propose sources, never cast votes."""
 
     stage = 570
+    normalize = staticmethod(compact)
 
     def __init__(self, docs):
         self.docs = {}
@@ -127,7 +128,7 @@ class Reader:
             if k in self.docs:
                 raise ValueError("duplicate source")
             self.docs[k] = d
-            self.rules[k] = tuple(extract(d))
+            self.rules[k] = tuple(extract(d, self.normalize))
             for rule in self.rules[k]:
                 self.counts["sentences"] += 1
                 self.counts["conditions"] += bool(rule.condition)
@@ -168,7 +169,7 @@ class Reader:
         state = "UNKNOWN"
         proofs = []
         for truth, r in votes.items():
-            if r not in tuple(extract(self.docs[r.key])):
+            if r not in tuple(extract(self.docs[r.key], self.normalize)):
                 raise ValueError("unbound source")
             t = r.trace()
             p = dict(

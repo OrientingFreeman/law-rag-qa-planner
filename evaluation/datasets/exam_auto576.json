@@ -1,0 +1,128 @@
+{
+  "documents": 3979,
+  "exact_recovery": {
+    "TRUE": 294
+  },
+  "extraction": {
+    "conditions": 282,
+    "dependent": 184,
+    "eligible": 294,
+    "embedded": 16,
+    "exception": 277,
+    "facts": 27,
+    "opinion": 202,
+    "sentences": 811
+  },
+  "retrieval": {
+    "hits": {
+      "1": 7,
+      "20": 10,
+      "5": 10
+    },
+    "present": 24,
+    "references": 26,
+    "with_eligible_sentence": 1
+  },
+  "route": "autonomous_court_only",
+  "seal": "3c4df94733aa0052f808c7d6029bca28c41b6d0b8fd39016c047b5a8b051186e",
+  "source": "2a3485bee7a3642e1bd806d1666b4c8d63719126c7d1104043c00bcd6e355409",
+  "stage": 576,
+  "transformations": {
+    "false_accept": 0,
+    "flips": 22,
+    "mode_held": 22,
+    "paraphrases": 56,
+    "rejected": 4,
+    "retained": 56
+  },
+  "years": {
+    "2014": {
+      "agreement": {
+        "abstained": 84,
+        "accuracy": null,
+        "compared": 0,
+        "correct": 0,
+        "correct_over_labelled": 0.0,
+        "coverage": 0.0,
+        "error_rate": null,
+        "incorrect": 0,
+        "labelled": 84
+      },
+      "answered": 0,
+      "claims": 84,
+      "confirmed": 0,
+      "conflicts": 0,
+      "correct": 0,
+      "percent": 0.0,
+      "questions": 20,
+      "stops": {
+        "no_rule": 7,
+        "scope": 4,
+        "unaligned": 73
+      },
+      "unresolved_per_question": {
+        "4": 17,
+        "5": 2,
+        "6": 1
+      }
+    },
+    "2019": {
+      "agreement": {
+        "abstained": 79,
+        "accuracy": null,
+        "compared": 0,
+        "correct": 0,
+        "correct_over_labelled": 0.0,
+        "coverage": 0.0,
+        "error_rate": null,
+        "incorrect": 0,
+        "labelled": 79
+      },
+      "answered": 0,
+      "claims": 79,
+      "confirmed": 0,
+      "conflicts": 0,
+      "correct": 0,
+      "percent": 0.0,
+      "questions": 20,
+      "stops": {
+        "no_rule": 4,
+        "scope": 11,
+        "unaligned": 64
+      },
+      "unresolved_per_question": {
+        "3": 1,
+        "4": 19
+      }
+    },
+    "2020": {
+      "agreement": {
+        "abstained": 79,
+        "accuracy": 100.0,
+        "compared": 1,
+        "correct": 1,
+        "correct_over_labelled": 1.25,
+        "coverage": 1.25,
+        "error_rate": 0.0,
+        "incorrect": 0,
+        "labelled": 80
+      },
+      "answered": 0,
+      "claims": 80,
+      "confirmed": 1,
+      "conflicts": 0,
+      "correct": 0,
+      "percent": 0.0,
+      "questions": 20,
+      "stops": {
+        "no_rule": 4,
+        "proved": 1,
+        "unaligned": 75
+      },
+      "unresolved_per_question": {
+        "3": 1,
+        "4": 19
+      }
+    }
+  }
+}

@@ -124,13 +124,20 @@ def measure(root, cls, download=False):
         retrieval=relevance(log, reader),
         exact_recovery=probes(reader),
     )
+    if reader.stage >= 576:
+        from .measure576 import variants
+
+        result["transformations"] = variants(reader)
     if digest(frozen) != seal:
         raise ValueError("prediction drift")
     return result
 
 
 if __name__ == "__main__":
-    report = measure(Path(sys.argv[1]), Reader, "--download" in sys.argv)
+    cls = Reader
+    if "--576" in sys.argv:
+        from law_rag.reasoning.auto576 import Reader as cls
+    report = measure(Path(sys.argv[1]), cls, "--download" in sys.argv)
     print(json.dumps(report, ensure_ascii=False))
     (DATA / f"exam_auto{report['stage']}.json").write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n"
