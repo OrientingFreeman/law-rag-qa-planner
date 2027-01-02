@@ -66,3 +66,18 @@ def test_ties_and_missing_evidence():
 def test_veto(a, b, reason):
     assert reason in g.barriers(a, b)
     assert reason in g.barriers(b, a)
+
+
+def test_bidirectional_nli_is_only_a_hint():
+    from types import SimpleNamespace
+
+    p = g.Part(0, 2, None)
+    a = g.Alignment(p, p, 1)
+    rows = [(a, "검사", "법원")]
+    model = SimpleNamespace(
+        predict=lambda jobs: [{"label": "entailment"}, {"label": "neutral"}]
+    )
+    assert list(g.inspect_links(model, rows)) == ["unknown"]
+    model.predict = lambda jobs: [{"label": "entailment"}] * 2
+    assert list(g.inspect_links(model, rows)) == ["entailment"]
+    assert g.review(*rows[0]) == ("role",)

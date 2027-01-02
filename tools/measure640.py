@@ -123,3 +123,41 @@ def safety(root):
                 ] += 1
                 c.update(reasons)
     return dict(c)
+
+
+def model_audit(root, weights):
+    from law_rag.reasoning.exam_nli_model import KoreanNLI
+    from collections import Counter
+
+    rows = [
+        (a, x, y)
+        for q, c, s, l in pairs(root)
+        for group, x, y in zip(engine.links(c, q, l, s), (s, q), (q, s))
+        for a in group
+        if a.evidence
+    ]
+
+    def strip(p):
+        return engine.Part(p.start, p.end, None)
+
+    blind = [
+        (engine.Alignment(strip(a.target), strip(a.evidence), a.similarity), x, y)
+        for a, x, y in rows
+    ]
+    c = Counter()
+    for tag, (a, x, y) in zip(
+        engine.inspect_links(KoreanNLI(weights), blind), rows, strict=True
+    ):
+        same = a.target.concept == a.evidence.concept
+        expected = "entailment" if a.target.sign == a.evidence.sign else "contradiction"
+        key = "invalid" if not same else "blocked" if engine.review(a, x, y) else "kept"
+        c[
+            key
+            + "_"
+            + (
+                "unknown"
+                if tag == "unknown"
+                else "consistent" if same and tag == expected else "wrong"
+            )
+        ] += 1
+    return dict(c)

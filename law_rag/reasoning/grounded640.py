@@ -217,3 +217,26 @@ def review(link, x, y):
     if link.evidence is None:
         return ("tie" if link.ambiguous else "missing",)
     return barriers(form(link.target, x), form(link.evidence, y))
+
+
+def inspect_links(model, rows):
+    """Model evidence is a review hint. It cannot remove a veto or assert truth."""
+    jobs = []
+    for link, x, y in rows:
+        if link.evidence is None:
+            raise ValueError("unlinked span")
+        a, b = link.target.quote(x), link.evidence.quote(y)
+        jobs.extend(((a, b), (b, a)))
+    predictions = model.predict(jobs)
+    if len(predictions) != len(jobs):
+        raise ValueError("missing model response")
+    for left, right in zip(predictions[::2], predictions[1::2]):
+        if left.get("hold") or right.get("hold"):
+            yield "unknown"
+        elif left["label"] == right["label"] and left["label"] in (
+            "entailment",
+            "contradiction",
+        ):
+            yield left["label"]
+        else:
+            yield "unknown"
