@@ -36,5 +36,6 @@
   "693": {"clean": 10, "full": 11, "overlap": 16, "segments": 24},
   "694": {"clean": 11, "full": 12, "overlap": 17, "segments": 25},
   "695": {"candidates": 11380, "fingerprint": "5f6e01111d00b4ce7ba2d231c03cf109a900573199dc1c1a6ca68bd84efbc8f4", "queries": 228},
-  "696": {"overlap_1": 6, "overlap_10": 11, "overlap_3": 9, "queries": 26, "source_1": 10, "source_10": 17, "source_3": 15}
+  "696": {"overlap_1": 6, "overlap_10": 11, "overlap_3": 9, "queries": 26, "source_1": 10, "source_10": 17, "source_3": 15},
+  "697": {"overlap_1": 6, "overlap_10": 11, "overlap_3": 10, "queries": 26, "source_1": 10, "source_10": 17, "source_3": 15}
 }

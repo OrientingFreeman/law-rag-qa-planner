@@ -343,3 +343,8 @@ def passages(body):
 
 def clean(q, options):
     return [o for o in options if not set(o["flags"]) - {"reference"}][:10]
+
+
+def fused(q, options):
+    pool = [o for o in options if not set(o["flags"]) - {"reference"}]
+    return sorted(pool, key=lambda o: -(o["score"] + 0.15 / (1 + o["rank"])))[:10]
