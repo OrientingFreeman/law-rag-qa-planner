@@ -1,6 +1,7 @@
 """Source-bound propositions for the optional 631–640 reader."""
 
 from dataclasses import dataclass
+import re
 from .auto570 import digest
 
 
@@ -54,13 +55,12 @@ class Reading:
 
 
 # Keep offsets in the original text even when a publisher inserts extra spaces.
-import re
 
 _BOUNDARY = re.compile(
-    r"경우(?:에는|에도|에|라면)?(?!의|를|로|와|이|인지)|(?:하|되|있|없|받|졌|였|했|한|졌었|되었|않았|었다|였다|한다|된다|다면)(?:다면|으면|면)|더라도|(?:한|된|는)이상|단계에서는|때에는|때에도|것이라면|경우라면"
+    r"경우(?!에해당|의|를|로|와|이(?!는|를|경우)|인지)(?:에는|에도|에|라면)?|(?:하|되|있|없|받|졌|였|했|었|았다|었다|였다|한다|된다)(?:다면|으면|면)|더라도|(?:한|된|는)이상|단계에서는|때에는|때에도|것이라면|것이라도"
 )
 _PRED = re.compile(
-    r"(?:할수|될수|효력이|증거능력이|필요가|이유가|의무가)(?:있|없)|무효|유효|위법|적법|허용|인정|해당|부족|하여야|해야|못한다|않는다|아니다|위반|효력이발생"
+    r"치유|위배|할수|될수|수는?없|야한다|(?:효력이|증거능력이|필요가|이유가|의무가)(?:있|없)|무효|유효|위법|적법|허용|인정|해당|부족|하여야|해야|못한다|않는다|아니다|위반|효력이발생"
 )
 _CITATION = re.compile(r"\([^()]{0,200}(?:판결|결정|참조)[^()]{0,24}\)")
 _BREAK = re.compile(r"(?:다|이다)[.](?=\s|$)|\n+")
@@ -90,18 +90,27 @@ def _parts(text, start, end):
             yield Part(a, stop, None if len(neg) > 1 else not neg)
 
 
-def _clause(text, start, end):
+def _clause(text, start, end, *, topics=False):
     s, pos = _compact(text[start:end])
     cuts = [
         m for m in _BOUNDARY.finditer(s) if m.start() >= 3 and _PRED.search(s, m.end())
     ]
+    issues = ()
+    if not cuts and topics:
+        cuts = [
+            m
+            for m in re.finditer(r"(?:은|는|에대하여는)(?=\s)", text[start:end])
+            if m.start() > 3 and _PRED.search(_compact(text[start + m.end() : end])[0])
+        ]
+        pos = range(end - start)
+        issues = ("topic_only",)
     if not cuts:
         return
     cut = start + pos[cuts[-1].end() - 1] + 1
     guards = tuple(_parts(text, start, cut))
     effects = tuple(_parts(text, cut, end))
     if guards and effects:
-        return Reading(digest(text), guards, effects).verify(text)
+        return Reading(digest(text), guards, effects, issues).verify(text)
 
 
 def extract_law(text):
@@ -117,3 +126,12 @@ def extract_law(text):
             if row:
                 yield row
         start = stop
+
+
+def extract_claim(text):
+    """A topic is not a sufficient condition. Surface it only for review."""
+    if len(list(_BREAK.finditer(text.strip()))) > 1:
+        return
+    row = _clause(text, 0, len(text), topics=True)
+    if row:
+        yield row

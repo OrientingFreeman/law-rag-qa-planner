@@ -29,3 +29,13 @@ def test_law_candidates_are_bound_to_each_sentence():
     assert all(x.verify(t) for x in rows)
     assert "참조" not in rows[-1].effects[0].quote(t)
     assert not list(g.extract_law("단순한 사정의 나열이다."))
+
+
+def test_topic_is_not_a_premise():
+    t = "법원의 명령은 유효하다."
+    (row,) = g.extract_claim(t)
+    assert "topic_only" in row.issues and not row.complete
+    s = "신청이 있는 경우 이는 위반이 있는 경우에 해당하지 않는다."
+    (row,) = g.extract_claim(s)
+    assert row.effects[0].quote(s).startswith("이는")
+    assert not list(g.extract_claim(t + " " + t))
