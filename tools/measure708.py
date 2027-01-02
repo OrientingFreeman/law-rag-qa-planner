@@ -145,12 +145,61 @@ def partition_counts(data):
     }
 
 
+from .measure640 import pairs
+
+
+def legacy(t, side):
+    extract = g.extract_law if side == "rules" else g.extract_claim
+    return {
+        role: [(p.start, p.end) for z in extract(t) for p in getattr(z, role)]
+        for role in ("guards", "effects")
+    }
+
+
+def annotations(root):
+    path = root / "spans708.json"
+    private(root)
+    if not path.exists():
+        records = [
+            (
+                t,
+                side,
+                {
+                    role: [[p.start, p.end] for p in getattr(z, role)]
+                    for role in ("guards", "effects")
+                },
+            )
+            for q, c, s, l in pairs(root)
+            for t, side, z in ((q, "claims", c), (s, "rules", l))
+        ]
+        with path.open("x") as f:
+            json.dump(records, f)
+    result = json.loads(path.read_bytes())
+    if len(result) != 34:
+        raise ValueError("missing annotations")
+    return result
+
+
+def annotated(root, extract):
+    by_side = defaultdict(Counter)
+    for t, side, labels in annotations(root):
+        c = by_side[side]
+        pred = extract(t, side)
+        for role, targets in labels.items():
+            for a, b in targets:
+                c[role] += 1
+                for tag, spans in pred.items():
+                    hit = any(i <= a and b <= j for i, j in spans)
+                    c[("found_" if tag == role else "cross_") + role] += hit
+    return dict(by_side)
+
+
 # Current checkpoint
-STAGE = 660
+STAGE = 661
 
 
 def measure(root):
-    return partition_counts(rows(root))
+    return annotated(root, legacy)
 
 
 if __name__ == "__main__":
