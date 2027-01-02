@@ -1,0 +1,109 @@
+"""Measure issue polarity on the pinned court set, separate from exam accuracy."""
+
+import json, re
+from pathlib import Path
+from collections import Counter
+from law_rag.reasoning import semantic650 as sem
+from .direct_exam_probe import selection
+from .measure570 import SOURCES, digest
+from .score_direct_exam import counts
+
+HEAD = re.compile(r"([^()\[\]\n［］【】/]{10,180})여부\s*\((소극|적극)\)\s*")
+
+
+def eligible(doc):
+    m = HEAD.fullmatch(doc["heading"])
+    if not m or "여부" in m[1] or re.search(r"소극|적극|가[.]\s|[①-⑩]", m[1]):
+        return
+    if re.search(r"[(（]\s*(소극|적극)\s*[)）]", doc["body"]):
+        return
+    return m[1].strip()
+
+
+def partitions(data):
+    # Connected components prevent close paraphrases leaking across the split.
+    parent = list(range(len(data)))
+
+    def find(i):
+        while parent[i] != i:
+            i = parent[i]
+        return i
+
+    keys = [sem.terms(q) for q, _, _ in data]
+    for i, (_, ref, body) in enumerate(data):
+        for j in range(i):
+            if (
+                (ref and ref == data[j][1])
+                or body == data[j][2]
+                or sem.dice(keys[i], keys[j]) >= 0.55
+            ):
+                parent[find(i)] = find(j)
+    return [
+        (
+            "validation"
+            if int(digest(data[find(i)][0])[:8], 16) % 4 == 0
+            else "development"
+        )
+        for i in range(len(data))
+    ]
+
+
+def dataset(root, split):
+    if split not in {"development", "validation"}:
+        raise ValueError(split)
+    docs = json.loads((root / "court570.json").read_bytes())
+    if digest(docs) != SOURCES:
+        raise ValueError("changed corpus")
+    excluded = set(selection()[1])
+    skip = {d["ref"] for d in docs if d["key"] in excluded}
+    records = sorted(
+        (q, d["key"], d)
+        for d in docs
+        if d["key"] not in excluded
+        and d["ref"] not in skip
+        and (q := eligible(d))
+        and list(sem.passages(d["body"]))
+    )
+    groups = partitions([(q, d["ref"], digest(d["body"])) for q, _, d in records])
+    selected = [
+        (q, d)
+        for (q, _, d), group in zip(records, groups, strict=True)
+        if group == split
+    ]
+    return [(q, d["body"]) for q, d in selected], lambda: {
+        i: HEAD.fullmatch(d["heading"])[2] == "적극"
+        for i, (_, d) in enumerate(selected)
+    }
+
+
+def bank_for(items):
+    rows = [(i, p) for i, (_, body) in enumerate(items) for p in sem.passages(body)]
+    return [i for i, _ in rows], [p for _, p in rows]
+
+
+def measure(items, gold, ranker=sem.lexical):
+    owners, bank = bank_for(items)
+    hits = Counter()
+    guesses = {}
+    chosen = []
+    for i, (q, _) in enumerate(items):
+        values = ranker(q, bank)
+        order = sorted(
+            range(len(bank)), key=lambda j: (-values[j], digest(bank[j].text))
+        )
+        docs = list(dict.fromkeys(owners[j] for j in order))
+        for k in (1, 5):
+            hits[f"top{k}"] += int(i in docs[:k])
+        p = bank[next(j for j in order if owners[j] == i)]
+        guesses[i] = sem.vote(p.text)
+        chosen.append(p)
+    seal = digest([guesses, hits, [p.text for p in chosen]])
+    labels = gold()
+    return dict(
+        n=len(items),
+        sentences=len(bank),
+        seal=seal,
+        **hits,
+        majority=max(Counter(labels.values()).values()),
+        baseline=counts(labels, guesses),
+    )

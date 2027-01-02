@@ -1,0 +1,26 @@
+from law_rag.reasoning import semantic650 as s
+from tools.measure650 import partitions, eligible
+
+
+def test_split_and_blinding():
+    d = dict(heading="법원이 증거를 조사할 수 있는지 여부(적극)", body="【이유】")
+    assert eligible(d) == "법원이 증거를 조사할 수 있는지"
+    assert (
+        eligible(dict(d, heading="법원이 허가할지 여부(소극)와 신청 여부(적극)"))
+        is None
+    )
+    a, b, c = partitions(
+        [
+            ("하나의 공통 쟁점이다", "a", "1"),
+            ("하나의 공통 쟁점이다", "b", "2"),
+            ("다른 질문", "b", "3"),
+        ]
+    )
+    assert a == b == c
+
+
+def test_source_boundary():
+    body = "【주문】결론은 숨긴다. 【이 유】  기한 안에 제출한 경우 심리할 수 있다. 대법관 홍"
+    (p,) = s.passages(body)
+    assert p.verify(body).text.startswith("기한")
+    assert s.vote(p.text) is True
