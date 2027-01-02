@@ -67,3 +67,18 @@ def test_scoring_does_not_count_unknown_or_neutral():
     }
     with pytest.raises(ValueError):
         evaluate({"x": []}, [False])
+
+
+def test_conflict_and_integrity():
+    assert e.consensus([True, False, True]) is None
+    assert e.consensus([None, False]) is False
+    assert e.consensus([None, 1]) is None
+    q = "검사가 신청한 경우에는 결정할 수 있다."
+    body = "【이유】 " + q
+    doc = {"k": {"body": body}}
+    (c,) = e.shortlist(q, doc, ["k"])
+    assert e.inspect(q, c, body).reason
+    with pytest.raises(ValueError):
+        e.inspect(q, c, body + " ")
+    with pytest.raises(ValueError):
+        e.shortlist(q, doc, ["k"], 0)

@@ -326,3 +326,43 @@ def compare(root, work, weights):
         unique_pairs=len(set(jobs.values())),
         scores=evaluate(frozen, labels(root, rows)),
     )
+
+
+def trace(q, docs, keys, eligible):
+    counts = Counter()
+    accepted = []
+    for i, c in enumerate(eng.shortlist(q, docs, keys)):
+        check = eng.inspect(q, c, docs[c.key]["body"])
+        counts["examined"] += 1
+        counts["reason_" + check.reason] += 1
+        if i == 0:
+            counts["first_" + check.reason] += 1
+        is_active = (c.key, c.span.start, c.span.end) in eligible
+        counts["eligible"] += int(is_active)
+        if is_active and check.value is not None:
+            accepted.append(check.value)
+    counts["conflict"] += int(len(set(accepted)) > 1)
+    return eng.consensus(accepted), counts
+
+
+def proof_review(root, work):
+    rows = cases(work)
+    docs, h = sources(root)
+    stats = Counter()
+    values = []
+    for r in rows:
+        value, c = trace(
+            r["claim"],
+            docs,
+            available(r, docs, h),
+            {(k, a, b) for k, a, b, _ in r["ranked"]},
+        )
+        stats.update(c)
+        stats["any_eligible"] += int(c["eligible"] > 0)
+        values.append(value)
+    seal = digest(values)
+    return dict(
+        stats=dict(stats),
+        seal=seal,
+        scores=evaluate({"replay": values}, labels(root, rows)),
+    )

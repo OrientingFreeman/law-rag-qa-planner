@@ -143,3 +143,31 @@ def rerank(q, clean, morph):
         score += role_score(role, roles(morph.features(text)))
         choices.append((score, c))
     return max(choices, key=lambda pair: pair[0])[1] if choices else None
+
+
+def shortlist(q, docs, keys, limit=10):
+    if limit < 1:
+        raise ValueError("empty shortlist")
+    candidates = screened(q, docs, pool(q, docs, keys))
+    return [c for _, c in sorted(candidates, key=lambda pair: -pair[1].score)[:limit]]
+
+
+def inspect(q, c, body):
+    """Replay the complete original claim without using a model or siblings."""
+    from . import grounded640 as g
+
+    span = c.span.verify(body)
+    if span not in passages(body) or set(warnings(body, span)) - {"reference"}:
+        raise ValueError("not screened")
+    check = g.decide(q, span.text)
+    if check.value is None:
+        return check
+    certificate = g.prove(q, span.text)
+    if not g.replay(certificate, q, span.text) or certificate.value is not check.value:
+        raise ValueError("replay failed")
+    return check
+
+
+def consensus(values):
+    votes = {v for v in values if type(v) is bool}
+    return next(iter(votes)) if len(votes) == 1 else None
