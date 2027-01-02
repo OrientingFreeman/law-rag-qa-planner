@@ -673,12 +673,42 @@ def located(root, rank):
     return dict(c)
 
 
+def chosen(root):
+    table = windows(root)
+    docs, h = sources(root)
+    for r in rows(root):
+        q = r["claim"]
+        options = st.ranked(q, table.get(q, []))
+        for o in options:
+            d = docs[o["key"]]
+            a = o["start"]
+            p = eng.Span(a, a + len(o["text"]), o["text"], o["doc"]).verify(d["body"])
+            if not d["day"] <= r["day"] < h.get(d["ref"], "9999-12-31"):
+                raise ValueError("date drift")
+            if set(eng.warnings(d["body"], p)) - {"reference"}:
+                raise ValueError("screening drift")
+        yield r, options
+
+
+def selection_stats(root):
+    c = Counter()
+    for r, items in chosen(root):
+        c["total"] += 1
+        c["selected"] += bool(items)
+        c["passages"] += len(items)
+        if items and r["options"]:
+            a, b = r["options"][0], items[0]
+            c["document_changed"] += a["key"] != b["key"]
+            c["text_changed"] += a["text"] != b["text"]
+    return dict(c)
+
+
 # Current checkpoint
-STAGE = 698
+STAGE = 699
 
 
 def measure(root):
-    return located(root, st.ranked)
+    return selection_stats(root)
 
 
 if __name__ == "__main__":
