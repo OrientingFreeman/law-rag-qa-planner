@@ -294,12 +294,16 @@ def budget(root, extract):
     return dict(result)
 
 
+def compare_slots(root, extract):
+    return {**budget(root, extract), **quality(root, extract)}
+
+
 # Current checkpoint
-STAGE = 674
+STAGE = 675
 
 
 def measure(root):
-    return budget(root, st.filtered)
+    return compare_slots(root, st.with_refs)
 
 
 if __name__ == "__main__":

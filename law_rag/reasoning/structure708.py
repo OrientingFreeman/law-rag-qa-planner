@@ -176,3 +176,18 @@ def filtered(t, side):
         if any(k == "effect" for k, _, _ in markers(t[a:b]))
     ]
     return spans
+
+
+LOCATOR = r"제\d+(?:심|조(?:의\d+)?(?:제\d+항)?(?:제\d+호)?)"
+
+
+def with_refs(t, side):
+    spans = filtered(t, side)
+    v = surface(t)
+    if v:
+        slots = spans["guards"]
+        for m in re.finditer(LOCATOR, v.flat):
+            a, b = v.original(*m.span())
+            if any(i <= a and b <= j and j - i >= 3 * (b - a) for i, j in slots):
+                slots.append((a, b))
+    return spans
