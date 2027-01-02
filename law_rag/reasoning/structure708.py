@@ -305,3 +305,37 @@ def supported(q, s):
     if max(lengths, default=0) >= 10 or (len(hits) >= 2 and sum(lengths) >= 13):
         return hits
     return []
+
+
+from .auto570 import REASONS, OTHER, digest
+from .semantic650 import Span
+
+END = re.compile(
+    r"다\s*(?:\([^()\n]{0,260}(?:판결|결정|참조)[^()\n]{0,25}\)\s*)?\.(?=\s|$)"
+)
+
+
+def passages(body):
+    """Independent review pool. Stop before any separate opinion."""
+    marker = REASONS.search(body)
+    if not marker:
+        return
+    start = marker.end()
+    end = min(
+        [
+            m.start()
+            for regex in (OTHER, re.compile("【|대법관\\s"))
+            if (m := regex.search(body, start))
+        ]
+        + [len(body)]
+    )
+    doc = digest(body)
+    for line in re.compile(r"[^\n]+").finditer(body, start, end):
+        a = line.start()
+        for m in END.finditer(body, a, line.end()):
+            b = m.end()
+            while a < b and body[a].isspace():
+                a += 1
+            if 12 <= b - a <= 650:
+                yield Span(a, b, body[a:b], doc).verify(body)
+            a = b

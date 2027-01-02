@@ -66,3 +66,10 @@ def test_short_formula_does_not_activate():
     assert st.supported(
         "해당 기관이 절차를 진행할 수 있다.", "해당 기관이 절차를 진행할 수 있다."
     )
+
+
+def test_citation_stop():
+    body = "【이유】 신청은 허용되지 않는다(선행 판결 참조). 제출이 가능하다 . 반대의견 별도 검토가 필요하다."
+    spans = list(st.passages(body))
+    assert spans and spans[0].text.endswith("참조).")
+    assert all("별도" not in p.text for p in spans)

@@ -575,12 +575,29 @@ def loss(root):
     return dict(c)
 
 
+def passage_eval(root, extract):
+    docs, h = sources(root)
+    c = Counter()
+    for key, (a, b, kind) in selection()[1].items():
+        if kind != "direct":
+            continue
+        body = docs[key]["body"]
+        options = [p for p in extract(body) if p.start < b and p.end > a]
+        c["overlap"] += bool(options)
+        c["clean"] += any(
+            not (set(eng.warnings(body, p)) - {"reference"}) for p in options
+        )
+        c["full"] += any(p.start <= a and b <= p.end for p in options)
+        c["segments"] += len(options)
+    return dict(c)
+
+
 # Current checkpoint
-STAGE = 692
+STAGE = 693
 
 
 def measure(root):
-    return loss(root)
+    return passage_eval(root, st.passages)
 
 
 if __name__ == "__main__":

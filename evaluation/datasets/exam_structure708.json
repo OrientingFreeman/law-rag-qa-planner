@@ -32,5 +32,6 @@
   "689": {"other_active": 15, "other_hits": 41, "other_total": 272, "paired_active": 17, "paired_hits": 84, "paired_total": 17},
   "690": {"active_source": 3, "direct": 17, "nonempty": 26, "overlap": 5, "queries": 26, "top_1": 9, "top_10": 13, "top_3": 12},
   "691": {"queries": 26, "top_1": 16, "top_10": 24, "top_20": 24, "top_3": 21},
-  "692": {"additional_limit_ranking": 1, "appeal_scope_retained": 1, "broader_article_retained": 1, "broader_rule_retained": 1, "different_effect_retained": 1, "direct_attribution": 5, "direct_retained": 5, "direct_sentence": 7, "edition_ranking": 1, "needs_article_missing_doc": 1, "needs_article_ranking": 1, "waiver_scope_missing_doc": 1}
+  "692": {"additional_limit_ranking": 1, "appeal_scope_retained": 1, "broader_article_retained": 1, "broader_rule_retained": 1, "different_effect_retained": 1, "direct_attribution": 5, "direct_retained": 5, "direct_sentence": 7, "edition_ranking": 1, "needs_article_missing_doc": 1, "needs_article_ranking": 1, "waiver_scope_missing_doc": 1},
+  "693": {"clean": 10, "full": 11, "overlap": 16, "segments": 24}
 }
