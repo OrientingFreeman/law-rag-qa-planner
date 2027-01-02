@@ -50,7 +50,7 @@ def changes(docs):
     return hold
 
 
-def direct(d):
+def direct(d, *, short_clause=None):
     body = d["body"]
     if OTHER.search(body + d["summary"]) or CHANGE.search(compact(body)):
         return
@@ -72,7 +72,13 @@ def direct(d):
         if reported:
             continue
         if p.kind != "principle" or not 16 <= len(p.text) <= 650:
-            continue
+            if not (
+                short_clause
+                and p.kind == "other"
+                and 12 <= len(p.text) < 18
+                and short_clause(p.text)
+            ):
+                continue
         if (
             VOICE.search(p.text)
             or FACT.search(p.text)
@@ -134,21 +140,20 @@ class Reader(Hybrid):
     def extract_rules(self, doc):
         yield from direct(doc)
 
-    def candidates(self, q, hits):
-        # Filter before looking for off-list counterproofs, not just after voting.
-        def active(r):
-            return (
-                r.day <= q.day < self.holds.get(self.docs[r.key]["ref"], "9999-12-31")
-            )
+    def active(self, r, day):
+        return not r.barriers and r.day <= day < self.holds.get(
+            self.docs[r.key]["ref"], "9999-12-31"
+        )
 
+    def candidates(self, q, hits):
         found = False
         for k in hits:
             for r in self.rules[k]:
-                if active(r) and not r.barriers:
+                if self.active(r, q.day):
                     yield r
                     if self.relation(q.text, r) is not None:
                         found = True
         if found:
             for r in self.by_scope.get(analyze(q.text)[0], ()):
-                if r.key not in hits and active(r):
+                if r.key not in hits and self.active(r, q.day):
                     yield r

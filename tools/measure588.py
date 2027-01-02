@@ -90,7 +90,7 @@ def score(root, packets, frozen):
     }
 
 
-def measure(root, cls=Reader, adapter=None):
+def measure(root, cls=Reader, adapter=None, controls=None):
     docs = json.loads((root / "court570.json").read_bytes())
     if digest(docs) != SOURCES:
         raise ValueError("unexpected corpus")
@@ -120,6 +120,8 @@ def measure(root, cls=Reader, adapter=None):
         unaligned=nearest(reader, packets, frozen),
         sample=intrinsic(reader),
     )
+    if controls:
+        result["probes"] = controls(reader)
     if extra:
         result["integration"] = {k: score(root, packets, v) for k, v in extra.items()}
     if digest([frozen, extra]) != seal:
