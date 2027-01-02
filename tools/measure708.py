@@ -274,11 +274,11 @@ def quality(root, extract=None):
 
 
 # Current checkpoint
-STAGE = 670
+STAGE = 671
 
 
 def measure(root):
-    return quality(root)
+    return quality(root, st.atoms)
 
 
 if __name__ == "__main__":

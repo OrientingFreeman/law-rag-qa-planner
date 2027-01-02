@@ -112,3 +112,34 @@ def segments(text, side, *, support=False):
         result["guards"].append((a, j))
         result["effects"].append((j, b))
     return result
+
+
+JOIN = r"[，,]|(?:하|되|있|없|였|했|받|었|았|않|이)(?:고|으며)|(?:하고|하며|거나|또는|및|그러나|다만)"
+
+
+def split(text, a, b):
+    view = surface(text[a:b])
+    if not view:
+        return
+    i = a
+    for m in re.finditer(JOIN, view.flat):
+        if (
+            m.start()
+            and m.end() < len(view.flat)
+            and view.flat[m.start() - 1].isdigit()
+            and view.flat[m.end()].isdigit()
+        ):
+            continue
+        j = a + view.index[m.end() - 1] + 1
+        if j - i >= 4:
+            yield i, j
+            i = j
+    if text[i:b].strip(" ,.，"):
+        yield i, b
+
+
+def atoms(text, side):
+    return {
+        k: [span for a, b in chunks for span in split(text, a, b)]
+        for k, chunks in segments(text, side, support=True).items()
+    }

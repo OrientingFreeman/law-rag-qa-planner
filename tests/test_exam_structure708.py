@@ -39,3 +39,8 @@ def test_reason_has_no_proof_status():
 def test_iou():
     assert study.iou((1, 4), (0, 6)) == 0.5
     assert study.iou((0, 2), (2, 4)) == 0
+
+
+def test_split_protects_nested_and_numeric():
+    t = "10,000원(단, 예외), 다른 것"
+    assert len(list(st.split(t, 0, len(t)))) == 2
