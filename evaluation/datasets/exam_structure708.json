@@ -11,5 +11,6 @@
   "668": {"conditional": 61, "effect": 327, "rationale": 146, "topic": 407, "unclassified": 8},
   "669": {"claims": {"cross_effects": 2, "cross_guards": 1, "effects": 23, "found_effects": 16, "found_guards": 46, "guards": 57}, "rules": {"cross_effects": 4, "cross_guards": 7, "effects": 24, "found_effects": 13, "found_guards": 40, "guards": 55}},
   "670": {"claims_effects": 0.4175, "claims_guards": 0.1311, "rules_effects": 0.1924, "rules_guards": 0.0699},
-  "671": {"claims_effects": 0.4438, "claims_guards": 0.2872, "rules_effects": 0.2654, "rules_guards": 0.2123}
+  "671": {"claims_effects": 0.4438, "claims_guards": 0.2872, "rules_effects": 0.2654, "rules_guards": 0.2123},
+  "672": {"claims_matched": 24, "claims_proposed": 43, "claims_reference": 80, "rules_matched": 17, "rules_proposed": 91, "rules_reference": 79}
 }

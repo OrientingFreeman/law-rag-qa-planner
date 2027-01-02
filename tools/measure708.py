@@ -273,12 +273,33 @@ def quality(root, extract=None):
     return {k: round(sum(v) / len(v), 4) for k, v in sums.items()}
 
 
+def budget(root, extract):
+    result = Counter()
+    for t, s, labels in annotations(root):
+        found = extract(t, s)
+        for role, targets in labels.items():
+            slots = found[role]
+            result[s + "_proposed"] += len(slots)
+            # Match each slot and each target once, preferring greater overlap.
+            used = set()
+            seen = set()
+            for score, x, y in sorted(
+                ((iou(x, y), x, tuple(y)) for x in slots for y in targets), reverse=True
+            ):
+                if score >= 0.5 and x not in used and y not in seen:
+                    used.add(x)
+                    seen.add(y)
+            result[s + "_matched"] += len(used)
+            result[s + "_reference"] += len(targets)
+    return dict(result)
+
+
 # Current checkpoint
-STAGE = 671
+STAGE = 672
 
 
 def measure(root):
-    return quality(root, st.atoms)
+    return budget(root, st.atoms)
 
 
 if __name__ == "__main__":
