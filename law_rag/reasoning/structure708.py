@@ -71,3 +71,36 @@ def markers(text):
             a, b = v.original(*m.span())
             if kind != "topic" or text[b : b + 1].isspace():
                 yield kind, a, b
+
+
+GUARDS = {"conditional"}
+
+
+def sentences(text):
+    v = surface(text)
+    if not v:
+        return
+    start = 0
+    for m in re.finditer(r"다[.]|$", v.flat):
+        stop = m.end()
+        if start < stop:
+            yield v.original(start, stop)
+        start = stop
+
+
+def segments(text, side):
+    result = {"guards": [], "effects": []}
+    for a, b in sentences(text):
+        tokens = list(markers(text[a:b]))
+        ends = [i for k, i, j in tokens if k == "effect"]
+        cuts = [
+            j
+            for k, i, j in tokens
+            if k in GUARDS and i >= 3 and any(x >= j for x in ends)
+        ]
+        if not cuts:
+            continue
+        j = a + max(cuts)
+        result["guards"].append((a, j))
+        result["effects"].append((j, b))
+    return result

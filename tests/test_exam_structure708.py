@@ -23,3 +23,8 @@ def test_positions():
     assert st.surface("[(])") is None
     with pytest.raises(ValueError):
         v.original(2, 1)
+
+
+def test_topic_is_not_a_guard():
+    assert not st.segments("신청인은 제출할 수 있다.", "rules")["guards"]
+    assert not st.segments("‘사정이 있는 경우’ 제출할 수 있다.", "rules")["guards"]

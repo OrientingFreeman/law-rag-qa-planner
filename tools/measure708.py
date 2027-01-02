@@ -226,12 +226,35 @@ def marks(root, split="dev"):
     return dict(c)
 
 
+def frame_metrics(root):
+    a = annotated(root, st.segments)
+    return {
+        **{
+            side: [
+                v[k]
+                for k in (
+                    "found_guards",
+                    "found_effects",
+                    "cross_guards",
+                    "cross_effects",
+                )
+            ]
+            for side, v in a.items()
+        },
+        "recovered": sum(
+            bool(st.segments(t, "rules")["guards"])
+            for t in dev(root)
+            if st.route(t) in ("topic", "other")
+        ),
+    }
+
+
 # Current checkpoint
-STAGE = 665
+STAGE = 666
 
 
 def measure(root):
-    return marks(root)
+    return frame_metrics(root)
 
 
 if __name__ == "__main__":
