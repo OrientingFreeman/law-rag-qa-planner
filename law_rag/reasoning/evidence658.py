@@ -1,9 +1,8 @@
 """Review-only passage proposals. The broader search is never eligible for a proof."""
 
 from dataclasses import dataclass
-from functools import lru_cache
 import re
-from .semantic650 import passages, Span, terms, dice, digest, compact
+from .semantic650 import passages, Span, terms, dice, compact
 
 
 @dataclass(frozen=True)
@@ -104,3 +103,43 @@ def screened(q, docs, ranked):
 
 def best(ranked):
     return max((c for _, c in ranked), key=lambda c: c.score, default=None)
+
+
+_ALIASES = {"부친": "아버지", "모친": "어머니", "불복신청": "불복"}
+_PARENTS = {
+    "아버지": "부모",
+    "어머니": "부모",
+    "항소": "상소",
+    "상고": "상소",
+    "항고": "상소",
+    "전자문서": "문서",
+}
+
+
+def coverage(query, source):
+    def names(words):
+        return {_ALIASES.get(w, w) for w in words}
+
+    a, b = names(query), names(source)
+    weak = sum(
+        _PARENTS.get(w) in b or any(_PARENTS.get(z) == w for z in b) for w in a - b
+    )
+    return (len(a & b) + 0.25 * weak) / max(1, len(a))
+
+
+def rerank(q, clean, morph):
+    from .semantic650 import roles, role_score
+
+    wanted = morph.words(q)
+    role = roles(morph.features(q))
+    choices = []
+    for rank, c in sorted(clean, key=lambda x: -x[1].score)[:10]:
+        text = c.span.text
+        score = (
+            0.50 * c.score
+            + 0.35 * coverage(wanted, morph.words(text))
+            + 0.15 / (rank + 1)
+        )
+        score += role_score(role, roles(morph.features(text)))
+        choices.append((score, c))
+    return max(choices, key=lambda pair: pair[0])[1] if choices else None

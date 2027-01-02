@@ -50,3 +50,10 @@ def test_qualifications():
         "report",
         "qualification",
     }
+
+
+def test_broader_is_not_equal_or_sibling():
+    assert e.coverage({"부친"}, {"아버지"}) == 1
+    assert 0 < e.coverage({"상소"}, {"항소"}) < 1
+    assert e.coverage({"항소"}, {"상고"}) == 0
+    assert e.coverage(set(), set()) == 0

@@ -195,22 +195,28 @@ def diagnose(root, work):
     return dict(summary)
 
 
-def options(r, docs, h):
+def options(r, docs, h, morph):
     q = r["claim"]
     ranked = eng.pool(q, docs, available(r, docs, h))
     clean = list(eng.screened(q, docs, ranked))
-    return dict(lexical=eng.best(ranked), screened=eng.best(clean))
+    return dict(
+        lexical=eng.best(ranked),
+        screened=eng.best(clean),
+        hybrid=eng.rerank(q, clean, morph),
+    )
 
 
 def variants(root, work):
     docs, h = sources(root)
     rows = cases(work)
-    return rows, docs, [options(r, docs, h) for r in rows]
+    morph = sem.Morphology()
+    return rows, docs, [options(r, docs, h, morph) for r in rows]
 
 
 def signals(root, work):
     rows, docs, results = variants(root, work)
     summary = {}
+    morph = sem.Morphology()
     for mode in results[0]:
         c = Counter()
         for r, arms in zip(rows, results, strict=True):
@@ -223,6 +229,15 @@ def signals(root, work):
             c["changed"] += int(x != arms["lexical"])
             c.update(eng.warnings(docs[x.key]["body"], x.span))
             c["frames_source"] += int(bool(eng.frames(x.span.text)))
+            a, b = (sem.roles(morph.features(s)) for s in (q, x.span.text))
+            c["overlap_action"] += int(bool(a.actions & b.actions))
+            c["overlap_role"] += int(
+                bool((a.agents & b.agents) | (a.objects & b.objects))
+            )
+            c["all_terms_75"] += int(
+                eng.coverage(morph.words(q), morph.words(x.span.text)) >= 0.75
+            )
+            c["changed_from_screened"] += int(x != arms["screened"])
             c["proposals"] += int(bool(sem.propose(q, [(x.span, x.score)])))
         summary[mode] = dict(c)
     return summary
