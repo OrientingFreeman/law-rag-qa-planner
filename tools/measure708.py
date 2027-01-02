@@ -250,11 +250,11 @@ def frame_metrics(root):
 
 
 # Current checkpoint
-STAGE = 667
+STAGE = 668
 
 
 def measure(root):
-    return frame_metrics(root)
+    return marks(root)
 
 
 if __name__ == "__main__":

@@ -7,5 +7,6 @@
   "664": {"masked": 88, "plain": 338},
   "665": {"conditional": 61, "effect": 293, "topic": 407, "unclassified": 10},
   "666": {"claims": [33, 11, 1, 1], "recovered": 7, "rules": [29, 9, 7, 3]},
-  "667": {"claims": [43, 14, 1, 1], "recovered": 8, "rules": [32, 10, 7, 3]}
+  "667": {"claims": [43, 14, 1, 1], "recovered": 8, "rules": [32, 10, 7, 3]},
+  "668": {"conditional": 61, "effect": 327, "rationale": 146, "topic": 407, "unclassified": 8}
 }
