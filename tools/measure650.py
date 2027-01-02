@@ -221,3 +221,33 @@ def model_report(gold, rows, outputs):
         consensus=grade(gold, consensus("own", 2)),
         off_source=sum(x is not None for x in consensus("other", 3)),
     )
+
+
+def verify_rows(items, rows, outputs, morph):
+    # Locate the body for the control without lending it the original source.
+    owners = {p: body for _, body in items for p in sem.passages(body)}
+    audit = Counter()
+    arms = {"veto": [], "both": []}
+    for i, (q, body, own, other) in enumerate(rows):
+        for group, ranked in (("own", own), ("other", other)):
+            p = sem.propose(q, ranked)
+            tests = (
+                sem.checks(q, p, body if group == "own" else owners[p.span], morph)
+                if p
+                else {}
+            )
+            audit.update(group + "_" + k for k, v in tests.items() if not v)
+            value = p.value if p and all(tests.values()) else None
+            if value is not None:
+                audit[group + "_kept"] += 1
+            both = (
+                sem.agree(p, outputs.get((i, group, "typed")))
+                if value is not None
+                else None
+            )
+            if both is not None:
+                audit[group + "_both"] += 1
+            if group == "own":
+                arms["veto"].append(value)
+                arms["both"].append(both)
+    return arms, dict(audit)

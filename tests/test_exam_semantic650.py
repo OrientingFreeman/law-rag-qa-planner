@@ -98,3 +98,22 @@ def test_same_evidence_for_comparison_and_tie_veto():
     assert s.propose(q, [(first, 0.9), (second, 0.9)]) is None
     assert s.propose(q, [(second, 0.9), (first, 0.9)]) is None
     assert s.nli_jobs("모호한 문장", [(first, 0.9)]) == {}
+
+
+def test_span_and_effect_replay_veto():
+    from types import SimpleNamespace
+    from dataclasses import replace
+
+    q = "검사가 법원에 신청할 수 있는지"
+    body = "【이유】 검사가 법원에 신청할 수 있다. 다만 예외가 있다."
+    p = s.propose(q, [(next(s.passages(body)), 1)])
+    morph = SimpleNamespace(words=lambda t: set(t.split()), features=lambda t: [])
+    flags = s.checks(q, p, body, morph)
+    assert not flags["exception"]
+    assert not s.checks(q.replace("검사", "증인"), p, body, morph)["parties"]
+    import pytest
+
+    with pytest.raises(ValueError):
+        s.checks(q, replace(p, value=False), body, morph)
+    with pytest.raises(ValueError):
+        s.checks(q, p, " " + body, morph)

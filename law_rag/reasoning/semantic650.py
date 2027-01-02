@@ -303,3 +303,43 @@ def rating(result):
 def agree(proposal, model_value):
     if proposal and type(model_value) is bool and proposal.value is model_value:
         return model_value
+
+
+from .meaning606 import ARTICLE
+from .grounded640 import _PARTIES
+
+_LIMIT = re.compile(r"다만|제외|한하여|예외|한해|불구하고|때에만|경우에만|아닌한")
+_NUM = re.compile(r"제?\d+(?:일|시간|년|회|심|개월|월|조|항|호)")
+
+
+def checks(q, p, body, morph):
+    """Evidence trace and conservative vetoes. None of these proves entailment."""
+    p.span.verify(body)
+    if p.span not in passages(body):
+        raise ValueError("not in reasons")
+    x, y = compact(q), compact(p.span.text)
+    target = issue(q)
+    sign = polarity(p.family, p.span.text)
+    if (
+        not target
+        or target.family != p.family
+        or sign is None
+        or (sign == target.sign) is not p.value
+    ):
+        raise ValueError("effect drift")
+    words = morph.words(q)
+    facts = morph.words(p.span.text)
+    agents = roles(morph.features(q))
+    evidence = roles(morph.features(p.span.text))
+    tail = body[p.span.end :].lstrip()
+    return {
+        "terms": len(words) >= 3 and len(words & facts) >= 0.75 * len(words),
+        "parties": set(_PARTIES.findall(x)) == set(_PARTIES.findall(y)),
+        "articles": set(ARTICLE.findall(x)) == set(ARTICLE.findall(y)),
+        "numbers": set(_NUM.findall(x)) == set(_NUM.findall(y)),
+        "exception": not _LIMIT.search(x + y)
+        and not re.match("다만|그러나|그런데", tail),
+        "roles": agents.agents <= evidence.agents
+        and agents.objects <= evidence.objects,
+        "actions": agents.actions <= evidence.actions,
+    }
