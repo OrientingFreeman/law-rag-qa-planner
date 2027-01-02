@@ -32,3 +32,12 @@ def test_preserve_force_and_polarity():
     assert s.issue("신청할 수 없는지").sign is False
     assert s.issue("신청해야 하는지").family == "duty"
     assert not s.issue("신청 관련 쟁점")
+
+
+def test_retrieval_excludes_ownership_and_metadata():
+    from tools.measure650 import bank_for
+
+    owners, bank = bank_for([("질문", "【이유】 신청이 있으면 심리를 진행할 수 있다.")])
+    assert owners == [0]
+    assert set(vars(bank[0])) == {"start", "end", "text"}
+    assert s.dice(set(), set()) == 0

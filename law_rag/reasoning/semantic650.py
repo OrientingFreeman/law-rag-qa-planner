@@ -138,3 +138,35 @@ def concept_ranker(morph):
         return [dice(key, morph.words(p.text)) for p in bank]
 
     return rank
+
+
+def retrieval(items, bank, model, morph):
+    """All sentence scores are computed without ownership or label information."""
+    import numpy as np
+    from sklearn.feature_extraction.text import TfidfVectorizer
+
+    texts = [q for q, _ in items] + [p.text for p in bank]
+    n = len(items)
+
+    # Fit IDF only on evidence, never on evaluation questions.
+    def tfidf(terms):
+        matrix = (
+            TfidfVectorizer(analyzer=terms, sublinear_tf=True)
+            .fit(texts[n:])
+            .transform(texts)
+        )
+        return (matrix[:n] @ matrix[n:].T).toarray()
+
+    char = tfidf(lambda text: sorted(terms(text)))
+    word = tfidf(lambda text: sorted(morph.words(text)))
+    vectors = np.stack(list(model.encode(texts))).astype("float64")
+    if not np.isfinite(vectors).all() or len(vectors) != len(texts):
+        raise ValueError("invalid encoder output")
+    vectors /= np.maximum(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-10)
+    dense = vectors[:n] @ vectors[n:].T
+    return {
+        "char_idf": char,
+        "terms_idf": word,
+        "dense": dense,
+        "fusion": (char + word + dense) / 3,
+    }

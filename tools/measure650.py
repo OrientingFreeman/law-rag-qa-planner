@@ -107,3 +107,29 @@ def measure(items, gold, ranker=sem.lexical):
         majority=max(Counter(labels.values()).values()),
         baseline=counts(labels, guesses),
     )
+
+
+def vectors(items, weights, work):
+    import onnxruntime as ort
+
+    ort.disable_telemetry_events()
+    from law_rag.reasoning.exam_embeddings import MiniLM
+    import numpy as np
+    from .prepare_doctrine194 import private
+
+    private(work)
+    _, bank = bank_for(items)
+    tag = digest(["643", items, [p.text for p in bank]])
+    path = work / (tag + ".npz")
+    if not path.exists():
+        data = sem.retrieval(items, bank, MiniLM(weights), sem.Morphology())
+        np.savez(path, **data)
+    with np.load(path, allow_pickle=False) as f:
+        return {k: f[k] for k in f.files}
+
+
+def evaluate_matrix(items, gold, scores):
+    if scores.shape != (len(items), len(bank_for(items)[0])):
+        raise ValueError("unaligned scores")
+    it = iter(scores)
+    return measure(items, gold, lambda q, bank: next(it))
