@@ -843,12 +843,44 @@ def controls(root):
     return dict(c)
 
 
+def check_partition(root):
+    groups = partition(rows(root))
+    for field in ("key", "doc", "ref", "text"):
+
+        def keys(split):
+            return {
+                eng.compact(o[field]) if field == "text" else o[field]
+                for o in groups[split]
+                if o[field]
+            }
+
+        if keys("dev") & keys("check"):
+            raise ValueError("shared source")
+    stats = {}
+    for name, items in groups.items():
+        c = Counter()
+        for t in sorted({o["text"] for o in items}):
+            c["unique"] += 1
+            category = st.route(t)
+            c[category] += 1
+            if category not in ("topic", "other"):
+                continue
+            if st.segments(t, "rules")["guards"]:
+                c["explicit"] += 1
+            elif st.segments(t, "rules", support=True)["guards"]:
+                c["rationale_only"] += 1
+            else:
+                c["unresolved"] += 1
+        stats[name] = dict(c)
+    return stats
+
+
 # Current checkpoint
-STAGE = 705
+STAGE = 706
 
 
 def measure(root):
-    return controls(root)
+    return check_partition(root)
 
 
 if __name__ == "__main__":
