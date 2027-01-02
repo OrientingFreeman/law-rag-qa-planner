@@ -166,3 +166,13 @@ def trimmed(t, side):
         ]
         for k, chunks in atoms(t, side).items()
     }
+
+
+def filtered(t, side):
+    spans = trimmed(t, side)
+    spans["effects"] = [
+        (a, b)
+        for a, b in spans["effects"]
+        if any(k == "effect" for k, _, _ in markers(t[a:b]))
+    ]
+    return spans
