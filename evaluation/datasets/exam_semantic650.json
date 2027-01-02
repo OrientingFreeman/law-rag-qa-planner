@@ -250,6 +250,125 @@
     },
     "seal": "8eeca49739f9ee17770e1d000c177e97a0a0ee621b0686e54cae82f94c37e313"
   },
+  "exam": {
+    "scores": {
+      "model": {
+        "2014": {
+          "abstained": 82,
+          "correct": 0,
+          "incorrect": 2,
+          "unscorable": 0
+        },
+        "2019": {
+          "abstained": 67,
+          "correct": 10,
+          "incorrect": 2,
+          "unscorable": 0
+        },
+        "2020": {
+          "abstained": 73,
+          "correct": 7,
+          "incorrect": 0,
+          "unscorable": 0
+        }
+      },
+      "proof": {
+        "2014": {
+          "abstained": 84,
+          "correct": 0,
+          "incorrect": 0,
+          "unscorable": 0
+        },
+        "2019": {
+          "abstained": 79,
+          "correct": 0,
+          "incorrect": 0,
+          "unscorable": 0
+        },
+        "2020": {
+          "abstained": 80,
+          "correct": 0,
+          "incorrect": 0,
+          "unscorable": 0
+        }
+      },
+      "review": {
+        "2014": {
+          "abstained": 84,
+          "correct": 0,
+          "incorrect": 0,
+          "unscorable": 0
+        },
+        "2019": {
+          "abstained": 79,
+          "correct": 0,
+          "incorrect": 0,
+          "unscorable": 0
+        },
+        "2020": {
+          "abstained": 80,
+          "correct": 0,
+          "incorrect": 0,
+          "unscorable": 0
+        }
+      }
+    },
+    "seal": "e371291adff0d86bf74b94bed6029f56d00e1985dd8f98259191a72a267d5ac3",
+    "stats": {
+      "2014": {
+        "context_hold": 4,
+        "effect_candidate": 11,
+        "nli_entailment": 2,
+        "nli_input": 75,
+        "nli_neutral": 73,
+        "total": 84,
+        "typed": 39,
+        "veto_actions": 9,
+        "veto_articles": 6,
+        "veto_exception": 1,
+        "veto_numbers": 6,
+        "veto_parties": 5,
+        "veto_roles": 11,
+        "veto_terms": 11,
+        "with_candidate": 77
+      },
+      "2019": {
+        "context_hold": 11,
+        "effect_candidate": 15,
+        "nli_contradiction": 4,
+        "nli_entailment": 8,
+        "nli_input": 66,
+        "nli_neutral": 54,
+        "total": 79,
+        "typed": 37,
+        "veto_actions": 13,
+        "veto_articles": 9,
+        "veto_exception": 6,
+        "veto_numbers": 10,
+        "veto_parties": 11,
+        "veto_roles": 15,
+        "veto_terms": 14,
+        "with_candidate": 66
+      },
+      "2020": {
+        "effect_candidate": 16,
+        "nli_contradiction": 2,
+        "nli_entailment": 5,
+        "nli_input": 80,
+        "nli_neutral": 73,
+        "total": 80,
+        "typed": 43,
+        "veto_actions": 15,
+        "veto_articles": 12,
+        "veto_exception": 1,
+        "veto_numbers": 13,
+        "veto_parties": 9,
+        "veto_roles": 15,
+        "veto_terms": 15,
+        "with_candidate": 80
+      }
+    }
+  },
   "validation": {
     "audit": {
       "other_actions": 10,

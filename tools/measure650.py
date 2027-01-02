@@ -338,11 +338,154 @@ def benchmark(root, weights, work, split):
     return result
 
 
+def eligible_spans(body, rules):
+    # Upstream paragraph rules omit final punctuation and sometimes the list marker.
+    # Keep the full verified sentence, allowing only a numbering prefix or final stop.
+    spans = list(sem.passages(body))
+    results = []
+    for r in rules:
+        a = r.start
+        b = a + len(r.text)
+        if a < 0 or body[a:b] != r.text:
+            raise ValueError("unaligned rule")
+        for p in spans:
+            if (
+                p.start <= a
+                and b <= p.end
+                and body[b : p.end] in ("", ".")
+                and re.fullmatch(
+                    r"(?:(?:[(][0-9가-하]+[)]|[0-9가-하]+[.])\s*)?", body[p.start : a]
+                )
+            ):
+                results.append((r, p))
+    return results
+
+
+def exam(root, weights, work):
+    """Blind transfer. Use only past, eligible cases in the pinned reader's hits."""
+    from .measure606 import inputs
+    from .measure640 import score_broad
+    from .prepare_doctrine194 import private
+    from law_rag.reasoning.replay630 import Reader
+    from law_rag.reasoning.exam_nli_model import KoreanNLI, REVISION
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from functools import lru_cache
+    import sys
+
+    private(work)
+    reader, packets = inputs(root, Reader)
+
+    @lru_cache(maxsize=4096)
+    def candidates(key):
+        body = reader.docs[key]["body"]
+        return eligible_spans(body, reader.rules[key])
+
+    stats = {}
+    jobs = {}
+    frozen = {}
+    morph = sem.Morphology()
+    for y, _, groups in packets:
+        c = stats[y] = Counter()
+        frozen[y] = []
+        for _, g in groups:
+            for _, _, query in g:
+                q = query.text
+                c["total"] += 1
+                entry = {
+                    "code": digest(q),
+                    "proof": None,
+                    "review": None,
+                    "model": None,
+                }
+                frozen[y].append(entry)
+                if query.hold or query.topic or query.context or query.goal:
+                    c["context_hold"] += 1
+                    continue
+                sources = [
+                    (key, p)
+                    for key in reader.rank(query)
+                    for rule, p in candidates(key)
+                    if reader.active(rule, query.day)
+                ]
+                if not sources:
+                    continue
+                c["with_candidate"] += 1
+                t = TfidfVectorizer(analyzer=lambda text: sorted(sem.terms(text)))
+                X = t.fit_transform([p.text for _, p in sources])
+                sim = (X @ t.transform([q]).T).toarray().ravel()
+                j = int(sim.argmax())
+                if sim[j] <= 0:
+                    continue
+                key, p = sources[j]
+                body = reader.docs[key]["body"]
+                p.verify(body)
+                entry["source"] = (p.document, p.start, p.end)
+                jobs[y, len(frozen[y]) - 1] = (p.text, q)
+                c["nli_input"] += 1
+                if not sem.issue(q):
+                    continue
+                c["typed"] += 1
+                own = [
+                    (part, float(v))
+                    for (k, part), v in zip(sources, sim, strict=True)
+                    if k == key
+                ]
+                proposed = sem.propose(q, own)
+                if proposed:
+                    c["effect_candidate"] += 1
+                    vetoes = sem.checks(q, proposed, body, morph)
+                    c.update(
+                        "veto_" + name for name, value in vetoes.items() if not value
+                    )
+                entry["review"], entry["proof"] = sem.integrate(q, body, own, morph)
+    if not jobs:
+        raise ValueError("no active evidence reached inference")
+    print("model inputs", len(jobs), dict(stats), file=sys.stderr, flush=True)
+    order = sorted(jobs, key=lambda k: sum(map(len, jobs[k])))
+    pairs = [jobs[k] for k in order]
+    token = digest([REVISION, pairs])
+    path = work / (token + ".json")
+    if not path.exists():
+        predictions = KoreanNLI(weights / "nli").predict(pairs)
+        with path.open("x") as f:
+            json.dump(
+                dict(token=token, data=predictions, checksum=digest(predictions)), f
+            )
+    record = json.loads(path.read_bytes())
+    if record["token"] != token or digest(record["data"]) != record["checksum"]:
+        raise ValueError("stale results")
+    for (year, i), prediction in zip(order, record["data"], strict=True):
+        frozen[year][i]["model"] = sem.rating(prediction)
+        stats[year]["nli_" + (prediction.get("hold") or prediction["label"])] += 1
+    seal = digest(frozen)
+    print("exam sealed", seal, file=sys.stderr, flush=True)
+    scores = {
+        arm: score_broad(
+            root,
+            packets,
+            {
+                y: ({}, [(r["code"], r[arm]) for r in rows])
+                for y, rows in frozen.items()
+            },
+        )
+        for arm in ("review", "proof", "model")
+    }
+    if seal != digest(frozen):
+        raise ValueError("prediction drift")
+    return dict(seal=seal, scores=scores, stats=stats)
+
+
 if __name__ == "__main__":
     import argparse
 
     p = argparse.ArgumentParser(description=__doc__)
     for arg in ("root", "weights", "work"):
         p.add_argument(arg, type=Path)
-    p.add_argument("split", choices=("development", "validation"))
-    print(json.dumps(benchmark(**vars(p.parse_args())), indent=2, sort_keys=True))
+    p.add_argument("split", choices=("development", "validation", "exam"))
+    args = vars(p.parse_args())
+    if args["split"] == "exam":
+        del args["split"]
+        result = exam(**args)
+    else:
+        result = benchmark(**args)
+    print(json.dumps(result, indent=2, sort_keys=True))

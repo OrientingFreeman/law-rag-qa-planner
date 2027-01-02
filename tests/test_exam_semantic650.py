@@ -183,3 +183,55 @@ def test_similar_headings_stay_together_and_controls_are_separate():
     for q, body, own, other in pools(items, Scores()):
         assert own[0][0].document == s.digest(body)
         assert other[0][0].document != s.digest(body)
+
+
+def test_number_and_period_do_not_disconnect_upstream_rule():
+    import pytest
+    from types import SimpleNamespace
+    from tools.measure650 import eligible_spans
+
+    t = "【이유】 1. 검사가 법원에 신청할 수 있다."
+    r = SimpleNamespace(start=t.index("검사"), text="검사가 법원에 신청할 수 있다")
+    assert len(eligible_spans(t, [r])) == 1
+    r.text = "검사가 법원에 신청"
+    assert not eligible_spans(t, [r])
+    with pytest.raises(ValueError):
+        eligible_spans(" " + t, [r])
+    assert s.issue("신청할 수 없다.").sign is False
+
+
+def test_registered_results_and_gate():
+    import json
+    from tools.direct_exam_probe import DATA
+    from tools.measure650 import eligible_for_exam
+
+    d = json.loads((DATA / "exam_semantic650.json").read_bytes())
+    for split, n in (("development", 190), ("validation", 65)):
+        report = d[split]
+        assert report["n"] == sum(report["families"].values()) == n
+        assert not eligible_for_exam(report["integration"])
+        for metric in report["retrieval"].values():
+            assert metric["top1"] <= metric["top5"] <= n
+        for x in (
+            report["relation"],
+            report["nli"]["top"],
+            report["integration"]["proof"],
+        ):
+            assert x["correct"] + x["incorrect"] + x["abstained"] == n
+    assert d["development"]["retrieval"]["char_idf"]["top1"] == 148
+    assert d["validation"]["integration"]["off_source"] == 1
+
+
+def test_exam_is_separate_and_evidence_was_used():
+    import json
+    from tools.direct_exam_probe import DATA
+
+    report = json.loads((DATA / "exam_semantic650.json").read_bytes())["exam"]
+    assert set(report["stats"]) == {"2014", "2019", "2020"}
+    assert sum(x["nli_input"] for x in report["stats"].values()) == 221
+    for arm, years in report["scores"].items():
+        assert sum(sum(x.values()) for x in years.values()) == 243
+        if arm == "proof":
+            assert sum(x["abstained"] for x in years.values()) == 243
+    assert sum(x["correct"] for x in report["scores"]["model"].values()) == 17
+    assert sum(x["incorrect"] for x in report["scores"]["model"].values()) == 4

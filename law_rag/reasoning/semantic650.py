@@ -87,6 +87,15 @@ _ENDINGS = (
 
 
 def issue(q):
+    if q.strip().endswith("다."):
+        atom = terminal(q)
+        if atom:
+            family = {"lawful": "lawfulness", "violation": "breach"}.get(
+                atom.family, atom.family
+            )
+            if family in _EFFECTS:
+                return Issue(family, q, atom.positive)
+        return None
     q = q.strip().rstrip("?.")
     simple = compact(q)
     for family, end, suffix in _ENDINGS:
