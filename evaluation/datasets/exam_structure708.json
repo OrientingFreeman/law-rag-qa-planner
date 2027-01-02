@@ -22,5 +22,6 @@
   "679": {"claims_effects": 0.4927, "claims_guards": 0.373, "claims_matched": 31, "claims_proposed": 51, "claims_reference": 80, "rules_effects": 0.2965, "rules_guards": 0.2663, "rules_matched": 22, "rules_proposed": 92, "rules_reference": 79},
   "680": {"claims_effects": 0.4927, "claims_guards": 0.3912, "claims_matched": 33, "claims_proposed": 55, "claims_reference": 80, "rules_effects": 0.2965, "rules_guards": 0.2982, "rules_matched": 25, "rules_proposed": 99, "rules_reference": 79},
   "681": {"effects_matched": 6, "effects_possible": 20, "effects_proposed": 11, "guards_matched": 10, "guards_possible": 51, "guards_proposed": 34},
-  "682": {"effects_matched": 6, "effects_possible": 20, "effects_proposed": 11, "guards_matched": 8, "guards_possible": 51, "guards_proposed": 26}
+  "682": {"effects_matched": 6, "effects_possible": 20, "effects_proposed": 11, "guards_matched": 8, "guards_possible": 51, "guards_proposed": 26},
+  "683": {"effects_matched": 6, "effects_possible": 20, "effects_proposed": 9, "guards_matched": 8, "guards_possible": 51, "guards_proposed": 28}
 }

@@ -274,3 +274,7 @@ def link(q, s, src, dst, minimum=0.0):
 def mutual(q, s, src, dst, minimum=0.0):
     reverse = {(a, b) for b, a in link(s, q, dst, src, minimum)}
     return [pair for pair in link(q, s, src, dst, minimum) if pair in reverse]
+
+
+def selective(q, s, src, dst):
+    return link(q, s, src, dst, minimum=0.25)
