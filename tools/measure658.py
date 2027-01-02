@@ -120,3 +120,46 @@ def bind(rows, lines):
             raise ValueError("incomplete review")
         notes[digest(row)] = dict(category=tag, reason=reason)
     return notes
+
+
+REVIEW = "4c5d358079ec9802c0ac7cc4d890f7ca10c233568a1e82a4384c900aab015fa9"
+
+
+def notes_for(work, rows):
+    notes = json.loads((work / "review.json").read_bytes())
+    if digest(notes) != REVIEW or notes.keys() != {digest(r) for r in rows}:
+        raise ValueError("review mismatch")
+    return [notes[digest(r)]["category"] for r in rows]
+
+
+def audit(work):
+    rows = cases(work)
+    tags = notes_for(work, rows)
+    return {
+        tag: dict(
+            n=len(group),
+            role_veto=sum("roles" in r["failed"] for r in group),
+            terms_veto=sum("terms" in r["failed"] for r in group),
+            top_document=sum(r["hits"][0] == r["source"] for r in group),
+        )
+        for tag in sorted(set(tags))
+        for group in [[r for r, t in zip(rows, tags, strict=True) if t == tag]]
+    }
+
+
+def sources(root):
+    from .measure570 import SOURCES
+    from law_rag.reasoning.auto588 import changes
+
+    raw = json.loads((root / "court570.json").read_bytes())
+    if digest(raw) != SOURCES:
+        raise ValueError("corpus drift")
+    return {d["key"]: d for d in raw}, changes(raw)
+
+
+def available(row, docs, holds):
+    return [
+        key
+        for key in row["hits"]
+        if docs[key]["day"] <= row["day"] < holds.get(docs[key]["ref"], "9999-12-31")
+    ]
