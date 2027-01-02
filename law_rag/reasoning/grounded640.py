@@ -3,6 +3,9 @@
 from dataclasses import dataclass
 import re
 from .auto570 import digest
+from .meaning606 import ARTICLE, TIME
+from .meaning_atom import terminal
+from .rule_logic import Rule, Clause, Term
 
 
 @dataclass(frozen=True)
@@ -182,8 +185,6 @@ def links(claim, q, law, s):
     )
 
 
-from .meaning606 import ARTICLE, TIME
-
 # These features may veto a link, never establish equivalence.
 _PARTIES = re.compile(
     r"사법경찰관|경찰관|검사|피고인|피의자|변호인|피해자|고소인|증인|감정인|대리인|법정대리인|아버지|어머니|부모|부친|모친"
@@ -242,10 +243,6 @@ def inspect_links(model, rows):
             yield "unknown"
 
 
-from .meaning_atom import terminal
-from .rule_logic import Rule, Clause, Term
-
-
 @dataclass(frozen=True)
 class Check:
     value: bool | None
@@ -261,6 +258,19 @@ def _key(p, text, manual, effect):
         if a:
             return (a.family, a.stem), a.positive
     return ("literal", surface), p.sign
+
+
+def accounted(row, text):
+    # No omitted sentences, neglected provisos or embedded quotations.
+    if re.search(r'[“”‘’「」"?!]|(?:주장|소론|원심은|반대의견|별개의견)', text):
+        return False
+    covered = [False] * len(text)
+    for x in row.guards + row.effects:
+        for i in range(x.start, x.end):
+            if covered[i]:
+                return False
+            covered[i] = True
+    return all(ok or c.isspace() or c in "，,." for c, ok in zip(text, covered))
 
 
 def compare(c, q, l, s):
@@ -299,6 +309,14 @@ def compare(c, q, l, s):
         if mode is None:
             return Check(None, "guard_unmet")
         results.append((mode == "+") == sign)
+    for row, text in ((c, q), (l, s)):
+        if not any(p.concept for p in row.guards + row.effects):
+            if not accounted(row, text):
+                return Check(None, "uncovered")
+            if _NESTED.search("".join(text.split())):
+                return Check(None, "nested")
+            if len(row.effects) != 1 or not terminal(form(row.effects[0], text)):
+                return Check(None, "unresolved_effect")
     return Check(all(results), "matched")
 
 
@@ -312,3 +330,23 @@ def decide(q, s, *, claim=None, law=None):
     if len(claims) != 1 or len(laws) != 1:
         return Check(None, "ambiguous")
     return compare(claims[0], q, laws[0], s)
+
+
+@dataclass(frozen=True)
+class Certificate:
+    claim: Reading
+    law: Reading
+    value: bool
+
+
+def prove(q, s):
+    check = decide(q, s)
+    if check.value is None:
+        return None
+    return Certificate(next(extract_claim(q)), next(extract_law(s)), check.value)
+
+
+def replay(certificate, q, s):
+    if certificate is None or type(certificate.value) is not bool:
+        return False
+    return certificate == prove(q, s)

@@ -91,3 +91,20 @@ def test_single_proposition_comparison():
     assert g.decide(t, t + " " + t.replace("있다", "없다")).value is None
     assert g.decide(t.replace("심리", "진행"), t).value is None
     assert g.decide(t.replace("경우", "경우에만"), t).value is None
+
+
+def test_no_invisible_tail_or_stale_proof():
+    s = "검사가 청구한 경우 법원은 심리할 수 있다."
+    c = g.prove(s, s)
+    assert c and g.replay(c, s, s)
+    assert not g.replay(replace(c, value=False), s, s)
+    assert not g.replay(c, s, s + " ")
+    assert not g.replay(replace(c, law=replace(c.law, guards=())), s, s)
+    for suffix in [
+        " 이후 판결이 취소되었다.",
+        " 다른 결론은 없다.",
+        " 다만 예외가 있다.",
+    ]:
+        assert g.prove(s, s + suffix) is None
+        assert g.prove(s + suffix, s) is None
+    assert g.prove(s, "“" + s + "”라는 주장이 기각되었다.") is None
