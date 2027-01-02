@@ -63,3 +63,14 @@ def test_roles_are_not_bags_of_words():
     y = features("피고인", "검사")
     assert x.agents == {"검사"} and x.objects == {"피고인"} and x.actions == {"신문"}
     assert s.role_score(x, y) < s.role_score(x, x)
+
+
+def test_effect_relation_not_last_negation():
+    assert s.polarity("membership", "요건에 해당한다고 볼 수 없다.") is False
+    assert (
+        s.polarity("permission", "그 신청을 할 수 있다는 소론은 받아들일 수 없다.")
+        is None
+    )
+    assert s.polarity("permission", "해당하면 신청할 수 있다.") is True
+    assert s.polarity("duty", "해당하면 신청할 수 있다.") is None
+    assert s.polarity("membership", "사유에 해당하지 않는다.") is False

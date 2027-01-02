@@ -146,3 +146,24 @@ def role_audit(items, matrix, morph):
         bool(v.agents and v.actions and v.objects) for v in values
     )
     return coverage, sem.adjust(items, bank, matrix, morph)
+
+
+def pools(items, scores):
+    owners, bank = bank_for(items)
+    hashes = [digest(p.text) for p in bank]
+    for i, (q, body) in enumerate(items):
+        order = sorted(range(len(bank)), key=lambda j: (-scores[i, j], hashes[j]))
+        own = [(bank[j], float(scores[i, j])) for j in order if owners[j] == i]
+        other = next(owners[j] for j in order if owners[j] != i)
+        wrong = [(bank[j], float(scores[i, j])) for j in order if owners[j] == other]
+        yield q, body, own, wrong
+
+
+def selected(items, scores):
+    return [sem.propose(q, own) for q, _, own, _ in pools(items, scores)]
+
+
+def grade(gold, values):
+    predictions = dict(enumerate(values))
+    seal = digest(predictions)
+    return dict(seal=seal, **counts(gold(), predictions))

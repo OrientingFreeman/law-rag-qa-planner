@@ -215,3 +215,67 @@ def adjust(items, bank, base, morph):
         for j, b in enumerate(evidence):
             out[i, j] += role_score(query, b)
     return out
+
+
+# Restrict to the main clause. Quoted grounds and rejected arguments are not holdings.
+_EFFECTS = {
+    "permission": (r"수(?:가|는)?있", r"수(?:가|는)?없"),
+    "duty": (r"(?:야한다|야할것|의무가있)", r"의무가없|야하는것은아니"),
+    "lawfulness": (r"적법하|위법하지아니", r"위법하|적법하지아니"),
+    "membership": (r"해당(?:한|하|된|되)", r"해당(?:하|되)지|해당하지는"),
+    "breach": (r"위배된|위반한", r"위배되지|위반하지"),
+    "allowed": (r"허용된", r"허용되지|허용할수없"),
+    "application": (r"적용된|적용이있", r"적용되지|적용이없|적용할수없"),
+    "recognition": (r"인정된", r"인정되지|인정할수없"),
+    "impact": (r"미친|미치게된", r"미치지"),
+}
+REPORT = re.compile(r"상고이유|소론|주장|논지|원심은|판시한바|반대의견|[“”]")
+
+
+def polarity(family, text):
+    s = compact(text)
+    if family not in _EFFECTS or REPORT.search(s):
+        return
+    a, b = _EFFECTS[family]
+    matches = list(re.finditer(f"(?P<negative>{b})|(?P<positive>{a})", s))
+    if not matches:
+        return
+    m = matches[-1]
+    suffix = s[m.end() :]
+    if len(suffix) > 20 or re.search(
+        "경우|때에|이상|다만|더라도|므로|반면|아닌|지만", suffix
+    ):
+        return
+    sign = m.lastgroup == "positive"
+    if re.search(r"(?:라고|다고|이라|한다는|다고는).{0,5}(?:볼|할)수없", suffix):
+        return not sign
+    if re.search(r"지않|아니|못|없|잘못|위법", suffix):
+        return
+    return sign
+
+
+@dataclass(frozen=True)
+class Proposal:
+    span: Span
+    value: bool
+    family: str
+    retrieval: float
+
+
+def propose(q, scored):
+    target = issue(q)
+    if not target:
+        return
+    options = []
+    for p, score in scored:
+        v = polarity(target.family, p.text)
+        if v is not None and score > 0:
+            options.append(Proposal(p, v == target.sign, target.family, float(score)))
+    if not options:
+        return
+    best = max(options, key=lambda p: p.retrieval)
+    if any(
+        x.value != best.value and x.retrieval >= best.retrieval * 0.8 for x in options
+    ):
+        return
+    return best
