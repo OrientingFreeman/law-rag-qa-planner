@@ -350,3 +350,17 @@ def replay(certificate, q, s):
     if certificate is None or type(certificate.value) is not bool:
         return False
     return certificate == prove(q, s)
+
+
+def search(q, sources):
+    """Return the certificates only if eligible sources agree on a complete claim."""
+    proofs = []
+    for s in dict.fromkeys(sources):
+        proof = prove(q, s)
+        if proof:
+            if not replay(proof, q, s):
+                raise ValueError("proof drift")
+            proofs.append(proof)
+    if len({p.value for p in proofs}) != 1:
+        return ()
+    return tuple(proofs)

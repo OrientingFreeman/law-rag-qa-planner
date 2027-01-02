@@ -108,3 +108,12 @@ def test_no_invisible_tail_or_stale_proof():
         assert g.prove(s, s + suffix) is None
         assert g.prove(s + suffix, s) is None
     assert g.prove(s, "“" + s + "”라는 주장이 기각되었다.") is None
+
+
+def test_pool_is_order_independent_and_conflicts_hold():
+    q = "검사가 신청한 경우 법원은 승인할 수 있다."
+    opposite = q.replace("있다", "없다")
+    assert g.search(q, [q, q])[0].value is True
+    assert not g.search(q, [opposite, q])
+    assert not g.search(q, [q, opposite])
+    assert not g.search(q, [])
