@@ -279,3 +279,27 @@ def propose(q, scored):
     ):
         return
     return best
+
+
+def nli_jobs(q, scored):
+    target = issue(q)
+    if not target or not scored:
+        return {}
+    p = propose(q, scored)
+    jobs = {"top": (scored[0][0].text, target.statement)}
+    if p:
+        jobs["typed"] = (p.span.text, target.statement)
+    return jobs
+
+
+def rating(result):
+    if result.get("hold"):
+        return None
+    return {"entailment": True, "contradiction": False, "neutral": None}[
+        result["label"]
+    ]
+
+
+def agree(proposal, model_value):
+    if proposal and type(model_value) is bool and proposal.value is model_value:
+        return model_value

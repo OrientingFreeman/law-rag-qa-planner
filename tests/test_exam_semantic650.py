@@ -74,3 +74,27 @@ def test_effect_relation_not_last_negation():
     assert s.polarity("permission", "해당하면 신청할 수 있다.") is True
     assert s.polarity("duty", "해당하면 신청할 수 있다.") is None
     assert s.polarity("membership", "사유에 해당하지 않는다.") is False
+
+
+def test_model_cannot_supply_missing_rule():
+    assert s.agree(None, True) is None
+    assert s.rating({"label": "neutral"}) is None
+    assert s.rating({"hold": "length"}) is None
+    assert s.rating({"label": "contradiction"}) is False
+    p = s.Proposal(s.Span(0, 1, "가"), False, "permission", 0.3)
+    assert s.agree(p, False) is False
+    assert s.agree(p, True) is None
+    assert s.agree(p, None) is None
+
+
+def test_same_evidence_for_comparison_and_tie_veto():
+    q = "검사가 신청할 수 있는지"
+    a = "검사가 신청할 수 있다."
+    b = "검사가 신청할 수 없다."
+    first = s.Span(0, len(a), a)
+    second = s.Span(0, len(b), b)
+    jobs = s.nli_jobs(q, [(first, 0.9)])
+    assert jobs["top"] == jobs["typed"] == (a, "검사가 신청할 수 있다.")
+    assert s.propose(q, [(first, 0.9), (second, 0.9)]) is None
+    assert s.propose(q, [(second, 0.9), (first, 0.9)]) is None
+    assert s.nli_jobs("모호한 문장", [(first, 0.9)]) == {}

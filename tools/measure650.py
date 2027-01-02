@@ -167,3 +167,57 @@ def grade(gold, values):
     predictions = dict(enumerate(values))
     seal = digest(predictions)
     return dict(seal=seal, **counts(gold(), predictions))
+
+
+def klue(rows, weights, work):
+    from law_rag.reasoning.exam_nli_model import KoreanNLI, REVISION
+    from .prepare_doctrine194 import private
+
+    private(work)
+    jobs = {}
+    for i, (q, _, own, wrong) in enumerate(rows):
+        for arm, sentences in (("own", own), ("other", wrong)):
+            for key, job in sem.nli_jobs(q, sentences).items():
+                if arm == "own" or key == "typed":
+                    jobs[i, arm, key] = job
+    order = list(dict.fromkeys(jobs.values()))
+    path = work / (digest(["646", REVISION, order]) + ".json")
+    if not path.exists():
+        model = KoreanNLI(weights)
+        outputs = model.predict(order)
+        packet = [
+            (digest(pair), result) for pair, result in zip(order, outputs, strict=True)
+        ]
+        with path.open("x") as f:
+            json.dump(dict(rows=packet, checksum=digest(packet)), f)
+    packet = json.loads(path.read_bytes())
+    if packet["checksum"] != digest(packet["rows"]):
+        raise ValueError("invalid inference cache")
+    out = {}
+    for job, (key, result) in zip(order, packet["rows"], strict=True):
+        if digest(job) != key:
+            raise ValueError("unbound query")
+        out[job] = sem.rating(result)
+    return {k: out[j] for k, j in jobs.items()}
+
+
+def model_report(gold, rows, outputs):
+    indices = range(len(rows))
+
+    def arm(key):
+        return [outputs.get((i, "own", key)) for i in indices]
+
+    def consensus(arm, position):
+        return [
+            sem.agree(
+                sem.propose(row[0], row[position]), outputs.get((i, arm, "typed"))
+            )
+            for i, row in enumerate(rows)
+        ]
+
+    return dict(
+        top=grade(gold, arm("top")),
+        typed=grade(gold, arm("typed")),
+        consensus=grade(gold, consensus("own", 2)),
+        off_source=sum(x is not None for x in consensus("other", 3)),
+    )
