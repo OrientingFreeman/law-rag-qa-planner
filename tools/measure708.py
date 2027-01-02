@@ -448,12 +448,25 @@ def tagged(root, method):
     return dict(counts)
 
 
+def contrast(root, method):
+    sample = list(pairs(root))
+    stats = Counter()
+    for i, (q, *_) in enumerate(sample):
+        for j, (_, _, s, _) in enumerate(sample):
+            prefix = "paired" if i == j else "other"
+            hits = method(q, s)
+            stats[prefix + "_hits"] += len(hits)
+            stats[prefix + "_active"] += bool(hits)
+            stats[prefix + "_total"] += 1
+    return dict(stats)
+
+
 # Current checkpoint
-STAGE = 687
+STAGE = 688
 
 
 def measure(root):
-    return tagged(root, st.anchors)
+    return contrast(root, st.anchors)
 
 
 if __name__ == "__main__":
