@@ -1,0 +1,278 @@
+{
+  "651": {
+    "population": {
+      "2014": 11,
+      "2019": 15,
+      "2020": 16
+    },
+    "vetoes": {
+      "actions": 37,
+      "articles": 27,
+      "exception": 8,
+      "numbers": 29,
+      "parties": 25,
+      "roles": 41,
+      "terms": 40
+    }
+  },
+  "652": {
+    "context": {
+      "n": 3,
+      "role_veto": 3,
+      "terms_veto": 2,
+      "top_document": 1
+    },
+    "direct": {
+      "n": 1,
+      "role_veto": 0,
+      "terms_veto": 0,
+      "top_document": 1
+    },
+    "other": {
+      "n": 24,
+      "role_veto": 24,
+      "terms_veto": 24,
+      "top_document": 1
+    },
+    "partial": {
+      "n": 14,
+      "role_veto": 14,
+      "terms_veto": 14,
+      "top_document": 2
+    }
+  },
+  "653": {
+    "dated_hits": 831,
+    "first_available": 42,
+    "first_excluded": 28,
+    "first_expanded": 4,
+    "first_lost": 37,
+    "first_new_doc": 37,
+    "first_new_text": 39,
+    "hits": 840,
+    "lexical_available": 42,
+    "lexical_expanded": 6,
+    "lexical_new_doc": 32,
+    "lexical_new_text": 38,
+    "restricted_first": 1
+  },
+  "654": {
+    "lexical": {
+      "all_terms_75": 18,
+      "boundary": 1,
+      "changed": 0,
+      "changed_from_screened": 9,
+      "frames_query": 0,
+      "frames_source": 0,
+      "overlap_action": 35,
+      "overlap_role": 39,
+      "proposals": 17,
+      "qualification": 3,
+      "reference": 11,
+      "report": 6,
+      "spans": 42
+    },
+    "screened": {
+      "all_terms_75": 16,
+      "changed": 9,
+      "changed_from_screened": 0,
+      "frames_query": 0,
+      "frames_source": 0,
+      "overlap_action": 34,
+      "overlap_role": 39,
+      "proposals": 21,
+      "reference": 11,
+      "spans": 42
+    }
+  },
+  "655": {
+    "all_terms_75": 17,
+    "changed": 21,
+    "changed_from_screened": 19,
+    "frames_query": 0,
+    "frames_source": 1,
+    "overlap_action": 39,
+    "overlap_role": 40,
+    "proposals": 19,
+    "reference": 13,
+    "spans": 42
+  },
+  "656": {
+    "scores": {
+      "expanded": {
+        "correct": 9,
+        "hold": 30,
+        "wrong": 3
+      },
+      "hybrid": {
+        "correct": 9,
+        "hold": 30,
+        "wrong": 3
+      },
+      "hybrid_agreement": {
+        "correct": 4,
+        "hold": 37,
+        "wrong": 1
+      },
+      "lexical": {
+        "correct": 10,
+        "hold": 29,
+        "wrong": 3
+      },
+      "lexical_agreement": {
+        "correct": 4,
+        "hold": 37,
+        "wrong": 1
+      },
+      "rejected": {
+        "correct": 4,
+        "hold": 37,
+        "wrong": 1
+      },
+      "screened": {
+        "correct": 10,
+        "hold": 29,
+        "wrong": 3
+      },
+      "screened_agreement": {
+        "correct": 4,
+        "hold": 37,
+        "wrong": 1
+      }
+    },
+    "seal": "5ac0c0663dabd28bd3f729702c1d504fc115d7376fce7799d60cbbf3a44a9e5f",
+    "unique_pairs": 104
+  },
+  "657": {
+    "scores": {
+      "replay": {
+        "hold": 42
+      }
+    },
+    "seal": "a08c5d99b8503a53bad68c285ec37f11e466424c8026e10e3d67eb5513aece08",
+    "stats": {
+      "any_eligible": 37,
+      "conflict": 0,
+      "eligible": 88,
+      "examined": 420,
+      "first_claim_missing": 3,
+      "first_guard_identity": 2,
+      "first_incomplete": 5,
+      "first_law_missing": 22,
+      "first_scope": 10,
+      "reason_claim_missing": 30,
+      "reason_guard_identity": 25,
+      "reason_incomplete": 109,
+      "reason_law_missing": 169,
+      "reason_scope": 87,
+      "topic_only_review": 106
+    }
+  },
+  "658": {
+    "scores": {
+      "model": {
+        "2014": {
+          "abstained": 74,
+          "correct": 5,
+          "incorrect": 5,
+          "unscorable": 0
+        },
+        "2019": {
+          "abstained": 53,
+          "correct": 21,
+          "incorrect": 5,
+          "unscorable": 0
+        },
+        "2020": {
+          "abstained": 52,
+          "correct": 23,
+          "incorrect": 5,
+          "unscorable": 0
+        }
+      },
+      "proof": {
+        "2014": {
+          "abstained": 84,
+          "correct": 0,
+          "incorrect": 0,
+          "unscorable": 0
+        },
+        "2019": {
+          "abstained": 79,
+          "correct": 0,
+          "incorrect": 0,
+          "unscorable": 0
+        },
+        "2020": {
+          "abstained": 80,
+          "correct": 0,
+          "incorrect": 0,
+          "unscorable": 0
+        }
+      }
+    },
+    "seal": "464ef1b38ca3158ca05f538437be924f11224e383856962aae08edb340289684",
+    "stats": {
+      "2014": {
+        "any_eligible": 58,
+        "conflict": 0,
+        "context_hold": 4,
+        "eligible": 123,
+        "examined": 800,
+        "first_claim_missing": 18,
+        "first_guard_identity": 4,
+        "first_incomplete": 15,
+        "first_law_missing": 32,
+        "first_scope": 11,
+        "model_inputs": 80,
+        "reason_claim_missing": 180,
+        "reason_guard_identity": 45,
+        "reason_incomplete": 202,
+        "reason_law_missing": 309,
+        "reason_scope": 64,
+        "topic_only_review": 187,
+        "total": 84
+      },
+      "2019": {
+        "any_eligible": 56,
+        "conflict": 0,
+        "context_hold": 11,
+        "eligible": 123,
+        "examined": 680,
+        "first_claim_missing": 10,
+        "first_guard_identity": 3,
+        "first_incomplete": 13,
+        "first_law_missing": 26,
+        "first_scope": 16,
+        "model_inputs": 68,
+        "reason_claim_missing": 100,
+        "reason_guard_identity": 44,
+        "reason_incomplete": 154,
+        "reason_law_missing": 283,
+        "reason_scope": 99,
+        "topic_only_review": 182,
+        "total": 79
+      },
+      "2020": {
+        "any_eligible": 66,
+        "conflict": 0,
+        "eligible": 137,
+        "examined": 800,
+        "first_claim_missing": 15,
+        "first_guard_identity": 3,
+        "first_incomplete": 18,
+        "first_law_missing": 32,
+        "first_scope": 12,
+        "model_inputs": 80,
+        "reason_claim_missing": 150,
+        "reason_effect_identity": 1,
+        "reason_guard_identity": 22,
+        "reason_incomplete": 182,
+        "reason_law_missing": 346,
+        "reason_scope": 99,
+        "topic_only_review": 223,
+        "total": 80
+      }
+    }
+  }
+}

@@ -3,6 +3,8 @@
 from collections import Counter
 from pathlib import Path
 import json
+import sys
+from law_rag.reasoning import evidence658 as eng
 from law_rag.reasoning import semantic650 as sem
 from law_rag.reasoning.replay630 import Reader
 from .measure606 import inputs
@@ -165,16 +167,14 @@ def available(row, docs, holds):
     ]
 
 
-from law_rag.reasoning import evidence658 as eng
-
-
 def diagnose(root, work):
     docs, h = sources(root)
     rows = cases(work)
-    groups = notes_for(work, rows)
     summary = Counter()
-    for row, t in zip(rows, groups, strict=True):
+    for row in rows:
         keys = available(row, docs, h)
+        summary["dated_hits"] += len(keys)
+        summary["hits"] += len(row["hits"])
         if keys[0] != row["hits"][0]:
             summary["restricted_first"] += 1
         if not any(k == keys[0] for k, *_ in row["ranked"]):
@@ -213,8 +213,8 @@ def variants(root, work):
     return rows, docs, [options(r, docs, h, morph) for r in rows]
 
 
-def signals(root, work):
-    rows, docs, results = variants(root, work)
+def signals(root, work, bundle=None):
+    rows, docs, results = bundle or variants(root, work)
     summary = {}
     morph = sem.Morphology()
     for mode in results[0]:
@@ -278,13 +278,14 @@ def evaluate(frozen, gold):
 
 
 def infer(jobs, weights, work):
+    private(work)
     from law_rag.reasoning.exam_nli_model import KoreanNLI, REVISION
 
     order = sorted(set(jobs.values()), key=lambda pair: (sum(map(len, pair)), pair))
     pin = digest([REVISION, order])
     path = work / (pin + ".json")
     if not path.exists():
-        print("KLUE pairs", len(order), flush=True)
+        print("KLUE pairs", len(order), file=sys.stderr, flush=True)
         data = KoreanNLI(weights).predict(order)
         with path.open("x") as f:
             json.dump(dict(results=data, seal=digest([pin, data])), f)
@@ -295,8 +296,8 @@ def infer(jobs, weights, work):
     return {k: sem.rating(lookup[j]) for k, j in jobs.items()}
 
 
-def compare(root, work, weights):
-    rows, docs, results = variants(root, work)
+def compare(root, work, weights, bundle=None):
+    rows, docs, results = bundle or variants(root, work)
     jobs = {}
     for i, (r, arms) in enumerate(zip(rows, results, strict=True)):
         q = r["claim"]
@@ -328,13 +329,20 @@ def compare(root, work, weights):
     )
 
 
-def trace(q, docs, keys, eligible):
+def trace(q, docs, keys, eligible, *, selected=None):
     counts = Counter()
     accepted = []
-    for i, c in enumerate(eng.shortlist(q, docs, keys)):
+    for i, c in enumerate(
+        selected if selected is not None else eng.shortlist(q, docs, keys)
+    ):
         check = eng.inspect(q, c, docs[c.key]["body"])
         counts["examined"] += 1
         counts["reason_" + check.reason] += 1
+        if check.reason == "law_missing":
+            topic = next(sem.grounded640.extract_claim(c.span.text), None)
+            counts["topic_only_review"] += int(
+                bool(topic and "topic_only" in topic.issues)
+            )
         if i == 0:
             counts["first_" + check.reason] += 1
         is_active = (c.key, c.span.start, c.span.end) in eligible
@@ -366,3 +374,103 @@ def proof_review(root, work):
         seal=seal,
         scores=evaluate({"replay": values}, labels(root, rows)),
     )
+
+
+def full(root, work, weights):
+    """Freeze every decision, including abstentions, before consulting the keys."""
+    from .measure640 import score_broad
+    from law_rag.reasoning.auto588 import changes
+    from functools import lru_cache
+
+    private(work)
+    reader, packets = inputs(root, Reader)
+    docs = reader.docs
+    h = changes(list(docs.values()))
+
+    @lru_cache(maxsize=4096)
+    def candidates(k):
+        return eligible_spans(docs[k]["body"], reader.rules[k])
+
+    jobs = {}
+    results = {}
+    stats = {}
+    for y, _, groups in packets:
+        stats[y] = c = Counter()
+        results[y] = []
+        for _, g in groups:
+            for _, _, query in g:
+                q = query.text
+                i = len(results[y])
+                result = dict(code=digest(q), model=None, proof=None)
+                results[y].append(result)
+                c["total"] += 1
+                if query.hold or query.topic or query.context or query.goal:
+                    c["context_hold"] += 1
+                    continue
+                keys = available(dict(hits=reader.rank(query), day=query.day), docs, h)
+                selected = eng.shortlist(q, docs, keys)
+                if not selected:
+                    c["empty"] += 1
+                    continue
+                jobs[y, i] = selected[0].span.text, q
+                eligible = {
+                    (k, p.start, p.end)
+                    for k in keys
+                    for rule, p in candidates(k)
+                    if reader.active(rule, query.day)
+                }
+                result["proof"], counts = trace(
+                    q, docs, keys, eligible, selected=selected
+                )
+                c.update(counts)
+                c["any_eligible"] += int(counts["eligible"] > 0)
+                c["model_inputs"] += 1
+        print(y, dict(c), file=sys.stderr, flush=True)
+    values = infer(jobs, weights, work)
+    for (y, i), v in values.items():
+        results[y][i]["model"] = v
+    seal = digest(results)
+    scores = {
+        name: score_broad(
+            root,
+            packets,
+            {y: ({}, [(r["code"], r[name]) for r in rr]) for y, rr in results.items()},
+        )
+        for name in ("proof", "model")
+    }
+    return dict(stats=stats, scores=scores, seal=seal)
+
+
+def study(root, work, weights):
+    private(work)
+    if not (work / "cases.json").exists():
+        prepare(root, work)
+    rows = cases(work)
+    report = {
+        "651": dict(
+            population=Counter(r["year"] for r in rows),
+            vetoes=Counter(k for r in rows for k in r["failed"]),
+        )
+    }
+    if (work / "review.json").exists():
+        report["652"] = audit(work)
+    report["653"] = diagnose(root, work)
+    bundle = variants(root, work)
+    metrics = signals(root, work, bundle)
+    report["655"] = metrics.pop("hybrid")
+    report["654"] = metrics
+    report["656"] = compare(root, work, weights, bundle)
+    report["657"] = proof_review(root, work)
+    return report
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("root", "work", "weights"):
+        parser.add_argument(name, type=Path)
+    args = vars(parser.parse_args())
+    report = study(**args)
+    report["658"] = full(**args)
+    print(json.dumps(report, indent=2, sort_keys=True))
