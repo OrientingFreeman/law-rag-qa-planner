@@ -1,0 +1,1030 @@
+{
+  "abstracts": "09651cdd6f557bb3f5eb4008603892c28a4f8159ed811ece846b570bd3de25c0",
+  "groups": {
+    "all": {
+      "classes": {
+        "control": {
+          "false": 26
+        },
+        "direct": {
+          "false": 25,
+          "true": 1
+        },
+        "plain": {
+          "false": 24,
+          "insufficient": 2
+        },
+        "retrieved": {
+          "false": 26
+        },
+        "swapped": {
+          "false": 26
+        }
+      },
+      "diagnostics": {
+        "available": 26,
+        "condition_pair": 0,
+        "eligible": 11,
+        "guarded": 12,
+        "identity": 26,
+        "overlap": 6,
+        "retrieved": 24,
+        "same_action": 0,
+        "same_scope": 0
+      },
+      "labelled": 26,
+      "n": 26,
+      "nli_classes": {
+        "control": {
+          "neutral": 26
+        },
+        "direct": {
+          "contradiction": 3,
+          "entailment": 5,
+          "neutral": 18
+        },
+        "retrieved": {
+          "entailment": 1,
+          "neutral": 25
+        }
+      },
+      "nli_comparison": {
+        "control": {
+          "changed": 8,
+          "exact_p": 0.03125,
+          "gained": 6,
+          "lost": 0
+        },
+        "retrieved": {
+          "changed": 7,
+          "exact_p": 0.03125,
+          "gained": 6,
+          "lost": 0
+        }
+      },
+      "scores": {
+        "consistent": {
+          "abstained": 25,
+          "correct": 1,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 1,
+          "true_correct": 1
+        },
+        "control": {
+          "abstained": 0,
+          "correct": 9,
+          "false_correct": 9,
+          "incorrect": 17,
+          "negative": 26,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "direct": {
+          "abstained": 0,
+          "correct": 10,
+          "false_correct": 9,
+          "incorrect": 16,
+          "negative": 25,
+          "positive": 1,
+          "true_correct": 1
+        },
+        "nli_control": {
+          "abstained": 26,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "nli_direct": {
+          "abstained": 18,
+          "correct": 6,
+          "false_correct": 2,
+          "incorrect": 2,
+          "negative": 3,
+          "positive": 5,
+          "true_correct": 4
+        },
+        "nli_retrieved": {
+          "abstained": 25,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 1,
+          "negative": 0,
+          "positive": 1,
+          "true_correct": 0
+        },
+        "plain": {
+          "abstained": 2,
+          "correct": 9,
+          "false_correct": 9,
+          "incorrect": 15,
+          "negative": 24,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "reader630": {
+          "abstained": 26,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "reader_supplied": {
+          "abstained": 26,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "retrieved": {
+          "abstained": 0,
+          "correct": 9,
+          "false_correct": 9,
+          "incorrect": 17,
+          "negative": 26,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "swapped": {
+          "abstained": 0,
+          "correct": 17,
+          "false_correct": 0,
+          "incorrect": 9,
+          "negative": 0,
+          "positive": 26,
+          "true_correct": 17
+        }
+      },
+      "to_abstract": null,
+      "true": 17,
+      "versus_direct": {
+        "control": {
+          "changed": 1,
+          "exact_p": 1,
+          "gained": 1,
+          "lost": 0
+        },
+        "plain": {
+          "changed": 3,
+          "exact_p": 1,
+          "gained": 1,
+          "lost": 0
+        },
+        "retrieved": {
+          "changed": 1,
+          "exact_p": 1,
+          "gained": 1,
+          "lost": 0
+        },
+        "swapped": {
+          "changed": 25,
+          "exact_p": 0.2295229434967041,
+          "gained": 9,
+          "lost": 16
+        }
+      }
+    },
+    "core": {
+      "classes": {
+        "control": {
+          "false": 17
+        },
+        "direct": {
+          "false": 16,
+          "true": 1
+        },
+        "plain": {
+          "false": 16,
+          "insufficient": 1
+        },
+        "retrieved": {
+          "false": 17
+        },
+        "swapped": {
+          "false": 17
+        }
+      },
+      "diagnostics": {
+        "available": 17,
+        "condition_pair": 0,
+        "eligible": 7,
+        "guarded": 5,
+        "identity": 17,
+        "overlap": 4,
+        "retrieved": 17,
+        "same_action": 0,
+        "same_scope": 0
+      },
+      "labelled": 17,
+      "n": 17,
+      "nli_classes": {
+        "control": {
+          "neutral": 17
+        },
+        "direct": {
+          "contradiction": 2,
+          "entailment": 3,
+          "neutral": 12
+        },
+        "retrieved": {
+          "entailment": 1,
+          "neutral": 16
+        }
+      },
+      "nli_comparison": {
+        "control": {
+          "changed": 5,
+          "exact_p": 0.25,
+          "gained": 3,
+          "lost": 0
+        },
+        "retrieved": {
+          "changed": 4,
+          "exact_p": 0.25,
+          "gained": 3,
+          "lost": 0
+        }
+      },
+      "scores": {
+        "abstract": {
+          "abstained": 0,
+          "correct": 7,
+          "false_correct": 7,
+          "incorrect": 10,
+          "negative": 17,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "consistent": {
+          "abstained": 16,
+          "correct": 1,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 1,
+          "true_correct": 1
+        },
+        "control": {
+          "abstained": 0,
+          "correct": 7,
+          "false_correct": 7,
+          "incorrect": 10,
+          "negative": 17,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "direct": {
+          "abstained": 0,
+          "correct": 8,
+          "false_correct": 7,
+          "incorrect": 9,
+          "negative": 16,
+          "positive": 1,
+          "true_correct": 1
+        },
+        "nli_control": {
+          "abstained": 17,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "nli_direct": {
+          "abstained": 12,
+          "correct": 3,
+          "false_correct": 1,
+          "incorrect": 2,
+          "negative": 2,
+          "positive": 3,
+          "true_correct": 2
+        },
+        "nli_retrieved": {
+          "abstained": 16,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 1,
+          "negative": 0,
+          "positive": 1,
+          "true_correct": 0
+        },
+        "plain": {
+          "abstained": 1,
+          "correct": 7,
+          "false_correct": 7,
+          "incorrect": 9,
+          "negative": 16,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "reader630": {
+          "abstained": 17,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "reader_abstract": {
+          "abstained": 17,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "reader_supplied": {
+          "abstained": 17,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "retrieved": {
+          "abstained": 0,
+          "correct": 7,
+          "false_correct": 7,
+          "incorrect": 10,
+          "negative": 17,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "swapped": {
+          "abstained": 0,
+          "correct": 10,
+          "false_correct": 0,
+          "incorrect": 7,
+          "negative": 0,
+          "positive": 17,
+          "true_correct": 10
+        }
+      },
+      "to_abstract": {
+        "changed": 1,
+        "exact_p": 1,
+        "gained": 0,
+        "lost": 1
+      },
+      "true": 10,
+      "versus_direct": {
+        "control": {
+          "changed": 1,
+          "exact_p": 1,
+          "gained": 1,
+          "lost": 0
+        },
+        "plain": {
+          "changed": 2,
+          "exact_p": 1,
+          "gained": 1,
+          "lost": 0
+        },
+        "retrieved": {
+          "changed": 1,
+          "exact_p": 1,
+          "gained": 1,
+          "lost": 0
+        },
+        "swapped": {
+          "changed": 16,
+          "exact_p": 0.803619384765625,
+          "gained": 7,
+          "lost": 9
+        }
+      }
+    },
+    "core2019": {
+      "classes": {
+        "control": {
+          "false": 9
+        },
+        "direct": {
+          "false": 9
+        },
+        "plain": {
+          "false": 8,
+          "insufficient": 1
+        },
+        "retrieved": {
+          "false": 9
+        },
+        "swapped": {
+          "false": 9
+        }
+      },
+      "diagnostics": {
+        "available": 9,
+        "condition_pair": 0,
+        "eligible": 5,
+        "guarded": 4,
+        "identity": 9,
+        "overlap": 3,
+        "retrieved": 9,
+        "same_action": 0,
+        "same_scope": 0
+      },
+      "labelled": 9,
+      "n": 9,
+      "nli_classes": {
+        "control": {
+          "neutral": 9
+        },
+        "direct": {
+          "contradiction": 1,
+          "entailment": 3,
+          "neutral": 5
+        },
+        "retrieved": {
+          "entailment": 1,
+          "neutral": 8
+        }
+      },
+      "nli_comparison": {
+        "control": {
+          "changed": 4,
+          "exact_p": 0.5,
+          "gained": 2,
+          "lost": 0
+        },
+        "retrieved": {
+          "changed": 3,
+          "exact_p": 0.5,
+          "gained": 2,
+          "lost": 0
+        }
+      },
+      "scores": {
+        "abstract": {
+          "abstained": 0,
+          "correct": 3,
+          "false_correct": 3,
+          "incorrect": 6,
+          "negative": 9,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "consistent": {
+          "abstained": 9,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "control": {
+          "abstained": 0,
+          "correct": 3,
+          "false_correct": 3,
+          "incorrect": 6,
+          "negative": 9,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "direct": {
+          "abstained": 0,
+          "correct": 3,
+          "false_correct": 3,
+          "incorrect": 6,
+          "negative": 9,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "nli_control": {
+          "abstained": 9,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "nli_direct": {
+          "abstained": 5,
+          "correct": 2,
+          "false_correct": 0,
+          "incorrect": 2,
+          "negative": 1,
+          "positive": 3,
+          "true_correct": 2
+        },
+        "nli_retrieved": {
+          "abstained": 8,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 1,
+          "negative": 0,
+          "positive": 1,
+          "true_correct": 0
+        },
+        "plain": {
+          "abstained": 1,
+          "correct": 3,
+          "false_correct": 3,
+          "incorrect": 5,
+          "negative": 8,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "reader630": {
+          "abstained": 9,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "reader_abstract": {
+          "abstained": 9,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "reader_supplied": {
+          "abstained": 9,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "retrieved": {
+          "abstained": 0,
+          "correct": 3,
+          "false_correct": 3,
+          "incorrect": 6,
+          "negative": 9,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "swapped": {
+          "abstained": 0,
+          "correct": 6,
+          "false_correct": 0,
+          "incorrect": 3,
+          "negative": 0,
+          "positive": 9,
+          "true_correct": 6
+        }
+      },
+      "to_abstract": {
+        "changed": 0,
+        "exact_p": 1,
+        "gained": 0,
+        "lost": 0
+      },
+      "true": 6,
+      "versus_direct": {
+        "control": {
+          "changed": 0,
+          "exact_p": 1,
+          "gained": 0,
+          "lost": 0
+        },
+        "plain": {
+          "changed": 1,
+          "exact_p": 1,
+          "gained": 0,
+          "lost": 0
+        },
+        "retrieved": {
+          "changed": 0,
+          "exact_p": 1,
+          "gained": 0,
+          "lost": 0
+        },
+        "swapped": {
+          "changed": 9,
+          "exact_p": 0.5078125,
+          "gained": 3,
+          "lost": 6
+        }
+      }
+    },
+    "core2020": {
+      "classes": {
+        "control": {
+          "false": 8
+        },
+        "direct": {
+          "false": 7,
+          "true": 1
+        },
+        "plain": {
+          "false": 8
+        },
+        "retrieved": {
+          "false": 8
+        },
+        "swapped": {
+          "false": 8
+        }
+      },
+      "diagnostics": {
+        "available": 8,
+        "condition_pair": 0,
+        "eligible": 2,
+        "guarded": 1,
+        "identity": 8,
+        "overlap": 1,
+        "retrieved": 8,
+        "same_action": 0,
+        "same_scope": 0
+      },
+      "labelled": 8,
+      "n": 8,
+      "nli_classes": {
+        "control": {
+          "neutral": 8
+        },
+        "direct": {
+          "contradiction": 1,
+          "neutral": 7
+        },
+        "retrieved": {
+          "neutral": 8
+        }
+      },
+      "nli_comparison": {
+        "control": {
+          "changed": 1,
+          "exact_p": 1,
+          "gained": 1,
+          "lost": 0
+        },
+        "retrieved": {
+          "changed": 1,
+          "exact_p": 1,
+          "gained": 1,
+          "lost": 0
+        }
+      },
+      "scores": {
+        "abstract": {
+          "abstained": 0,
+          "correct": 4,
+          "false_correct": 4,
+          "incorrect": 4,
+          "negative": 8,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "consistent": {
+          "abstained": 7,
+          "correct": 1,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 1,
+          "true_correct": 1
+        },
+        "control": {
+          "abstained": 0,
+          "correct": 4,
+          "false_correct": 4,
+          "incorrect": 4,
+          "negative": 8,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "direct": {
+          "abstained": 0,
+          "correct": 5,
+          "false_correct": 4,
+          "incorrect": 3,
+          "negative": 7,
+          "positive": 1,
+          "true_correct": 1
+        },
+        "nli_control": {
+          "abstained": 8,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "nli_direct": {
+          "abstained": 7,
+          "correct": 1,
+          "false_correct": 1,
+          "incorrect": 0,
+          "negative": 1,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "nli_retrieved": {
+          "abstained": 8,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "plain": {
+          "abstained": 0,
+          "correct": 4,
+          "false_correct": 4,
+          "incorrect": 4,
+          "negative": 8,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "reader630": {
+          "abstained": 8,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "reader_abstract": {
+          "abstained": 8,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "reader_supplied": {
+          "abstained": 8,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "retrieved": {
+          "abstained": 0,
+          "correct": 4,
+          "false_correct": 4,
+          "incorrect": 4,
+          "negative": 8,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "swapped": {
+          "abstained": 0,
+          "correct": 4,
+          "false_correct": 0,
+          "incorrect": 4,
+          "negative": 0,
+          "positive": 8,
+          "true_correct": 4
+        }
+      },
+      "to_abstract": {
+        "changed": 1,
+        "exact_p": 1,
+        "gained": 0,
+        "lost": 1
+      },
+      "true": 4,
+      "versus_direct": {
+        "control": {
+          "changed": 1,
+          "exact_p": 1,
+          "gained": 1,
+          "lost": 0
+        },
+        "plain": {
+          "changed": 1,
+          "exact_p": 1,
+          "gained": 1,
+          "lost": 0
+        },
+        "retrieved": {
+          "changed": 1,
+          "exact_p": 1,
+          "gained": 1,
+          "lost": 0
+        },
+        "swapped": {
+          "changed": 7,
+          "exact_p": 1,
+          "gained": 4,
+          "lost": 3
+        }
+      }
+    },
+    "limited": {
+      "classes": {
+        "control": {
+          "false": 9
+        },
+        "direct": {
+          "false": 9
+        },
+        "plain": {
+          "false": 8,
+          "insufficient": 1
+        },
+        "retrieved": {
+          "false": 9
+        },
+        "swapped": {
+          "false": 9
+        }
+      },
+      "diagnostics": {
+        "available": 9,
+        "condition_pair": 0,
+        "eligible": 4,
+        "guarded": 7,
+        "identity": 9,
+        "overlap": 2,
+        "retrieved": 7,
+        "same_action": 0,
+        "same_scope": 0
+      },
+      "labelled": 9,
+      "n": 9,
+      "nli_classes": {
+        "control": {
+          "neutral": 9
+        },
+        "direct": {
+          "contradiction": 1,
+          "entailment": 2,
+          "neutral": 6
+        },
+        "retrieved": {
+          "neutral": 9
+        }
+      },
+      "nli_comparison": {
+        "control": {
+          "changed": 3,
+          "exact_p": 0.25,
+          "gained": 3,
+          "lost": 0
+        },
+        "retrieved": {
+          "changed": 3,
+          "exact_p": 0.25,
+          "gained": 3,
+          "lost": 0
+        }
+      },
+      "scores": {
+        "consistent": {
+          "abstained": 9,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "control": {
+          "abstained": 0,
+          "correct": 2,
+          "false_correct": 2,
+          "incorrect": 7,
+          "negative": 9,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "direct": {
+          "abstained": 0,
+          "correct": 2,
+          "false_correct": 2,
+          "incorrect": 7,
+          "negative": 9,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "nli_control": {
+          "abstained": 9,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "nli_direct": {
+          "abstained": 6,
+          "correct": 3,
+          "false_correct": 1,
+          "incorrect": 0,
+          "negative": 1,
+          "positive": 2,
+          "true_correct": 2
+        },
+        "nli_retrieved": {
+          "abstained": 9,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "plain": {
+          "abstained": 1,
+          "correct": 2,
+          "false_correct": 2,
+          "incorrect": 6,
+          "negative": 8,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "reader630": {
+          "abstained": 9,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "reader_supplied": {
+          "abstained": 9,
+          "correct": 0,
+          "false_correct": 0,
+          "incorrect": 0,
+          "negative": 0,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "retrieved": {
+          "abstained": 0,
+          "correct": 2,
+          "false_correct": 2,
+          "incorrect": 7,
+          "negative": 9,
+          "positive": 0,
+          "true_correct": 0
+        },
+        "swapped": {
+          "abstained": 0,
+          "correct": 7,
+          "false_correct": 0,
+          "incorrect": 2,
+          "negative": 0,
+          "positive": 9,
+          "true_correct": 7
+        }
+      },
+      "to_abstract": null,
+      "true": 7,
+      "versus_direct": {
+        "control": {
+          "changed": 0,
+          "exact_p": 1,
+          "gained": 0,
+          "lost": 0
+        },
+        "plain": {
+          "changed": 1,
+          "exact_p": 1,
+          "gained": 0,
+          "lost": 0
+        },
+        "retrieved": {
+          "changed": 0,
+          "exact_p": 1,
+          "gained": 0,
+          "lost": 0
+        },
+        "swapped": {
+          "changed": 9,
+          "exact_p": 0.1796875,
+          "gained": 2,
+          "lost": 7
+        }
+      }
+    }
+  },
+  "klue": "8974c6e5b675f8dfcd50a752a2d3368383ee320ec1e6f10a6526962ee9a748b8",
+  "plan": "8a3f12b8936df1d0c0f2aabacb9d0f20db139ecff65d9d26565dff4bd8edcd3a",
+  "raw": "ee425f05baa18510050699646599eb874929cacca025ebb16539751700c39a1b",
+  "revision": "3778d23ecb30a63babb17f5efb37b1493b08d975",
+  "runtime": "0.3.38",
+  "seal": "25932717f7f1016028d977db56e67978704f1e3a660fef9b7b1cc23c1101abc3",
+  "weights": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"
+}
