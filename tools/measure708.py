@@ -218,12 +218,20 @@ def syntax(root):
     return dict(c)
 
 
+def marks(root, split="dev"):
+    c = Counter()
+    for t in dev(root, split):
+        if st.route(t) in {"other", "topic"}:
+            c.update(set(kind for kind, a, b in st.markers(t)) or {"unclassified"})
+    return dict(c)
+
+
 # Current checkpoint
-STAGE = 664
+STAGE = 665
 
 
 def measure(root):
-    return syntax(root)
+    return marks(root)
 
 
 if __name__ == "__main__":

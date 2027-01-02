@@ -53,3 +53,21 @@ def surface(text):
             return None
     if not stack:
         return View("".join(letters), tuple(indices))
+
+
+PATTERNS = {
+    "effect": r"할수(?:는)?(?:있|없)|될수(?:는)?(?:있|없)|야(?:만)?(?:하|한다|할)|아니(?:다|라고)|못한다|인정(?:된|할)|허용|무효|위법|적법|해당(?:하|한|되)|효력(?:이|을)(?:있|없|발생)|필요가(?:있|없)",
+    "topic": r"(?:은|는)(?!데|바|것|경우|때)",
+    "conditional": g._BOUNDARY.pattern,
+}
+
+
+def markers(text):
+    v = surface(text)
+    if not v:
+        return
+    for kind, pattern in PATTERNS.items():
+        for m in re.finditer(pattern, v.flat):
+            a, b = v.original(*m.span())
+            if kind != "topic" or text[b : b + 1].isspace():
+                yield kind, a, b
