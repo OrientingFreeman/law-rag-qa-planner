@@ -910,12 +910,43 @@ def incremental(root):
     )
 
 
+def verdict(report, inc, diagnostic, stress):
+    reasons = []
+    base = inc["scores"]["reader630"]
+    trial = inc["scores"]["with_identity"]
+    if trial.get("correct", 0) <= base.get("correct", 0):
+        reasons.append("no_incremental_correct")
+    if trial.get("wrong", 0) > base.get("wrong", 0):
+        reasons.append("new_error")
+    if not diagnostic.get("replayed", 0):
+        reasons.append("no_conditional_proof")
+    if not stress["valid"] or stress["accepted"]:
+        reasons.append("replay_safety")
+    if report["scores"]["after"].get("wrong", 0):
+        reasons.append("model_errors")
+    return dict(blockers=reasons, status="retain" if reasons else "needs_review")
+
+
+def final_run(root):
+    ref = json.loads((DATA / "exam_structure708.json").read_bytes())
+    reports = {
+        "700": model_report(root),
+        "703": proof_counts(root),
+        "705": controls(root),
+        "707": incremental(root),
+    }
+    for stage, report in reports.items():
+        if report != ref[stage]:
+            raise ValueError("performance drift at " + stage)
+    return verdict(reports["700"], reports["707"], reports["703"], reports["705"])
+
+
 # Current checkpoint
-STAGE = 707
+STAGE = 708
 
 
 def measure(root):
-    return incremental(root)
+    return final_run(root)
 
 
 if __name__ == "__main__":

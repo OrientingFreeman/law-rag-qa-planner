@@ -101,3 +101,38 @@ def test_no_unsupported_promotion():
         is None
     )
     assert not st.clean("", [{"flags": ["report"]}])
+
+
+def test_full_ledger():
+    import json
+
+    ledger = json.loads((study.DATA / "exam_structure708.json").read_bytes())
+    assert list(ledger) == list(map(str, range(659, 709)))
+    assert sum(ledger["659"].values()) == 2280
+    assert sum(v["pairs"] for v in ledger["660"].values()) == 938
+    for k in ("dev", "check"):
+        d = ledger["706"][k]
+        assert d["unique"] == ledger["660"][k]["texts"]
+        assert (
+            d["unresolved"] + d["rationale_only"] + d["explicit"]
+            == d["topic"] + d["other"]
+        )
+    assert ledger["700"]["scores"]["before"] == dict(correct=49, wrong=15, hold=179)
+    for arm in ledger["700"]["scores"].values():
+        assert sum(arm.values()) == 243
+    assert sum(ledger["701"]["transitions"].values()) == 243
+    assert ledger["708"] == study.verdict(
+        *(ledger[k] for k in ("700", "707", "703", "705"))
+    )
+    assert ledger["708"]["status"] == "retain"
+    assert not ledger["705"]["accepted"]
+
+
+def test_replay_is_not_sufficient_for_approval():
+    d = study.verdict(
+        {"scores": {"after": {}}},
+        {"scores": {"reader630": {}, "with_identity": {"correct": 1}}},
+        {"replayed": 1},
+        {"valid": 1, "accepted": 0},
+    )
+    assert d == dict(blockers=[], status="needs_review")
