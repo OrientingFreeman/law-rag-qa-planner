@@ -90,7 +90,7 @@ def sentences(text):
         start = stop
 
 
-def segments(text, side):
+def segments(text, side, *, support=False):
     result = {"guards": [], "effects": []}
     for a, b in sentences(text):
         tokens = list(markers(text[a:b]))
@@ -100,6 +100,12 @@ def segments(text, side):
             for k, i, j in tokens
             if k in GUARDS and i >= 3 and any(x >= j for x in ends)
         ]
+        if not cuts and support:
+            cuts = [
+                j
+                for k, i, j in tokens
+                if k == "rationale" and i >= 3 and any(x >= j for x in ends)
+            ]
         if not cuts:
             continue
         j = a + max(cuts)

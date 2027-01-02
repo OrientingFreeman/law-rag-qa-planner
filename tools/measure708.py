@@ -249,12 +249,16 @@ def frame_metrics(root):
     }
 
 
+def support_metrics(root):
+    return annotated(root, lambda t, s: st.segments(t, s, support=True))
+
+
 # Current checkpoint
-STAGE = 668
+STAGE = 669
 
 
 def measure(root):
-    return marks(root)
+    return support_metrics(root)
 
 
 if __name__ == "__main__":

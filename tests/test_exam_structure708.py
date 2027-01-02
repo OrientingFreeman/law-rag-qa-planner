@@ -28,3 +28,9 @@ def test_positions():
 def test_topic_is_not_a_guard():
     assert not st.segments("신청인은 제출할 수 있다.", "rules")["guards"]
     assert not st.segments("‘사정이 있는 경우’ 제출할 수 있다.", "rules")["guards"]
+
+
+def test_reason_has_no_proof_status():
+    t = "기한이 지났으므로 신청을 허용할 수 없다."
+    assert st.segments(t, "rules", support=True)["guards"]
+    assert not st.segments(t, "rules")["guards"]
