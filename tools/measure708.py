@@ -372,11 +372,11 @@ def links(root, method):
 
 
 # Current checkpoint
-STAGE = 681
+STAGE = 682
 
 
 def measure(root):
-    return links(root, st.link)
+    return links(root, st.mutual)
 
 
 if __name__ == "__main__":

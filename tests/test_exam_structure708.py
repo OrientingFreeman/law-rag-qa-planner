@@ -54,3 +54,8 @@ def test_citation_does_not_shift_text():
 def test_temporal_marker_needs_modifier():
     assert list(st.boundaries([("후", "NNG", 0, 1)])) == []
     assert list(st.boundaries([("는", "ETM", 1, 2), ("때", "NNB", 3, 4)])) == [4]
+
+
+def test_alignment_rejects_ties():
+    assert st.mutual("접수", "접수접수", [(0, 2)], [(0, 2), (2, 4)]) == []
+    assert st.mutual("접수", "접수", [(0, 2)], [(0, 2)]) == [((0, 2), (0, 2))]

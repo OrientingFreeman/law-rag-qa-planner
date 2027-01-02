@@ -269,3 +269,8 @@ def link(q, s, src, dst, minimum=0.0):
             continue
         result.append((a, ranked[0][1]))
     return result
+
+
+def mutual(q, s, src, dst, minimum=0.0):
+    reverse = {(a, b) for b, a in link(s, q, dst, src, minimum)}
+    return [pair for pair in link(q, s, src, dst, minimum) if pair in reverse]
