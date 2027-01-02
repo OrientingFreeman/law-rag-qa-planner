@@ -462,11 +462,11 @@ def contrast(root, method):
 
 
 # Current checkpoint
-STAGE = 688
+STAGE = 689
 
 
 def measure(root):
-    return contrast(root, st.anchors)
+    return contrast(root, st.supported)
 
 
 if __name__ == "__main__":

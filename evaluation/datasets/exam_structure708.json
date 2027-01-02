@@ -28,5 +28,6 @@
   "685": {"anchors": 84, "effects": 7, "guards": 23},
   "686": {"anchors": 129, "effects": 10, "guards": 27},
   "687": {"effects_matched": 9, "effects_proposed": 27, "guards_matched": 24, "guards_proposed": 90},
-  "688": {"other_active": 189, "other_hits": 292, "other_total": 272, "paired_active": 17, "paired_hits": 84, "paired_total": 17}
+  "688": {"other_active": 189, "other_hits": 292, "other_total": 272, "paired_active": 17, "paired_hits": 84, "paired_total": 17},
+  "689": {"other_active": 15, "other_hits": 41, "other_total": 272, "paired_active": 17, "paired_hits": 84, "paired_total": 17}
 }

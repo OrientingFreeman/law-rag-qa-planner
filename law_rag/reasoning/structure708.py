@@ -297,3 +297,11 @@ def classify(q, span, slots):
     if any(k == "effect" for k, _, _ in markers(q[a:b])):
         return "effects"
     return None
+
+
+def supported(q, s):
+    hits = anchors(q, s)
+    lengths = [len(compact(q[slice(*a)])) for a, _ in hits]
+    if max(lengths, default=0) >= 10 or (len(hits) >= 2 and sum(lengths) >= 13):
+        return hits
+    return []

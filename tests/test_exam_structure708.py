@@ -59,3 +59,10 @@ def test_temporal_marker_needs_modifier():
 def test_alignment_rejects_ties():
     assert st.mutual("접수", "접수접수", [(0, 2)], [(0, 2), (2, 4)]) == []
     assert st.mutual("접수", "접수", [(0, 2)], [(0, 2)]) == [((0, 2), (0, 2))]
+
+
+def test_short_formula_does_not_activate():
+    assert not st.supported("할 수 없다.", "신청할 수 없다.")
+    assert st.supported(
+        "해당 기관이 절차를 진행할 수 있다.", "해당 기관이 절차를 진행할 수 있다."
+    )
