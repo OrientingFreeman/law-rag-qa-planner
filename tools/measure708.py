@@ -344,12 +344,39 @@ def morph_score(root):
     return compare_slots(root, lambda t, side: st.refined(t, side, table[t]))
 
 
+def links(root, method):
+    table = tokens(root)
+    c = Counter()
+    for q, claim, s, law in pairs(root):
+        x, y = st.refined(q, "claims", table[q]), st.refined(s, "rules", table[s])
+        for role in ("guards", "effects"):
+            # Reference concepts are consulted only after text-only alignment.
+            proposed = method(q, s, x[role], y[role])
+            true = set()
+            c[role + "_proposed"] += len(proposed)
+            for a, b in proposed:
+                for p in getattr(claim, role):
+                    for r in getattr(law, role):
+                        if (
+                            p.concept == r.concept
+                            and min(iou(a, (p.start, p.end)), iou(b, (r.start, r.end)))
+                            >= 0.5
+                        ):
+                            true.add(p.concept)
+            c[role + "_matched"] += len(true)
+            c[role + "_possible"] += len(
+                {p.concept for p in getattr(claim, role)}
+                & {p.concept for p in getattr(law, role)}
+            )
+    return dict(c)
+
+
 # Current checkpoint
-STAGE = 680
+STAGE = 681
 
 
 def measure(root):
-    return morph_score(root)
+    return links(root, st.link)
 
 
 if __name__ == "__main__":

@@ -251,3 +251,21 @@ def refined(text, side, tokens):
         guards.append(trim(text, i, b))
     spans["guards"] = guards
     return spans
+
+
+def link(q, s, src, dst, minimum=0.0):
+    result = []
+    for a in src:
+        ranked = sorted(
+            (
+                (g.similarity(compact(q[slice(*a)]), compact(s[slice(*b)])), b)
+                for b in dst
+            ),
+            reverse=True,
+        )
+        if not ranked or ranked[0][0] <= minimum:
+            continue
+        if len(ranked) > 1 and ranked[0][0] == ranked[1][0]:
+            continue
+        result.append((a, ranked[0][1]))
+    return result

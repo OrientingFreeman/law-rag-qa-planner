@@ -20,5 +20,6 @@
   "677": {"ᆫ다고": 6, "고": 44, "다고": 19, "다면": 9, "더라도": 10, "면": 8, "므로": 9, "어": 81, "어서": 9, "어야": 14, "으므로": 6, "지": 30},
   "678": {"claims_effects": 0.4927, "claims_guards": 0.3273, "claims_matched": 27, "claims_proposed": 46, "claims_reference": 80, "rules_effects": 0.2965, "rules_guards": 0.2573, "rules_matched": 21, "rules_proposed": 90, "rules_reference": 79},
   "679": {"claims_effects": 0.4927, "claims_guards": 0.373, "claims_matched": 31, "claims_proposed": 51, "claims_reference": 80, "rules_effects": 0.2965, "rules_guards": 0.2663, "rules_matched": 22, "rules_proposed": 92, "rules_reference": 79},
-  "680": {"claims_effects": 0.4927, "claims_guards": 0.3912, "claims_matched": 33, "claims_proposed": 55, "claims_reference": 80, "rules_effects": 0.2965, "rules_guards": 0.2982, "rules_matched": 25, "rules_proposed": 99, "rules_reference": 79}
+  "680": {"claims_effects": 0.4927, "claims_guards": 0.3912, "claims_matched": 33, "claims_proposed": 55, "claims_reference": 80, "rules_effects": 0.2965, "rules_guards": 0.2982, "rules_matched": 25, "rules_proposed": 99, "rules_reference": 79},
+  "681": {"effects_matched": 6, "effects_possible": 20, "effects_proposed": 11, "guards_matched": 10, "guards_possible": 51, "guards_proposed": 34}
 }
