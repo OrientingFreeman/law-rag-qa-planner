@@ -191,3 +191,12 @@ def with_refs(t, side):
             if any(i <= a and b <= j and j - i >= 3 * (b - a) for i, j in slots):
                 slots.append((a, b))
     return spans
+
+
+def shared(t, side, other):
+    spans = filtered(t, side)
+    common = set(re.findall(LOCATOR, compact(other)))
+    for a, b in with_refs(t, side)["guards"]:
+        if (a, b) not in spans["guards"] and compact(t[a:b]) in common:
+            spans["guards"].append((a, b))
+    return spans

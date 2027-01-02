@@ -298,12 +298,23 @@ def compare_slots(root, extract):
     return {**budget(root, extract), **quality(root, extract)}
 
 
+def paired(root, extract):
+    # The two texts are selected externally. Do not expose reference slots.
+    records = annotations(root)
+    material = {}
+    for i, (t, side, _) in enumerate(records):
+        if (t, side) in material:
+            raise ValueError("nonunique comparison")
+        material[t, side] = extract(t, side, records[i ^ 1][0])
+    return lambda t, side: material[t, side]
+
+
 # Current checkpoint
-STAGE = 675
+STAGE = 676
 
 
 def measure(root):
-    return compare_slots(root, st.with_refs)
+    return compare_slots(root, paired(root, st.shared))
 
 
 if __name__ == "__main__":
