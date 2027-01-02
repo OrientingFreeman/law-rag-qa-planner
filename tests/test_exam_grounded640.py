@@ -39,3 +39,14 @@ def test_topic_is_not_a_premise():
     (row,) = g.extract_claim(s)
     assert row.effects[0].quote(s).startswith("이는")
     assert not list(g.extract_claim(t + " " + t))
+
+
+def test_ties_and_missing_evidence():
+    t = "사건 기록 사건"
+    p = g.Part(0, 2, True)
+    x = g.Part(6, 8, True)
+    (match,) = g.align((p,), t, (x, p), t)
+    assert match.ambiguous and match.evidence is None
+    (match,) = g.align((p,), t, (), t)
+    assert not match.ambiguous and match.evidence is None
+    assert g.similarity("사건", "사건") > g.similarity("사건", "사건기록") > 0

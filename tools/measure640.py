@@ -66,3 +66,41 @@ def coverage(items, extract):
                 ):
                     counts[key + "_contained"] += 1
     return dict(counts)
+
+
+def pairs(root):
+    import json
+
+    ref, plan = selection()
+    data = {
+        d["key"]: d["body"]
+        for d in json.loads((root / "court570.json").read_bytes())
+        if d["key"] in plan
+    }
+    laws = annotations(root, "rules")
+    for text, claim in inputs(root, "claims"):
+        k = ref[digest(text)]
+        s = data[k][slice(*plan[k][:2])]
+        yield text, claim, s, manual(s, laws[k])
+
+
+def correspondence(root):
+    from collections import Counter
+
+    c = Counter()
+    for q, claim, s, law in pairs(root):
+        for name, group in zip(("guards", "effects"), engine.links(claim, q, law, s)):
+            for a in group:
+                c[name] += 1
+                if a.evidence:
+                    c[name + "_linked"] += 1
+                    if a.evidence.concept == a.target.concept:
+                        c[name + "_correct"] += 1
+                    elif a.similarity >= 0.5:
+                        c[name + "_high_wrong"] += 1
+                if any(
+                    b.concept == a.target.concept
+                    for b in getattr(claim if name == "guards" else law, name)
+                ):
+                    c[name + "_available"] += 1
+    return dict(c)

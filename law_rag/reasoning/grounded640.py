@@ -135,3 +135,48 @@ def extract_claim(text):
     row = _clause(text, 0, len(text), topics=True)
     if row:
         yield row
+
+
+@dataclass(frozen=True)
+class Alignment:
+    target: Part
+    evidence: Part | None
+    similarity: float
+    ambiguous: bool = False
+
+
+def form(part, text):
+    return "".join(part.quote(text).split()).rstrip(".,")
+
+
+def similarity(left, right):
+    if left == right:
+        return 1.0
+
+    def grams(s):
+        return {s[i : i + 2] for i in range(len(s) - 1)}
+
+    a, b = grams(left), grams(right)
+    return 2 * len(a & b) / max(1, len(a) + len(b))
+
+
+def align(targets, source, options, other):
+    """Rank evidence snippets, retaining ties and missing links explicitly."""
+    for target in targets:
+        scored = [
+            (similarity(form(target, source), form(item, other)), item)
+            for item in options
+        ]
+        top = max((v for v, _ in scored), default=0)
+        best = [x for v, x in scored if v == top and v > 0]
+        yield Alignment(target, best[0] if len(best) == 1 else None, top, len(best) > 1)
+
+
+def links(claim, q, law, s):
+    claim.verify(q)
+    law.verify(s)
+    # Test all legal preconditions against facts and all claimed effects against law.
+    return (
+        tuple(align(law.guards, s, claim.guards, q)),
+        tuple(align(claim.effects, q, law.effects, s)),
+    )
